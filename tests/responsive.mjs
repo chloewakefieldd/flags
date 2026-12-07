@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium, webkit} from 'playwright';
+
+const countries = JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url),'utf8'));
+const sizes = [[320,568],[390,844],[430,932],[600,960],[768,1024],[1024,768],[1366,768],[1920,1080],[2560,1440],[667,375],[844,390]];
+const unusual = ['np','ch','qa',countries.reduce((a,b)=>a.name.length>b.name.length?a:b).id];
+const base = process.env.QA_URL || 'http://127.0.0.1:4173';
+const failures = [];
+function close(a,b,tolerance=2){return Math.abs(a-b)<=tolerance;}
+async function noOverflow(page,label){
+  const {width,scrollWidth}=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
+  assert.ok(scrollWidth<=width+1,label+': horizontal overflow '+scrollWidth+' > '+width);
+}
+async function checkLayout(page,width,id){
+  const layout = await page.evaluate(()=>{
+    const box=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
+    const flag=document.querySelector('.flag');
+    const card=document.querySelector('.answer-card');
+    const style=getComputedStyle(card);
+    return {
+      flag:box('.flag'), flagArea:box('.flag-picture'), map:box('.map-picture'), toolbar:box('.map-toolbar'),
+      mode:box('.mode-switch'), hint:box('.hint-area'), row:box('.entry-row'),
+      ratio:flag.naturalWidth/flag.naturalHeight, radius:getComputedStyle(flag).borderTopLeftRadius,
+      answerWidth:card.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
+    };
+  });
+  assert.ok(layout.flag.width>0 && layout.flag.height>0,'flag has nonzero dimensions');
+  assert.ok(Math.abs(layout.flag.width/layout.flag.height-layout.ratio)<.04,'flag aspect ratio preserved');
+  assert.ok(layout.flag.width<=layout.flagArea.width+2 && layout.flag.height<=layout.flagArea.height+2,'flag contained');
+  if(id==='np')assert.equal(layout.radius,'0px','Nepal shape preserved');
+  else assert.notEqual(layout.radius,'0px','rectangular flag rounded');
+  assert.ok(close(layout.map.width/layout.map.height,2,.04),'map aspect ratio');
+  if(width>=768) assert.ok(layout.toolbar.y>=layout.map.bottom-1,'desktop controls outside map');
+  else assert.ok(layout.toolbar.bottom<=layout.map.bottom+1 && layout.toolbar.y>=layout.map.y,'mobile controls inside map');
+  if(layout.answerWidth>=700) assert.ok(close(layout.mode.y+layout.mode.height/2,layout.hint.y+layout.hint.height/2,3),'wide hint shares mode row');
+  else assert.ok(layout.hint.y>=layout.row.bottom-1,'narrow hint below input');
+}
+for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]]){
+  const browser=await browserType.launch({headless:true});
+  try {
+    for(let i=0;i<sizes.length;i++){
+      const [width,height]=sizes[i];
+      for(const theme of ['dark','light']){
+        const label=browserName+' '+width+'x'+height+' '+theme;
+        const context=await browser.newContext({viewport:{width,height},isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});
+        try {
+          const page=await context.newPage();
+          page.setDefaultTimeout(5000);
+          const errors=[];
+          page.on('pageerror',error=>errors.push(error.message));
+          const target=countries.find(c=>c.id===unusual[(i+(theme==='light'?1:0))%unusual.length]);
+          const seed=(countries.indexOf(target)+.5)/countries.length;
+          await page.addInitScript(({theme,seed})=>{
+            localStorage.setItem('flags-theme',theme);
+            localStorage.setItem('flags-answer-mode','type');
+            Math.random=()=>seed;
+          },{theme,seed});
+          await page.goto(base);
+          await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
+          await page.waitForFunction(()=>{const image=document.querySelector('.flag');return Math.abs(image.getBoundingClientRect().width/image.getBoundingClientRect().height-image.naturalWidth/image.naturalHeight)<.04;});
+          await noOverflow(page,label);
+          const currentId=await page.locator('.flag').getAttribute('src');
+          assert.equal(currentId,'/flags/'+target.id+'.svg');
+          await checkLayout(page,width,target.id);
+          const hint=page.getByRole('button',{name:'Reveal letter'});
+          const card=page.locator('.answer-card');
+          const before=(await card.boundingBox()).height;
+          await hint.click();
+          assert.ok(await page.locator('.hint-spelling').isVisible());
+          for(let k=0;k<3 && await hint.isEnabled();k++)await hint.click();
+          assert.ok(close(before,(await card.boundingBox()).height,1),'revealing letters does not shift layout');
+          await noOverflow(page,label+' hints');
+          const input=page.getByRole('textbox',{name:'Enter the country name exactly'});
+          await input.fill('not a country');
+          await input.press('Enter');
+          await page.waitForFunction(()=>document.querySelector('input.incorrect'));
+          assert.ok(await page.locator('.field-feedback.incorrect').isVisible());
+          assert.ok(close(before,(await card.boundingBox()).height,1),'incorrect feedback does not shift layout');
+          await page.getByRole('button',{name:'Multiple choice'}).click();
+          assert.ok(!(await hint.isVisible()),'no letter hint in choice mode');
+          assert.equal(await page.locator('.choices button').count(),4);
+          await noOverflow(page,label+' choices');
+          const choice=page.locator('.choices button').filter({has:page.getByText(target.name,{exact:true})});
+          await choice.click();
+          await page.waitForFunction(()=>document.querySelector('.choices button.correct'));
+          await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
+          await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
+          await noOverflow(page,label+' next round');
+          await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+          assert.ok(await page.getByRole('button',{name:'Zoom out',exact:true}).isEnabled());
+          await page.getByRole('button',{name:'Show whole world',exact:true}).click();
+          assert.ok(!(await page.getByRole('button',{name:'Zoom out',exact:true}).isEnabled()));
+          await page.getByRole('button',{name:'How to play',exact:true}).click();
+          assert.ok(await page.getByRole('dialog').isVisible());
+          await page.getByRole('button',{name:'Close help'}).click();
+          await page.getByRole('button',{name:theme==='dark'?'Switch to light mode':'Switch to dark mode'}).click();
+          assert.equal(await page.locator('html').getAttribute('data-theme'),theme==='dark'?'light':'dark');
+          assert.deepEqual(errors,[]);
+          console.log('PASS '+label);
+        }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
+        finally{await context.close();}
+      }
+    }
+    const label=browserName+' simulated mobile keyboard';
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    try{
+      const page=await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.addInitScript(()=>{
+        let override=null;
+        const viewport=new EventTarget();
+        Object.defineProperties(viewport,{height:{get:()=>override??window.innerHeight},offsetTop:{get:()=>0},scale:{get:()=>1}});
+        Object.defineProperty(window,'visualViewport',{configurable:true,value:viewport});
+        window.qaKeyboard=height=>{override=height;viewport.dispatchEvent(new Event('resize'));};
+        localStorage.setItem('flags-answer-mode','type');
+      });
+      await page.goto(base);
+      await page.locator('#country-name').evaluate(input=>input.focus({preventScroll:true}));
+      await page.evaluate(()=>window.qaKeyboard(280));
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('.practice')).transform!=='none');
+      await page.waitForFunction(()=>document.querySelector('.entry-row').getBoundingClientRect().bottom<=281);
+      await page.locator('#country-name').evaluate(input=>input.blur());
+      await page.evaluate(()=>window.qaKeyboard(null));
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('.practice')).transform==='none');
+      console.log('PASS '+label);
+    }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
+    finally{await context.close();}
+  }finally{await browser.close();}
+}
+if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
+else console.log('All 46 responsive/interaction checks passed.');
