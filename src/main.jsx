@@ -56,6 +56,78 @@ function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, className = ''
   </div>;
 }
 
+// iOS Safari and Chrome shrink the visual viewport, not always the layout viewport.
+// Keep the complete answer row above the keyboard without pinning the page.
+function useMobileKeyboard(input, mode) {
+  useEffect(()=>{
+    if(mode !== 'type' || !input.current) return;
+    const field = input.current;
+    const viewport = window.visualViewport;
+    const mobile = window.matchMedia('(max-width: 620px) and (pointer: coarse)');
+    const root = document.documentElement;
+    let frame = 0;
+    let focusTimer = 0;
+
+    function clearInset() {
+      root.style.removeProperty('--keyboard-inset');
+    }
+
+    function update() {
+      cancelAnimationFrame(frame);
+      if(!mobile.matches || document.activeElement !== field || (viewport && Math.abs(viewport.scale - 1) > .05)) {
+        clearInset();
+        return;
+      }
+      // Supply scrollable space when the keyboard overlays the layout viewport.
+      const height = viewport?.height ?? window.innerHeight;
+      const inset = Math.max(0, root.clientHeight - height);
+      root.style.setProperty('--keyboard-inset', inset + 'px');
+      frame = requestAnimationFrame(()=>{
+        if(document.activeElement !== field) return;
+        const row = field.closest('.entry-row');
+        if(!row) return;
+        const rect = row.getBoundingClientRect();
+        const top = viewport?.offsetTop ?? 0;
+        const bottom = top + (viewport?.height ?? window.innerHeight);
+        const margin = 12;
+        // Scroll just enough to show the input and Check answer together.
+        const delta = rect.height + margin * 2 > bottom - top
+          ? rect.top - top - margin
+          : rect.bottom > bottom - margin
+            ? rect.bottom - bottom + margin
+            : rect.top < top + margin
+              ? rect.top - top - margin
+              : 0;
+        if(Math.abs(delta) > 1) window.scrollBy({top:delta, behavior:'instant'});
+      });
+    }
+
+    function onFocus() {
+      update();
+      // Also handle browsers that report the keyboard size late.
+      clearTimeout(focusTimer);
+      focusTimer = window.setTimeout(update, 350);
+    }
+    function onBlur() {
+      clearTimeout(focusTimer);
+      cancelAnimationFrame(frame);
+      clearInset();
+    }
+    field.addEventListener('focus', onFocus);
+    field.addEventListener('blur', onBlur);
+    viewport?.addEventListener('resize', update);
+    window.addEventListener('resize', update);
+    if(document.activeElement === field) onFocus();
+    return ()=>{
+      field.removeEventListener('focus', onFocus);
+      field.removeEventListener('blur', onBlur);
+      viewport?.removeEventListener('resize', update);
+      window.removeEventListener('resize', update);
+      onBlur();
+    };
+  },[input,mode]);
+}
+
 function App() {
   const [theme,setTheme] = useState(()=>document.documentElement.dataset.theme);
   useEffect(()=>{
@@ -74,6 +146,7 @@ function App() {
   const timer = useRef();
   const locked = useRef(false);
   const input = useRef(null);
+  useMobileKeyboard(input, mode);
   const firstChoice = useRef(null);
   const help = useRef(null);
   const shouldFocus = useRef(false);
