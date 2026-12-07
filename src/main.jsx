@@ -42,6 +42,20 @@ function LetterHint({name, solved}) {
   </div>;
 }
 
+function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, className = ''}) {
+  return <div className={'practice-tools ' + className}>
+    <span className="country-count"><Icon name="globe" size={15}/>195 countries</span>
+    <div className="utility-actions">
+      <button type="button" onClick={onHelp} aria-label="How to play">
+        <Icon name="help" size={17}/><span>How to play</span>
+      </button>
+      <button type="button" title={themeLabel} aria-label={themeLabel} onClick={onToggleTheme}>
+        <Icon name={theme==='dark'?'sun':'moon'} size={17}/>
+      </button>
+    </div>
+  </div>;
+}
+
 function App() {
   const [theme,setTheme] = useState(()=>document.documentElement.dataset.theme);
   useEffect(()=>{
@@ -102,7 +116,10 @@ function App() {
   return <>
     <main className="practice">
       <section className="intro" aria-labelledby="prompt">
-        <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
+        <div className="round-bar">
+          <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
+          <PracticeTools className="mobile-tools" theme={theme} themeLabel={themeLabel} onHelp={()=>help.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
+        </div>
         <h1 id="prompt">Name the country<span>.</span></h1>
         <p>Use the flag and the highlighted location to identify the country.</p>
       </section>
@@ -146,18 +163,7 @@ function App() {
           <span role="status" aria-live="polite" aria-atomic="true" className={'feedback '+(feedback||'')}>{msg&&<><Icon name={feedback==='correct'?'check':'info'} size={16}/>{msg}</>}</span>
         </div>
       </section>
-      <footer className="practice-tools">
-        <span className="country-count"><Icon name="globe" size={15}/>195 countries</span>
-        <div className="utility-actions">
-          <button type="button" onClick={()=>help.current.showModal()}>
-            <Icon name="help" size={17}/>How to play
-          </button>
-          <button type="button" title={themeLabel} aria-label={themeLabel}
-            onClick={()=>setTheme(theme==='dark'?'light':'dark')}>
-            <Icon name={theme==='dark'?'sun':'moon'} size={17}/>
-          </button>
-        </div>
-      </footer>
+      <footer className="desktop-tools"><PracticeTools theme={theme} themeLabel={themeLabel} onHelp={()=>help.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/></footer>
     </main>
     <Help dialog={help}/>
   </>;
