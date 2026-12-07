@@ -304,10 +304,8 @@ dialog::backdrop{background:#14271db0}
   .mobile-tools .utility-actions button { padding-inline: 4px; }
 }
 
-/* Extra scrolling room only while a phone keyboard overlays the page. */
+/* Move the rendered page without changing its layout or adding scroll padding. */
 @media (max-width: 620px) and (pointer: coarse) {
-  .practice {
-    padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--keyboard-inset, 0px));
-  }
+  .practice { transform: var(--keyboard-transform, none); }
   .entry-row { scroll-margin-block: 12px; }
 }
