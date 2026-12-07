@@ -18,5 +18,5 @@ const paths = {
   book: <><path d="M3 5c4-1.5 7-.5 9 1.5C14 4.5 17 3.5 21 5v14c-4-1-7-.4-9 1.5-2-1.9-5-2.5-9-1.5zM12 6.5v14"/></>,
 };
 export function Icon({name, size=20}) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
