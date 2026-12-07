@@ -303,3 +303,11 @@ dialog::backdrop{background:#14271db0}
   .round, .mobile-tools .country-count, .mobile-tools .utility-actions button { font-size: .7rem; }
   .mobile-tools .utility-actions button { padding-inline: 4px; }
 }
+
+/* Extra scrolling room only while a phone keyboard overlays the page. */
+@media (max-width: 620px) and (pointer: coarse) {
+  .practice {
+    padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--keyboard-inset, 0px));
+  }
+  .entry-row { scroll-margin-block: 12px; }
+}
