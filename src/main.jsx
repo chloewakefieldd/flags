@@ -13,7 +13,7 @@ function Help({dialog}) {
       <p>Look at the national flag and find the amber highlight on the satellite map. Use the map controls to take a closer look.</p>
       <h3>Type answer</h3><p>Enter the English country name and press Enter. Capitals, spaces, accents, hyphens and apostrophes all count.</p>
       <h3>Multiple choice</h3><p>Pick one of four names. You can switch modes at any time during a round.</p>
-      <p>Use <strong>Reveal letter</strong> for a spelling hint. Each press uncovers the next letter, in either mode.</p>
+      <p>In Type answer mode, use <strong>Reveal letter</strong> for a spelling hint. Each press uncovers the next letter.</p>
       <p>A correct answer moves you to a new country. After a miss, you can keep trying.</p>
       <details><summary>Accepted country names (195)</summary>
         <p>The set covers the 193 UN members, Palestine and Vatican City. These are the exact spellings used in both modes.</p>
@@ -211,7 +211,6 @@ function App() {
           <PracticeTools className="mobile-tools" theme={theme} themeLabel={themeLabel} onHelp={()=>help.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
         </div>
         <h1 id="prompt">Name the country<span>.</span></h1>
-        <p>Use the flag and the highlighted location to identify the country.</p>
       </section>
       <div className="clues">
         <figure className="clue">
@@ -226,18 +225,17 @@ function App() {
           <figcaption><span className="caption-label"><Icon name="globe" size={19}/>Satellite map</span><span className="legend"><i/>Target country</span></figcaption>
         </figure>
       </div>
-      <section className="answer-card" aria-labelledby="answer-heading">
+      <section className="answer-card" aria-label="Answer">
         <div className="answer-top">
-          <h2 id="answer-heading">Your answer</h2>
           <div className="mode-switch" role="group" aria-label="Answer mode">
             <button aria-pressed={mode==='type'} onClick={()=>setAnswerMode('type')} aria-disabled={feedback==='correct'}><Icon name="keyboard" size={17}/>Type answer</button>
             <button aria-pressed={mode==='choice'} onClick={()=>setAnswerMode('choice')} aria-disabled={feedback==='correct'}><Icon name="grid" size={16}/>Multiple choice</button>
           </div>
         </div>
         {mode==='type'? <form onSubmit={e=>{e.preventDefault();if(!e.nativeEvent.isComposing)submit(guess)}}>
-          <label className="sr-only" htmlFor="country-name">Country name</label>
+          <label className="sr-only" htmlFor="country-name">Enter the country name exactly</label>
           <div className="entry-row">
-            <input id="country-name" ref={input} type="text" value={guess} placeholder="Enter the country name…" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={feedback==='correct'} aria-describedby="answer-note"
+            <input id="country-name" ref={input} type="text" value={guess} placeholder="Enter the country name exactly…" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={feedback==='correct'}
               className={feedback || ''} onKeyDown={e=>{if(e.key==='Enter' && (e.nativeEvent.isComposing || e.nativeEvent.keyCode===229))e.preventDefault()}}
               onChange={e=>{setGuess(e.target.value);if(feedback && !locked.current){clearTimeout(timer.current);setFeedback(null)}}}/>
             <button className="submit" type="submit" aria-disabled={feedback==='correct'}>Check answer<Icon name="enter" size={16}/></button>
@@ -247,9 +245,8 @@ function App() {
             <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span>{c.name}
           </button>)}
         </div>}
-        <LetterHint key={round.target.id} name={round.target.name} solved={feedback==='correct'}/>
-        <div className="note-row">
-          <span id="answer-note"><Icon name={mode==='type'?'info':'grid'} size={15}/>{mode==='type'?'Match capital letters, accents, punctuation and spaces exactly.':'Choose the name that matches both clues.'}</span>
+        <div hidden={mode!=='type'}><LetterHint key={round.target.id} name={round.target.name} solved={feedback==='correct'}/></div>
+        <div className={'note-row'+(msg?' has-feedback':'')}>
           <span role="status" aria-live="polite" aria-atomic="true" className={'feedback '+(feedback||'')}>{msg&&<><Icon name={feedback==='correct'?'check':'info'} size={16}/>{msg}</>}</span>
         </div>
       </section>
