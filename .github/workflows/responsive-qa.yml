@@ -2,7 +2,7 @@ name: Responsive browser QA
 
 on:
   push:
-    branches: [main, responsive-polish-v4]
+    branches: [main, responsive-polish-v5]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   browser-qa:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

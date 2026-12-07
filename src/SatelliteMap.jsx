@@ -36,8 +36,13 @@ export function SatelliteMap({country}) {
   const frame = useRef(null);
   const drag = useRef(null);
   const [size,setSize] = useState({w:540,h:300});
-  const [level,setLevel] = useState(0);
-  const [centre,setCentre] = useState(country.point);
+  const [camera,setCamera] = useState({zoom:1,centre:[180,90]});
+  const current = useRef(camera);
+  const destination = useRef(camera);
+  const animation = useRef(0);
+  const dimensions = useRef(size);
+  dimensions.current = size;
+  const zoomed = camera.zoom > 1.001;
   const [outline,setOutline] = useState(()=>resolvedOutlines.get(country.id) ?? '');
   useEffect(() => {
     let active = true;
@@ -52,39 +57,147 @@ export function SatelliteMap({country}) {
     return () => observer.disconnect();
   }, []);
 
-  // At world scale keep all longitudes and the full inhabited latitude range in view.
-  const scale = Math.max(.001, Math.min(size.w/360, size.h/180))*levels[level];
-  const width = size.w/scale, height = size.h/scale;
-  const [cx,cy] = level ? centre : [180,90];
-  const top = height >= 180 ? (180-height)/2 : clamp(cy-height/2,0,180-height);
-  const left = cx-width/2;
+  function bounds(cam, measured = dimensions.current) {
+    const scale = Math.max(.001,Math.min(measured.w/360,measured.h/180))*cam.zoom;
+    const width = measured.w/scale, height = measured.h/scale;
+    const [cx,cy] = cam.centre;
+    return {scale,width,height,left:cx-width/2,top:height>=180?(180-height)/2:clamp(cy-height/2,0,180-height)};
+  }
+  const {scale,width,height,left,top} = bounds(camera,size);
   const [x,y] = country.point;
   const px = 1/scale;
   const small = country.area < 65000;
-  const markerRadius = (level ? 9 : 11) * px;
-  function changeLevel(next) {
-    if (!level) setCentre(country.point);
-    setLevel(clamp(next,0,levels.length-1));
+  const markerRadius = (zoomed ? 9 : 11) * px;
+  const wrap = value => ((value%360)+360)%360;
+  function constrain(zoom,centre) {
+    if(zoom<=1.001) return {zoom:1,centre:[180,90]};
+    const h = bounds({zoom,centre}).height;
+    return {zoom,centre:[wrap(centre[0]),h>=180?90:clamp(centre[1],h/2,180-h/2)]};
   }
-  function startPan(e) {
-    if (!level || e.button !== 0) return;
-    drag.current = [e.clientX,e.clientY,cx,top+height/2];
-    e.currentTarget.setPointerCapture(e.pointerId);
+  function publish(next) {
+    current.current=next;
+    setCamera(next);
   }
-  function pan(e) {
-    if (!drag.current) return;
-    const [sx,sy,ox,oy] = drag.current;
-    const lon = ((ox-(e.clientX-sx)/scale)%360+360)%360;
-    setCentre([lon,clamp(oy-(e.clientY-sy)/scale,height/2,180-height/2)]);
+  function stop() {
+    cancelAnimationFrame(animation.current);
+    animation.current=0;
+    destination.current=current.current;
   }
+  function move(next,animate=false) {
+    stop();
+    destination.current=next;
+    if(!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      publish(next);
+      return;
+    }
+    const from=current.current, start=performance.now();
+    const dx=((next.centre[0]-from.centre[0]+540)%360)-180;
+    function tick(time) {
+      const p=clamp((time-start)/180,0,1), e=1-(1-p)**3;
+      const z=from.zoom*(next.zoom/from.zoom)**e;
+      publish(p===1?next:constrain(z,[from.centre[0]+dx*e,from.centre[1]+(next.centre[1]-from.centre[1])*e]));
+      animation.current=p<1?requestAnimationFrame(tick):0;
+    }
+    animation.current=requestAnimationFrame(tick);
+  }
+  function changeLevel(direction) {
+    const old=destination.current;
+    const zoom=direction>0 ? (levels.find(z=>z>old.zoom+.001)??levels.at(-1)) :
+      ([...levels].reverse().find(z=>z<old.zoom-.001)??1);
+    move(constrain(zoom,old.zoom<=1?country.point:old.centre),true);
+  }
+  function atPoint(cam,newZoom,clientX,clientY) {
+    const rect=frame.current.getBoundingClientRect(), old=bounds(cam);
+    const fx=clamp((clientX-rect.left)/rect.width,0,1), fy=clamp((clientY-rect.top)/rect.height,0,1);
+    const anchor=[old.left+fx*old.width,old.top+fy*old.height];
+    const next=bounds({zoom:newZoom,centre:cam.centre});
+    return constrain(newZoom,[anchor[0]+(.5-fx)*next.width,anchor[1]+(.5-fy)*next.height]);
+  }
+  function beginPan(clientX,clientY) {
+    stop();
+    const cam=current.current, box=bounds(cam);
+    drag.current={x:clientX,y:clientY,cam,centre:[box.left+box.width/2,box.top+box.height/2]};
+  }
+  function dragTo(clientX,clientY) {
+    const d=drag.current;
+    if(!d)return;
+    const s=bounds(d.cam).scale;
+    move(constrain(d.cam.zoom,[d.centre[0]-(clientX-d.x)/s,d.centre[1]-(clientY-d.y)/s]));
+  }
+  function startPan(event) {
+    if(event.pointerType==='touch' || current.current.zoom<=1 || event.button!==0)return;
+    beginPan(event.clientX,event.clientY);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function pan(event) {
+    if(event.pointerType!=='touch')dragTo(event.clientX,event.clientY);
+  }
+  useEffect(()=>{
+    const node=frame.current.querySelector('.world');
+    let pinch=null;
+    const points=touches=>({
+      x:(touches[0].clientX+touches[1].clientX)/2,
+      y:(touches[0].clientY+touches[1].clientY)/2,
+      distance:Math.max(1,Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY))
+    });
+    function touchStart(event) {
+      if(event.touches.length>=2) {
+        event.preventDefault(); stop(); drag.current=null; pinch=points(event.touches);
+      } else if(event.touches.length===1 && current.current.zoom>1.001) {
+        event.preventDefault(); beginPan(event.touches[0].clientX,event.touches[0].clientY);
+      }
+    }
+    function touchMove(event) {
+      if(event.touches.length>=2) {
+        event.preventDefault();
+        const next=points(event.touches);
+        if(pinch) {
+          const cam=current.current, zoom=clamp(cam.zoom*next.distance/pinch.distance,1,40);
+          const anchored=atPoint(cam,zoom,pinch.x,pinch.y), s=bounds(anchored).scale;
+          move(constrain(zoom,[anchored.centre[0]-(next.x-pinch.x)/s,anchored.centre[1]-(next.y-pinch.y)/s]));
+        }
+        pinch=next;
+      } else if(drag.current && current.current.zoom>1.001) {
+        event.preventDefault(); dragTo(event.touches[0].clientX,event.touches[0].clientY);
+      }
+    }
+    function touchEnd(event) {
+      pinch=null; drag.current=null;
+      if(event.touches.length===1 && current.current.zoom>1.001)beginPan(event.touches[0].clientX,event.touches[0].clientY);
+    }
+    function wheel(event) {
+      if(!event.ctrlKey && !event.metaKey)return;
+      event.preventDefault();
+      const cam=current.current;
+      const unit=event.deltaMode===1?16:event.deltaMode===2?dimensions.current.h:1;
+      const zoom=clamp(cam.zoom*Math.exp(-event.deltaY*unit*.0025),1,40);
+      move(atPoint(cam,zoom,event.clientX,event.clientY));
+    }
+    node.addEventListener('touchstart',touchStart,{passive:false});
+    node.addEventListener('touchmove',touchMove,{passive:false});
+    node.addEventListener('touchend',touchEnd);
+    node.addEventListener('touchcancel',touchEnd);
+    node.addEventListener('wheel',wheel,{passive:false});
+    return ()=>{
+      cancelAnimationFrame(animation.current);
+      node.removeEventListener('touchstart',touchStart);
+      node.removeEventListener('touchmove',touchMove);
+      node.removeEventListener('touchend',touchEnd);
+      node.removeEventListener('touchcancel',touchEnd);
+      node.removeEventListener('wheel',wheel);
+    };
+  },[]);
   return <div className="map-shell">
-    <div ref={frame} className={'map-picture'+(level?' zoomed':'')}>
+    <div ref={frame} className={'map-picture'+(zoomed?' zoomed':'')}>
     <svg className="world" viewBox={[left,top,width,height].join(' ')} preserveAspectRatio="none"
       role="img" aria-label="Unlabelled satellite world map. The target country is highlighted in amber."
       onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null} onLostPointerCapture={()=>drag.current=null}>
       {[-360,0,360].map(offset=><g key={offset} transform={'translate('+offset+' 0)'}>
         <image href="/geography/earth.webp" x="0" y="0" width="360" height="180" preserveAspectRatio="none"/>
-        {outline && <path d={outline} fill="#ffaf55" fillOpacity=".68" fillRule="evenodd" stroke="#ffd29a" strokeWidth={1.55*px} strokeLinejoin="round"/>}
+        {outline && <g strokeLinejoin="round" fillRule="evenodd">
+          <path d={outline} fill="none" stroke="#252820" strokeWidth={3.6*px} strokeOpacity=".78"/>
+          <path d={outline} fill="#ffaf55" fillOpacity=".68" stroke="#ffd29a" strokeWidth={1.65*px}/>
+        </g>}
         {(small || !outline) && <g fill="none" stroke="#ffca83" strokeWidth={2*px}>
           <circle cx={x} cy={y} r={markerRadius} stroke="#282c26" strokeOpacity=".45" strokeWidth={4.5*px}/>
           <circle cx={x} cy={y} r={markerRadius}/>
@@ -96,9 +209,9 @@ export function SatelliteMap({country}) {
     <div className="map-toolbar">
     <span className="imagery-credit">NASA Blue Marble</span>
     <div className="map-controls" role="group" aria-label="Map controls">
-      <button type="button" title="Zoom in" aria-label="Zoom in" disabled={level===levels.length-1} onClick={()=>changeLevel(level+1)}><Icon name="plus" size={18}/></button>
-      <button type="button" title="Zoom out" aria-label="Zoom out" disabled={!level} onClick={()=>changeLevel(level-1)}><Icon name="minus" size={18}/></button>
-      <button type="button" aria-label={level?'Show whole world':'Zoom to highlighted country'} title={level?'Show whole world':'Zoom to highlighted country'} onClick={()=>{setCentre(country.point);setLevel(level?0:3)}}><Icon name={level?'globe':'locate'} size={18}/></button>
+      <button type="button" title="Zoom in" aria-label="Zoom in" disabled={camera.zoom>=40-.001} onClick={()=>changeLevel(1)}><Icon name="plus" size={18}/></button>
+      <button type="button" title="Zoom out" aria-label="Zoom out" disabled={!zoomed} onClick={()=>changeLevel(-1)}><Icon name="minus" size={18}/></button>
+      <button type="button" aria-label={zoomed?'Show whole world':'Zoom to highlighted country'} title={zoomed?'Show whole world':'Zoom to highlighted country'} onClick={()=>move(zoomed?{zoom:1,centre:[180,90]}:constrain(4.5,country.point),true)}><Icon name={zoomed?'globe':'locate'} size={18}/></button>
     </div>
     </div>
   </div>;

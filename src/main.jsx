@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import countries from './countries.json';
 import {createRound, matchesName, letterHint} from './game';
@@ -10,9 +10,9 @@ function Help({dialog}) {
   return <dialog ref={dialog} aria-labelledby="help-title" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
     <div className="help-body">
       <div className="help-title"><h2 id="help-title">How to play</h2><button className="icon-button" aria-label="Close help" onClick={()=>dialog.current.close()}><Icon name="close"/></button></div>
-      <p>Look at the national flag and find the amber highlight on the satellite map. Use the map controls to take a closer look.</p>
+      <p>Look at the national flag and find the amber highlight on the satellite map. Use the map controls, pinch on a touchscreen, or hold Ctrl or Command while scrolling over the map to take a closer look.</p>
       <h3>Type answer</h3><p>Enter the English country name and press Enter. Capitals, spaces, accents, hyphens and apostrophes all count.</p>
-      <h3>Multiple choice</h3><p>Pick one of four names. You can switch modes at any time during a round.</p>
+      <h3>Multiple choice</h3><p>Pick one of four names, or press A, B, C or D on a keyboard. You can switch modes at any time during a round.</p>
       <p>In Type answer mode, use <strong>Reveal letter</strong> for a spelling hint. Each press uncovers the next letter.</p>
       <p>A correct answer moves you to a new country. After a miss, you can keep trying.</p>
       <details><summary>Accepted country names (195)</summary>
@@ -42,16 +42,31 @@ function LetterHint({name, solved}) {
   </div>;
 }
 
+// Measure the actual slot, not container query height units (which can be
+// reported inconsistently by WebKit for a stretching grid item).
 function Flag({country}) {
-  const [ratio,setRatio] = useState(1.5);
-  return <div className="flag-picture">
-    <img className={'flag'+(country.id==='np'?' flag-shaped':'')} src={'/flags/'+country.id+'.svg'}
-      style={{'--flag-ratio':ratio}}
-      onLoad={event=>{
-        const {naturalWidth,naturalHeight} = event.currentTarget;
-        if(naturalWidth && naturalHeight) setRatio(naturalWidth/naturalHeight);
-      }}
-      alt="National flag of the country to identify" draggable="false"/>
+  const slot = useRef(null);
+  const image = useRef(null);
+  function fit() {
+    const box = slot.current;
+    const img = image.current;
+    if(!box || !img || !img.naturalWidth || !img.naturalHeight) return;
+    const {width,height} = box.getBoundingClientRect();
+    const scale = Math.min(width/img.naturalWidth,height/img.naturalHeight);
+    if(!(scale>0)) return;
+    img.style.width = img.naturalWidth*scale+'px';
+    img.style.height = img.naturalHeight*scale+'px';
+    img.dataset.fitted = 'true';
+  }
+  useLayoutEffect(()=>{
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(slot.current);
+    return ()=>observer.disconnect();
+  },[country.id]);
+  return <div className="flag-picture" ref={slot}>
+    <img ref={image} className={'flag'+(country.id==='np'?' flag-shaped':'')} src={'/flags/'+country.id+'.svg'}
+      onLoad={fit} alt="National flag of the country to identify" draggable="false"/>
   </div>;
 }
 
@@ -78,7 +93,7 @@ function useMobileKeyboard(input, mode) {
     const practice = field.closest('.practice');
     if(!row || !practice) return;
     const viewport = window.visualViewport;
-    const mobile = window.matchMedia('(max-width: 1023px) and (pointer: coarse)');
+    const mobile = window.matchMedia('(pointer: coarse)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const visibleHeight = ()=>viewport?.height ?? window.innerHeight;
     let restingHeight = visibleHeight();
@@ -91,7 +106,7 @@ function useMobileKeyboard(input, mode) {
       const height = visibleHeight();
       if(!mobile.matches || (viewport && Math.abs(viewport.scale - 1) > .05)) return 0;
       if(document.activeElement !== field) {
-        restingHeight = height;
+        restingHeight = Math.max(restingHeight,height);
         return 0;
       }
       restingHeight = Math.max(restingHeight, height);
@@ -183,7 +198,7 @@ function App() {
     nextRound.current = {after:round.target.id,round:next};
     const flag = new Image();
     flag.src = '/flags/'+next.target.id+'.svg';
-    preloadCountryOutline(next.target.id);
+    nextRound.current.ready = Promise.allSettled([flag.decode(),preloadCountryOutline(next.target.id)]);
   },[round]);
   const [guess,setGuess] = useState('');
   const [feedback,setFeedback] = useState(null);
@@ -220,9 +235,14 @@ function App() {
     setFeedback(correct?'correct':'incorrect');
     if(correct) {
       locked.current=true;
-      timer.current=setTimeout(()=>{
+      timer.current=setTimeout(async ()=>{
+        const upcoming = nextRound.current?.after===round.target.id ? nextRound.current : null;
+        if(upcoming?.ready) {
+          // Normally already decoded. Do not block the quiz on a failed or slow asset.
+          await Promise.race([upcoming.ready,new Promise(resolve=>setTimeout(resolve,400))]);
+        }
         shouldFocus.current=true;
-        setRound(nextRound.current?.after===round.target.id ? nextRound.current.round : createRound(countries,round.target.id)); setRoundNumber(n=>n+1);
+        setRound(upcoming?.round ?? createRound(countries,round.target.id)); setRoundNumber(n=>n+1);
         setGuess(''); setFeedback(null); setPicked(''); locked.current=false;
       },1000);
     } else {
@@ -230,6 +250,19 @@ function App() {
       timer.current=setTimeout(()=>{setFeedback(null);setPicked('')},1500);
     }
   }
+  useEffect(()=>{
+    if(mode!=='choice') return;
+    function onKey(event) {
+      if(event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || help.current?.open) return;
+      if(event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input,textarea,select'))) return;
+      const index = ['a','b','c','d'].indexOf(event.key.toLowerCase());
+      if(index<0 || locked.current) return;
+      event.preventDefault();
+      submit(round.choices[index].name);
+    }
+    window.addEventListener('keydown',onKey);
+    return ()=>window.removeEventListener('keydown',onKey);
+  },[mode,round]);
   const msg = feedback==='correct'?'Correct!':feedback==='incorrect'?'Incorrect. Try again.':feedback==='empty'?'Enter a country name.':'';
   return <>
     <main className="practice">
@@ -263,12 +296,12 @@ function App() {
             <input id="country-name" ref={input} type="text" value={guess} placeholder={feedback==='empty'?'Enter a country name…':'Enter the country name exactly…'} aria-invalid={feedback==='incorrect' || feedback==='empty'} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={feedback==='correct'}
               className={feedback || ''} onKeyDown={e=>{if(e.key==='Enter' && (e.nativeEvent.isComposing || e.nativeEvent.keyCode===229))e.preventDefault()}}
               onChange={e=>{setGuess(e.target.value);if(feedback && !locked.current){clearTimeout(timer.current);setFeedback(null)}}}/>
-            {feedback && <span className={'field-feedback '+feedback} aria-hidden="true"><Icon name={feedback==='correct'?'check':feedback==='incorrect'?'close':'info'} size={19}/></span>}
+            {feedback && <span className={'field-feedback '+feedback} aria-hidden="true"><span className="feedback-word">{feedback==='correct'?'Correct':feedback==='incorrect'?'Try again':'Required'}</span><Icon name={feedback==='correct'?'check':feedback==='incorrect'?'close':'info'} size={19}/></span>}
             </div>
             <button className="submit" type="submit" aria-label="Check answer" aria-disabled={feedback==='correct'}><span>Check<span className="submit-long"> answer</span></span><Icon name="enter" size={18}/></button>
           </div>
         </form>:<div className="choices" role="group" aria-label="Country choices">
-          {round.choices.map((c,index)=><button ref={index===0?firstChoice:undefined} key={c.id} onClick={()=>submit(c.name)} aria-disabled={feedback==='correct'} className={picked===c.name?feedback||'':''}>
+          {round.choices.map((c,index)=><button ref={index===0?firstChoice:undefined} key={c.id} aria-keyshortcuts={'ABCD'[index]} onClick={()=>submit(c.name)} aria-disabled={feedback==='correct'} className={picked===c.name?feedback||'':''}>
             <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span><span className="choice-name">{c.name}</span><span className={'choice-feedback '+(picked===c.name?feedback||'':'')} aria-hidden="true">{picked===c.name && feedback && <Icon name={feedback==='correct'?'check':'close'} size={19}/>}</span>
           </button>)}
         </div>}</div>

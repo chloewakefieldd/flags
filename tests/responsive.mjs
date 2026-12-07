@@ -31,8 +31,7 @@ async function checkLayout(page,width,height,id){
   if(id==='np')assert.equal(layout.radius,'0px','Nepal shape preserved');
   else assert.notEqual(layout.radius,'0px','rectangular flag rounded');
   assert.ok(close(layout.map.width/layout.map.height,2,.04),'map aspect ratio');
-  if(width>=768 && !(width<=1023 && height<=480 && width>height)) assert.ok(layout.toolbar.y>=layout.map.bottom-1,'desktop controls outside map');
-  else assert.ok(layout.toolbar.bottom<=layout.map.bottom+1 && layout.toolbar.y>=layout.map.y,'mobile controls inside map');
+  assert.ok(layout.toolbar.y>=layout.map.bottom-1,'map controls outside map at every breakpoint');
   if(layout.answerWidth>=700) assert.ok(close(layout.mode.y+layout.mode.height/2,layout.hint.y+layout.hint.height/2,3),'wide hint shares mode row');
   else assert.ok(layout.hint.y>=layout.row.bottom-1,'narrow hint below input');
 }
@@ -66,6 +65,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const hint=page.getByRole('button',{name:'Reveal letter'});
           const card=page.locator('.answer-card');
           const before=(await card.boundingBox()).height;
+          const geometry=async()=>Promise.all(['.intro','.flag-picture','.map-picture','.mode-switch','.entry-row'].map(selector=>page.locator(selector).boundingBox()));
+          const initial=await geometry();
           await hint.click();
           assert.ok(await page.locator('.hint-spelling').isVisible());
           for(let k=0;k<3 && await hint.isEnabled();k++)await hint.click();
@@ -77,16 +78,29 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await page.waitForFunction(()=>document.querySelector('input.incorrect'));
           assert.ok(await page.locator('.field-feedback.incorrect').isVisible());
           assert.ok(close(before,(await card.boundingBox()).height,1),'incorrect feedback does not shift layout');
+          const afterHint=await geometry();
+          for(let j=0;j<initial.length;j++)for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],afterHint[j][key],1),'hint geometry stable '+j+' '+key);
           await page.getByRole('button',{name:'Multiple choice'}).click();
+          for(let j=0;j<4;j++){
+            const box=await page.locator(['.intro','.flag-picture','.map-picture','.mode-switch'][j]).boundingBox();
+            for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],box[key],1),'mode geometry stable '+j+' '+key);
+          }
           assert.ok(!(await hint.isVisible()),'no letter hint in choice mode');
           assert.equal(await page.locator('.choices button').count(),4);
           await noOverflow(page,label+' choices');
           const choice=page.locator('.choices button').filter({has:page.getByText(target.name,{exact:true})});
-          await choice.click();
+          const index=await choice.evaluate(button=>Array.from(button.parentElement.children).indexOf(button));
+          await page.keyboard.press('ABCD'[index].toLowerCase());
           await page.waitForFunction(()=>document.querySelector('.choices button.correct'));
           await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
           await noOverflow(page,label+' next round');
+          const world=page.locator('.world');
+          const initialView=await world.getAttribute('viewBox');
+          await world.evaluate(node=>node.dispatchEvent(new WheelEvent('wheel',{deltaY:-180,bubbles:true,cancelable:true})));
+          assert.equal(await world.getAttribute('viewBox'),initialView,'plain wheel does not hijack scroll');
+          await world.evaluate(node=>{const r=node.getBoundingClientRect();node.dispatchEvent(new WheelEvent('wheel',{deltaY:-180,ctrlKey:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true,cancelable:true}));});
+          await page.waitForFunction(initial=>document.querySelector('.world').getAttribute('viewBox')!==initial,initialView);
           await page.getByRole('button',{name:'Zoom in',exact:true}).click();
           assert.ok(await page.getByRole('button',{name:'Zoom out',exact:true}).isEnabled());
           await page.getByRole('button',{name:'Show whole world',exact:true}).click();
@@ -126,7 +140,39 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
       console.log('PASS '+label);
     }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
     finally{await context.close();}
+
+    // Exercise each real Flag component in both browser engines, alternating
+    // narrow and desktop slots. The deterministic seed is test-only.
+    const flagContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try {
+      const page=await flagContext.newPage();
+      page.setDefaultTimeout(5000);
+      await page.addInitScript(()=>{
+        const seed=Number(new URL(location.href).searchParams.get('qaSeed'));
+        if(Number.isFinite(seed))Math.random=()=>seed;
+        localStorage.setItem('flags-answer-mode','type');
+      });
+      for(let i=0;i<countries.length;i++) {
+        const country=countries[i], label=browserName+' flag '+country.id;
+        try {
+          if(i%2===0)await page.setViewportSize({width:390,height:844});
+          else await page.setViewportSize({width:1440,height:900});
+          await page.goto(base+'/?qaSeed='+((i+.5)/countries.length));
+          await page.waitForFunction(()=>document.querySelector('.flag')?.dataset.fitted==='true');
+          const data=await page.locator('.flag').evaluate(img=>{
+            const r=img.getBoundingClientRect(), p=img.parentElement.getBoundingClientRect();
+            return {src:img.getAttribute('src'),w:r.width,h:r.height,x:r.x,y:r.y,pw:p.width,ph:p.height,px:p.x,py:p.y,ratio:img.naturalWidth/img.naturalHeight};
+          });
+          assert.equal(data.src,'/flags/'+country.id+'.svg');
+          assert.ok(data.w>0 && data.h>0 && Math.abs(data.w/data.h-data.ratio)<.04,'aspect ratio');
+          assert.ok(data.w<=data.pw+1 && data.h<=data.ph+1 && data.x>=data.px-1 && data.y>=data.py-1,'contained in slot');
+          assert.ok(close(data.w,data.pw,1)||close(data.h,data.ph,1),'maximised in slot');
+          await noOverflow(page,label);
+        }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
+      }
+      console.log(browserName+' completed all '+countries.length+' flag checks');
+    }finally{await flagContext.close();}
   }finally{await browser.close();}
 }
 if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
-else console.log('All 46 responsive/interaction checks passed.');
+else console.log('All responsive/interaction checks passed.');
