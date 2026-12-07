@@ -309,3 +309,8 @@ dialog::backdrop{background:#14271db0}
   .practice { transform: var(--keyboard-transform, none); }
   .entry-row { scroll-margin-block: 12px; }
 }
+
+/* The answer mode is the only control in the answer header. */
+.answer-top { justify-content: center; }
+.note-row:not(.has-feedback) { margin-top: 0; min-height: 0; }
+.note-row .feedback:empty { display: inline-flex; }
