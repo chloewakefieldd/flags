@@ -165,6 +165,7 @@ export function SatelliteMap({country}) {
       pinch=null; drag.current=null;
       if(event.touches.length===1 && current.current.zoom>1.001)beginPan(event.touches[0].clientX,event.touches[0].clientY);
     }
+    function cancelTouch() { pinch=null; drag.current=null; }
     function wheel(event) {
       if(!event.ctrlKey && !event.metaKey)return;
       event.preventDefault();
@@ -176,14 +177,14 @@ export function SatelliteMap({country}) {
     node.addEventListener('touchstart',touchStart,{passive:false});
     node.addEventListener('touchmove',touchMove,{passive:false});
     node.addEventListener('touchend',touchEnd);
-    node.addEventListener('touchcancel',touchEnd);
+    node.addEventListener('touchcancel',cancelTouch);
     node.addEventListener('wheel',wheel,{passive:false});
     return ()=>{
       cancelAnimationFrame(animation.current);
       node.removeEventListener('touchstart',touchStart);
       node.removeEventListener('touchmove',touchMove);
       node.removeEventListener('touchend',touchEnd);
-      node.removeEventListener('touchcancel',touchEnd);
+      node.removeEventListener('touchcancel',cancelTouch);
       node.removeEventListener('wheel',wheel);
     };
   },[]);
@@ -191,7 +192,7 @@ export function SatelliteMap({country}) {
     <div ref={frame} className={'map-picture'+(zoomed?' zoomed':'')}>
     <svg className="world" viewBox={[left,top,width,height].join(' ')} preserveAspectRatio="none"
       role="img" aria-label="Unlabelled satellite world map. The target country is highlighted in amber."
-      onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null} onLostPointerCapture={()=>drag.current=null}>
+      onPointerDown={startPan} onPointerMove={pan} onPointerUp={event=>{if(event.pointerType!=='touch')drag.current=null;}} onPointerCancel={event=>{if(event.pointerType!=='touch')drag.current=null;}} onLostPointerCapture={event=>{if(event.pointerType!=='touch')drag.current=null;}}>
       {[-360,0,360].map(offset=><g key={offset} transform={'translate('+offset+' 0)'}>
         <image href="/geography/earth.webp" x="0" y="0" width="360" height="180" preserveAspectRatio="none"/>
         {outline && <g strokeLinejoin="round" fillRule="evenodd">

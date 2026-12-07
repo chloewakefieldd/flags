@@ -65,11 +65,14 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const hint=page.getByRole('button',{name:'Reveal letter'});
           const card=page.locator('.answer-card');
           const before=(await card.boundingBox()).height;
-          const geometry=async()=>Promise.all(['.intro','.flag-picture','.map-picture','.mode-switch','.entry-row'].map(selector=>page.locator(selector).boundingBox()));
+          const docBox=selector=>page.locator(selector).evaluate(node=>{const r=node.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height};});
+          const geometry=async()=>Promise.all(['.intro','.flag-picture','.map-picture','.mode-switch','.entry-row'].map(docBox));
           const initial=await geometry();
           await hint.click();
           assert.ok(await page.locator('.hint-spelling').isVisible());
-          for(let k=0;k<3 && await hint.isEnabled();k++)await hint.click();
+          for(let k=0;k<50 && await hint.isEnabled();k++)await hint.click();
+          const hintFits=await page.locator('#hint-spelling').evaluate(node=>node.scrollHeight<=node.clientHeight+1 && node.scrollWidth<=node.clientWidth+1);
+          assert.ok(hintFits,'complete revealed spelling fits without scrolling');
           assert.ok(close(before,(await card.boundingBox()).height,1),'revealing letters does not shift layout');
           await noOverflow(page,label+' hints');
           const input=page.getByRole('textbox',{name:'Enter the country name exactly'});
@@ -82,7 +85,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           for(let j=0;j<initial.length;j++)for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],afterHint[j][key],1),'hint geometry stable '+j+' '+key);
           await page.getByRole('button',{name:'Multiple choice'}).click();
           for(let j=0;j<4;j++){
-            const box=await page.locator(['.intro','.flag-picture','.map-picture','.mode-switch'][j]).boundingBox();
+            const box=await docBox(['.intro','.flag-picture','.map-picture','.mode-switch'][j]);
             for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],box[key],1),'mode geometry stable '+j+' '+key);
           }
           assert.ok(!(await hint.isVisible()),'no letter hint in choice mode');
