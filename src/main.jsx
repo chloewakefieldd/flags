@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import countries from './countries.json';
 import {createRound, matchesName, letterHint} from './game';
 import {Icon} from './Icons';
-import {SatelliteMap} from './SatelliteMap';
+import {SatelliteMap, preloadCountryOutline} from './SatelliteMap';
 import './styles.css';
 
 function Help({dialog}) {
@@ -42,8 +42,8 @@ function LetterHint({name, solved}) {
   </div>;
 }
 
-function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, className = ''}) {
-  return <div className={'practice-tools ' + className}>
+function PracticeTools({theme, themeLabel, onHelp, onToggleTheme}) {
+  return <div className="practice-tools">
     <span className="country-count"><Icon name="globe" size={15}/>195 countries</span>
     <div className="utility-actions">
       <button type="button" onClick={onHelp} aria-label="How to play">
@@ -65,7 +65,8 @@ function useMobileKeyboard(input, mode) {
     const practice = field.closest('.practice');
     if(!row || !practice) return;
     const viewport = window.visualViewport;
-    const mobile = window.matchMedia('(max-width: 620px) and (pointer: coarse)');
+    const mobile = window.matchMedia('(max-width: 767px) and (pointer: coarse)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const visibleHeight = ()=>viewport?.height ?? window.innerHeight;
     let restingHeight = visibleHeight();
     let applied = 0;
@@ -97,7 +98,7 @@ function useMobileKeyboard(input, mode) {
       const dt = lastTime ? Math.min(50, Math.max(1, time - lastTime)) : 16.7;
       lastTime = time;
       // Short frame-rate-independent easing also handles discrete resize events.
-      const next = applied + (target - applied) * (1 - Math.exp(-dt / 45));
+      const next = reducedMotion.matches ? target : applied + (target - applied) * (1 - Math.exp(-dt / 45));
       applied = Math.abs(target - next) < .5 ? target : next;
       if(applied > 0) {
         practice.style.setProperty('--keyboard-transform', 'translate3d(0, ' + -applied + 'px, 0)');
@@ -156,7 +157,21 @@ function App() {
 
   const [round,setRound] = useState(()=>createRound(countries));
   const [roundNumber,setRoundNumber] = useState(1);
-  const [mode,setMode] = useState('type');
+  const [mode,setMode] = useState(()=>{
+    try { return localStorage.getItem('flags-answer-mode')==='choice'?'choice':'type'; }
+    catch { return 'type'; }
+  });
+  useEffect(()=>{
+    try { localStorage.setItem('flags-answer-mode',mode); } catch {}
+  },[mode]);
+  const nextRound = useRef(null);
+  useEffect(()=>{
+    const next = createRound(countries,round.target.id);
+    nextRound.current = {after:round.target.id,round:next};
+    const flag = new Image();
+    flag.src = '/flags/'+next.target.id+'.svg';
+    preloadCountryOutline(next.target.id);
+  },[round]);
   const [guess,setGuess] = useState('');
   const [feedback,setFeedback] = useState(null);
   const [picked,setPicked] = useState('');
@@ -194,7 +209,7 @@ function App() {
       locked.current=true;
       timer.current=setTimeout(()=>{
         shouldFocus.current=true;
-        setRound(createRound(countries,round.target.id)); setRoundNumber(n=>n+1);
+        setRound(nextRound.current?.after===round.target.id ? nextRound.current.round : createRound(countries,round.target.id)); setRoundNumber(n=>n+1);
         setGuess(''); setFeedback(null); setPicked(''); locked.current=false;
       },1000);
     } else {
@@ -208,21 +223,18 @@ function App() {
       <section className="intro" aria-labelledby="prompt">
         <div className="round-bar">
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
-          <PracticeTools className="mobile-tools" theme={theme} themeLabel={themeLabel} onHelp={()=>help.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
+          <PracticeTools theme={theme} themeLabel={themeLabel} onHelp={()=>help.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
         </div>
         <h1 id="prompt">Name the country<span>.</span></h1>
       </section>
       <div className="clues">
         <figure className="clue">
           <div className="flag-picture">
-            <div className="registrations" aria-hidden="true"><i/><i/><i/><i/></div>
             <img key={round.target.id} className="flag" src={'/flags/'+round.target.id+'.svg'} alt="National flag of the country to identify" draggable="false"/>
           </div>
-          <figcaption><span className="caption-label"><Icon name="flag" size={19}/>National flag</span></figcaption>
         </figure>
         <figure className="clue">
           <SatelliteMap key={round.target.id} country={round.target}/>
-          <figcaption><span className="caption-label"><Icon name="globe" size={19}/>Satellite map</span><span className="legend"><i/>Target country</span></figcaption>
         </figure>
       </div>
       <section className="answer-card" aria-label="Answer">
@@ -238,7 +250,7 @@ function App() {
             <input id="country-name" ref={input} type="text" value={guess} placeholder="Enter the country name exactly…" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={feedback==='correct'}
               className={feedback || ''} onKeyDown={e=>{if(e.key==='Enter' && (e.nativeEvent.isComposing || e.nativeEvent.keyCode===229))e.preventDefault()}}
               onChange={e=>{setGuess(e.target.value);if(feedback && !locked.current){clearTimeout(timer.current);setFeedback(null)}}}/>
-            <button className="submit" type="submit" aria-disabled={feedback==='correct'}>Check answer<Icon name="enter" size={16}/></button>
+            <button className="submit" type="submit" aria-label="Check answer" aria-disabled={feedback==='correct'}><span>Check<span className="submit-long"> answer</span></span><Icon name="enter" size={16}/></button>
           </div>
         </form>:<div className="choices" role="group" aria-label="Country choices">
           {round.choices.map((c,index)=><button ref={index===0?firstChoice:undefined} key={c.id} onClick={()=>submit(c.name)} aria-disabled={feedback==='correct'} className={picked===c.name?feedback||'':''}>
@@ -246,11 +258,10 @@ function App() {
           </button>)}
         </div>}
         <div hidden={mode!=='type'}><LetterHint key={round.target.id} name={round.target.name} solved={feedback==='correct'}/></div>
-        <div className={'note-row'+(msg?' has-feedback':'')}>
+        <div className="note-row">
           <span role="status" aria-live="polite" aria-atomic="true" className={'feedback '+(feedback||'')}>{msg&&<><Icon name={feedback==='correct'?'check':'info'} size={16}/>{msg}</>}</span>
         </div>
       </section>
-      <footer className="desktop-tools"><PracticeTools theme={theme} themeLabel={themeLabel} onHelp={()=>help.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/></footer>
     </main>
     <Help dialog={help}/>
   </>;
