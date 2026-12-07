@@ -25,7 +25,7 @@ jobs:
       - name: Run responsive and interaction tests
         shell: bash
         run: |
-          npm run dev -- --port 4173 > /tmp/flags-qa-server.log 2>&1 &
+          npm exec vite -- preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/flags-qa-server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in {1..30}; do
