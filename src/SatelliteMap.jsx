@@ -77,7 +77,8 @@ export function SatelliteMap({country}) {
     const lon = ((ox-(e.clientX-sx)/scale)%360+360)%360;
     setCentre([lon,clamp(oy-(e.clientY-sy)/scale,height/2,180-height/2)]);
   }
-  return <div ref={frame} className={'map-picture'+(level?' zoomed':'')}>
+  return <div className="map-shell">
+    <div ref={frame} className={'map-picture'+(level?' zoomed':'')}>
     <svg className="world" viewBox={[left,top,width,height].join(' ')} preserveAspectRatio="none"
       role="img" aria-label="Unlabelled satellite world map. The target country is highlighted in amber."
       onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null} onLostPointerCapture={()=>drag.current=null}>
@@ -91,11 +92,14 @@ export function SatelliteMap({country}) {
         </g>}
       </g>)}
     </svg>
-    <div className="map-controls" aria-label="Map controls">
-      <button type="button" title="Zoom in" aria-label="Zoom in" disabled={level===levels.length-1} onClick={()=>changeLevel(level+1)}><Icon name="plus" size={16}/></button>
-      <button type="button" title="Zoom out" aria-label="Zoom out" disabled={!level} onClick={()=>changeLevel(level-1)}><Icon name="minus" size={16}/></button>
-      <button type="button" aria-label={level?'Show whole world':'Zoom to highlighted country'} title={level?'Show whole world':'Zoom to highlighted country'} onClick={()=>{setCentre(country.point);setLevel(level?0:3)}}><Icon name={level?'globe':'locate'} size={16}/></button>
     </div>
+    <div className="map-toolbar">
     <span className="imagery-credit">NASA Blue Marble</span>
+    <div className="map-controls" role="group" aria-label="Map controls">
+      <button type="button" title="Zoom in" aria-label="Zoom in" disabled={level===levels.length-1} onClick={()=>changeLevel(level+1)}><Icon name="plus" size={18}/></button>
+      <button type="button" title="Zoom out" aria-label="Zoom out" disabled={!level} onClick={()=>changeLevel(level-1)}><Icon name="minus" size={18}/></button>
+      <button type="button" aria-label={level?'Show whole world':'Zoom to highlighted country'} title={level?'Show whole world':'Zoom to highlighted country'} onClick={()=>{setCentre(country.point);setLevel(level?0:3)}}><Icon name={level?'globe':'locate'} size={18}/></button>
+    </div>
+    </div>
   </div>;
 }
