@@ -227,14 +227,14 @@ function App() {
         </div>
         <h1 id="prompt">Name the country<span>.</span></h1>
       </section>
-      <div className="clues">
+      <div className="clues" key={round.target.id}>
         <figure className="clue">
           <div className="flag-picture">
-            <img key={round.target.id} className="flag" src={'/flags/'+round.target.id+'.svg'} alt="National flag of the country to identify" draggable="false"/>
+            <img className="flag" src={'/flags/'+round.target.id+'.svg'} alt="National flag of the country to identify" draggable="false"/>
           </div>
         </figure>
         <figure className="clue">
-          <SatelliteMap key={round.target.id} country={round.target}/>
+          <SatelliteMap country={round.target}/>
         </figure>
       </div>
       <section className="answer-card" aria-label="Answer">
@@ -247,20 +247,21 @@ function App() {
         {mode==='type'? <form onSubmit={e=>{e.preventDefault();if(!e.nativeEvent.isComposing)submit(guess)}}>
           <label className="sr-only" htmlFor="country-name">Enter the country name exactly</label>
           <div className="entry-row">
-            <input id="country-name" ref={input} type="text" value={guess} placeholder="Enter the country name exactly…" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={feedback==='correct'}
+            <div className="answer-field">
+            <input id="country-name" ref={input} type="text" value={guess} placeholder={feedback==='empty'?'Enter a country name…':'Enter the country name exactly…'} aria-invalid={feedback==='incorrect' || feedback==='empty'} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={feedback==='correct'}
               className={feedback || ''} onKeyDown={e=>{if(e.key==='Enter' && (e.nativeEvent.isComposing || e.nativeEvent.keyCode===229))e.preventDefault()}}
               onChange={e=>{setGuess(e.target.value);if(feedback && !locked.current){clearTimeout(timer.current);setFeedback(null)}}}/>
+            {feedback && <span className={'field-feedback '+feedback} aria-hidden="true"><Icon name={feedback==='correct'?'check':feedback==='incorrect'?'close':'info'} size={19}/></span>}
+            </div>
             <button className="submit" type="submit" aria-label="Check answer" aria-disabled={feedback==='correct'}><span>Check<span className="submit-long"> answer</span></span><Icon name="enter" size={16}/></button>
           </div>
         </form>:<div className="choices" role="group" aria-label="Country choices">
           {round.choices.map((c,index)=><button ref={index===0?firstChoice:undefined} key={c.id} onClick={()=>submit(c.name)} aria-disabled={feedback==='correct'} className={picked===c.name?feedback||'':''}>
-            <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span>{c.name}
+            <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span><span className="choice-name">{c.name}</span><span className={'choice-feedback '+(picked===c.name?feedback||'':'')} aria-hidden="true">{picked===c.name && feedback && <Icon name={feedback==='correct'?'check':'close'} size={19}/>}</span>
           </button>)}
         </div>}
         <div hidden={mode!=='type'}><LetterHint key={round.target.id} name={round.target.name} solved={feedback==='correct'}/></div>
-        <div className="note-row">
-          <span role="status" aria-live="polite" aria-atomic="true" className={'feedback '+(feedback||'')}>{msg&&<><Icon name={feedback==='correct'?'check':'info'} size={16}/>{msg}</>}</span>
-        </div>
+        <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
       </section>
     </main>
     <Help dialog={help}/>
