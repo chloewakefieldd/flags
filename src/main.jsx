@@ -78,7 +78,7 @@ function useMobileKeyboard(input, mode) {
     const practice = field.closest('.practice');
     if(!row || !practice) return;
     const viewport = window.visualViewport;
-    const mobile = window.matchMedia('(max-width: 767px) and (pointer: coarse)');
+    const mobile = window.matchMedia('(max-width: 1023px) and (pointer: coarse)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const visibleHeight = ()=>viewport?.height ?? window.innerHeight;
     let restingHeight = visibleHeight();
