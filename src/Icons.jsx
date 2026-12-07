@@ -1,0 +1,22 @@
+import React from 'react';
+
+const paths = {
+  bulb: <><path d="M9 16.4c0-1.4-.7-2.2-1.6-3.2a6.1 6.1 0 1 1 9.2 0c-.9 1-1.6 1.8-1.6 3.2Zm.7 3h4.6m-3.5 2h2.4"/></>,
+  sun: <><circle cx="12" cy="12" r="3.7"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></>,
+  moon: <path d="M20.5 14.6A8.7 8.7 0 0 1 9.4 3.5a8.7 8.7 0 1 0 11.1 11.1Z"/>,
+  flag: <><path d="M5.5 21V4m0 1c4.5-4 8.5 3.5 14-.8v10c-5.5 4.3-9.5-3.2-14 .8"/></>,
+  globe: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></>,
+  keyboard: <><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M6 9h.5m3 0h.5m3 0h.5m3 0h.5M6 12h.5m3 0h.5m3 0h.5m3 0h.5M8.5 15h7"/></>,
+  grid: <>{[[4,4],[13,4],[4,13],[13,13]].map(([x,y])=><rect key={x+'-'+y} x={x} y={y} width="6.5" height="6.5" rx="1.2"/>)}</>,
+  help: <><circle cx="12" cy="12" r="8.7"/><path d="M9.6 9a2.45 2.45 0 1 1 4.4 1.5c-1.1 1.1-2 1.1-2 2.8"/><path d="M12 16.5h.01"/></>,
+  plus: <path d="M5 12h14m-7-7v14"/>, minus: <path d="M5 12h14"/>,
+  locate: <><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1.5"/></>,
+  check: <path d="m4.5 12 5 5 10-11"/>, close: <path d="m6 6 12 12M18 6 6 18"/>,
+  enter: <path d="M19 5v7a2 2 0 0 1-2 2H5m4-4-4 4 4 4"/>,
+  info: <><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8h.01"/></>,
+  layers: <><path d="m12 3 9 5-9 5-9-5 9-5ZM4 12l8 4.5 8-4.5M4 16.5l8 4.5 8-4.5"/></>,
+  book: <><path d="M3 5c4-1.5 7-.5 9 1.5C14 4.5 17 3.5 21 5v14c-4-1-7-.4-9 1.5-2-1.9-5-2.5-9-1.5zM12 6.5v14"/></>,
+};
+export function Icon({name, size=20}) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}

@@ -1,0 +1,1757 @@
+[
+  {
+    "id": "af",
+    "name": "Afghanistan",
+    "point": [
+      246.4966,
+      55.8357
+    ],
+    "area": 652230
+  },
+  {
+    "id": "al",
+    "name": "Albania",
+    "point": [
+      200.1138,
+      49.3451
+    ],
+    "area": 28748
+  },
+  {
+    "id": "dz",
+    "name": "Algeria",
+    "point": [
+      182.8082,
+      62.6026
+    ],
+    "area": 2381741
+  },
+  {
+    "id": "ad",
+    "name": "Andorra",
+    "point": [
+      181.5394,
+      47.4524
+    ],
+    "area": 468
+  },
+  {
+    "id": "ao",
+    "name": "Angola",
+    "point": [
+      197.9842,
+      102.1828
+    ],
+    "area": 1246700
+  },
+  {
+    "id": "ag",
+    "name": "Antigua and Barbuda",
+    "point": [
+      118.2094,
+      72.6478
+    ],
+    "area": 442
+  },
+  {
+    "id": "ar",
+    "name": "Argentina",
+    "point": [
+      115.8267,
+      123.5012
+    ],
+    "area": 2780400
+  },
+  {
+    "id": "am",
+    "name": "Armenia",
+    "point": [
+      224.8006,
+      49.5409
+    ],
+    "area": 29743
+  },
+  {
+    "id": "au",
+    "name": "Australia",
+    "point": [
+      303.5864,
+      102.4326
+    ],
+    "area": 7692024
+  },
+  {
+    "id": "at",
+    "name": "Austria",
+    "point": [
+      194.1305,
+      42.4811
+    ],
+    "area": 83871
+  },
+  {
+    "id": "az",
+    "name": "Azerbaijan",
+    "point": [
+      227.211,
+      49.5976
+    ],
+    "area": 86600
+  },
+  {
+    "id": "bs",
+    "name": "Bahamas",
+    "point": [
+      102.8533,
+      63.5982
+    ],
+    "area": 13943
+  },
+  {
+    "id": "bh",
+    "name": "Bahrain",
+    "point": [
+      230.5548,
+      63.944
+    ],
+    "area": 765
+  },
+  {
+    "id": "bd",
+    "name": "Bangladesh",
+    "point": [
+      269.685,
+      65.785
+    ],
+    "area": 147570
+  },
+  {
+    "id": "bb",
+    "name": "Barbados",
+    "point": [
+      120.431,
+      76.8363
+    ],
+    "area": 430
+  },
+  {
+    "id": "by",
+    "name": "Belarus",
+    "point": [
+      208.4177,
+      36.1781
+    ],
+    "area": 207600
+  },
+  {
+    "id": "be",
+    "name": "Belgium",
+    "point": [
+      184.8004,
+      39.2146
+    ],
+    "area": 30528
+  },
+  {
+    "id": "bz",
+    "name": "Belize",
+    "point": [
+      91.287,
+      72.7979
+    ],
+    "area": 22966
+  },
+  {
+    "id": "bj",
+    "name": "Benin",
+    "point": [
+      182.352,
+      79.6752
+    ],
+    "area": 112622
+  },
+  {
+    "id": "bt",
+    "name": "Bhutan",
+    "point": [
+      270.0403,
+      62.4633
+    ],
+    "area": 38394
+  },
+  {
+    "id": "bo",
+    "name": "Bolivia",
+    "point": [
+      115.4066,
+      106.666
+    ],
+    "area": 1098581
+  },
+  {
+    "id": "ba",
+    "name": "Bosnia and Herzegovina",
+    "point": [
+      198.0684,
+      45.9089
+    ],
+    "area": 51209
+  },
+  {
+    "id": "bw",
+    "name": "Botswana",
+    "point": [
+      204.1792,
+      112.1026
+    ],
+    "area": 582000
+  },
+  {
+    "id": "br",
+    "name": "Brazil",
+    "point": [
+      130.4406,
+      102.0987
+    ],
+    "area": 8515767
+  },
+  {
+    "id": "bn",
+    "name": "Brunei",
+    "point": [
+      294.5519,
+      85.5517
+    ],
+    "area": 5765
+  },
+  {
+    "id": "bg",
+    "name": "Bulgaria",
+    "point": [
+      205.1571,
+      47.4912
+    ],
+    "area": 110879
+  },
+  {
+    "id": "bf",
+    "name": "Burkina Faso",
+    "point": [
+      178.6361,
+      77.327
+    ],
+    "area": 272967
+  },
+  {
+    "id": "bi",
+    "name": "Burundi",
+    "point": [
+      209.9171,
+      93.3328
+    ],
+    "area": 27834
+  },
+  {
+    "id": "cv",
+    "name": "Cabo Verde",
+    "point": [
+      156.3606,
+      74.9252
+    ],
+    "area": 4033
+  },
+  {
+    "id": "kh",
+    "name": "Cambodia",
+    "point": [
+      284.5049,
+      77.3524
+    ],
+    "area": 181035
+  },
+  {
+    "id": "cm",
+    "name": "Cameroon",
+    "point": [
+      192.4735,
+      85.415
+    ],
+    "area": 475442
+  },
+  {
+    "id": "ca",
+    "name": "Canada",
+    "point": [
+      78.0893,
+      29.6757
+    ],
+    "area": 9984670
+  },
+  {
+    "id": "cf",
+    "name": "Central African Republic",
+    "point": [
+      200.9069,
+      83.0103
+    ],
+    "area": 622984
+  },
+  {
+    "id": "td",
+    "name": "Chad",
+    "point": [
+      198.645,
+      74.857
+    ],
+    "area": 1284000
+  },
+  {
+    "id": "cl",
+    "name": "Chile",
+    "point": [
+      107.6811,
+      128.1518
+    ],
+    "area": 756102
+  },
+  {
+    "id": "cn",
+    "name": "China",
+    "point": [
+      286.3373,
+      57.5018
+    ],
+    "area": 9706961
+  },
+  {
+    "id": "co",
+    "name": "Colombia",
+    "point": [
+      106.8257,
+      86.6269
+    ],
+    "area": 1141748
+  },
+  {
+    "id": "km",
+    "name": "Comoros",
+    "point": [
+      223.3181,
+      101.7277
+    ],
+    "area": 1862
+  },
+  {
+    "id": "cr",
+    "name": "Costa Rica",
+    "point": [
+      95.9221,
+      79.9349
+    ],
+    "area": 51100
+  },
+  {
+    "id": "hr",
+    "name": "Croatia",
+    "point": [
+      196.3724,
+      44.1942
+    ],
+    "area": 56594
+  },
+  {
+    "id": "cu",
+    "name": "Cuba",
+    "point": [
+      102.0241,
+      68.666
+    ],
+    "area": 109884
+  },
+  {
+    "id": "cy",
+    "name": "Cyprus",
+    "point": [
+      213.0842,
+      55.0867
+    ],
+    "area": 9251
+  },
+  {
+    "id": "cz",
+    "name": "Czechia",
+    "point": [
+      195.3776,
+      40.1176
+    ],
+    "area": 78865
+  },
+  {
+    "id": "ci",
+    "name": "Côte d'Ivoire",
+    "point": [
+      174.4314,
+      82.5086
+    ],
+    "area": 322463
+  },
+  {
+    "id": "cd",
+    "name": "Democratic Republic of the Congo",
+    "point": [
+      203.4588,
+      91.8582
+    ],
+    "area": 2344858
+  },
+  {
+    "id": "dk",
+    "name": "Denmark",
+    "point": [
+      189.0182,
+      34.033
+    ],
+    "area": 43094
+  },
+  {
+    "id": "dj",
+    "name": "Djibouti",
+    "point": [
+      222.4988,
+      78.0237
+    ],
+    "area": 23200
+  },
+  {
+    "id": "dm",
+    "name": "Dominica",
+    "point": [
+      118.655,
+      74.5412
+    ],
+    "area": 751
+  },
+  {
+    "id": "do",
+    "name": "Dominican Republic",
+    "point": [
+      109.346,
+      70.8959
+    ],
+    "area": 48671
+  },
+  {
+    "id": "ec",
+    "name": "Ecuador",
+    "point": [
+      101.8116,
+      91.2591
+    ],
+    "area": 276841
+  },
+  {
+    "id": "eg",
+    "name": "Egypt",
+    "point": [
+      209.4458,
+      63.8138
+    ],
+    "area": 1002450
+  },
+  {
+    "id": "sv",
+    "name": "El Salvador",
+    "point": [
+      91.1099,
+      76.3146
+    ],
+    "area": 21041
+  },
+  {
+    "id": "gq",
+    "name": "Equatorial Guinea",
+    "point": [
+      188.9902,
+      87.667
+    ],
+    "area": 28051
+  },
+  {
+    "id": "er",
+    "name": "Eritrea",
+    "point": [
+      218.2856,
+      74.2126
+    ],
+    "area": 117600
+  },
+  {
+    "id": "ee",
+    "name": "Estonia",
+    "point": [
+      205.8671,
+      31.2751
+    ],
+    "area": 45227
+  },
+  {
+    "id": "sz",
+    "name": "Eswatini",
+    "point": [
+      211.4673,
+      116.5337
+    ],
+    "area": 17364
+  },
+  {
+    "id": "et",
+    "name": "Ethiopia",
+    "point": [
+      219.0886,
+      81.9672
+    ],
+    "area": 1104300
+  },
+  {
+    "id": "fj",
+    "name": "Fiji",
+    "point": [
+      357.9754,
+      107.8261
+    ],
+    "area": 18272
+  },
+  {
+    "id": "fi",
+    "name": "Finland",
+    "point": [
+      207.2764,
+      26.7476
+    ],
+    "area": 338424
+  },
+  {
+    "id": "fr",
+    "name": "France",
+    "point": [
+      182.5523,
+      43.3039
+    ],
+    "area": 551695
+  },
+  {
+    "id": "ga",
+    "name": "Gabon",
+    "point": [
+      191.8359,
+      90.4377
+    ],
+    "area": 267668
+  },
+  {
+    "id": "gm",
+    "name": "Gambia",
+    "point": [
+      165.0017,
+      76.3583
+    ],
+    "area": 10689
+  },
+  {
+    "id": "ge",
+    "name": "Georgia",
+    "point": [
+      223.7357,
+      48.1299
+    ],
+    "area": 69700
+  },
+  {
+    "id": "de",
+    "name": "Germany",
+    "point": [
+      189.6783,
+      39.0383
+    ],
+    "area": 357114
+  },
+  {
+    "id": "gh",
+    "name": "Ghana",
+    "point": [
+      178.9631,
+      82.2824
+    ],
+    "area": 238533
+  },
+  {
+    "id": "gr",
+    "name": "Greece",
+    "point": [
+      201.7257,
+      50.5072
+    ],
+    "area": 131990
+  },
+  {
+    "id": "gd",
+    "name": "Grenada",
+    "point": [
+      118.3195,
+      77.8868
+    ],
+    "area": 344
+  },
+  {
+    "id": "gt",
+    "name": "Guatemala",
+    "point": [
+      89.5029,
+      75.0179
+    ],
+    "area": 108889
+  },
+  {
+    "id": "gn",
+    "name": "Guinea",
+    "point": [
+      169.9836,
+      79.3815
+    ],
+    "area": 245857
+  },
+  {
+    "id": "gw",
+    "name": "Guinea-Bissau",
+    "point": [
+      165.4759,
+      77.8363
+    ],
+    "area": 36125
+  },
+  {
+    "id": "gy",
+    "name": "Guyana",
+    "point": [
+      121.0574,
+      84.8757
+    ],
+    "area": 214969
+  },
+  {
+    "id": "ht",
+    "name": "Haiti",
+    "point": [
+      107.7759,
+      70.7362
+    ],
+    "area": 27750
+  },
+  {
+    "id": "hn",
+    "name": "Honduras",
+    "point": [
+      93.1124,
+      75.2052
+    ],
+    "area": 112492
+  },
+  {
+    "id": "hu",
+    "name": "Hungary",
+    "point": [
+      199.4479,
+      42.9132
+    ],
+    "area": 93028
+  },
+  {
+    "id": "is",
+    "name": "Iceland",
+    "point": [
+      161.3263,
+      25.2207
+    ],
+    "area": 103000
+  },
+  {
+    "id": "in",
+    "name": "India",
+    "point": [
+      259.3581,
+      67.3131
+    ],
+    "area": 3287590
+  },
+  {
+    "id": "id",
+    "name": "Indonesia",
+    "point": [
+      281.8929,
+      90.9544
+    ],
+    "area": 1904569
+  },
+  {
+    "id": "ir",
+    "name": "Iran",
+    "point": [
+      234.9315,
+      57.8338
+    ],
+    "area": 1648195
+  },
+  {
+    "id": "iq",
+    "name": "Iraq",
+    "point": [
+      223.2618,
+      56.906
+    ],
+    "area": 438317
+  },
+  {
+    "id": "ie",
+    "name": "Ireland",
+    "point": [
+      172.2014,
+      36.9213
+    ],
+    "area": 70273
+  },
+  {
+    "id": "il",
+    "name": "Israel",
+    "point": [
+      214.8479,
+      59.0889
+    ],
+    "area": 20770
+  },
+  {
+    "id": "it",
+    "name": "Italy",
+    "point": [
+      191.0769,
+      45.2675
+    ],
+    "area": 301336
+  },
+  {
+    "id": "jm",
+    "name": "Jamaica",
+    "point": [
+      102.6812,
+      71.8629
+    ],
+    "area": 10991
+  },
+  {
+    "id": "jp",
+    "name": "Japan",
+    "point": [
+      318.4422,
+      53.8575
+    ],
+    "area": 377930
+  },
+  {
+    "id": "jo",
+    "name": "Jordan",
+    "point": [
+      216.376,
+      59.195
+    ],
+    "area": 89342
+  },
+  {
+    "id": "kz",
+    "name": "Kazakhstan",
+    "point": [
+      248.6855,
+      40.9459
+    ],
+    "area": 2724900
+  },
+  {
+    "id": "ke",
+    "name": "Kenya",
+    "point": [
+      217.9076,
+      89.451
+    ],
+    "area": 580367
+  },
+  {
+    "id": "ki",
+    "name": "Kiribati",
+    "point": [
+      22.6154,
+      88.1796
+    ],
+    "area": 811
+  },
+  {
+    "id": "kw",
+    "name": "Kuwait",
+    "point": [
+      227.314,
+      60.5864
+    ],
+    "area": 17818
+  },
+  {
+    "id": "kg",
+    "name": "Kyrgyzstan",
+    "point": [
+      254.5326,
+      48.3315
+    ],
+    "area": 199951
+  },
+  {
+    "id": "la",
+    "name": "Laos",
+    "point": [
+      282.5339,
+      70.5682
+    ],
+    "area": 236800
+  },
+  {
+    "id": "lv",
+    "name": "Latvia",
+    "point": [
+      205.4587,
+      32.9331
+    ],
+    "area": 64559
+  },
+  {
+    "id": "lb",
+    "name": "Lebanon",
+    "point": [
+      215.9929,
+      55.8666
+    ],
+    "area": 10452
+  },
+  {
+    "id": "ls",
+    "name": "Lesotho",
+    "point": [
+      208.2466,
+      119.4802
+    ],
+    "area": 30355
+  },
+  {
+    "id": "lr",
+    "name": "Liberia",
+    "point": [
+      170.5396,
+      83.5528
+    ],
+    "area": 111369
+  },
+  {
+    "id": "ly",
+    "name": "Libya",
+    "point": [
+      198.011,
+      63.3611
+    ],
+    "area": 1759540
+  },
+  {
+    "id": "li",
+    "name": "Liechtenstein",
+    "point": [
+      189.5594,
+      42.8886
+    ],
+    "area": 160
+  },
+  {
+    "id": "lt",
+    "name": "Lithuania",
+    "point": [
+      204.0899,
+      34.8963
+    ],
+    "area": 65300
+  },
+  {
+    "id": "lu",
+    "name": "Luxembourg",
+    "point": [
+      186.0776,
+      40.2663
+    ],
+    "area": 2586
+  },
+  {
+    "id": "mg",
+    "name": "Madagascar",
+    "point": [
+      226.7042,
+      108.6283
+    ],
+    "area": 587041
+  },
+  {
+    "id": "mw",
+    "name": "Malawi",
+    "point": [
+      213.6081,
+      103.3867
+    ],
+    "area": 118484
+  },
+  {
+    "id": "my",
+    "name": "Malaysia",
+    "point": [
+      293.8371,
+      87.4713
+    ],
+    "area": 330803
+  },
+  {
+    "id": "mv",
+    "name": "Maldives",
+    "point": [
+      253.5076,
+      85.8256
+    ],
+    "area": 300
+  },
+  {
+    "id": "ml",
+    "name": "Mali",
+    "point": [
+      177.9615,
+      71.3073
+    ],
+    "area": 1240192
+  },
+  {
+    "id": "mt",
+    "name": "Malta",
+    "point": [
+      194.433,
+      54.1071
+    ],
+    "area": 316
+  },
+  {
+    "id": "mh",
+    "name": "Marshall Islands",
+    "point": [
+      351.1936,
+      82.9174
+    ],
+    "area": 181
+  },
+  {
+    "id": "mr",
+    "name": "Mauritania",
+    "point": [
+      170.2597,
+      70.4129
+    ],
+    "area": 1030700
+  },
+  {
+    "id": "mu",
+    "name": "Mauritius",
+    "point": [
+      237.5658,
+      110.2995
+    ],
+    "area": 2040
+  },
+  {
+    "id": "mx",
+    "name": "Mexico",
+    "point": [
+      77.7106,
+      66.08
+    ],
+    "area": 1964375
+  },
+  {
+    "id": "fm",
+    "name": "Micronesia",
+    "point": [
+      338.234,
+      83.1124
+    ],
+    "area": 702
+  },
+  {
+    "id": "md",
+    "name": "Moldova",
+    "point": [
+      208.4879,
+      42.565
+    ],
+    "area": 33846
+  },
+  {
+    "id": "mc",
+    "name": "Monaco",
+    "point": [
+      187.3983,
+      46.2603
+    ],
+    "area": 2.02
+  },
+  {
+    "id": "mn",
+    "name": "Mongolia",
+    "point": [
+      284.1504,
+      44.0025
+    ],
+    "area": 1564110
+  },
+  {
+    "id": "me",
+    "name": "Montenegro",
+    "point": [
+      199.1437,
+      47.1969
+    ],
+    "area": 13812
+  },
+  {
+    "id": "ma",
+    "name": "Morocco",
+    "point": [
+      172.8127,
+      58.3493
+    ],
+    "area": 446550
+  },
+  {
+    "id": "mz",
+    "name": "Mozambique",
+    "point": [
+      217.8379,
+      103.9432
+    ],
+    "area": 801590
+  },
+  {
+    "id": "mm",
+    "name": "Myanmar",
+    "point": [
+      275.8045,
+      68.4261
+    ],
+    "area": 676578
+  },
+  {
+    "id": "na",
+    "name": "Namibia",
+    "point": [
+      197.1082,
+      110.5753
+    ],
+    "area": 825615
+  },
+  {
+    "id": "nr",
+    "name": "Nauru",
+    "point": [
+      346.9326,
+      90.5203
+    ],
+    "area": 21
+  },
+  {
+    "id": "np",
+    "name": "Nepal",
+    "point": [
+      263.6399,
+      61.7021
+    ],
+    "area": 147181
+  },
+  {
+    "id": "nl",
+    "name": "Netherlands",
+    "point": [
+      185.6114,
+      37.5778
+    ],
+    "area": 41850
+  },
+  {
+    "id": "nz",
+    "name": "New Zealand",
+    "point": [
+      352.787,
+      129.759
+    ],
+    "area": 270467
+  },
+  {
+    "id": "ni",
+    "name": "Nicaragua",
+    "point": [
+      94.9307,
+      77.3293
+    ],
+    "area": 130373
+  },
+  {
+    "id": "ne",
+    "name": "Niger",
+    "point": [
+      189.5044,
+      72.5538
+    ],
+    "area": 1267000
+  },
+  {
+    "id": "ng",
+    "name": "Nigeria",
+    "point": [
+      187.5032,
+      80.5602
+    ],
+    "area": 923768
+  },
+  {
+    "id": "kp",
+    "name": "North Korea",
+    "point": [
+      306.4445,
+      50.1147
+    ],
+    "area": 120538
+  },
+  {
+    "id": "mk",
+    "name": "North Macedonia",
+    "point": [
+      201.5558,
+      48.4418
+    ],
+    "area": 25713
+  },
+  {
+    "id": "no",
+    "name": "Norway",
+    "point": [
+      189.68,
+      28.6429
+    ],
+    "area": 323802
+  },
+  {
+    "id": "om",
+    "name": "Oman",
+    "point": [
+      237.3366,
+      67.8796
+    ],
+    "area": 309500
+  },
+  {
+    "id": "pk",
+    "name": "Pakistan",
+    "point": [
+      248.5456,
+      60.6716
+    ],
+    "area": 881912
+  },
+  {
+    "id": "pw",
+    "name": "Palau",
+    "point": [
+      314.5802,
+      82.4817
+    ],
+    "area": 459
+  },
+  {
+    "id": "ps",
+    "name": "Palestine",
+    "point": [
+      215.2913,
+      57.9526
+    ],
+    "area": 6220
+  },
+  {
+    "id": "pa",
+    "name": "Panama",
+    "point": [
+      99.6479,
+      81.278
+    ],
+    "area": 75417
+  },
+  {
+    "id": "pg",
+    "name": "Papua New Guinea",
+    "point": [
+      323.9102,
+      95.6953
+    ],
+    "area": 462840
+  },
+  {
+    "id": "py",
+    "name": "Paraguay",
+    "point": [
+      119.8536,
+      111.6745
+    ],
+    "area": 406752
+  },
+  {
+    "id": "pe",
+    "name": "Peru",
+    "point": [
+      107.0998,
+      102.9767
+    ],
+    "area": 1285216
+  },
+  {
+    "id": "ph",
+    "name": "Philippines",
+    "point": [
+      302.465,
+      78.802
+    ],
+    "area": 342353
+  },
+  {
+    "id": "pl",
+    "name": "Poland",
+    "point": [
+      199.4905,
+      38.0097
+    ],
+    "area": 312679
+  },
+  {
+    "id": "pt",
+    "name": "Portugal",
+    "point": [
+      171.7282,
+      50.3933
+    ],
+    "area": 92090
+  },
+  {
+    "id": "qa",
+    "name": "Qatar",
+    "point": [
+      231.1435,
+      64.7626
+    ],
+    "area": 11586
+  },
+  {
+    "id": "cg",
+    "name": "Republic of the Congo",
+    "point": [
+      195.9005,
+      89.8577
+    ],
+    "area": 342000
+  },
+  {
+    "id": "ro",
+    "name": "Romania",
+    "point": [
+      204.9726,
+      44.2668
+    ],
+    "area": 238391
+  },
+  {
+    "id": "ru",
+    "name": "Russia",
+    "point": [
+      224.6865,
+      31.7506
+    ],
+    "area": 17098242
+  },
+  {
+    "id": "rw",
+    "name": "Rwanda",
+    "point": [
+      210.1039,
+      91.8972
+    ],
+    "area": 26338
+  },
+  {
+    "id": "kn",
+    "name": "Saint Kitts and Nevis",
+    "point": [
+      117.242,
+      72.6634
+    ],
+    "area": 261
+  },
+  {
+    "id": "lc",
+    "name": "Saint Lucia",
+    "point": [
+      119.0199,
+      76.1076
+    ],
+    "area": 616
+  },
+  {
+    "id": "vc",
+    "name": "Saint Vincent and the Grenadines",
+    "point": [
+      118.6641,
+      76.9121
+    ],
+    "area": 389
+  },
+  {
+    "id": "ws",
+    "name": "Samoa",
+    "point": [
+      7.5618,
+      103.6391
+    ],
+    "area": 2842
+  },
+  {
+    "id": "sm",
+    "name": "San Marino",
+    "point": [
+      192.4412,
+      46.0661
+    ],
+    "area": 61
+  },
+  {
+    "id": "sa",
+    "name": "Saudi Arabia",
+    "point": [
+      224.6996,
+      66.1931
+    ],
+    "area": 2149690
+  },
+  {
+    "id": "sn",
+    "name": "Senegal",
+    "point": [
+      165.2214,
+      74.8619
+    ],
+    "area": 196722
+  },
+  {
+    "id": "rs",
+    "name": "Serbia",
+    "point": [
+      200.788,
+      45.8101
+    ],
+    "area": 88361
+  },
+  {
+    "id": "sc",
+    "name": "Seychelles",
+    "point": [
+      235.4802,
+      94.6767
+    ],
+    "area": 452
+  },
+  {
+    "id": "sl",
+    "name": "Sierra Leone",
+    "point": [
+      168.2363,
+      81.3826
+    ],
+    "area": 71740
+  },
+  {
+    "id": "sg",
+    "name": "Singapore",
+    "point": [
+      283.8169,
+      88.6334
+    ],
+    "area": 710
+  },
+  {
+    "id": "sk",
+    "name": "Slovakia",
+    "point": [
+      199.0499,
+      41.266
+    ],
+    "area": 49037
+  },
+  {
+    "id": "si",
+    "name": "Slovenia",
+    "point": [
+      194.9153,
+      43.9392
+    ],
+    "area": 20273
+  },
+  {
+    "id": "sb",
+    "name": "Solomon Islands",
+    "point": [
+      339.1705,
+      98.0295
+    ],
+    "area": 28896
+  },
+  {
+    "id": "so",
+    "name": "Somalia",
+    "point": [
+      225.1924,
+      86.4311
+    ],
+    "area": 637657
+  },
+  {
+    "id": "za",
+    "name": "South Africa",
+    "point": [
+      203.6657,
+      119.7088
+    ],
+    "area": 1221037
+  },
+  {
+    "id": "kr",
+    "name": "South Korea",
+    "point": [
+      308.1295,
+      53.6151
+    ],
+    "area": 100210
+  },
+  {
+    "id": "ss",
+    "name": "South Sudan",
+    "point": [
+      210.3902,
+      82.7695
+    ],
+    "area": 619745
+  },
+  {
+    "id": "es",
+    "name": "Spain",
+    "point": [
+      176.5353,
+      49.909
+    ],
+    "area": 505992
+  },
+  {
+    "id": "lk",
+    "name": "Sri Lanka",
+    "point": [
+      260.7048,
+      82.4189
+    ],
+    "area": 65610
+  },
+  {
+    "id": "sd",
+    "name": "Sudan",
+    "point": [
+      209.2607,
+      73.6693
+    ],
+    "area": 1886068
+  },
+  {
+    "id": "sr",
+    "name": "Suriname",
+    "point": [
+      124.0891,
+      85.856
+    ],
+    "area": 163820
+  },
+  {
+    "id": "se",
+    "name": "Sweden",
+    "point": [
+      199.0171,
+      24.1408
+    ],
+    "area": 450295
+  },
+  {
+    "id": "ch",
+    "name": "Switzerland",
+    "point": [
+      187.464,
+      43.2809
+    ],
+    "area": 41284
+  },
+  {
+    "id": "sy",
+    "name": "Syria",
+    "point": [
+      218.2778,
+      54.9934
+    ],
+    "area": 185180
+  },
+  {
+    "id": "st",
+    "name": "São Tomé and Príncipe",
+    "point": [
+      187.021,
+      89.0291
+    ],
+    "area": 964
+  },
+  {
+    "id": "tj",
+    "name": "Tajikistan",
+    "point": [
+      252.5873,
+      51.8002
+    ],
+    "area": 143100
+  },
+  {
+    "id": "tz",
+    "name": "Tanzania",
+    "point": [
+      214.9592,
+      96.0519
+    ],
+    "area": 945087
+  },
+  {
+    "id": "th",
+    "name": "Thailand",
+    "point": [
+      281.0732,
+      74.5403
+    ],
+    "area": 513120
+  },
+  {
+    "id": "tl",
+    "name": "Timor-Leste",
+    "point": [
+      305.8547,
+      98.8037
+    ],
+    "area": 14874
+  },
+  {
+    "id": "tg",
+    "name": "Togo",
+    "point": [
+      181.0581,
+      81.1928
+    ],
+    "area": 56785
+  },
+  {
+    "id": "to",
+    "name": "Tonga",
+    "point": [
+      4.837,
+      111.21
+    ],
+    "area": 747
+  },
+  {
+    "id": "tt",
+    "name": "Trinidad and Tobago",
+    "point": [
+      119.0816,
+      79.0011
+    ],
+    "area": 5130
+  },
+  {
+    "id": "tn",
+    "name": "Tunisia",
+    "point": [
+      189.0079,
+      56.3127
+    ],
+    "area": 163610
+  },
+  {
+    "id": "tm",
+    "name": "Turkmenistan",
+    "point": [
+      238.6766,
+      50.1448
+    ],
+    "area": 488100
+  },
+  {
+    "id": "tv",
+    "name": "Tuvalu",
+    "point": [
+      359.2096,
+      98.5137
+    ],
+    "area": 26
+  },
+  {
+    "id": "tr",
+    "name": "Türkiye",
+    "point": [
+      214.5083,
+      50.6546
+    ],
+    "area": 783562
+  },
+  {
+    "id": "ug",
+    "name": "Uganda",
+    "point": [
+      212.9486,
+      88.0274
+    ],
+    "area": 241550
+  },
+  {
+    "id": "ua",
+    "name": "Ukraine",
+    "point": [
+      212.1409,
+      40.2753
+    ],
+    "area": 603500
+  },
+  {
+    "id": "ae",
+    "name": "United Arab Emirates",
+    "point": [
+      234.5473,
+      66.5337
+    ],
+    "area": 83600
+  },
+  {
+    "id": "gb",
+    "name": "United Kingdom",
+    "point": [
+      177.8837,
+      35.5973
+    ],
+    "area": 242900
+  },
+  {
+    "id": "us",
+    "name": "United States",
+    "point": [
+      82.5174,
+      50.4615
+    ],
+    "area": 9372610
+  },
+  {
+    "id": "uy",
+    "name": "Uruguay",
+    "point": [
+      124.0331,
+      122.9611
+    ],
+    "area": 181034
+  },
+  {
+    "id": "uz",
+    "name": "Uzbekistan",
+    "point": [
+      244.0054,
+      48.3064
+    ],
+    "area": 447400
+  },
+  {
+    "id": "vu",
+    "name": "Vanuatu",
+    "point": [
+      346.9088,
+      105.3715
+    ],
+    "area": 12189
+  },
+  {
+    "id": "va",
+    "name": "Vatican City",
+    "point": [
+      192.4534,
+      48.0967
+    ],
+    "area": 0.44
+  },
+  {
+    "id": "ve",
+    "name": "Venezuela",
+    "point": [
+      115.4006,
+      82.8175
+    ],
+    "area": 916445
+  },
+  {
+    "id": "vn",
+    "name": "Vietnam",
+    "point": [
+      285.3873,
+      68.2846
+    ],
+    "area": 331212
+  },
+  {
+    "id": "ye",
+    "name": "Yemen",
+    "point": [
+      225.8744,
+      74.6718
+    ],
+    "area": 527968
+  },
+  {
+    "id": "zm",
+    "name": "Zambia",
+    "point": [
+      206.3953,
+      104.6608
+    ],
+    "area": 752612
+  },
+  {
+    "id": "zw",
+    "name": "Zimbabwe",
+    "point": [
+      209.9254,
+      108.9116
+    ],
+    "area": 390757
+  }
+]

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101112">
+    <meta name="description" content="Learn 195 countries by matching a national flag and its satellite location to the country's name.">
+    <link rel="preload" href="/fonts/nunito-latin.woff" as="font" type="font/woff" crossorigin>
+    <link rel="icon" href="/compass.svg" type="image/svg+xml">
+    <style>html{background:#101112;color-scheme:dark}html[data-theme="light"]{background:#f7f8f2;color-scheme:light}</style>
+    <script>
+      try {
+        const theme = localStorage.getItem('flags-theme') ?? localStorage.getItem('field-atlas-theme');
+        if (theme === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch {}
+    </script>
+    <title>flags · Country practice</title>
+  </head>
+  <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+</html>

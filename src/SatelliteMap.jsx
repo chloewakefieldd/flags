@@ -1,0 +1,75 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {Icon} from './Icons';
+
+const levels = [1, 1.6, 2.7, 4.5, 8, 14, 24, 40];
+const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+
+export function SatelliteMap({country}) {
+  const frame = useRef(null);
+  const drag = useRef(null);
+  const [size,setSize] = useState({w:540,h:300});
+  const [level,setLevel] = useState(0);
+  const [centre,setCentre] = useState(country.point);
+  const [outline,setOutline] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/geography/' + country.id + '.json', {signal:controller.signal})
+      .then(result => result.ok ? result.json() : '')
+      .then(path => {if(!controller.signal.aborted) setOutline(path);})
+      .catch(() => {});
+    return () => controller.abort();
+  }, [country.id]);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      setSize({w:entry.contentRect.width,h:entry.contentRect.height});
+    });
+    observer.observe(frame.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // At world scale keep all longitudes and the full inhabited latitude range in view.
+  const scale = Math.min(size.w/360, size.h/148)*levels[level];
+  const width = size.w/scale, height = size.h/scale;
+  const [cx,cy] = level ? centre : [180,79];
+  const top = height >= 180 ? (180-height)/2 : clamp(cy-height/2,0,180-height);
+  const left = cx-width/2;
+  const [x,y] = country.point;
+  const px = 1/scale;
+  const small = country.area < 65000;
+  function changeLevel(next) {
+    if (!level) setCentre(country.point);
+    setLevel(clamp(next,0,levels.length-1));
+  }
+  function startPan(e) {
+    if (!level || e.button !== 0) return;
+    drag.current = [e.clientX,e.clientY,cx,top+height/2];
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function pan(e) {
+    if (!drag.current) return;
+    const [sx,sy,ox,oy] = drag.current;
+    const lon = ((ox-(e.clientX-sx)/scale)%360+360)%360;
+    setCentre([lon,clamp(oy-(e.clientY-sy)/scale,height/2,180-height/2)]);
+  }
+  return <div ref={frame} className={'map-picture'+(level?' zoomed':'')}>
+    <svg className="world" viewBox={[left,top,width,height].join(' ')} preserveAspectRatio="none"
+      role="img" aria-label="Unlabelled satellite world map. The target country is highlighted in amber."
+      onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>drag.current=null} onLostPointerCapture={()=>drag.current=null}>
+      {[-360,0,360].map(offset=><g key={offset} transform={'translate('+offset+' 0)'}>
+        <image href="/geography/earth.webp" x="0" y="0" width="360" height="180" preserveAspectRatio="none"/>
+        {outline && <path d={outline} fill="#ffaf55" fillOpacity=".68" fillRule="evenodd" stroke="#ffd29a" strokeWidth={1.55*px} strokeLinejoin="round"/>}
+        {(small || !outline) && <g fill="none" stroke="#ffca83" strokeWidth={1.5*px}>
+          <circle cx={x} cy={y} r={8*px} stroke="#282c26" strokeOpacity=".45" strokeWidth={3.4*px}/>
+          <circle cx={x} cy={y} r={8*px}/>
+          <circle cx={x} cy={y} r={2.1*px} fill="#ffd095" strokeWidth="0"/>
+        </g>}
+      </g>)}
+    </svg>
+    <div className="map-controls" aria-label="Map controls">
+      <button type="button" title="Zoom in" aria-label="Zoom in" disabled={level===levels.length-1} onClick={()=>changeLevel(level+1)}><Icon name="plus" size={16}/></button>
+      <button type="button" title="Zoom out" aria-label="Zoom out" disabled={!level} onClick={()=>changeLevel(level-1)}><Icon name="minus" size={16}/></button>
+      <button type="button" aria-label={level?'Show whole world':'Zoom to highlighted country'} title={level?'Show whole world':'Zoom to highlighted country'} onClick={()=>{setCentre(country.point);setLevel(level?0:3)}}><Icon name={level?'globe':'locate'} size={16}/></button>
+    </div>
+    <span className="imagery-credit">NASA Blue Marble</span>
+  </div>;
+}
