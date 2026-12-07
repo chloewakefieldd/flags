@@ -56,74 +56,91 @@ function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, className = ''
   </div>;
 }
 
-// iOS Safari and Chrome shrink the visual viewport, not always the layout viewport.
-// Keep the complete answer row above the keyboard without pinning the page.
+// Follow the keyboard with a compositor-friendly transform rather than scrollBy.
 function useMobileKeyboard(input, mode) {
   useEffect(()=>{
     if(mode !== 'type' || !input.current) return;
     const field = input.current;
+    const row = field.closest('.entry-row');
+    const practice = field.closest('.practice');
+    if(!row || !practice) return;
     const viewport = window.visualViewport;
     const mobile = window.matchMedia('(max-width: 620px) and (pointer: coarse)');
-    const root = document.documentElement;
+    const visibleHeight = ()=>viewport?.height ?? window.innerHeight;
+    let restingHeight = visibleHeight();
+    let applied = 0;
     let frame = 0;
+    let lastTime = 0;
     let focusTimer = 0;
 
-    function clearInset() {
-      root.style.removeProperty('--keyboard-inset');
+    function targetOffset() {
+      const height = visibleHeight();
+      if(!mobile.matches || (viewport && Math.abs(viewport.scale - 1) > .05)) return 0;
+      if(document.activeElement !== field) {
+        restingHeight = height;
+        return 0;
+      }
+      restingHeight = Math.max(restingHeight, height);
+      // Ignore small viewport changes caused by browser toolbars.
+      const keyboard = Math.max(restingHeight, document.documentElement.clientHeight) - height > 100;
+      if(!keyboard) return 0;
+      const bottom = (viewport?.offsetTop ?? 0) + height;
+      // Undo our own transform in the measurement. Native Safari panning is
+      // already reflected in the rect and visual viewport offset.
+      const naturalBottom = row.getBoundingClientRect().bottom + applied;
+      return Math.max(0, naturalBottom - bottom + 12);
+    }
+
+    function render(time) {
+      frame = 0;
+      const target = targetOffset();
+      const dt = lastTime ? Math.min(50, Math.max(1, time - lastTime)) : 16.7;
+      lastTime = time;
+      // Short frame-rate-independent easing also handles discrete resize events.
+      const next = applied + (target - applied) * (1 - Math.exp(-dt / 45));
+      applied = Math.abs(target - next) < .5 ? target : next;
+      if(applied > 0) {
+        practice.style.setProperty('--keyboard-transform', 'translate3d(0, ' + -applied + 'px, 0)');
+      } else {
+        practice.style.removeProperty('--keyboard-transform');
+      }
+      if(Math.abs(target - applied) > .1) {
+        frame = requestAnimationFrame(render);
+      } else {
+        lastTime = 0;
+      }
     }
 
     function update() {
-      cancelAnimationFrame(frame);
-      if(!mobile.matches || document.activeElement !== field || (viewport && Math.abs(viewport.scale - 1) > .05)) {
-        clearInset();
-        return;
-      }
-      // Supply scrollable space when the keyboard overlays the layout viewport.
-      const height = viewport?.height ?? window.innerHeight;
-      const inset = Math.max(0, root.clientHeight - height);
-      root.style.setProperty('--keyboard-inset', inset + 'px');
-      frame = requestAnimationFrame(()=>{
-        if(document.activeElement !== field) return;
-        const row = field.closest('.entry-row');
-        if(!row) return;
-        const rect = row.getBoundingClientRect();
-        const top = viewport?.offsetTop ?? 0;
-        const bottom = top + (viewport?.height ?? window.innerHeight);
-        const margin = 12;
-        // Scroll just enough to show the input and Check answer together.
-        const delta = rect.height + margin * 2 > bottom - top
-          ? rect.top - top - margin
-          : rect.bottom > bottom - margin
-            ? rect.bottom - bottom + margin
-            : rect.top < top + margin
-              ? rect.top - top - margin
-              : 0;
-        if(Math.abs(delta) > 1) window.scrollBy({top:delta, behavior:'instant'});
-      });
+      if(!frame) frame = requestAnimationFrame(render);
     }
 
     function onFocus() {
       update();
-      // Also handle browsers that report the keyboard size late.
       clearTimeout(focusTimer);
       focusTimer = window.setTimeout(update, 350);
     }
     function onBlur() {
       clearTimeout(focusTimer);
-      cancelAnimationFrame(frame);
-      clearInset();
+      update();
     }
     field.addEventListener('focus', onFocus);
     field.addEventListener('blur', onBlur);
     viewport?.addEventListener('resize', update);
+    viewport?.addEventListener('scroll', update);
     window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, {passive:true});
     if(document.activeElement === field) onFocus();
     return ()=>{
       field.removeEventListener('focus', onFocus);
       field.removeEventListener('blur', onBlur);
       viewport?.removeEventListener('resize', update);
+      viewport?.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
-      onBlur();
+      window.removeEventListener('scroll', update);
+      clearTimeout(focusTimer);
+      cancelAnimationFrame(frame);
+      practice.style.removeProperty('--keyboard-transform');
     };
   },[input,mode]);
 }
