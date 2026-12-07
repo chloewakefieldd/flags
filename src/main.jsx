@@ -31,7 +31,7 @@ function LetterHint({name, solved}) {
     <button type="button" className="hint-button" aria-controls="hint-spelling"
       disabled={solved || count >= total}
       onClick={()=>setCount(current=>Math.min(current + 1, total))}>
-      <Icon name="bulb" size={16}/>Reveal letter
+      <Icon name="bulb" size={18}/>Reveal letter
     </button>
     <span id="hint-spelling" aria-live="polite" aria-atomic="true">
       {count > 0 && <>
@@ -42,15 +42,28 @@ function LetterHint({name, solved}) {
   </div>;
 }
 
+function Flag({country}) {
+  const [ratio,setRatio] = useState(1.5);
+  return <div className="flag-picture">
+    <img className={'flag'+(country.id==='np'?' flag-shaped':'')} src={'/flags/'+country.id+'.svg'}
+      style={{'--flag-ratio':ratio}}
+      onLoad={event=>{
+        const {naturalWidth,naturalHeight} = event.currentTarget;
+        if(naturalWidth && naturalHeight) setRatio(naturalWidth/naturalHeight);
+      }}
+      alt="National flag of the country to identify" draggable="false"/>
+  </div>;
+}
+
 function PracticeTools({theme, themeLabel, onHelp, onToggleTheme}) {
   return <div className="practice-tools">
-    <span className="country-count"><Icon name="globe" size={15}/>195 countries</span>
+    <span className="country-count"><Icon name="globe" size={18}/>195 countries</span>
     <div className="utility-actions">
-      <button type="button" onClick={onHelp} aria-label="How to play">
-        <Icon name="help" size={17}/><span>How to play</span>
+      <button type="button" onClick={onHelp} aria-label="How to play" title="How to play">
+        <Icon name="help" size={18}/><span>How to play</span>
       </button>
       <button type="button" title={themeLabel} aria-label={themeLabel} onClick={onToggleTheme}>
-        <Icon name={theme==='dark'?'sun':'moon'} size={17}/>
+        <Icon name={theme==='dark'?'sun':'moon'} size={18}/>
       </button>
     </div>
   </div>;
@@ -228,23 +241,22 @@ function App() {
         <h1 id="prompt">Name the country<span>.</span></h1>
       </section>
       <div className="clues" key={round.target.id}>
-        <figure className="clue">
-          <div className="flag-picture">
-            <img className="flag" src={'/flags/'+round.target.id+'.svg'} alt="National flag of the country to identify" draggable="false"/>
-          </div>
+        <figure className="clue flag-clue">
+          <Flag country={round.target}/>
         </figure>
         <figure className="clue">
           <SatelliteMap country={round.target}/>
         </figure>
       </div>
       <section className="answer-card" aria-label="Answer">
+        <div className="answer-layout">
         <div className="answer-top">
           <div className="mode-switch" role="group" aria-label="Answer mode">
-            <button aria-pressed={mode==='type'} onClick={()=>setAnswerMode('type')} aria-disabled={feedback==='correct'}><Icon name="keyboard" size={17}/>Type answer</button>
-            <button aria-pressed={mode==='choice'} onClick={()=>setAnswerMode('choice')} aria-disabled={feedback==='correct'}><Icon name="grid" size={16}/>Multiple choice</button>
+            <button aria-pressed={mode==='type'} onClick={()=>setAnswerMode('type')} aria-disabled={feedback==='correct'}><Icon name="keyboard" size={18}/>Type answer</button>
+            <button aria-pressed={mode==='choice'} onClick={()=>setAnswerMode('choice')} aria-disabled={feedback==='correct'}><Icon name="grid" size={18}/>Multiple choice</button>
           </div>
         </div>
-        {mode==='type'? <form onSubmit={e=>{e.preventDefault();if(!e.nativeEvent.isComposing)submit(guess)}}>
+        <div className="answer-body">{mode==='type'? <form onSubmit={e=>{e.preventDefault();if(!e.nativeEvent.isComposing)submit(guess)}}>
           <label className="sr-only" htmlFor="country-name">Enter the country name exactly</label>
           <div className="entry-row">
             <div className="answer-field">
@@ -253,14 +265,15 @@ function App() {
               onChange={e=>{setGuess(e.target.value);if(feedback && !locked.current){clearTimeout(timer.current);setFeedback(null)}}}/>
             {feedback && <span className={'field-feedback '+feedback} aria-hidden="true"><Icon name={feedback==='correct'?'check':feedback==='incorrect'?'close':'info'} size={19}/></span>}
             </div>
-            <button className="submit" type="submit" aria-label="Check answer" aria-disabled={feedback==='correct'}><span>Check<span className="submit-long"> answer</span></span><Icon name="enter" size={16}/></button>
+            <button className="submit" type="submit" aria-label="Check answer" aria-disabled={feedback==='correct'}><span>Check<span className="submit-long"> answer</span></span><Icon name="enter" size={18}/></button>
           </div>
         </form>:<div className="choices" role="group" aria-label="Country choices">
           {round.choices.map((c,index)=><button ref={index===0?firstChoice:undefined} key={c.id} onClick={()=>submit(c.name)} aria-disabled={feedback==='correct'} className={picked===c.name?feedback||'':''}>
             <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span><span className="choice-name">{c.name}</span><span className={'choice-feedback '+(picked===c.name?feedback||'':'')} aria-hidden="true">{picked===c.name && feedback && <Icon name={feedback==='correct'?'check':'close'} size={19}/>}</span>
           </button>)}
-        </div>}
-        <div hidden={mode!=='type'}><LetterHint key={round.target.id} name={round.target.name} solved={feedback==='correct'}/></div>
+        </div>}</div>
+        <div className="hint-area" hidden={mode!=='type'}><LetterHint key={round.target.id} name={round.target.name} solved={feedback==='correct'}/></div>
+        </div>
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
       </section>
     </main>
