@@ -225,7 +225,7 @@ h2 { font: 730 1.5rem/1.25 var(--sans); letter-spacing: -.018em; }
 @container (min-width: 700px) {
   .answer-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "mode hint" "body body"; }
   .letter-hint { flex-direction: row-reverse; }
-  .hint-area #hint-spelling { text-align: right; }
+  .hint-area #hint-spelling { text-align: start; }
 }
 .mode-switch {
   display: grid;
@@ -421,11 +421,18 @@ dialog::backdrop { background: #101214c9; }
   .map-controls { pointer-events: auto; }
   .imagery-credit { color: white; font-size: .63rem; text-shadow: 0 1px 3px #000; background: #10291e99; padding: 1px 4px; border-radius: 2px; }
 }
-@media (min-width: 560px) and (max-width: 767px) and (max-height: 480px) and (orientation: landscape) {
-  .practice { max-width: 100%; }
-  .clues { grid-template-columns: minmax(0,2fr) minmax(0,3fr); }
+@media (min-width: 560px) and (max-width: 1023px) and (max-height: 480px) and (orientation: landscape) {
+  :root { --map-footer-space: 0px; }
+  .practice { max-width: 100%; min-height: 0; justify-content: flex-start; padding-block: 6px 12px; gap: 8px; }
+  .intro { gap: 0; padding-bottom: 4px; }
+  .intro h1 { font-size: 1.8rem; }
+  .clues { grid-template-columns: minmax(0,2fr) minmax(0,3fr); width: min(100%, 620px); align-self: center; gap: 12px; }
   .flag-picture { height: 100%; }
-  .clues { width: min(100%, 620px); align-self: center; }
+  .map-toolbar { position: absolute; inset: auto 6px 6px; height: auto; margin: 0; align-items: flex-end; pointer-events: none; }
+  .map-controls { pointer-events: auto; }
+  .imagery-credit { color: white; font-size: .63rem; text-shadow: 0 1px 3px #000; background: #10291e99; padding: 1px 4px; border-radius: 2px; }
+  .answer-card { padding: 10px; }
+  .answer-layout { gap: 8px; }
 }
 @media (min-width: 480px) and (max-width: 767px) and (min-height: 900px) {
   .practice { padding-top: clamp(16px, 4svh, 42px); }
@@ -453,7 +460,7 @@ dialog::backdrop { background: #101214c9; }
   .choices { grid-template-columns: minmax(0,1fr); }
 }
 
-@media (max-width: 767px) and (pointer: coarse) {
+@media (max-width: 1023px) and (pointer: coarse) {
   .practice { transform: var(--keyboard-transform, none); }
   .entry-row { scroll-margin-block: 12px; }
 }
