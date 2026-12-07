@@ -4,6 +4,25 @@ import {Icon} from './Icons';
 const levels = [1, 1.6, 2.7, 4.5, 8, 14, 24, 40];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 
+// Share in-flight and completed outline requests with the next-round preloader.
+const outlineCache = new Map();
+export function preloadCountryOutline(id) {
+  if(!outlineCache.has(id)) {
+    const request = fetch('/geography/' + id + '.json')
+      .then(response => {
+        if(!response.ok) throw new Error('Outline unavailable');
+        return response.json();
+      })
+      .catch(() => {
+        if(outlineCache.get(id) === request) outlineCache.delete(id);
+        return '';
+      });
+    outlineCache.set(id,request);
+    if(outlineCache.size > 8) outlineCache.delete(outlineCache.keys().next().value);
+  }
+  return outlineCache.get(id);
+}
+
 export function SatelliteMap({country}) {
   const frame = useRef(null);
   const drag = useRef(null);
@@ -12,12 +31,9 @@ export function SatelliteMap({country}) {
   const [centre,setCentre] = useState(country.point);
   const [outline,setOutline] = useState('');
   useEffect(() => {
-    const controller = new AbortController();
-    fetch('/geography/' + country.id + '.json', {signal:controller.signal})
-      .then(result => result.ok ? result.json() : '')
-      .then(path => {if(!controller.signal.aborted) setOutline(path);})
-      .catch(() => {});
-    return () => controller.abort();
+    let active = true;
+    preloadCountryOutline(country.id).then(path=>{if(active) setOutline(path);});
+    return ()=>{active = false;};
   }, [country.id]);
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
