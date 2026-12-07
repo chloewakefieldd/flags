@@ -12,7 +12,7 @@ async function noOverflow(page,label){
   const {width,scrollWidth}=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
   assert.ok(scrollWidth<=width+1,label+': horizontal overflow '+scrollWidth+' > '+width);
 }
-async function checkLayout(page,width,id){
+async function checkLayout(page,width,height,id){
   const layout = await page.evaluate(()=>{
     const box=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};
     const flag=document.querySelector('.flag');
@@ -31,7 +31,7 @@ async function checkLayout(page,width,id){
   if(id==='np')assert.equal(layout.radius,'0px','Nepal shape preserved');
   else assert.notEqual(layout.radius,'0px','rectangular flag rounded');
   assert.ok(close(layout.map.width/layout.map.height,2,.04),'map aspect ratio');
-  if(width>=768) assert.ok(layout.toolbar.y>=layout.map.bottom-1,'desktop controls outside map');
+  if(width>=768 && !(width<=1023 && height<=480 && width>height)) assert.ok(layout.toolbar.y>=layout.map.bottom-1,'desktop controls outside map');
   else assert.ok(layout.toolbar.bottom<=layout.map.bottom+1 && layout.toolbar.y>=layout.map.y,'mobile controls inside map');
   if(layout.answerWidth>=700) assert.ok(close(layout.mode.y+layout.mode.height/2,layout.hint.y+layout.hint.height/2,3),'wide hint shares mode row');
   else assert.ok(layout.hint.y>=layout.row.bottom-1,'narrow hint below input');
@@ -43,7 +43,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
       const [width,height]=sizes[i];
       for(const theme of ['dark','light']){
         const label=browserName+' '+width+'x'+height+' '+theme;
-        const context=await browser.newContext({viewport:{width,height},isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});
+        const context=await browser.newContext({viewport:{width,height},isMobile:width<768 || height<=480,hasTouch:width<768 || height<=480,reducedMotion:'reduce'});
         try {
           const page=await context.newPage();
           page.setDefaultTimeout(5000);
@@ -62,7 +62,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await noOverflow(page,label);
           const currentId=await page.locator('.flag').getAttribute('src');
           assert.equal(currentId,'/flags/'+target.id+'.svg');
-          await checkLayout(page,width,target.id);
+          await checkLayout(page,width,height,target.id);
           const hint=page.getByRole('button',{name:'Reveal letter'});
           const card=page.locator('.answer-card');
           const before=(await card.boundingBox()).height;
