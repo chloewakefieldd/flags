@@ -214,3 +214,60 @@ dialog::backdrop{background:#14271db0}
 .hint-button:disabled { color: var(--muted); cursor: default; }
 .hint-spelling { font-size: 1.05rem; font-weight: 700; letter-spacing: .055em; overflow-wrap: anywhere; }
 .hint-spelling span { color: var(--muted); letter-spacing: .16em; }
+
+/* Mobile: give the map its own row without pushing the answer too far down. */
+@media (max-width: 620px) {
+  .practice {
+    justify-content: flex-start;
+    padding: 16px 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .intro { margin-bottom: 12px; }
+  .round { font-size: .72rem; }
+  h1 { font-size: clamp(1.8rem, 7.5vw, 2.5rem); margin: 4px 0; }
+  .intro p { font-size: .875rem; line-height: 1.35; }
+  .clues { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .clue:first-child { display: grid; grid-template-columns: minmax(0, 1fr) 108px; }
+  .flag-picture { aspect-ratio: auto; height: 104px; }
+  .flag { max-width: 84%; max-height: 83%; }
+  .clue:first-child figcaption {
+    height: auto;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    justify-content: center;
+    padding: 8px;
+  }
+  .clue:first-child .caption-label { flex-direction: column; text-align: center; }
+  .map-picture { aspect-ratio: 2.05; }
+  figcaption { height: 33px; padding: 0 10px; }
+  .legend { display: inline-flex; font-size: .72rem; }
+  .map-controls { display: flex; right: 6px; bottom: 6px; }
+  .map-controls button { width: 44px; height: 44px; touch-action: manipulation; }
+  .map-controls button + button { border-top: 0; border-left: 1px solid #dce0d5; }
+  [data-theme="dark"] .map-controls button + button { border-color: #424345; }
+  .imagery-credit { top: auto; bottom: 5px; left: 5px; }
+  .answer-card { margin-top: 10px; padding: 12px; }
+  .answer-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  h2 { font-size: 1.3rem; }
+  .mode-switch { width: 100%; justify-self: stretch; }
+  .mode-switch button { flex: 1; min-height: 44px; }
+  .entry-row, .choices { margin-top: 10px; }
+  .entry-row { flex-wrap: nowrap; }
+  .entry-row input { font-size: 16px; padding-inline: 10px; min-height: 48px; }
+  .submit { width: auto; height: auto; min-height: 48px; padding-inline: 10px; touch-action: manipulation; }
+  .choices { gap: 8px; }
+  .choices button { min-height: 48px; overflow-wrap: anywhere; touch-action: manipulation; }
+  .hint-button, .utility-actions button, .icon-button { min-height: 44px; min-width: 44px; }
+  .letter-hint { margin-top: 8px; }
+  .note-row { margin-top: 8px; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .note-row .feedback { order: -1; }
+  .note-row .feedback:empty { display: none; }
+  .note-row > span { font-size: .8rem; }
+  .practice-tools { padding-top: 6px; }
+  .help-body { padding: 18px; }
+}
+@media (max-width: 350px) {
+  .entry-row { flex-wrap: wrap; }
+  .submit { width: 100%; }
+  .clue:first-child { grid-template-columns: minmax(0, 1fr) 92px; }
+  .mode-switch button { padding-inline: 4px; font-size: .8rem; }
+}
