@@ -12,6 +12,7 @@ async function walk(dir,prefix=''){
 }
 const assets=(await walk('dist')).sort();
 const hash=createHash('sha256');
+hash.update(await readFile(new URL(import.meta.url)));
 for(const asset of assets){hash.update(asset);hash.update(await readFile(join('dist',asset)));}
 const cache='flags-offline-'+hash.digest('hex').slice(0,20);
 const urls=assets.map(asset=>'/'+asset);

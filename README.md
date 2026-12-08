@@ -38,3 +38,5 @@ Practice stays mounted while Explore and Progress use dedicated lazy-loaded scre
 ## Type checks
 
 The core session, geographic fit and storage modules use strict TypeScript; CI checks them using TypeScript 5.9.3. The remaining UI and learning scheduler are JavaScript. To run the same check locally: `npm exec --yes --package=typescript@5.9.3 -- tsc --project tsconfig.json`.
+
+Run `npm run report:assets` after a build to measure raw, gzip and Brotli asset sizes before making fidelity-sensitive image changes.

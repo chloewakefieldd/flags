@@ -46,6 +46,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
     await page.waitForFunction(()=>document.querySelector('.flag')?.dataset.fitted==='true');
     await page.waitForFunction(()=>!!document.querySelector('.world path'));
+    await page.getByRole('button',{name:'Country explorer',exact:true}).click();
+    await page.getByRole('heading',{name:'Country explorer',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Progress',exact:true}).click();
+    await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     await context.close();
     console.log('PASS '+name+' offline practice with origin disconnected');
   }finally{await browser.close();if(server.listening)await stop();}
