@@ -48,3 +48,7 @@ Progress offers a ten-country adaptive daily practice shortcut for the selected 
 Daily practice is available on the practice screen and can be paused and resumed on the same device. Completed sessions can replay exactly the missed or assisted questions. Feedback uses the original clue type. “Find it on the map” uses selectable regional boundaries and larger markers for small countries.
 
 “Challenge someone” creates a portable ten-country quiz. The link captures the country order, clue, answer methods and alternatives. When ten completed questions are available, the invitation also includes the sender’s unassisted score. Each recipient gets one attempt per country and can share their own result.
+
+## Progress protection and study
+
+Completed rounds are stored as uniquely identified records in an epoch-scoped local-storage ledger. Concurrent tabs share the learning history without replacing one another's results; each tab retains its own session. Daily, challenge, retry and targeted drills preserve the interrupted session. Reset all data in Statistics starts a new learning epoch and clears sessions, history and settings; the theme and offline files are retained. Study mode displays the flag, map and name without scoring. Mixed mode stores each concrete clue independently, including in challenge links.

@@ -5,8 +5,8 @@ import {SatelliteMap} from '../SatelliteMap';
 import {quizClues,normaliseSearch,forcedChoice,regions,regionOf,clueNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
 import {Screen} from './Screen';
 import {MasteryMap,History,ConfusionReview} from './LearningInsights';
-export default function Statistics({stats,settings,mode,onImport,onReset,onPair,onClose,navigate,onDaily,dailyCount}){
-  const [skill,setSkill]=useState(skillKey(settings,mode));
+export default function Statistics({stats,settings,mode,activeSkill,onImport,onReset,onPair,onClose,navigate,onDaily,dailyCount}){
+  const [skill,setSkill]=useState(activeSkill??skillKey(settings,mode));
   const [filter,setFilter]=useState('');
   const [showMap,setShowMap]=useState(false);
   const [backupMessage,setBackupMessage]=useState('');
@@ -15,7 +15,7 @@ export default function Statistics({stats,settings,mode,onImport,onReset,onPair,
   const pool=eligible(countries,settings), values=summary(stats,skill,pool);
   const rows=pool.filter(c=>normaliseSearch(c.name).includes(normaliseSearch(filter)) && stats.skills[skill]?.[c.id])
     .sort((a,b)=>retentionLevel(stats.skills[skill][a.id])-retentionLevel(stats.skills[skill][b.id])||a.name.localeCompare(b.name));
-  useEffect(()=>setSkill(skillKey(settings,mode)),[settings,mode]);
+  useEffect(()=>setSkill(activeSkill??skillKey(settings,mode)),[activeSkill,settings,mode]);
   return <Screen title="Statistics" onClose={onClose} navigate={navigate} screen="progress">
     <p>Progress for {settings.region==='World'?'all countries':settings.region}. Each clue and answer method has its own learning history.</p>
     <label className="setting-field"><span id="statistics-skill-label">Skill</span>

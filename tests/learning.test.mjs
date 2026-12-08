@@ -87,3 +87,20 @@ test('legacy familiarity is retained but is not verified retention',()=>{
   assert.equal(imported.skills['flag-type'].fr.level,5);
   assert.equal(summary(imported,'flag-type',countries).mastered,0);
 });
+
+test('mixed practice rotates untrained clues and prefers the weaker skill of a selected country',()=>{
+  const settings={...defaultSettings,clue:'mixed',length:'10'};
+  const visited=[],clues=[];
+  let previous;
+  for(let i=0;i<10;i++){
+    const r=nextPracticeRound(countries,settings,emptyStats(),'type',visited,visited.at(-1),()=>0,0,previous);
+    assert.ok(!visited.includes(r.target.id));visited.push(r.target.id);clues.push(r.clue);previous=r.clue;
+  }
+  assert.deepEqual(clues.slice(0,3),['flag','outline','map']);
+  const country=countries[0], clean={outcome:'correct',wrong:0,hints:0,switched:false,confusions:[]};
+  let stats=emptyStats();
+  for(const clue of ['flag','outline'])for(const day of [0,1,4,11])stats=recordResult(stats,clue+'-type',country.id,clean,day*86400000);
+  stats=recordResult(stats,'map-type',country.id,{...clean,outcome:'wrong',wrong:1},11*86400000);
+  const r=nextPracticeRound(countries,settings,stats,'type',[],undefined,()=>0,12*86400000);
+  assert.equal(r.target.id,country.id);assert.equal(r.clue,'map');
+});

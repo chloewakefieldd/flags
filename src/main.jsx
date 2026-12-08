@@ -93,6 +93,7 @@ function App() {
     else{
       const data={version:2,epoch:ledger.epoch,session:serializeSession(next),stats:next.stats,daily:dailySlots.current,returnStack:returnStack.current};
       const tabOk=writeTab(data);
+      if(!next.outcome){try{writeDraft(next.roundToken,next.guess,sessionStorage);}catch{}}
       const sharedOk=mirror?writeSnapshot(data.session,data.stats,undefined,data.daily,{epoch:data.epoch,returnStack:data.returnStack}):true;
       ok=tabOk&&sharedOk&&!!readLedger()&&!pendingEvents.current.length;
       failedSnapshot.current=!ok;
@@ -184,7 +185,7 @@ function App() {
     nextRound.current={token:s.roundToken,round:next,ready:prepareRoundAssets(next,next?.clue??s.settings.clue)};
   }
   useEffect(()=>{
-    if(!session.completed&&!session.outcome&&!['adaptive','mistakes','confusions'].includes(settings.practice)&&settings.difficulty!=='similar')prepare(session);
+    if(!session.completed&&!session.outcome&&settings.clue!=='mixed'&&!['adaptive','mistakes','confusions'].includes(settings.practice)&&settings.difficulty!=='similar')prepare(session);
   },[roundKey,mode,settings,completed]);
   useEffect(()=>{
     persist(current.current);
@@ -211,7 +212,7 @@ function App() {
     if(plan.kind==='daily'||restored?.kind==='daily')delete dailySlots.current[dailyKey(nextSettings,nextMode)];
     const round=restored?.round??materialise(plan.deck?.[0],countries)??nextPracticeRound(countries,nextSettings,s.stats,nextMode);
     const next=dispatch({type:'START',settings:nextSettings,mode:nextMode,round,roundToken:token(),plan,restored});
-    if(restored?.outcome&&!waitsForNext(next))advance(next);
+    if(restored?.outcome&&!restored.completed&&!waitsForNext(next))advance(next);
   }
   function storedDaily(skill){
     const s=current.current,key=s.settings.region+'/'+skill;
@@ -287,7 +288,7 @@ function App() {
     clearTimeout(timer.current);
     const next=dispatch({type:'FINISH',outcome:result,value,confusedId,now:Date.now()});
     // Select once, using the just-committed outcome, and preload that exact round.
-    if(['adaptive','mistakes','confusions'].includes(next.settings.practice)||next.settings.difficulty==='similar')prepare(next);
+    if(next.settings.clue==='mixed'||['adaptive','mistakes','confusions'].includes(next.settings.practice)||next.settings.difficulty==='similar')prepare(next);
     if(waitsForNext(next))return;
     if(result==='correct'&&next.settings.practice!=='exam')timer.current=setTimeout(()=>advance(next),1000);
     else advance(next);
@@ -401,7 +402,7 @@ function App() {
     <Help dialog={help}/>
     <Settings dialog={settingsDialog} settings={settings} onApply={applySettings}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
-      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
+      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
     </Suspense>}
   </>;
 }

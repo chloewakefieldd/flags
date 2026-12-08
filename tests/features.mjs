@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {testPracticeFlows} from './practice-flows.mjs';
+import {testSafeStudy} from './safe-study.mjs';
 import {chromium,webkit} from 'playwright';
 const base=process.env.QA_URL||'http://127.0.0.1:4173';
 for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name.toLowerCase()===process.env.QA_BROWSER)){
@@ -139,5 +140,6 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     console.log('PASS '+name+' feature flow');
     await context.close();
     await testPracticeFlows(browser,name);
+    await testSafeStudy(browser,name);
   }finally{await browser.close();}
 }

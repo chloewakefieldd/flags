@@ -72,7 +72,14 @@ export async function testPracticeFlows(browser,name){
     const wrong=target==='va'?'mc':'va';
     await page.locator('.map-loading').waitFor({state:'hidden'});
     const group=page.locator('[data-group~="'+wrong+'"]');
-    while(await group.count())await group.locator('circle[fill="transparent"]').tap();
+    if(await group.count()){
+      await group.locator('circle[fill="transparent"]').tap();
+      await group.waitFor({state:'detached'});
+      await button(page,'Show all Europe').click();
+      await group.waitFor();
+      await group.locator('circle[fill="transparent"]').tap();
+      await group.waitFor({state:'detached'});
+    }
     const pin=page.locator('[data-location="'+wrong+'"] circle[fill="transparent"]');
     await pin.waitFor();
     assert.ok((await pin.boundingBox()).width>=43);

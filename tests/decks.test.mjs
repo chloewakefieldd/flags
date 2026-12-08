@@ -49,3 +49,26 @@ test('unbounded practice keeps only ten recent shareable rounds',()=>{
   assert.equal(run.examResults.length,10);
   assert.equal(run.stats.skills['both-type'][round.target.id].rounds,12);
 });
+
+test('mixed challenge links preserve each concrete clue and its choices',()=>{
+  const mixed={...settings,clue:'mixed'};
+  const first=nextPracticeRound(countries,mixed,stats,'type');
+  const session=initialSession({settings:mixed,stats,round:first,mode:'type',roundToken:'mixed'});
+  const original=buildChallenge(session,countries), decoded=decodeChallenge(encodeChallenge(original),countries);
+  assert.ok(decoded);assert.deepEqual(decoded.deck,original.deck);
+  assert.ok(decoded.deck.every(row=>['flag','outline','map'].includes(row.clue)));
+  assert.deepEqual(materialise(decoded.deck[0],countries),first);
+});
+test('study advances without recording a score and mixed rounds use the concrete skill',()=>{
+  const study={...settings,clue:'study'};
+  let run=initialSession({settings:study,stats,round,mode:'type',roundToken:'study'});
+  assert.equal(reduceSession(run,{type:'FINISH',outcome:'correct',now:0}),run);
+  run=reduceSession(run,{type:'STUDY_NEXT',roundToken:'study',round,nextToken:'new'});
+  assert.equal(run.roundNumber,2);assert.deepEqual(run.stats,stats);
+  const mixed={...settings,clue:'mixed'}, question={...round,clue:'map'};
+  run=initialSession({settings:mixed,stats,round:question,mode:'type',roundToken:'mixed'});
+  run=reduceSession(run,{type:'FINISH',outcome:'correct',now:0});
+  assert.equal(run.stats.skills['map-type'][round.target.id].rounds,1);
+  assert.equal(run.stats.skills['mixed-type'],undefined);
+  assert.equal(loadSession(countries,mixed,'type',serializeSession(run)).round.clue,'map');
+});

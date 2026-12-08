@@ -42,7 +42,7 @@ export function buildChallenge(session, countries) {
   }
   const options = {...settings, practice:'random', length:'10'};
   while (deck.length < 10) {
-    const next = nextPracticeRound(countries, options, stats, mode, deck.map(row=>row.target));
+    const next = nextPracticeRound(countries, options, stats, mode, deck.map(row=>row.target),deck.at(-1)?.target,Math.random,Date.now(),deck.at(-1)?.clue);
     if (!next) break;
     deck.push(roundSpec(next, mode));
   }
