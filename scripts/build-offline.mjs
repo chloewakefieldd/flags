@@ -27,8 +27,11 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
       const urls=ASSETS.slice(i,i+12);
       let failure;
       for(let attempt=0;attempt<3;attempt++){
-        try{await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));failure=null;break;}
+        const controller=new AbortController();
+        const timer=setTimeout(()=>controller.abort(),10000);
+        try{await cache.addAll(urls.map(url=>new Request(url,{cache:'reload',signal:controller.signal})));failure=null;break;}
         catch(error){failure=error;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));}
+        finally{clearTimeout(timer);}
       }
       if(failure)throw Error('Offline batch '+i+' failed: '+failure.message);
     }

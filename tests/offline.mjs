@@ -8,15 +8,17 @@ const root=resolve('dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff':'font/woff','.woff2':'font/woff2','.txt':'text/plain'};
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name===process.env.QA_BROWSER)){
   // Stop a real origin rather than using WebKit's offline emulation.
+  const requested=new Set(),failedRequests=[];
   const server=createServer(async(req,res)=>{
     try{
       const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+      requested.add(pathname);
       const path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
       if(!path.startsWith(root+sep))throw Error('Outside document root');
       const data=await readFile(path);
       res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream','Cache-Control':'no-store'});
       res.end(data);
-    }catch{res.writeHead(404);res.end();}
+    }catch{failedRequests.push(req.url);res.writeHead(404);res.end();}
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
@@ -29,7 +31,18 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     await page.getByRole('button',{name:'Practice settings',exact:true}).click();
     await page.getByRole('tab',{name:'Preferences',exact:true}).click();
     await page.getByRole('button',{name:'Enable offline practice',exact:true}).click();
-    await page.waitForFunction(()=>{const status=document.querySelector('.offline-settings [role="status"]');return status&&!status.textContent.startsWith('Preparing');},{},{timeout:125000});
+    try{
+      await page.waitForFunction(()=>{const status=document.querySelector('.offline-settings [role="status"]');return status&&!status.textContent.startsWith('Preparing');},undefined,{timeout:125000,polling:250});
+    }catch(error){
+      const state=await page.evaluate(async()=>{
+        const registration=await Promise.race([navigator.serviceWorker.getRegistration('/'),new Promise(resolve=>setTimeout(()=>resolve(null),1000))]);
+        const keys=await caches.keys();
+        const inventories=await Promise.all(keys.map(async key=>({key,entries:(await (await caches.open(key)).keys()).length})));
+        return {status:document.querySelector('.offline-settings [role="status"]')?.textContent,installing:registration?.installing?.state,waiting:registration?.waiting?.state,active:registration?.active?.state,controller:navigator.serviceWorker.controller?.state,inventories};
+      }).catch(error=>({diagnosticError:error.message}));
+      console.error('Offline diagnostics',JSON.stringify({state,requested:requested.size,failedRequests}));
+      throw error;
+    }
     const offlineStatus=await page.locator('.offline-settings [role="status"]').innerText();
     assert.match(offlineStatus,/Offline collection is ready/,'offline installation result: '+offlineStatus);
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);

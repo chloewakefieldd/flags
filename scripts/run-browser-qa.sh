@@ -52,13 +52,10 @@ fi
 case "$QA_SHARD_INDEX" in
   0|1|2|3|4) node tests/responsive.mjs ;;
   5)
-    node tests/responsive.mjs & layout_pid=$!
-    # Keep the disconnected-origin test in its own browser process.
-    env -u QA_WEBKIT_ENDPOINT node tests/offline.mjs & offline_pid=$!
-    result=0
-    wait "$layout_pid" || result=1
-    wait "$offline_pid" || result=1
-    if [[ "$result" != 0 ]]; then exit "$result"; fi
+    # Do not compete with the layout browser while Chromium populates CacheStorage.
+    # Both suites still run independently against the production artifact.
+    node tests/responsive.mjs
+    env -u QA_WEBKIT_ENDPOINT node tests/offline.mjs
     ;;
   6) QA_FEATURE_SUITE=main node tests/features.mjs ;;
   7) QA_FEATURE_SUITE=practice node tests/features.mjs ;;
