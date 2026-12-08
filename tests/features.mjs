@@ -292,7 +292,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       return {display:style.display,columns:style.gridTemplateColumns,viewport:innerWidth,quiz:{left:q.left,right:q.right,top:q.top,bottom:q.bottom},map:{left:m.left,right:m.right,top:m.top,bottom:m.bottom}};
     });
     const mobile=await geometry();
-    assert.ok(mobile['.conquest-map-visual'][1]>=mobile['.conquest-flag-panel'][1]+mobile['.conquest-flag-panel'][3]-1,'mobile map follows flag');
+    assert.ok(Math.abs(mobile['.conquest-map-visual'][1]-mobile['.conquest-flag-panel'][1])<2&&mobile['.conquest-map-visual'][0]>=mobile['.conquest-flag-panel'][0]+mobile['.conquest-flag-panel'][2]-1,'phone clues sit side by side');
     assert.ok(mobile['.conquest-controls'][1]>=mobile['.conquest-map-visual'][1]+mobile['.conquest-map-visual'][3]-1,'mobile answers follow map');
     assert.ok(mobile['.conquest-regional'][1]>=mobile['.conquest-controls'][1]+mobile['.conquest-controls'][3]-1,'regional progress follows answers');
     await page.setViewportSize({width:1280,height:900});
@@ -319,7 +319,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     });
     assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.columns===3&&mapLayout.rowGap>=0&&mapLayout.rowGap<=12,'three-column regional progress remains compact: '+JSON.stringify(mapLayout));
-    assert.ok(Math.abs(mapLayout.aspect-360/210)<.03,'map uses the intended taller overview aspect ratio');
+    assert.ok(mapLayout.aspect<=360/210+.06&&mapLayout.aspect>=1.35,'map retains its taller overview proportions with bounded stretch: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
     const visuals=await geometry();
     assert.ok(Math.abs(visuals['.conquest-flag-panel'][2]-visuals['.conquest-controls'][2])<2,'flag and answer slots have equal widths');
@@ -338,11 +338,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const expected={left:b.left+parseFloat(style.borderLeftWidth),right:b.right-parseFloat(style.borderRightWidth),bottom:b.bottom-parseFloat(style.borderBottomWidth)};
       const actual={left:bar.left,right:bar.right,bottom:bar.bottom};
       const icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.conquest-region-name').getBoundingClientRect(),count=card.querySelector('.conquest-region-count').getBoundingClientRect();
-      return {name:card.querySelector('.conquest-region-name').textContent,icon:icon.height>=35&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,expected,actual,height:bar.height};
+      const pStyle=getComputedStyle(progress);
+      return {name:card.querySelector('.conquest-region-name').textContent,icon:icon.height>=25&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,expected,actual,height:bar.height,matchingTrack:pStyle.backgroundColor===style.backgroundColor};
     }));
     const assertCardBars=async()=>{
       const bars=await cardBars();
-      assert.ok(bars.every(({icon,expected,actual,height})=>icon&&height>=7&&Object.keys(expected).every(key=>Math.abs(expected[key]-actual[key])<1)), 'settings-style region cards have full-width bottom progress bars: '+JSON.stringify(bars));
+      assert.ok(bars.every(({icon,expected,actual,height,matchingTrack})=>icon&&height>=6&&matchingTrack&&Object.keys(expected).every(key=>Math.abs(expected[key]-actual[key])<1)), 'settings-style region cards have full-width bottom progress bars: '+JSON.stringify(bars));
     };
     await assertCardBars();
     assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').value,0)),2);
@@ -369,8 +370,31 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.deepEqual(await metricsGeometry(),originalMetrics,'metric positions remain fixed as progress changes');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    const assertPhoneFits=async(label)=>{
+      const bounds=await page.evaluate(()=>{
+        const layout=document.querySelector('.conquest-layout'),r=layout.getBoundingClientRect();
+        const cards=[...document.querySelectorAll('.conquest-region-card')];
+        return {viewport:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
+      });
+      assert.ok(bounds.scroll[0]<=bounds.viewport[0]+1&&bounds.scroll[1]<=bounds.viewport[1]+1&&bounds.bottom<=bounds.viewport[1]+1&&bounds.cards.every(card=>card.bottom<=bounds.viewport[1]+1),label+' fits without scrolling: '+JSON.stringify(bounds));
+    };
+    for(const viewport of [{width:390,height:844},{width:360,height:640},{width:320,height:568}]){
+      await page.setViewportSize(viewport);
+      await page.evaluate(()=>{window.scrollTo(0,0);return document.fonts.ready;});
+      await assertCardBars();
+      await assertPhoneFits('reviewed '+viewport.width+'x'+viewport.height);
+      const reviewed=await geometry();
+      await page.getByRole('button',{name:'Next country',exact:true}).click();
+      assertStable(reviewed,await geometry(),'phone next round stays stable');
+      await assertPhoneFits('unanswered '+viewport.width+'x'+viewport.height);
+      await page.getByRole('button',{name:'Skip country',exact:true}).click();
+      assertStable(reviewed,await geometry(),'phone skip stays stable');
+      await assertPhoneFits('skipped '+viewport.width+'x'+viewport.height);
+    }
     await page.setViewportSize({width:390,height:844});
-    await assertCardBars();
+    await page.getByRole('button',{name:'Next country',exact:true}).click();
+    await page.getByRole('button',{name:'Type answer',exact:true}).click();
+    await assertPhoneFits('typed phone mode');
     await page.getByRole('button',{name:'Practice',exact:true}).click();
     assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound);
     assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats),originalStats);

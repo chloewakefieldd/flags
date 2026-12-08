@@ -46,7 +46,7 @@ function GameWarning({warning}){return warning?<p role="alert" className="storag
 function GameHeader({children,onRestart,finished=false,help}){
  return <div className="game-header"><div className="game-metrics">{children}</div><div className="game-header-actions">
   {help&&<details className="game-help"><summary aria-label="How to play"><Icon name="help" size={18}/><span>How to play</span></summary><div className="game-help-content"><strong>How to play</strong><p>{help}</p></div></details>}
-  <button className="hint-button" onClick={()=>{if(finished||window.confirm('Start a new game? Your current game will be replaced.'))onRestart();}}><Icon name="repeat" size={18}/>New game</button></div></div>;
+  <button className="hint-button game-restart" aria-label="New game" onClick={()=>{if(finished||window.confirm('Start a new game? Your current game will be replaced.'))onRestart();}}><Icon name="repeat" size={18}/><span>New game</span></button></div></div>;
 }
 function GameFlag({id,alt=''}){return <div className="game-flag"><Flag country={byId.get(id)} alt={alt}/></div>;}
 function Spot({epoch}){
