@@ -202,6 +202,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             assert.equal(fit.stacked,true,'settings icons above labels');
             if(width>=1024&&height>=900)assert.ok(fit.required<=fit.available+2,'desktop settings fit without scrolling: '+JSON.stringify(fit));
           }
+          const settingsTop=(await settingsDialog.boundingBox()).y;
           const clueBank=settingsDialog.getByRole('radiogroup',{name:'Question type',exact:true});
           assert.ok(await clueBank.getByRole('radio',{name:'Flag and map',exact:true}).isChecked());
           assert.equal(await clueBank.getByRole('radio').count(),10);
@@ -209,10 +210,18 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await clueBank.getByText('Flag only',{exact:true}).click();
           assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
           await checkSettingsPanel();
+          assert.equal(await settingsDialog.getByRole('tab',{name:'Question format',exact:true}).getAttribute('data-pending'),'true');
           await settingsDialog.getByRole('tab',{name:'Session',exact:true}).click();
+          assert.ok(Math.abs((await settingsDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary');
           const regionBank=settingsDialog.getByRole('radiogroup',{name:'Region',exact:true});
           assert.equal(await regionBank.getByRole('radio').count(),7);
           assert.equal(await regionBank.locator('svg.region-icon').count(),7);
+          const regionLayout=await regionBank.evaluate(node=>{
+            const tiles=[...node.querySelectorAll('.setting-option')].map(el=>el.getBoundingClientRect());
+            return {worldSpans:Math.abs(tiles[0].width-node.clientWidth)<=2,rows:tiles.slice(1).map(rect=>Math.round(rect.top))};
+          });
+          assert.ok(regionLayout.worldSpans,'World spans the region grid');
+          assert.equal(new Set(regionLayout.rows).size,2,'six continents occupy two balanced rows');
           assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).getByRole('radio').count(),6);
           await regionBank.getByRole('radio',{name:'Europe',exact:true}).locator('..').click();
           assert.ok(await regionBank.getByRole('radio',{name:'Europe',exact:true}).isChecked());
@@ -221,6 +230,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok(await settingsDialog.getByRole('radiogroup',{name:'Multiple-choice difficulty',exact:true}).isVisible());
           await checkSettingsPanel();
           await settingsDialog.getByRole('tab',{name:'Appearance',exact:true}).click();
+          assert.ok(Math.abs((await settingsDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary across tabs');
+          assert.equal(await settingsDialog.getByRole('tab',{name:'Session',exact:true}).getAttribute('data-pending'),'true');
           await checkSettingsPanel();
           assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled(),'draft survives tab changes');
           await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();

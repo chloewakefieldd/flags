@@ -810,17 +810,25 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 }
 
 /* Settings: the same four focused tabs and icon tiles on every screen. */
-.settings-dialog {width:min(880px,calc(100vw - 40px));max-height:calc(100dvh - 32px);padding:0;overflow:hidden;}
+.settings-dialog {
+  --settings-top:max(16px,calc((100dvh - 650px) / 2));
+  position:fixed;inset-block:var(--settings-top) auto;margin-block:0;
+  width:min(880px,calc(100vw - 40px));max-height:calc(100dvh - var(--settings-top) - 16px);padding:0;overflow:hidden;
+}
 .settings-dialog:focus {outline:none;}
 .settings-dialog [hidden] {display:none!important;}
-.settings-dialog .settings-form {display:flex;flex-direction:column;gap:0;margin:0;min-height:0;max-height:calc(100dvh - 34px);}
+.settings-dialog .settings-form {display:flex;flex-direction:column;gap:0;margin:0;min-height:0;max-height:calc(100dvh - var(--settings-top) - 18px);}
 .settings-header,.settings-footer {padding:14px 24px;flex:none;}
 .settings-header {display:flex;align-items:center;justify-content:space-between;gap:16px;}
 .settings-header h2 {font-size:1.65rem;line-height:1.2;}
+.settings-header h2:focus {outline:none;}
 .settings-header .icon-button {background:transparent;border-color:transparent;min-width:44px;min-height:44px;border-radius:var(--radius-md);}
 .settings-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 24px 10px;border-bottom:1px solid var(--line);flex:none;}
 .settings-nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 5px;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;font-weight:750;text-align:center;line-height:1.2;border-radius:var(--radius-md);}
+.settings-nav button {position:relative;}
 .settings-nav button[aria-selected=true] {background:var(--selected);border-color:var(--selected-line);color:var(--ink);}
+.settings-nav button[data-pending=true]::after {content:'';position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--correct);}
+.settings-dialog[data-pointer-focus=true] .settings-nav button:focus {outline:none;}
 .settings-body {flex:1 1 auto;min-height:0;overflow:auto;padding:20px 24px 24px;overscroll-behavior:contain;scroll-padding:16px;}
 .settings-panel {display:grid;gap:18px;align-content:start;min-width:0;}
 .settings-dialog .setting-field {display:grid;gap:8px;min-width:0;margin:0;align-content:start;}
@@ -834,12 +842,12 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .setting-option {position:relative;display:grid;min-width:0;cursor:pointer;}
 .setting-option input,.settings-facts-toggle input {position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0;}
 .setting-option-body,.theme-option {
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  min-width:0;min-height:94px;padding:12px 8px;
+  display:grid;grid-template-rows:27px minmax(2.5em,auto);justify-items:center;align-items:center;align-content:center;gap:6px;
+  min-width:0;min-height:94px;padding:10px 8px;
   border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);color:var(--ink);
   font:inherit;text-align:center;line-height:1.25;
 }
-.setting-option-body>svg,.theme-option svg {display:block;flex:none;color:var(--muted);}
+.setting-option-body>svg,.theme-option svg {display:block;flex:none;color:var(--muted);width:27px;height:27px;}
 .setting-option-copy {display:grid;gap:3px;font-size:.87rem;font-weight:700;min-width:0;overflow-wrap:anywhere;}
 .setting-option-copy small {font-size:.73rem;font-weight:500;color:var(--muted);}
 .setting-option input:checked+.setting-option-body,.theme-option[aria-pressed=true] {background:var(--correct-bg);border-color:var(--correct-line);box-shadow:inset 0 0 0 1px var(--correct-line);}
@@ -848,11 +856,13 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .setting-option input:focus-visible+.setting-option-body,.settings-dialog button:focus-visible,.settings-facts-toggle input:focus-visible+.settings-switch {outline:2px solid var(--focus);outline-offset:2px;}
 .setting-description {margin:0;color:var(--muted);font-size:.85rem;line-height:1.4;font-weight:500;min-height:1.4em;}
 .setting-clue .setting-description {text-align:center;}
-.setting-region .setting-option-body {min-height:106px;gap:4px;}
-.setting-region .region-icon {width:64px;height:44px;}
-.setting-practice .setting-option-body {min-height:76px;padding:8px 5px;gap:5px;}
-.setting-practice .setting-option-body>svg {width:22px;height:22px;}
-.setting-length .setting-option-body {min-height:72px;gap:3px;padding:8px 4px;}
+.setting-region .setting-option-body {grid-template-rows:44px minmax(2.8em,auto);min-height:104px;gap:4px;padding:7px 4px;}
+.setting-region .region-icon {width:68px;height:44px;max-width:100%;}
+.setting-region .setting-option[data-value="World"] {grid-column:1/-1;}
+.setting-region .setting-option[data-value="World"] .setting-option-body {grid-template-rows:44px auto;min-height:88px;}
+.setting-region .setting-option[data-value="World"] .region-icon {width:100px;height:44px;}
+.setting-practice .setting-option-body {min-height:82px;padding:8px 5px;gap:5px;}
+.setting-length .setting-option-body {grid-template-rows:27px auto;min-height:72px;gap:3px;padding:8px 4px;}
 .setting-length .setting-option-copy {font-size:.76rem;}
 .setting-number {font-size:1.45rem;font-weight:800;color:var(--muted);line-height:1;}
 .setting-option input:checked+.setting-option-body .setting-number {color:var(--correct);}
@@ -862,7 +872,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-answers {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
 .settings-appearance {gap:18px;}
 .theme-option {font-size:.87rem;font-weight:700;min-height:92px;}
-.settings-facts-toggle {position:relative;display:flex;align-items:center;gap:12px;min-height:54px;cursor:pointer;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);font-size:.9rem;color:var(--ink);font-weight:650;}
+.settings-facts-toggle {position:relative;display:flex;align-items:center;gap:12px;min-height:62px;cursor:pointer;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);font-size:.9rem;color:var(--ink);font-weight:650;}
 .settings-facts-toggle>svg {color:var(--muted);flex:none;}
 .settings-facts-toggle>span:first-of-type {flex:1;}
 .settings-switch {width:42px;height:24px;border:1px solid var(--field-line);border-radius:20px;background:var(--raised);position:relative;flex:none;}
@@ -878,18 +888,21 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-dialog .settings-footer .submit:disabled {background:var(--raised);border-color:var(--line);color:var(--muted);filter:none;cursor:default;}
 .settings-reset-confirm {display:grid;gap:16px;max-width:65ch;padding:6px 0;}
 .settings-reset-confirm h3 {font-size:1.4rem;margin:0;}
+.settings-reset-warning {display:flex;align-items:center;gap:12px;color:var(--incorrect);}
 .settings-reset-confirm p {margin:0;line-height:1.55;color:var(--muted);}
 .settings-confirm-reset {background:#a53636;border:1px solid #a53636;color:white;border-radius:var(--radius-md);padding:8px 14px;font-weight:750;}
 @media(hover:hover) and (pointer:fine){
   .settings-nav button:hover,.settings-header .icon-button:hover {background:var(--raised);}
-  .setting-option:hover .setting-option-body,.theme-option:hover {border-color:var(--field-line);}
+  .setting-option:hover .setting-option-body,.theme-option:hover {border-color:var(--field-line);background:var(--raised);}
+  .setting-option:hover input:checked+.setting-option-body,.theme-option[aria-pressed=true]:hover {background:var(--correct-bg);border-color:var(--correct-line);}
+  .setting-option:hover input:disabled+.setting-option-body {background:var(--field);border-color:var(--line);}
   .settings-reset:hover {background:var(--incorrect-bg);}
   .settings-confirm-reset:hover {background:#882929;}
   .settings-dialog .settings-footer .submit:hover:enabled {filter:brightness(1.12);}
 }
 @media(prefers-reduced-motion:no-preference){.setting-option-body,.theme-option,.settings-reset,.settings-nav button {transition:background-color 130ms,border-color 130ms,color 130ms;}}
 @media(max-width:767px),(max-height:599px){
-  .settings-dialog {width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 20px);}
+  .settings-dialog {--settings-top:10px;width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 20px);}
   .settings-dialog .settings-form {max-height:calc(100dvh - 22px);}
   .settings-header,.settings-footer {padding:10px 14px;}
   .settings-header h2 {font-size:1.35rem;}
@@ -902,16 +915,18 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .settings-session-options {gap:14px;}
   .setting-bank,.theme-bank {gap:6px;}
   .settings-dialog .setting-field {gap:6px;}
-  .setting-clue .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
-  .settings-session .setting-region .setting-bank {grid-template-columns:repeat(4,minmax(0,1fr));}
-  .setting-option-body,.theme-option {min-height:76px;padding:8px 4px;gap:5px;}
+  .setting-clue .setting-bank {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .settings-session .setting-region .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .setting-option-body,.theme-option {grid-template-rows:23px minmax(2.5em,auto);min-height:76px;padding:7px 4px;gap:4px;}
   .setting-option-body>svg,.theme-option svg {width:23px;height:23px;}
   .setting-option-copy,.theme-option {font-size:.76rem;}
-  .setting-region .setting-option-body {min-height:78px;padding:5px 3px;gap:3px;}
-  .setting-region .region-icon {width:49px;max-width:100%;height:33px;}
+  .setting-region .setting-option-body {grid-template-rows:33px minmax(2.8em,auto);min-height:82px;padding:5px 3px;gap:3px;}
+  .setting-region .setting-option[data-value="World"] .setting-option-body {grid-template-rows:33px auto;min-height:72px;}
+  .setting-region .region-icon {width:55px;max-width:100%;height:33px;}
+  .setting-region .setting-option[data-value="World"] .region-icon {height:33px;width:82px;}
   .setting-option-copy small {font-size:.66rem;}
   .setting-practice .setting-option-body {min-height:67px;padding:6px 3px;}
-  .setting-length .setting-option-body {min-height:60px;}
+  .setting-length .setting-option-body {grid-template-rows:23px auto;min-height:60px;}
   .setting-description {font-size:.77rem;}
   .settings-footer {gap:5px 8px;}
   .settings-footer .settings-note {order:-1;flex:1 0 100%;font-size:.74rem;min-width:0;}

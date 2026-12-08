@@ -44,16 +44,16 @@ const clueDetails={
   locate:['locate','Find a country within its region'],
   worldlocate:['globe','Find a country without a regional hint'],
   mixed:['shuffle','Alternate between different clues'],
-  progressive:['stats','Build skills in stages'],
+  progressive:['stats','Progress from simpler clues to more demanding recognition'],
   study:['book','Explore without answering'],
 };
 const practiceDetails={
   random:'A varied selection from your region',
-  adaptive:'Due reviews and new countries first',
+  adaptive:'Prioritise countries due for review and countries you have not practised',
   complete:'Visit each country once',
   mistakes:'Revisit missed or assisted answers',
   exam:'One attempt; results at the end',
-  confusions:'Practise countries you mix up',
+  confusions:'Revisit countries you have confused with one another',
 };
 
 const settingsTabs=[
@@ -70,9 +70,11 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   const [view,setView]=useState('question');
   const [confirmReset,setConfirmReset]=useState(false);
   const [resetError,setResetError]=useState(false);
+  const [pointerFocus,setPointerFocus]=useState(false);
   useEffect(()=>setDraft(settings),[settings]);
-  function resetDialog(){setDraft(settings);setView('question');setConfirmReset(false);setResetError(false);}
+  function resetDialog(){setDraft(settings);setView('question');setConfirmReset(false);setResetError(false);setPointerFocus(false);}
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
+  const pending={question:draft.clue!==settings.clue,session:['region','practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
   function resetQuiz(){if(onReset()){close();}else setResetError(true);}
   const change=(key,value)=>setDraft(previous=>({...previous,[key]:value,...(key==='clue'&&value==='study'&&!['random','complete'].includes(previous.practice)?{practice:'random'}:{})}));
   const mapLocation=['locate','worldlocate'].includes(draft.clue);
@@ -86,11 +88,11 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
       <div className="setting-bank" role="radiogroup" aria-labelledby={'setting-label-'+key}>
         {options.map(([value,text,count])=>{
           const icon=key==='clue'?clueDetails[value][0]:key==='practice'?practiceIcons[value]:optionIcons[key]?.[value];
-          return <label key={value} className="setting-option">
+          return <label key={value} className="setting-option" data-value={value}>
             <input type="radio" name={'setting-'+key} value={value} aria-label={text} checked={draft[key]===value} disabled={locked||disabled} onChange={()=>change(key,value)}/>
             <span className="setting-option-body">
               {key==='region'?<RegionIcon region={value}/>:key==='length'?<span className="setting-number" aria-hidden="true">{value==='all'?'∞':value}</span>:<Icon name={icon} size={27}/>}
-              <span className="setting-option-copy">{text}{count!==undefined&&<small>{count} countries</small>}</span>
+              <span className="setting-option-copy">{key==='length'&&value!=='all'?'countries':text}{count!==undefined&&<small>{count} countries</small>}</span>
             </span>
           </label>;
         })}
@@ -107,18 +109,18 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     setView(settingsTabs[next][0]);
     event.currentTarget.parentElement.children[next].focus();
   }
-  return <dialog ref={dialog} className="settings-dialog" data-view={view} data-confirm={confirmReset} aria-label="Practice settings" onClose={resetDialog} onClick={event=>{if(event.target===dialog.current)close();}}>
+  return <dialog ref={dialog} className="settings-dialog" data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={()=>setPointerFocus(false)} aria-label="Practice settings" onClose={resetDialog} onClick={event=>{if(event.target===dialog.current)close();}}>
     <form className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(!locked&&changed)onApply(draft);close();}}>
       <header className="settings-header">
-        <h2 id="settings-title">Settings</h2>
+        <h2 id="settings-title" tabIndex={-1} autoFocus>Settings</h2>
         <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
       </header>
       <nav className="settings-nav" role="tablist" aria-label="Settings categories" hidden={confirmReset}>
-        {settingsTabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={()=>setView(id)}><Icon name={icon} size={21}/><span>{label}</span></button>)}
+        {settingsTabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={()=>setView(id)}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
       <div className="settings-body" key={confirmReset?'reset':view}>
         {confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
-          <h3 id="reset-title">Start from scratch?</h3>
+          <div className="settings-reset-warning"><Icon name="info" size={28}/><h3 id="reset-title">Start from scratch?</h3></div>
           <p>This permanently clears all learning progress, scores, history, unfinished quizzes, daily practice, flag fact history and settings on this device. Other open tabs will also start fresh.</p>
           <p>Your appearance and feedback preferences will return to their defaults. This cannot be undone unless you have exported a progress backup.</p>
           {resetError&&<p role="alert">Could not reset saved data. Please try again.</p>}
