@@ -22,6 +22,9 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   try{
     for(let i=0;i<ASSETS.length;i+=20)await cache.addAll(ASSETS.slice(i,i+20).map(url=>new Request(url,{cache:'reload'})));
+    const html=await cache.match('/index.html');
+    if(!html)throw Error('Missing offline document');
+    await cache.put('/',html.clone());
   }catch(error){await caches.delete(CACHE);throw error;}
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -33,7 +36,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET'||url.origin!==self.location.origin)return;
   // Keep one coherent version until its replacement activates; don't mix HTML
   // and hashed JS from different deployments.
-  if(req.mode==='navigate'){event.respondWith(caches.open(CACHE).then(cache=>cache.match('/index.html')).then(response=>response||fetch(req)));return;}
+  if(req.mode==='navigate'){event.respondWith(caches.open(CACHE).then(cache=>cache.match('/')).then(response=>response||fetch(req)));return;}
   if(ASSETS.includes(url.pathname))event.respondWith(caches.open(CACHE).then(cache=>cache.match(url.pathname)).then(response=>response||fetch(req)));
 });
 `;

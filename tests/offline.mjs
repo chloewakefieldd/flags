@@ -1,7 +1,25 @@
 import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
 import {chromium,webkit} from 'playwright';
-const base=process.env.QA_URL||'http://127.0.0.1:4173';
+const root=resolve('dist');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff':'font/woff','.woff2':'font/woff2','.txt':'text/plain'};
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name===process.env.QA_BROWSER)){
+  // Stop a real origin rather than using WebKit's offline emulation.
+  const server=createServer(async(req,res)=>{
+    try{
+      const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+      const path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+      if(!path.startsWith(root+sep))throw Error('Outside document root');
+      const data=await readFile(path);
+      res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream','Cache-Control':'no-store'});
+      res.end(data);
+    }catch{res.writeHead(404);res.end();}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base='http://127.0.0.1:'+server.address().port;
+  const stop=()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
   const browser=await engine.launch();
   try{
     const context=await browser.newContext();
@@ -11,14 +29,24 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     await page.getByRole('button',{name:'Enable offline practice',exact:true}).click();
     await page.getByText(/Offline collection is ready/).waitFor({timeout:120000});
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    const inventory=await page.evaluate(async()=>{
+      const keys=await caches.keys(), cache=await caches.open(keys.find(k=>k.startsWith('flags-offline-')));
+      const paths=(await cache.keys()).map(r=>new URL(r.url).pathname);
+      return {flags:paths.filter(p=>/^\/flags\/.*\.svg$/.test(p)).length,outlines:paths.filter(p=>/^\/geography\/.*\.json$/.test(p)).length,html:paths.includes('/index.html')};
+    });
+    assert.deepEqual(inventory,{flags:195,outlines:195,html:true});
     await page.getByRole('button',{name:'Close help'}).click();
-    await context.setOffline(true);
-    await page.reload();
+    await stop();
+    await assert.rejects(fetch(base,{signal:AbortSignal.timeout(3000)}));
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-app-v2')).session.target);
+    await page.reload({waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>document.querySelector('.flag')?.dataset.fitted==='true');
+    assert.equal(await page.locator('.flag').getAttribute('src'),'/flags/'+saved+'.svg');
     await page.getByRole('button',{name:'Skip',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
     await page.waitForFunction(()=>document.querySelector('.flag')?.dataset.fitted==='true');
+    await page.waitForFunction(()=>!!document.querySelector('.world path'));
     await context.close();
-    console.log('PASS '+name+' offline practice');
-  }finally{await browser.close();}
+    console.log('PASS '+name+' offline practice with origin disconnected');
+  }finally{await browser.close();if(server.listening)await stop();}
 }
