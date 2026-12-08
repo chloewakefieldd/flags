@@ -65,11 +65,19 @@ export function SatelliteMap({country}) {
     const element=frame.current;
     const rect=element.getBoundingClientRect();
     measure(rect.width,rect.height);
+    // React may commit a new SVG layout synchronously. Coalesce observations
+    // and publish outside the resize delivery cycle to avoid feedback loops.
+    let pending=null, frameId=0;
     const observer = new ResizeObserver(([entry]) => {
-      measure(entry.contentRect.width,entry.contentRect.height);
+      pending=entry.contentRect;
+      if(frameId)return;
+      frameId=requestAnimationFrame(()=>{
+        frameId=0;
+        if(pending){const {width,height}=pending;pending=null;measure(width,height);}
+      });
     });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {observer.disconnect();if(frameId)cancelAnimationFrame(frameId);pending=null;};
   }, []);
 
   function bounds(cam, measured = dimensions.current) {

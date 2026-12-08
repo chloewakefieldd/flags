@@ -15,7 +15,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const page=await context.newPage();
     page.setDefaultTimeout(8000);
     const errors=[];
-    page.on('pageerror',error=>errors.push(error.message));
+    page.on('pageerror',error=>errors.push({message:error.message,screen:page.url()}));
     await page.goto(base);
     const settings=page.getByRole('button',{name:'Practice settings',exact:true});
     await settings.click();
@@ -422,6 +422,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Type answer',exact:true}).click();
     await assertPhoneFits('typed phone mode');
     await page.getByRole('button',{name:'Practice',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('.practice .flag')?.dataset.fitted==='true');
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound);
     assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats),originalStats);
     assert.deepEqual(errors,[]);

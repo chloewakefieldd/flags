@@ -33,15 +33,23 @@ export function Flag({country,alt="National flag of the country to identify"}) {
     const {width,height} = box.getBoundingClientRect();
     const scale = Math.min(width/img.naturalWidth,height/img.naturalHeight);
     if(!(scale>0)) return;
-    img.style.width = img.naturalWidth*scale+'px';
-    img.style.height = img.naturalHeight*scale+'px';
-    img.dataset.fitted = 'true';
+    const fittedWidth=img.naturalWidth*scale+'px';
+    const fittedHeight=img.naturalHeight*scale+'px';
+    if(img.style.width!==fittedWidth)img.style.width=fittedWidth;
+    if(img.style.height!==fittedHeight)img.style.height=fittedHeight;
+    if(img.dataset.fitted!=='true')img.dataset.fitted='true';
   }
   useLayoutEffect(()=>{
     fit();
-    const observer = new ResizeObserver(fit);
+    // Keep layout writes outside ResizeObserver's notification cycle.
+    // WebKit may remeasure the containing grid when the fitted image changes.
+    let frame=0;
+    const observer = new ResizeObserver(()=>{
+      if(frame)return;
+      frame=requestAnimationFrame(()=>{frame=0;fit();});
+    });
     observer.observe(slot.current);
-    return ()=>observer.disconnect();
+    return ()=>{observer.disconnect();if(frame)cancelAnimationFrame(frame);};
   },[country.id]);
   return <div className="flag-picture" ref={slot}>
     <img ref={image} className={'flag'+(country.id==='np'?' flag-shaped':'')} src={'/flags/'+country.id+'.svg'}
