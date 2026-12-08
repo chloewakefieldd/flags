@@ -330,13 +330,22 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     });
     const regionCards=page.locator('.conquest-region-card');
     assert.equal(await regionCards.count(),6);
-    assert.ok(await regionCards.evaluateAll(cards=>cards.every(card=>{
-      const b=card.getBoundingClientRect(),bar=card.querySelector('progress').getBoundingClientRect();
-      return card.querySelector('.region-icon')&&Math.abs(b.bottom-bar.bottom)<=2&&Math.abs(b.width-bar.width)<=2;
-    })),'settings-style region cards have full-width bottom progress bars');
+    const cardBars=()=>regionCards.evaluateAll(cards=>cards.map(card=>{
+      const progress=card.querySelector('progress'),b=card.getBoundingClientRect(),bar=progress.getBoundingClientRect(),style=getComputedStyle(card);
+      // A full-width bar spans the inner border edges, not the outer border box.
+      const expected={left:b.left+parseFloat(style.borderLeftWidth),right:b.right-parseFloat(style.borderRightWidth),bottom:b.bottom-parseFloat(style.borderBottomWidth)};
+      const actual={left:bar.left,right:bar.right,bottom:bar.bottom};
+      return {name:card.querySelector('.conquest-region-name').textContent,icon:!!card.querySelector('.region-icon'),expected,actual,height:bar.height};
+    }));
+    const assertCardBars=async()=>{
+      const bars=await cardBars();
+      assert.ok(bars.every(({icon,expected,actual,height})=>icon&&height>=5&&Object.keys(expected).every(key=>Math.abs(expected[key]-actual[key])<1)), 'settings-style region cards have full-width bottom progress bars: '+JSON.stringify(bars));
+    };
+    await assertCardBars();
     assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').value,0)),2);
     assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').max,0)),195);
     await page.setViewportSize({width:1024,height:900});
+    await assertCardBars();
     const medium=await layout();
     assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
     await page.evaluate(()=>document.fonts.ready);
@@ -355,6 +364,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.setViewportSize({width:390,height:844});
+    await assertCardBars();
     await page.getByRole('button',{name:'Practice',exact:true}).click();
     assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound);
     assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats),originalStats);

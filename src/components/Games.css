@@ -56,7 +56,9 @@
 .conquest-region-name{min-width:0;overflow-wrap:normal;}
 .conquest-region-count{white-space:nowrap;font-variant-numeric:tabular-nums;}
 .games-screen .game-regions strong span{color:var(--muted);font-weight:500;}
-.games-screen .conquest-region-card>progress{position:absolute;left:0;bottom:0;width:100%;height:6px;border:0;border-radius:0;background:var(--raised);}
+/* Cancel the legacy regional progress grid placement: absolutely positioned
+   grid children otherwise use their assigned grid area as their containing block. */
+.games-screen .conquest-region-card>progress{position:absolute;grid-area:auto;inset:auto 0 0 0;justify-self:stretch;align-self:end;width:100%;height:6px;margin:0;padding:0;border:0;border-radius:0;background:var(--raised);}
 .games-screen .conquest-region-card>progress::-webkit-progress-bar{border-radius:0;}
 .games-screen .conquest-region-card[data-complete=true]{background:var(--correct-bg);border-color:var(--correct-line);}
 .games-screen .conquest-region-card[data-complete=true]>.region-icon{color:var(--correct);}
