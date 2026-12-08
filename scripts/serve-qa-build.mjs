@@ -17,7 +17,11 @@ const server=createServer(async(req,res)=>{
     const path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!path.startsWith(root+sep))throw Error('Outside document root');
     const data=await readFile(path);
-    res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream','Cache-Control':'no-cache'});
+    // Static production assets are immutable for the lifetime of this test server.
+    // Keep the document and service-worker scripts revalidated; offline QA uses
+    // its own disconnected origin and retains its original no-store policy.
+    const cache=/\.(svg|png|webp|jpe?g|woff2?|css|json)$/.test(path)||pathname.startsWith('/assets/')?'public, max-age=3600':'no-cache';
+    res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream','Cache-Control':cache});
     res.end(req.method==='HEAD'?undefined:data);
   }catch{res.writeHead(404);res.end();}
 });

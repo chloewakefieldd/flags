@@ -34,23 +34,12 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run build
-      - run: npm test
-      - run: npm run report:assets
-      - name: Strict TypeScript core
-        run: npm exec --yes --package=typescript@5.9.3 -- tsc --project tsconfig.json
-      - name: Prepare shared browser QA runtime
+      - name: Build, validate and prepare browser runtime concurrently
         timeout-minutes: 2
         shell: bash
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-        run: |
-          # Install only the version-matched JS client once, not on every shard.
-          npm install --prefix "$RUNNER_TEMP/qa-runtime" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.55.0
-          node -e 'for(const name of ["playwright","playwright-core"]){const version=require(process.env.RUNNER_TEMP+"/qa-runtime/node_modules/"+name+"/package.json").version;if(version!=="1.55.0")throw Error(name+" version mismatch: "+version)}'
-          mkdir -p qa-artifact
-          cp -a dist qa-artifact/dist
-          tar -C "$RUNNER_TEMP/qa-runtime" -cf qa-artifact/qa-runtime.tar node_modules/playwright node_modules/playwright-core
+        run: bash scripts/prepare-qa-build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: tested-build-${{ github.run_id }}

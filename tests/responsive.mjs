@@ -42,6 +42,8 @@ async function checkLayout(page,width,height,id){
 for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name.toLowerCase()===process.env.QA_BROWSER)){
   const browser=await browserType.launch({headless:true});
   try {
+    async function checkLayouts(){
+    const started=Date.now();
     for(let i=0;i<sizes.length;i++){
       const [width,height]=sizes[i];
       for(const theme of ['dark','light']){
@@ -178,9 +180,13 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
     finally{await context.close();}
 
     }
+    console.log(browserName+' layout checks completed in '+(Date.now()-started)+'ms');
+    }
 
     // Exercise each real Flag component in both browser engines, alternating
     // narrow and desktop slots. The deterministic seed is test-only.
+    async function checkFlags(){
+    const started=Date.now();
     const flagContext=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
     try {
       const page=await flagContext.newPage();
@@ -217,6 +223,12 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
       }
       console.log(browserName+' shard '+(shardIndex+1)+'/'+shardCount+' completed flag checks');
     }finally{await flagContext.close();}
+    console.log(browserName+' flag checks completed in '+(Date.now()-started)+'ms');
+    }
+    // The two suites have separate contexts, pages and storage. Run every original
+    // assertion, but overlap network/auto-advance waits rather than serialising them.
+    const results=await Promise.allSettled([checkLayouts(),checkFlags()]);
+    for(const result of results)if(result.status==='rejected')throw result.reason;
   }finally{
     const started=Date.now();
     await browser.close();
