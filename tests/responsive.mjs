@@ -139,6 +139,10 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
           await noOverflow(page,label+' next round');
+          if(width>=1024&&height>=768){
+            const fit=await page.locator('.flag-facts').evaluate(node=>({bottom:node.getBoundingClientRect().bottom+scrollY,height:innerHeight}));
+            assert.ok(fit.bottom<=fit.height+2,label+' flag facts fit desktop viewport: '+JSON.stringify(fit));
+          }
           const world=page.locator('.world');
           // The viewBox also changes when ResizeObserver measures the new map.
           // Test the camera zoom itself, not a string affected by layout.
@@ -178,8 +182,23 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await page.getByRole('button',{name:'How to play',exact:true}).click();
           assert.ok(await page.getByRole('dialog').isVisible());
           await page.getByRole('button',{name:'Close help'}).click();
-          await page.getByRole('button',{name:theme==='dark'?'Switch to light mode':'Switch to dark mode'}).click();
+          await page.getByRole('button',{name:'Practice settings',exact:true}).click();
+          const settingsDialog=page.getByRole('dialog',{name:'Practice settings'});
+          const roundBeforeTheme=await page.locator('.round').innerText();
+          await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
           assert.equal(await page.locator('html').getAttribute('data-theme'),theme==='dark'?'light':'dark');
+          if(width>=768&&height>=600){
+            const clueBank=settingsDialog.getByRole('radiogroup',{name:'Clues',exact:true});
+            assert.ok(await clueBank.isVisible(),'desktop clue choice bank');
+            assert.ok(await clueBank.getByRole('radio',{name:'Flag and map',exact:true}).isChecked());
+            await clueBank.getByRole('radio',{name:'Flag only',exact:true}).check();
+            assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
+            // Cancel the draft: appearance persists independently of quiz settings.
+            const modalFits=await settingsDialog.evaluate(node=>node.scrollWidth<=node.clientWidth+1);
+            assert.ok(modalFits,'settings fit horizontally');
+          }
+          await settingsDialog.getByRole('button',{name:'Close practice settings'}).click();
+          assert.equal(await page.locator('.round').innerText(),roundBeforeTheme,'theme changes do not restart quiz');
           assert.deepEqual(errors,[]);
           console.log('PASS '+label);
         }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}

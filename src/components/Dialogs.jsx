@@ -34,24 +34,43 @@ function Modal({dialog,title,children,onClose,className}){
     </div>
   </dialog>;
 }
-export function Settings({dialog,settings,onApply}){
+export function Settings({dialog,settings,onApply,theme,onTheme,locked}){
   const [draft,setDraft]=useState(settings);
   useEffect(()=>setDraft(settings),[settings]);
-  const field=(key,label,options)=> <label className="setting-field"><span id={"setting-label-"+key}>{label}</span>
-    <select {...(key==='spelling'?{'aria-label':'Typed answer spelling'}:{'aria-labelledby':"setting-label-"+key})} value={draft[key]} onChange={event=>setDraft({...draft,[key]:event.target.value,...(key==='clue'&&event.target.value==='study'&&!['random','complete'].includes(draft.practice)?{practice:'random'}:{})})}>
-      {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
-    </select>
-  </label>;
+  const change=(key,value)=>setDraft(previous=>({...previous,[key]:value,...(key==='clue'&&value==='study'&&!['random','complete'].includes(previous.practice)?{practice:'random'}:{})}));
+  // Native radio controls preserve keyboard navigation and expose selection
+  // to assistive technology. Small screens keep the more compact selects.
+  const field=(key,label,options,bank=true)=>{
+    const name=key==='spelling'?'Typed answer spelling':label;
+    return <div className={'setting-field setting-'+key}>
+      <span id={'setting-label-'+key}>{label}</span>
+      <select className={bank?'setting-compact':undefined} aria-label={name} disabled={locked} value={draft[key]} onChange={event=>change(key,event.target.value)}>
+        {options.map(([value,text])=><option key={value} value={value}>{text}</option>)}
+      </select>
+      {bank&&<div className="setting-bank" role="radiogroup" aria-labelledby={'setting-label-'+key}>
+        {options.map(([value,text])=><label key={value} className="setting-option">
+          <input type="radio" name={'setting-'+key} value={value} checked={draft[key]===value} disabled={locked} onChange={()=>change(key,value)}/>
+          <span>{text}</span>
+        </label>)}
+      </div>}
+    </div>;
+  };
   return <Modal dialog={dialog} className="settings-dialog" title="Practice settings" onClose={()=>setDraft(settings)}>
-    <form className="settings-form" onSubmit={event=>{event.preventDefault();onApply(draft);dialog.current.close();}}>
+    <form className="settings-form" onSubmit={event=>{event.preventDefault();if(!locked)onApply(draft);dialog.current.close();}}>
       {field('clue','Clues',Object.entries(clueNames))}
-      {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']))}
+      {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']),false)}
       {field('practice','Practice mode',Object.entries(practiceNames).filter(([id])=>draft.clue!=='study'||['random','complete'].includes(id)))}
       {field('difficulty','Multiple-choice alternatives',[['random','Random'],['similar','More challenging (similar or nearby)']])}
       {field('length','Session length',[['all','Default / all'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
       {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']])}
-      <p className="settings-note">Changing settings starts a new session.</p>
-      <button type="submit" className="submit">Apply settings</button>
+      <div className="setting-field setting-theme">
+        <span id="setting-label-theme">Appearance</span>
+        <div className="setting-bank theme-bank" role="group" aria-labelledby="setting-label-theme">
+          {['light','dark'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':'moon'} size={18}/>{value==='light'?'Light':'Dark'}</button>)}
+        </div>
+      </div>
+      <p className="settings-note">{locked?'Quiz settings are locked for this round. You can still change appearance.':'Changing quiz settings starts a new session. Appearance changes immediately without affecting progress.'}</p>
+      <button type="submit" className="submit">{locked?'Done':'Apply settings'}</button>
     </form>
   </Modal>;
 }

@@ -405,8 +405,10 @@ dialog::backdrop { background: #101214c9; }
 
 @media (min-width: 768px) {
   .practice {
-    --layout-width: min(100vw, var(--content-max-width), max(768px, calc((100svh - 320px) * 3.333)));
-    --top-space: clamp(16px, calc((100svh - (var(--layout-width) - 2 * var(--page-gutter)) * .3 - 300px) * .43), 240px);
+    /* Reserve vertical room for the post-answer card from the first round.
+       Keep the map's 2:1 ratio and avoid shifting the quiz on answer. */
+    --layout-width: min(100vw, var(--content-max-width), max(768px, calc((100svh - 520px) * 3.333)));
+    --top-space: clamp(12px, 2.2svh, 32px);
   }
 }
 @media (min-width: 768px) and (max-height: 740px) {
@@ -793,4 +795,56 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .flag-facts-content {gap:8px;}
   .flag-facts p {font-size:.88rem;}
   .flag-facts-footer {align-items:flex-start;flex-direction:column;}
+}
+
+/* Settings: full desktop choice banks, compact native controls on mobile. */
+.setting-bank {display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.setting-theme {grid-column:1/-1;}
+.setting-bank.theme-bank {display:grid;}
+.setting-option {position:relative;min-width:0;cursor:pointer;}
+.setting-option input {position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0;}
+.setting-option span,.theme-option {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:8px 10px;border:1px solid var(--field-line);border-radius:var(--radius-md);
+  background:var(--field);color:var(--muted);font:inherit;font-weight:650;
+  text-align:center;line-height:1.25;overflow-wrap:anywhere;
+}
+.setting-option input:checked+span,.theme-option[aria-pressed=true] {
+  background:var(--selected);border-color:var(--selected-line);color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--selected-line);
+}
+.setting-option input:focus-visible+span,.theme-option:focus-visible {outline:3px solid var(--focus);outline-offset:2px;}
+.setting-option input:disabled+span {opacity:.5;cursor:default;}
+@media(min-width:768px) and (min-height:600px) {
+  .settings-dialog {width:min(1020px,calc(100vw - 48px));max-height:calc(100dvh - 32px);}
+  .settings-dialog .help-body {padding:clamp(20px,2.5vw,32px);}
+  .settings-dialog .help-title h2 {font-size:1.6rem;}
+  .settings-dialog .settings-form {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:18px;}
+  .settings-dialog .setting-field {grid-column:auto;gap:8px;align-content:start;font-size:.93rem;}
+  .settings-dialog .setting-clue {grid-column:1;grid-row:1 / span 2;}
+  .settings-dialog .setting-region {grid-column:2;grid-row:1;}
+  .settings-dialog .setting-practice {grid-column:2;grid-row:2;}
+  .settings-dialog .setting-length {grid-column:1;}
+  .settings-dialog .setting-difficulty {grid-column:2;}
+  .settings-dialog .setting-spelling {grid-column:1;}
+  .settings-dialog .setting-theme {grid-column:2;}
+  .settings-dialog .setting-compact {display:none;}
+  .settings-dialog .setting-bank {display:grid;}
+  .setting-length .setting-bank {grid-template-columns:repeat(4,minmax(0,1fr));}
+  .settings-dialog .settings-note {grid-column:1/-1;line-height:1.4;font-size:.85rem;}
+  .settings-dialog .submit {grid-column:1/-1;position:static;min-height:48px;}
+  .settings-dialog .setting-region select {min-height:46px;}
+}
+@media(min-width:768px) and (min-height:600px) and (max-height:900px) {
+  .practice {gap:12px;}
+  .practice .intro {gap:4px;padding-bottom:6px;}
+  .practice .answer-card {padding:12px;}
+  .practice .answer-layout {gap:8px;}
+  .practice .choices:not(.flag-choices) button {min-height:52px;padding:8px 10px;}
+  .practice .practice-actions {margin-top:6px;padding-top:5px;}
+  .practice .flag-facts {padding:12px 16px;gap:18px;}
+  .practice .flag-facts-art img {max-height:125px;}
+  .practice .flag-facts-content {gap:6px;}
+  .practice .flag-facts-heading {gap:2px;}
+  .practice .flag-facts p {font-size:.9rem;line-height:1.4;}
 }

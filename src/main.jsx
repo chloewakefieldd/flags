@@ -45,7 +45,6 @@ function App() {
     document.querySelector('meta[name="theme-color"]').content = theme==='dark'?'#101112':'#f7f8f2';
     try { localStorage.setItem('flags-theme',theme); } catch {}
   },[theme]);
-  const themeLabel = theme==='dark'?'Switch to light mode':'Switch to dark mode';
 
   const token=()=>globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random();
   const dailySlots=useRef({});
@@ -358,7 +357,7 @@ function App() {
       <section className="intro" aria-labelledby="prompt">
         <div className="round-bar">
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
-          <PracticeTools theme={theme} themeLabel={themeLabel} count={pool.length} locked={blocked||(session.kind==='challenge'&&!completed)} exam={exam&&!completed} onExplorer={()=>navigate('explore')} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>navigate('progress')} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
+          <PracticeTools count={pool.length} exam={exam&&!completed} onExplorer={()=>navigate('explore')} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>navigate('progress')}/>
         </div>
         <div className="practice-heading"><h1 id="prompt">{completed?'Practice complete':study?round.target.name:locate?'Find it on the map':reverse?'Select the flag':'Name the country'}<span>.</span></h1>
           {!completed&&<div className="quick-practice">
@@ -423,7 +422,7 @@ function App() {
       {!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
     </main>
     <Help dialog={help}/>
-    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings}/>
+    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings} theme={theme} onTheme={setTheme} locked={blocked||(session.kind==='challenge'&&!completed)}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
       {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
     </Suspense>}
