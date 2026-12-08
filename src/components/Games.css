@@ -113,7 +113,7 @@
 @media(min-width:760px){
  .conquest-layout{grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px;align-items:stretch;}
  .games-screen .conquest-question:not(.game-complete){display:grid;container-type:inline-size;grid-template-rows:auto minmax(min-content,1fr);gap:4px;}
- .conquest-flag-panel{min-height:calc(100cqw / 1.5);align-self:start;}
+ .conquest-flag-panel{height:calc(100cqw / 1.5);min-height:calc(100cqw / 1.5);aspect-ratio:auto;align-self:start;}
  .games-screen .conquest-question .game-flag .flag{top:0;transform:translateX(-50%);}
  .conquest-controls{grid-template-rows:auto minmax(min-content,1fr) auto;align-items:start;gap:8px;}
  .conquest-answer{align-self:stretch;grid-template-rows:auto minmax(min-content,1fr);}
@@ -122,14 +122,22 @@
  .conquest-choices{--choice-row:max(54px,calc(max(26px,var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));}
  /* The world is an explicitly proportioned overview, not a flexible
     background. Stretch the region rows to match the question panel instead. */
- .games-screen .conquest-map{display:grid;align-self:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr);align-content:stretch;gap:12px;}
- .conquest-map-visual{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start;}
- .conquest-map-frame{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr);aspect-ratio:auto;align-self:start;}
- .conquest-map .conquest-world-svg{width:100%;max-width:100%;height:auto;aspect-ratio:360/210;min-width:0;min-height:0;}
+ .games-screen .conquest-map{display:grid;container-type:inline-size;align-self:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(224px,1fr);align-content:stretch;gap:12px;}
+ /* Resolve the map's block size directly from the panel's content width.
+    The 12px accounts for two 5px insets and two 1px borders. Keep the SVG
+    out of intrinsic grid sizing so WebKit cannot feed the row height back
+    into its replaced-element aspect ratio during a round update. */
+ .conquest-map-visual{grid-template-columns:minmax(0,1fr);grid-template-rows:calc((100cqw - 12px) * 210 / 360 + 12px) 22px;align-content:start;align-self:start;}
+ .conquest-map-frame{position:relative;display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:100%;min-height:0;aspect-ratio:auto;align-self:start;}
+ .conquest-map .conquest-world-svg{position:absolute;inset:5px;width:calc(100% - 10px);max-width:none;height:calc(100% - 10px);aspect-ratio:auto;min-width:0;min-height:0;}
  .conquest-controls,.conquest-answer,.conquest-choices{grid-template-columns:minmax(0,1fr);min-width:0;}
  .conquest-feedback-message strong{min-width:0;overflow-wrap:anywhere;}
- .conquest-regional{grid-template-rows:minmax(min-content,1fr);align-self:stretch;}
- .games-screen .conquest-map .game-regions{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(min-content,1fr));align-content:stretch;}
+ .conquest-regional{grid-template-rows:minmax(0,1fr);align-self:stretch;min-height:0;}
+ .games-screen .conquest-map .game-regions{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(108px,1fr));align-content:stretch;min-height:0;}
+ @container(min-width:481px){
+  .conquest-regional{min-height:256px;}
+  .games-screen .conquest-map .game-regions{grid-template-rows:repeat(2,minmax(124px,1fr));}
+ }
  .conquest-content .game-metrics{display:grid;grid-template-columns:10rem 7.5rem 7rem;gap:0;}
  .conquest-content .game-metrics>span+span{border-left:1px solid var(--line);padding-left:clamp(12px,1.8vw,24px);}
 }

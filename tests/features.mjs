@@ -364,6 +364,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.evaluate(()=>document.fonts.ready);
     const metricsGeometry=()=>page.locator('.conquest-content .game-metrics>span').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return [b.x,b.width];}));
     const originalMetrics=await metricsGeometry();
+    const desktopMapAspect=()=>page.locator('.conquest-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return b.width/b.height;});
+    await page.waitForFunction(()=>{const el=document.querySelector('.conquest-world-svg');const b=el.getBoundingClientRect();return Math.abs(b.width/b.height-360/210)<.035;});
     const reviewedDesktop=await geometry();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');
@@ -372,6 +374,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
     await page.locator('.conquest-choices button[data-choice="'+desktopTarget+'"]').click();
     assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
+    assert.ok(Math.abs(await desktopMapAspect()-360/210)<.035,'desktop map aspect remains fixed on answer');
     await page.waitForFunction(id=>document.querySelector('.conquest-map [data-country="'+id+'"]')?.dataset.highlighted==='false',desktopTarget,{timeout:4000});
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
