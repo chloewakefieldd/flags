@@ -86,8 +86,8 @@ jobs:
         # account concurrency ceiling when no unrelated workflows are running.
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-24.04
-    # Try only the required version-matched browser on the free Ubuntu host.
-    # Fall back to the previously verified official image if native setup fails.
+    # Native Chromium is verified on the Ubuntu host. WebKit needs additional
+    # libraries, so start its official Docker image pull before checkout.
     timeout-minutes: 8
     env:
       QA_IMAGE: mcr.microsoft.com/playwright:v1.55.0-noble
@@ -95,14 +95,33 @@ jobs:
       QA_SHARD_INDEX: ${{ matrix.shard }}
       QA_SHARD_COUNT: 6
     steps:
+      - name: Start WebKit image pull concurrently
+        if: matrix.browser == 'webkit'
+        shell: bash
+        run: |
+          # WebKit native preparation failed on the standard runner. Avoid
+          # that known delay; overlap the existing Docker pull with checkout.
+          nohup bash -c '
+            started=$SECONDS
+            if timeout --kill-after=5s 100s docker pull "$QA_IMAGE"; then
+              echo "WebKit Docker ready in $((SECONDS-started))s"
+              mode=docker
+            else
+              mode=failed
+            fi
+            printf "%s\n" "$mode" > "$RUNNER_TEMP/qa-browser-mode.tmp"
+            mv "$RUNNER_TEMP/qa-browser-mode.tmp" "$RUNNER_TEMP/qa-browser-mode"
+          ' > "$RUNNER_TEMP/qa-browser-preparation.log" 2>&1 </dev/null &
+          echo "WebKit image pull started"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Start browser preparation concurrently
+      - name: Start Chromium preparation concurrently
+        if: matrix.browser == 'chromium'
         shell: bash
         run: |
           nohup bash scripts/prepare-browser-environment.sh > "$RUNNER_TEMP/qa-browser-preparation.log" 2>&1 </dev/null &
-          echo "Browser preparation started"
+          echo "Chromium preparation started"
       - name: Wait for validated QA artifact
         timeout-minutes: 2
         env:

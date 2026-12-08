@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Prepare exactly the browser needed by this shard. No apt, paid runner,
-# persistent registry, or browser version substitution. A bounded native
-# attempt is followed by the known-good container only on setup failure.
+# Native Chromium passed the full QA suite on the Ubuntu host. WebKit uses
+# Docker directly in the workflow. No paid runner or browser substitution.
+# A bounded Chromium native attempt retains its Docker setup fallback.
+[[ "$QA_BROWSER" == chromium ]]
 started=$SECONDS
 write_mode() {
   printf '%s\n' "$1" > "$RUNNER_TEMP/qa-browser-mode.tmp"
