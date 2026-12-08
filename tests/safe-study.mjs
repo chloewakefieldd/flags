@@ -9,7 +9,7 @@ const rounds=p=>p.evaluate(()=>Object.values(JSON.parse(sessionStorage.getItem('
 const waitRound=(p,n)=>p.waitForFunction(n=>JSON.parse(sessionStorage.getItem('flags-tab-v1'))?.session.roundNumber===n,n);
 async function configure(p,options){
   await btn(p,'Practice settings').click();
-  for(const [label,value] of Object.entries(options))await p.getByLabel(label,{exact:true}).selectOption(value);
+  for(const [label,value] of Object.entries(options))await p.getByRole('combobox',{name:label,exact:true}).selectOption(value);
   await btn(p,'Apply settings').click();
 }
 async function waitTotal(p,total){

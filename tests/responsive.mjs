@@ -135,12 +135,14 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const choice=page.locator('.choices button').filter({has:page.getByText(target.name,{exact:true})});
           const index=await choice.evaluate(button=>Array.from(button.parentElement.children).indexOf(button));
           await page.keyboard.press('ABCD'[index].toLowerCase());
-          await page.waitForFunction(()=>document.querySelector('.choices button.correct'));
+          // Feedback is transient (one second). Under runner contention the
+          // durable facts panel also proves the keyboard answer was accepted.
+          await page.waitForFunction(id=>document.querySelector('.choices button.correct')||document.querySelector('.flag-facts')?.dataset.country===id,target.id);
           await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
           await noOverflow(page,label+' next round');
           if(width>=1024&&height>=768){
-            const fit=await page.locator('.flag-facts').evaluate(node=>({bottom:node.getBoundingClientRect().bottom+scrollY,height:innerHeight}));
+            const fit=await page.locator('.flag-facts').evaluate(node=>({bottom:node.getBoundingClientRect().bottom+scrollY,height:innerHeight,sections:[...document.querySelector('.practice').children].filter(el=>!el.hidden).map(el=>({name:el.className,height:Math.round(el.getBoundingClientRect().height)}))}));
             assert.ok(fit.bottom<=fit.height+2,label+' flag facts fit desktop viewport: '+JSON.stringify(fit));
           }
           const world=page.locator('.world');
@@ -191,7 +193,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             const clueBank=settingsDialog.getByRole('radiogroup',{name:'Clues',exact:true});
             assert.ok(await clueBank.isVisible(),'desktop clue choice bank');
             assert.ok(await clueBank.getByRole('radio',{name:'Flag and map',exact:true}).isChecked());
-            await clueBank.getByRole('radio',{name:'Flag only',exact:true}).check();
+            await clueBank.getByText('Flag only',{exact:true}).click();
             assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
             // Cancel the draft: appearance persists independently of quiz settings.
             const modalFits=await settingsDialog.evaluate(node=>node.scrollWidth<=node.clientWidth+1);

@@ -86,8 +86,8 @@ export async function testRegionalMap(browser,name){
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base);
     await button(page,'Practice settings').click();
-    await page.getByLabel('Clues',{exact:true}).selectOption('locate');
-    await page.getByLabel('Region',{exact:true}).selectOption('Europe');
+    await page.getByRole('combobox',{name:'Clues',exact:true}).selectOption('locate');
+    await page.getByRole('combobox',{name:'Region',exact:true}).selectOption('Europe');
     await button(page,'Apply settings').click();
     const target=(await snapshot(page)).target;
     const wrong=target==='va'?'mc':'va';

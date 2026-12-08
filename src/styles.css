@@ -407,8 +407,8 @@ dialog::backdrop { background: #101214c9; }
   .practice {
     /* Reserve vertical room for the post-answer card from the first round.
        Keep the map's 2:1 ratio and avoid shifting the quiz on answer. */
-    --layout-width: min(100vw, var(--content-max-width), max(768px, calc((100svh - 520px) * 3.333)));
-    --top-space: clamp(12px, 2.2svh, 32px);
+    --layout-width: min(100vw, var(--content-max-width));
+    --top-space: clamp(12px, 1.6svh, 24px);
   }
 }
 @media (min-width: 768px) and (max-height: 740px) {
@@ -835,16 +835,29 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .settings-dialog .submit {grid-column:1/-1;position:static;min-height:48px;}
   .settings-dialog .setting-region select {min-height:46px;}
 }
-@media(min-width:768px) and (min-height:600px) and (max-height:900px) {
+
+/* Keep the controls wide while budgeting vertical space independently for
+   the map. A wider answer card can use a single row of four choices. */
+@media(min-width:768px) and (min-height:600px) {
   .practice {gap:12px;}
+  .practice .clues.clues-both {
+    width:min(100%, max(480px, calc((100svh - 590px) * 3.333)));
+    align-self:center;
+  }
+  .practice .clues.clues-map {width:min(100%, max(280px, calc((100svh - 590px) * 2)));}
+  .practice .clues-flag .flag-picture {height:clamp(115px,calc(100svh - 580px),360px);}
   .practice .intro {gap:4px;padding-bottom:6px;}
   .practice .answer-card {padding:12px;}
   .practice .answer-layout {gap:8px;}
   .practice .choices:not(.flag-choices) button {min-height:52px;padding:8px 10px;}
   .practice .practice-actions {margin-top:6px;padding-top:5px;}
-  .practice .flag-facts {padding:12px 16px;gap:18px;}
-  .practice .flag-facts-art img {max-height:125px;}
+  .practice .flag-facts {padding:12px 16px;gap:18px;grid-template-columns:minmax(0,.34fr) minmax(0,1fr);}
+  .practice .flag-facts-art {min-height:0;}
+  .practice .flag-facts-art img {max-height:clamp(95px,15svh,160px);}
   .practice .flag-facts-content {gap:6px;}
   .practice .flag-facts-heading {gap:2px;}
   .practice .flag-facts p {font-size:.9rem;line-height:1.4;}
+}
+@container (min-width:850px) {
+  .choices:not(.flag-choices) {grid-template-columns:repeat(4,minmax(0,1fr));}
 }
