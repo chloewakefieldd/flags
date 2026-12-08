@@ -44,7 +44,7 @@ jobs:
           tar --zstd -xf "$RUNNER_TEMP/webkit-native.tar.zst" -C "$RUNNER_TEMP/native-webkit"
           bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"
           source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
-          node ci/webkit/native/smoke.mjs
+          DEBUG=pw:browser node ci/webkit/native/smoke.mjs
       - name: Publish versioned experimental release asset
         id: publish
         env:
