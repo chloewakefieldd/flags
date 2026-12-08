@@ -23,10 +23,10 @@ test('completion has no repeated targets and regional choices',()=>{
 test('review and mastery are per skill; assisted outcomes cannot increase mastery',()=>{
   let stats=emptyStats();
   const clean={outcome:'correct',wrong:0,hints:0,switched:false};
-  for(let i=0;i<4;i++)stats=recordResult(stats,'flag-type','fr',clean,0);
+  for(const day of [0,1,4,11])stats=recordResult(stats,'flag-type','fr',clean,day*86400000);
   assert.equal(summary(stats,'flag-type',countries).mastered,1);
   assert.equal(summary(stats,'map-type',countries).seen,0);
-  stats=recordResult(stats,'flag-type','fr',{...clean,hints:1},0);
+  stats=recordResult(stats,'flag-type','fr',{...clean,hints:1},12*86400000);
   assert.equal(summary(stats,'flag-type',countries).mastered,0);
   const round=nextPracticeRound(countries,{...defaultSettings,clue:'flag',practice:'mistakes'},stats,'type');
   assert.equal(round.target.id,'fr');
@@ -61,4 +61,29 @@ test('progress backup validates and round trips without losing learning history'
   const stats=recordResult(emptyStats(),'reverse-choice','fr',{outcome:'correct',wrong:0,hints:0,switched:false},0);
   assert.deepEqual(parseProgressBackup(progressBackup(stats),countries),stats);
   assert.throws(()=>parseProgressBackup({format:'flags-progress',version:1,stats:{skills:{invalid:{}},streak:0,bestStreak:0}},countries));
+});
+
+test('same-day recall cannot inflate long-term mastery',()=>{
+  let stats=emptyStats();
+  const clean={outcome:'correct',wrong:0,hints:0,switched:false};
+  for(let i=0;i<8;i++)stats=recordResult(stats,'flag-type','fr',clean,i*1000);
+  assert.equal(stats.skills['flag-type'].fr.retentionLevel,1);
+  assert.equal(summary(stats,'flag-type',countries).mastered,0);
+  assert.equal(stats.skills['flag-type'].fr.due,86400000);
+});
+test('adaptive practice prioritises due reviews over unseen and early reviews',()=>{
+  const clean={outcome:'correct',wrong:0,hints:0,switched:false};
+  let stats=recordResult(emptyStats(),'both-type','fr',clean,0);
+  stats=recordResult(stats,'both-type','gb',clean,86400000);
+  const settings={...defaultSettings,practice:'adaptive'};
+  assert.equal(nextPracticeRound(countries,settings,stats,'type',[],undefined,()=>.99,86400000).target.id,'fr');
+});
+test('legacy familiarity is retained but is not verified retention',()=>{
+  const clean={outcome:'correct',wrong:0,hints:0,switched:false};
+  const stats=recordResult(emptyStats(),'flag-type','fr',clean,0);
+  delete stats.skills['flag-type'].fr.retentionLevel;
+  stats.skills['flag-type'].fr.level=5;
+  const imported=parseProgressBackup(progressBackup(stats),countries);
+  assert.equal(imported.skills['flag-type'].fr.level,5);
+  assert.equal(summary(imported,'flag-type',countries).mastered,0);
 });

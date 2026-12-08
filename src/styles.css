@@ -605,3 +605,5 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 
 .settings-dialog .setting-field { min-width:0; }
 .outline-picture > span { text-align:center; padding:12px; }
+
+.storage-warning { color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:.85rem; }

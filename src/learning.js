@@ -19,8 +19,7 @@ export function readStored(key,fallback) {
   try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
 }
 export function saveStored(key,value) {try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
-export function loadSettings() {
-  const saved=readStored(storageKeys.settings,{});
+export function loadSettings(saved=readStored(storageKeys.settings,{})) {
   return Object.fromEntries(Object.entries(defaultSettings).map(([key,value])=>[key,allowed[key].includes(saved?.[key])?saved[key]:value]));
 }
 export const skillKey=(settings,mode)=>settings.clue+'-'+(settings.clue==='reverse'?'choice':mode);
@@ -34,21 +33,30 @@ export function loadStats(){
 }
 const day=86400000;
 const intervals=[0,1,3,7,14,30];
-function mastery(entry){return entry?.level>=4;}
+export const retentionLevel=entry=>entry?.retentionLevel??0;
+export const isDue=(entry,now=Date.now())=>!!entry && (!Number.isInteger(entry.retentionLevel)||entry.due<=now);
+function mastery(entry){return retentionLevel(entry)>=4;}
 export function recordResult(stats,key,id,result,now=Date.now()){
   const old=stats.skills[key]?.[id]??{rounds:0,first:0,wrong:0,hints:0,skipped:0,revealed:0,level:0,due:0};
   const clean=result.outcome==='correct' && !result.wrong && !result.hints && !result.switched;
   const level=clean?Math.min(5,old.level+1):Math.max(0,old.level-1);
+  const previousRetention=retentionLevel(old);
+  const dueReview=!Number.isInteger(old.retentionLevel)||old.due<=now;
+  const retained=clean?(dueReview?Math.min(5,previousRetention+1):previousRetention):Math.max(0,previousRetention-1);
+  const due=clean?(dueReview?now+intervals[retained]*day:old.due):now+10*60*1000;
   const confusions={...old.confusions};
+  if(clean&&dueReview)for(const other of Object.keys(confusions)){
+    if(--confusions[other]<=0)delete confusions[other];
+  }
   for(const wrongId of result.confusions??[])if(wrongId!==id)confusions[wrongId]=(confusions[wrongId]||0)+1;
-  const next={...old,confusions,rounds:old.rounds+1,first:old.first+Number(clean),wrong:old.wrong+result.wrong,hints:old.hints+result.hints,skipped:old.skipped+Number(result.outcome==='skip'),revealed:old.revealed+Number(result.outcome==='reveal'),level,due:now+intervals[level]*day,lastOutcome:clean?'clean':'review'};
+  const next={...old,confusions,rounds:old.rounds+1,first:old.first+Number(clean),wrong:old.wrong+result.wrong,hints:old.hints+result.hints,skipped:old.skipped+Number(result.outcome==='skip'),revealed:old.revealed+Number(result.outcome==='reveal'),level,retentionLevel:retained,due,lastOutcome:clean?'clean':'review'};
   const streak=clean?(stats.streak||0)+1:0;
   return {skills:{...stats.skills,[key]:{...stats.skills[key],[id]:next}},streak,bestStreak:Math.max(stats.bestStreak||0,streak)};
 }
 export function summary(stats,key,pool){
   const entries=pool.map(c=>stats.skills[key]?.[c.id]).filter(Boolean);
   const rounds=entries.reduce((n,e)=>n+e.rounds,0);
-  return {seen:entries.length,mastered:entries.filter(mastery).length,rounds,first:entries.reduce((n,e)=>n+e.first,0),review:entries.filter(e=>e.lastOutcome==='review').length};
+  return {seen:entries.length,mastered:entries.filter(mastery).length,rounds,first:entries.reduce((n,e)=>n+e.first,0),review:entries.filter(e=>e.lastOutcome==='review').length,due:entries.filter(e=>isDue(e)).length};
 }
 const similarGroups=['td ro','id mc pl sg','ie ci it mx','au nz fj tv','nl lu ru sk si hr rs','no is dk fi se','co ec ve','gt hn ni sv','bh qa','gn ml sn cm','ng ne in','ma tn tr','at lv','de be','bd jp pw','ch to','cz ph','my us lr','ae kw ps jo sd','sa pk','am az','sl ga','cg cd'].map(s=>s.split(' '));
 function similarity(target,c){
@@ -79,10 +87,16 @@ export function nextPracticeRound(countries,settings,stats,mode,visited=[],previ
   if(!finiteSession(settings) && settings.practice==='random' && settings.region==='World' && settings.difficulty==='random')return createRound(countries,previousId,random);
   let target;
   if(settings.practice==='adaptive'){
+    // Due reviews take precedence over new countries; extra practice is only
+    // offered when both queues are empty. Early successes cannot advance retention.
+    const dueTargets=targets.filter(c=>isDue(history[c.id],now));
+    const newTargets=targets.filter(c=>!history[c.id]);
+    if(dueTargets.length)targets=dueTargets;
+    else if(newTargets.length)targets=newTargets;
     const weights=targets.map(c=>{
       const entry=history[c.id];
       if(!entry)return 5;
-      return entry.due<=now?(entry.lastOutcome==='review'?9:6):Math.max(.25,2-entry.level*.35);
+      return isDue(entry,now)?(entry.lastOutcome==='review'?9:6):Math.max(.25,2-retentionLevel(entry)*.35);
     });
     let threshold=random()*weights.reduce((a,b)=>a+b,0);
     target=targets.find((_,i)=>(threshold-=weights[i])<0)??targets.at(-1);
@@ -110,12 +124,16 @@ export function flexibleMatch(guess,name){
   return normalise(guess)===normalise(name);
 }
 
-export function loadSession(countries,settings,mode) {
-  const data=readStored(storageKeys.session,null);
+export function loadSession(countries,settings,mode,data=readStored(storageKeys.session,null)) {
   if(!data || !data.settings || Object.keys(defaultSettings).some(key=>(data.settings[key]??defaultSettings[key])!==settings[key]) || data.mode!==mode)return null;
   const pool=eligible(countries,settings), byId=new Map(pool.map(c=>[c.id,c]));
   if(!byId.has(data.target)||!Array.isArray(data.choices)||data.choices.length!==4||new Set(data.choices).size!==4||!data.choices.includes(data.target)||!data.choices.every(id=>byId.has(id)))return null;
   if(!Array.isArray(data.visited)||!data.visited.every(id=>byId.has(id))||!Number.isInteger(data.roundNumber)||data.roundNumber<1)return null;
+  const int=n=>Number.isSafeInteger(n)&&n>=0;
+  if(new Set(data.visited).size!==data.visited.length||typeof data.guess!=='string'||data.guess.length>1000||typeof data.completed!=='boolean'||![null,'correct','wrong','skip','reveal'].includes(data.outcome??null))return null;
+  if(!data.attempts||!int(data.attempts.wrong)||!int(data.attempts.hints)||typeof data.attempts.switched!=='boolean'||(data.attempts.confusions!==undefined&&(!Array.isArray(data.attempts.confusions)||!data.attempts.confusions.every(id=>countries.some(c=>c.id===id)))))return null;
+  if(!data.sessionResults||!['correct','skip','reveal','wrong'].every(k=>int(data.sessionResults[k]??0)))return null;
+  if(!Array.isArray(data.examResults)||!data.examResults.every(r=>r&&byId.has(r.id)&&typeof r.name==='string'&&typeof r.answer==='string'&&['correct','wrong','skip'].includes(r.outcome)))return null;
   return {...data,round:{target:byId.get(data.target),choices:data.choices.map(id=>byId.get(id))}};
 }
 
@@ -136,7 +154,8 @@ export function parseProgressBackup(data,countries){
         if(!ids.has(other)||other===id||!int(count))throw Error('Invalid confusion history.');
         confusions[other]=count;
       }
-      skills[key][id]={rounds:e.rounds,first:e.first,wrong:e.wrong,hints:e.hints,skipped:e.skipped,revealed:e.revealed,level:e.level,due:e.due,lastOutcome:e.lastOutcome,confusions};
+      if(e.retentionLevel!==undefined&&!int(e.retentionLevel,5))throw Error('Invalid retention level.');
+      skills[key][id]={rounds:e.rounds,first:e.first,wrong:e.wrong,hints:e.hints,skipped:e.skipped,revealed:e.revealed,level:e.level,due:e.due,lastOutcome:e.lastOutcome,confusions,...(e.retentionLevel!==undefined?{retentionLevel:e.retentionLevel}:{})};
     }
   }
   return {skills,streak:source.streak,bestStreak:source.bestStreak};

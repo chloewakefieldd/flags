@@ -178,6 +178,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
       page.setDefaultTimeout(5000);
       await page.addInitScript(()=>{
         localStorage.removeItem('flags-session-v1');
+        localStorage.removeItem('flags-app-v2');
+        localStorage.removeItem('flags-draft-v2');
         const seed=Number(new URL(location.href).searchParams.get('qaSeed'));
         if(Number.isFinite(seed))Math.random=()=>seed;
         localStorage.setItem('flags-answer-mode','type');

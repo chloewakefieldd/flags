@@ -97,12 +97,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     await page.getByLabel('Clues',{exact:true}).selectOption('reverse');
     await page.getByRole('button',{name:'Apply settings'}).click();
     assert.equal(await page.locator('.choice-flag').count(),4);
-    const correctId=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-session-v1')).target);
+    const correctId=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-app-v2')).session.target);
     await page.locator('.flag-choices button').filter({has:page.locator('img[src="/flags/'+correctId+'.svg"]')}).click();
     await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
     assert.equal(await page.locator('.choice-flag').count(),4);
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
-    const backup=await page.evaluate(()=>JSON.stringify({format:'flags-progress',version:1,stats:JSON.parse(localStorage.getItem('flags-learning-stats-v1'))}));
+    const backup=await page.evaluate(()=>JSON.stringify({format:'flags-progress',version:1,stats:JSON.parse(localStorage.getItem('flags-app-v2')).stats}));
     await page.getByLabel('Import progress file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
     await page.getByText('Unrecognised progress file.').waitFor();
     assert.equal(await page.getByRole('button',{name:'Replace progress',exact:true}).count(),0);
