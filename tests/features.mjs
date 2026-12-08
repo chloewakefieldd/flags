@@ -266,7 +266,10 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     };
     await assertGoldHit(targetId);
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
-    await page.goto(base+'/#games/conquer');
+    // Load the old bookmark as a fresh document, rather than just changing
+    // the fragment of the current document with its live gold animation.
+    await page.goto('about:blank');
+    await page.goto(new URL('/#games/conquer',base).href);
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
     assert.ok(page.url().endsWith('#games/aroundtheworld'),'legacy bookmark redirects to canonical hash');
     assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1,'redirect preserves existing game progress');
