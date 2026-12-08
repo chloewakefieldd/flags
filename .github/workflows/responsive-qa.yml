@@ -86,8 +86,8 @@ jobs:
         # account concurrency ceiling when no unrelated workflows are running.
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-24.04
-    # Pull the same official image while the host prepares the QA artifact.
-    # Docker is available on the standard free Ubuntu runner.
+    # Try only the required version-matched browser on the free Ubuntu host.
+    # Fall back to the previously verified official image if native setup fails.
     timeout-minutes: 8
     env:
       QA_IMAGE: mcr.microsoft.com/playwright:v1.55.0-noble
@@ -95,22 +95,14 @@ jobs:
       QA_SHARD_INDEX: ${{ matrix.shard }}
       QA_SHARD_COUNT: 6
     steps:
-      - name: Start browser image pull concurrently
-        shell: bash
-        run: |
-          # Redirect all descriptors so the background pull cannot hold this step open.
-          # The status marker is written only after the bounded pull finishes.
-          nohup bash -c '
-            if timeout --kill-after=5s 100s docker pull "$QA_IMAGE"; then
-              echo 0 > "$RUNNER_TEMP/qa-image-status"
-            else
-              echo 1 > "$RUNNER_TEMP/qa-image-status"
-            fi
-          ' > "$RUNNER_TEMP/qa-image-pull.log" 2>&1 </dev/null &
-          echo "Browser image pull started"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Start browser preparation concurrently
+        shell: bash
+        run: |
+          nohup bash scripts/prepare-browser-environment.sh > "$RUNNER_TEMP/qa-browser-preparation.log" 2>&1 </dev/null &
+          echo "Browser preparation started"
       - name: Wait for validated QA artifact
         timeout-minutes: 2
         env:
@@ -127,27 +119,43 @@ jobs:
           tar -xf qa-artifact/qa-runtime.tar
           rm -rf qa-artifact
           node -e 'for(const name of ["playwright","playwright-core"]){if(require(name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")}'
-      - name: Join browser image preparation
-        timeout-minutes: 2
+      - name: Join browser preparation
+        timeout-minutes: 3
         shell: bash
         run: |
-          for attempt in {1..220}; do
-            if [[ -s "$RUNNER_TEMP/qa-image-status" ]]; then break; fi
+          for attempt in {1..300}; do
+            if [[ -s "$RUNNER_TEMP/qa-browser-mode" ]]; then break; fi
             sleep 0.5
           done
-          cat "$RUNNER_TEMP/qa-image-pull.log"
-          test "$(cat "$RUNNER_TEMP/qa-image-status" 2>/dev/null)" = 0
-          docker image inspect "$QA_IMAGE" >/dev/null
+          cat "$RUNNER_TEMP/qa-browser-preparation.log"
+          mode=$(cat "$RUNNER_TEMP/qa-browser-mode" 2>/dev/null)
+          case "$mode" in
+            native) test -s "$RUNNER_TEMP/qa-node-bin" ;;
+            docker) docker image inspect "$QA_IMAGE" >/dev/null ;;
+            *) echo "No usable browser environment: $mode" >&2; exit 1 ;;
+          esac
+          echo "QA execution environment: $mode"
       - name: Run responsive and interaction tests
         timeout-minutes: 5
         shell: bash
         run: |
-          # Do not pass the GitHub token or host credentials into the test container.
-          # The only mounted input is the checked-out source and tested artifact.
-          docker run --rm --init --ipc=host --pull=never \
-            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
-            -e QA_BROWSER -e QA_SHARD_INDEX -e QA_SHARD_COUNT \
-            "$QA_IMAGE" bash scripts/run-browser-qa.sh
+          # Select the execution environment before running any test. Never
+          # retry a failing assertion in a different environment.
+          case "$(cat "$RUNNER_TEMP/qa-browser-mode")" in
+            native)
+              export PATH="$(cat "$RUNNER_TEMP/qa-node-bin"):$PATH"
+              export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/qa-browsers"
+              bash scripts/run-browser-qa.sh
+              ;;
+            docker)
+              # No host credentials or GitHub token passed into the container.
+              docker run --rm --init --ipc=host --pull=never \
+                -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+                -e QA_BROWSER -e QA_SHARD_INDEX -e QA_SHARD_COUNT \
+                "$QA_IMAGE" bash scripts/run-browser-qa.sh
+              ;;
+            *) exit 1 ;;
+          esac
       - name: Confirm build completed successfully
         timeout-minutes: 2
         env:
