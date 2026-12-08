@@ -134,6 +134,47 @@ jobs:
             mv "$RUNNER_TEMP/qa-webkit-download.tmp" "$RUNNER_TEMP/qa-webkit-download"
           ' > "$RUNNER_TEMP/qa-webkit-download.log" 2>&1 </dev/null &
           echo "WebKit archive download started"
+      - name: Prefetch pinned browser client and Chromium concurrently
+        shell: bash
+        run: |
+          nohup bash -c '
+            set -euo pipefail
+            stage=$(date +%s%3N)
+            node_bin=""
+            for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
+              [[ -x "$candidate/node" ]] && node_bin="$candidate"
+            done
+            if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
+            [[ "$("$node_bin/node" -p "process.versions.node.split(\".\")[0]")" == 22 ]]
+            export PATH="$node_bin:$PATH"
+            printf "%s\n" "$node_bin" > "$RUNNER_TEMP/qa-prefetch-node.tmp"
+            mv "$RUNNER_TEMP/qa-prefetch-node.tmp" "$RUNNER_TEMP/qa-prefetch-node"
+            echo "Early Node selection: $(( $(date +%s%3N) - stage ))ms"
+            package=playwright-core
+            if [[ "$QA_BROWSER" == chromium ]]; then package=playwright; fi
+            stage=$(date +%s%3N)
+            if PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 timeout --kill-after=2s 15s npm install --prefix "$RUNNER_TEMP/qa-prefetch-client-files" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline "$package@1.55.0"; then
+              mode=ready
+            else
+              mode=failed
+            fi
+            printf "%s\n" "$mode" > "$RUNNER_TEMP/qa-prefetch-client.tmp"
+            mv "$RUNNER_TEMP/qa-prefetch-client.tmp" "$RUNNER_TEMP/qa-prefetch-client"
+            echo "Early client setup: $(( $(date +%s%3N) - stage ))ms"
+            if [[ "$QA_BROWSER" == chromium ]]; then
+              stage=$(date +%s%3N)
+              if [[ "$mode" == ready ]] &&
+                 PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/qa-prefetch-chromium-browsers" timeout --kill-after=2s 20s node "$RUNNER_TEMP/qa-prefetch-client-files/node_modules/playwright/cli.js" install --only-shell chromium; then
+                mode=ready
+              else
+                mode=failed
+              fi
+              printf "%s\n" "$mode" > "$RUNNER_TEMP/qa-chromium-prefetch.tmp"
+              mv "$RUNNER_TEMP/qa-chromium-prefetch.tmp" "$RUNNER_TEMP/qa-chromium-prefetch"
+              echo "Early Chromium installation: $(( $(date +%s%3N) - stage ))ms"
+            fi
+          ' > "$RUNNER_TEMP/qa-early-prefetch.log" 2>&1 </dev/null &
+          echo "Pinned client prefetch started"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -166,6 +207,7 @@ jobs:
             if [[ -s "$RUNNER_TEMP/qa-browser-mode" ]]; then break; fi
             sleep 0.5
           done
+          cat "$RUNNER_TEMP/qa-early-prefetch.log" || true
           cat "$RUNNER_TEMP/qa-browser-preparation.log"
           mode=$(cat "$RUNNER_TEMP/qa-browser-mode" 2>/dev/null)
           case "$mode" in

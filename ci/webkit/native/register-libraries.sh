@@ -5,23 +5,32 @@ bundle="$(realpath "$1")"
 # missing dependency libraries in a new, root-owned directory, rather than
 # changing or replacing existing OS packages. This is an ephemeral CI host.
 root=/opt/flags-webkit-runtime
-sudo install -d -o root -g root -m 0755 "$root"
+# One root invocation avoids repeated sudo setup. Keep the verified library
+# tree root-owned, never register the runner-writable extraction directory.
+sudo bash -euo pipefail -s -- "$bundle" "$root" <<'REGISTER'
+bundle="$1"
+root="$2"
+stage=$(date +%s%3N)
+install -d -o root -g root -m 0755 "$root"
 for directory in usr/lib lib usr/lib64 lib64; do
   if [[ -d "$bundle/$directory" ]]; then
-    sudo install -d -o root -g root -m 0755 "$root/$directory"
-    sudo cp -a "$bundle/$directory/." "$root/$directory/"
+    install -d -o root -g root -m 0755 "$root/$directory"
+    cp -a --no-preserve=ownership "$bundle/$directory/." "$root/$directory/"
   fi
 done
-sudo chown -hR root:root "$root"
-sudo chmod -R go-w "$root"
-# Root-owned loader directories, never the writable extracted workspace.
+chown -hR root:root "$root"
+chmod -R go-w "$root"
+echo "Root-owned library copy: $(( $(date +%s%3N) - stage ))ms"
+stage=$(date +%s%3N)
 for directory in usr/lib/x86_64-linux-gnu lib/x86_64-linux-gnu usr/lib lib usr/lib64 lib64; do
   if [[ -d "$root/$directory" ]]; then printf '%s\n' "$root/$directory"; fi
   if [[ "$directory" == usr/lib/x86_64-linux-gnu && -d "$root/$directory" ]]; then
     find "$root/$directory" -type f \( -name 'libpxbackend-*.so*' -o -name 'libpulsecommon-*.so*' -o -name 'libblas.so.*' -o -name 'liblapack.so.*' \) -printf '%h\n' | sort -u
   fi
-done | sudo tee /etc/ld.so.conf.d/zz-flags-webkit-runtime.conf >/dev/null
-sudo ldconfig
+done > /etc/ld.so.conf.d/zz-flags-webkit-runtime.conf
+ldconfig
+echo "Loader cache refresh: $(( $(date +%s%3N) - stage ))ms"
+REGISTER
 # Real smoke test remains mandatory; verbose ldd is for investigations.
 if [[ "${QA_WEBKIT_DIAGNOSTICS:-1}" == 0 ]]; then
   exit 0

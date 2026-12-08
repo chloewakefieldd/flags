@@ -28,12 +28,16 @@ case "$QA_BROWSER" in
   webkit)
     elapsed(){ echo "$1: $(( $(date +%s%3N) - stage ))ms"; }
     stage=$(date +%s%3N)
-    node_home=$(find "$RUNNER_TOOL_CACHE/node" -mindepth 1 -maxdepth 1 -type d -name '22.*' 2>/dev/null | sort -V | tail -1 || true)
-    if [[ "$(node -p 'process.versions.node.split(".")[0]')" == 22 ]]; then
-      node_bin=$(dirname "$(command -v node)")
-    elif [[ -n "$node_home" && -x "$node_home/x64/bin/node" ]] && [[ "$("$node_home/x64/bin/node" -p 'process.versions.node.split(".")[0]')" == 22 ]]; then
-      node_bin="$node_home/x64/bin"
+    if [[ -s "$RUNNER_TEMP/qa-prefetch-node" ]]; then
+      node_bin=$(cat "$RUNNER_TEMP/qa-prefetch-node")
     else
+      node_bin=""
+      for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
+        [[ -x "$candidate/node" ]] && node_bin="$candidate"
+      done
+      if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
+    fi
+    if [[ ! -x "$node_bin/node" ]] || [[ "$("$node_bin/node" -p 'process.versions.node.split(".")[0]')" != 22 ]]; then
       docker_fallback
       exit 0
     fi
@@ -44,6 +48,17 @@ case "$QA_BROWSER" in
       stage=$(date +%s%3N)
       export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
       (
+        # Early, isolated npm install uses the same pinned client; never
+        # wait indefinitely for a failed prefetch or reuse partial files.
+        for attempt in {1..80}; do
+          [[ -s "$RUNNER_TEMP/qa-prefetch-client" ]] && break
+          sleep 0.1
+        done
+        if [[ "$(cat "$RUNNER_TEMP/qa-prefetch-client" 2>/dev/null || true)" == ready ]]; then
+          mkdir -p "$client"
+          cp -a "$RUNNER_TEMP/qa-prefetch-client-files/node_modules" "$client/"
+          exit 0
+        fi
         if [[ -n "${WEBKIT_CLIENT_URL:-}" && -n "${WEBKIT_CLIENT_SHA256:-}" ]]; then
           mkdir -p "$client"
           if curl --fail --location --silent --show-error --max-time 10 "$WEBKIT_CLIENT_URL" -o "$RUNNER_TEMP/webkit-client.tar.gz" &&
@@ -53,7 +68,12 @@ case "$QA_BROWSER" in
           fi
           rm -rf "$client"
         fi
-        timeout --kill-after=2s 20s npm install --prefix "$client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline playwright-core@1.55.0
+        # A timed-out early download may still own its directory.
+        # Install independently and move only a complete package into place.
+        fallback_client="$RUNNER_TEMP/webkit-client-fallback"
+        timeout --kill-after=2s 20s npm install --prefix "$fallback_client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline playwright-core@1.55.0 &&
+        mkdir -p "$client" &&
+        cp -a "$fallback_client/node_modules" "$client/"
       ) &&
       node -e 'if(require(process.argv[1]+"/node_modules/playwright-core/package.json").version!=="1.55.0")throw Error("Playwright core version mismatch")' "$client" &&
       cp tests/webkit-preflight.mjs tests/qa-browser.mjs "$client/" &&
