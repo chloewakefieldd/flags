@@ -1,0 +1,147 @@
+name: Benchmark native WebKit archive
+on:
+  push:
+    branches: [ci/webkit-slim]
+    paths: ['.github/workflows/webkit-native.yml', 'ci/webkit/native/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: webkit-native-experiment
+  cancel-in-progress: true
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      packages: read
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+      sha256: ${{ steps.publish.outputs.sha256 }}
+    env:
+      QA_IMAGE: ghcr.io/chloewakefieldd/flags-webkit-qa@sha256:4c44aa634b13d4a0661b68ea32cfda6b72e73248232154e32f2fedc6bf67babe
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Pull verified source image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull "$QA_IMAGE"
+          docker logout ghcr.io
+      - name: Build compressed native runtime archive
+        run: bash ci/webkit/native/pack.sh "$QA_IMAGE" "$RUNNER_TEMP/webkit-native.tar.zst"
+      - name: Verify native launch before publishing
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.55.0
+          mkdir -p "$RUNNER_TEMP/native-webkit"
+          tar --zstd -xf "$RUNNER_TEMP/webkit-native.tar.zst" -C "$RUNNER_TEMP/native-webkit"
+          source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
+          node ci/webkit/native/smoke.mjs
+      - name: Publish versioned experimental release asset
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ci-webkit-native-1.55.0-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          file="$RUNNER_TEMP/webkit-native.tar.zst"
+          sha=$(sha256sum "$file" | cut -d' ' -f1)
+          gh release create "$tag" "$file" --target "$GITHUB_SHA" --prerelease --title "CI experiment: native WebKit 1.55.0" --notes "Experimental CI-only runtime extracted from the pinned WebKit QA image; Ubuntu 24.04 amd64. SHA-256: $sha. Source image: $QA_IMAGE. Browser source: https://github.com/microsoft/playwright/tree/v1.55.0; Ubuntu package copyright files included."
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Validate production build
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: bash scripts/prepare-qa-build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-benchmark-build
+          path: qa-artifact/
+          retention-days: 1
+          if-no-files-found: error
+  benchmark:
+    needs: [pack, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {variant: native, shard: 0}
+          - {variant: native, shard: 1}
+          - {variant: native, shard: 2}
+          - {variant: native, shard: 3}
+          - {variant: native, shard: 4}
+          - {variant: native, shard: 5}
+          - {variant: native, shard: 6}
+          - {variant: native, shard: 7}
+          - {variant: native, shard: 8}
+          - {variant: docker, shard: 0}
+          - {variant: docker, shard: 2}
+          - {variant: docker, shard: 5}
+          - {variant: docker, shard: 7}
+    env:
+      QA_BROWSER: webkit
+      QA_SHARD_COUNT: 6
+      QA_SHARD_INDEX: ${{ matrix.shard }}
+      QA_IMAGE: mcr.microsoft.com/playwright:v1.55.0-noble
+      RELEASE_TAG: ${{ needs.pack.outputs.tag }}
+      ARCHIVE_SHA: ${{ needs.pack.outputs.sha256 }}
+    steps:
+      - name: Measure environment preparation
+        run: |
+          start=$(date +%s%3N)
+          if [[ "${{ matrix.variant }}" == native ]]; then
+            curl --fail --location --silent --show-error --max-time 90 --retry 1 "https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/webkit-native.tar.zst" -o "$RUNNER_TEMP/webkit-native.tar.zst"
+            echo "$ARCHIVE_SHA  $RUNNER_TEMP/webkit-native.tar.zst" | sha256sum -c -
+            mkdir -p "$RUNNER_TEMP/native-webkit"
+            tar --zstd -xf "$RUNNER_TEMP/webkit-native.tar.zst" -C "$RUNNER_TEMP/native-webkit"
+          else
+            docker pull "$QA_IMAGE"
+          fi
+          echo "Preparation: $(( $(date +%s%3N) - start ))ms"
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        if: matrix.variant == 'native'
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-benchmark-build
+          path: qa-artifact
+      - name: Restore exact validated production build
+        run: |
+          mv qa-artifact/dist dist
+          tar -xf qa-artifact/qa-runtime.tar
+          rm -rf qa-artifact
+          node -e 'for(const name of ["playwright","playwright-core"]){if(require(name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")}'
+      - name: Run unchanged QA and measure duration
+        run: |
+          start=$(date +%s%3N)
+          if [[ "${{ matrix.variant }}" == native ]]; then
+            source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
+            node ci/webkit/native/smoke.mjs
+            bash scripts/run-browser-qa.sh
+          else
+            docker run --rm --init --ipc=host --pull=never -v "$GITHUB_WORKSPACE:/workspace" -w /workspace -e QA_BROWSER -e QA_SHARD_COUNT -e QA_SHARD_INDEX "$QA_IMAGE" bash scripts/run-browser-qa.sh
+          fi
+          echo "QA execution: $(( $(date +%s%3N) - start ))ms"
