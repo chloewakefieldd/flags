@@ -44,3 +44,7 @@ Run `npm run report:assets` after a build to measure raw, gzip and Brotli asset 
 ## Learning insights
 
 Progress offers a ten-country adaptive daily practice shortcut for the selected skill, a regional interactive mastery map, recent daily accuracy and mastery history (UTC), and confused-flag comparisons. Finite practice sessions show recorded unassisted accuracy and missed/assisted countries. Existing backups remain compatible; historical data begins with new completed rounds and retains the most recent 366 active days per skill. The game primitives and retention/history accounting are also strictly typed; UI migration remains incremental.
+
+Daily practice is available on the practice screen and can be paused and resumed on the same device. Completed sessions can replay exactly the missed or assisted questions. Feedback uses the original clue type. “Find it on the map” uses selectable regional boundaries and larger markers for small countries.
+
+“Challenge someone” creates a portable ten-country quiz. The link captures the country order, clue, answer methods and alternatives. When ten completed questions are available, the invitation also includes the sender’s unassisted score. Each recipient gets one attempt per country and can share their own result.

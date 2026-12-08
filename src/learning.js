@@ -13,7 +13,7 @@ export const regions = {
 const regionById = Object.fromEntries(Object.entries(regions).flatMap(([region,ids])=>ids.split(' ').map(id=>[id,region])));
 export const regionOf = id=>regionById[id];
 export const defaultSettings = {clue:'both',region:'World',practice:'random',difficulty:'random',spelling:'exact',length:'all'};
-export const clueNames = {both:'Flag and map',flag:'Flag only',map:'Map only',outline:'Country outline',reverse:'Select the flag'};
+export const clueNames = {both:'Flag and map',flag:'Flag only',map:'Map only',outline:'Country outline',reverse:'Select the flag',locate:'Find it on the map'};
 export const practiceNames = {random:'Random practice',adaptive:'Adaptive practice',complete:'All countries once',mistakes:'Review mistakes',exam:'Exam (one attempt)',confusions:'Confused countries'};
 const allowed = {clue:Object.keys(clueNames),region:['World',...Object.keys(regions)],practice:Object.keys(practiceNames),difficulty:['random','similar'],spelling:['exact','flexible'],length:['all','10','20','50']};
 export const storageKeys = {settings:'flags-learning-settings-v1',stats:'flags-learning-stats-v1',session:'flags-session-v1'};
@@ -24,7 +24,15 @@ export function saveStored(key,value) {try{localStorage.setItem(key,JSON.stringi
 export function loadSettings(saved=readStored(storageKeys.settings,{})) {
   return Object.fromEntries(Object.entries(defaultSettings).map(([key,value])=>[key,allowed[key].includes(saved?.[key])?saved[key]:value]));
 }
-export const skillKey=(settings,mode)=>settings.clue+'-'+(settings.clue==='reverse'?'choice':mode);
+export const forcedChoice = clue => clue === 'reverse' || clue === 'locate';
+export function validSpec(row, ids, clue) {
+  return row && ids.has(row.target) && Array.isArray(row.choices) && row.choices.length === 4
+    && new Set(row.choices).size === 4 && row.choices.includes(row.target)
+    && row.choices.every(id => ids.has(id)) && ['choice','type'].includes(row.mode)
+    && (!forcedChoice(clue) || row.mode === 'choice');
+}
+
+export const skillKey=(settings,mode)=>settings.clue+'-'+(forcedChoice(settings.clue)?'choice':mode);
 export const sessionLimit=(settings,pool)=>settings.length && settings.length!=='all'?Math.min(Number(settings.length),pool.length):pool.length;
 export const finiteSession=settings=>['complete','exam'].includes(settings.practice)||Boolean(settings.length&&settings.length!=='all');
 export const eligible=(countries,settings)=>countries.filter(c=>settings.region==='World'||regionOf(c.id)===settings.region);
@@ -115,6 +123,16 @@ export function loadSession(countries,settings,mode,data=readStored(storageKeys.
   if(!data.attempts||!int(data.attempts.wrong)||!int(data.attempts.hints)||typeof data.attempts.switched!=='boolean'||(data.attempts.confusions!==undefined&&(!Array.isArray(data.attempts.confusions)||!data.attempts.confusions.every(id=>countries.some(c=>c.id===id)))))return null;
   if(!data.sessionResults||!['correct','skip','reveal','wrong'].every(k=>int(data.sessionResults[k]??0)))return null;
   if(!Array.isArray(data.examResults)||!data.examResults.every(r=>r&&byId.has(r.id)&&typeof r.name==='string'&&typeof r.answer==='string'&&['correct','wrong','skip','reveal'].includes(r.outcome)&&(r.clean===undefined||typeof r.clean==='boolean')&&(r.confusions===undefined||(Array.isArray(r.confusions)&&r.confusions.every(id=>countries.some(c=>c.id===id))))))return null;
+  if(data.kind!==undefined&&!['daily','challenge','retry'].includes(data.kind))return null;
+  if(data.kind==='retry'||data.kind==='challenge'){
+    const deck=data.deck;
+    if(!Array.isArray(deck)||!deck.length||deck.length>pool.length||!deck.every(row=>validSpec(row,byId,settings.clue))
+      ||new Set(deck.map(row=>row.target)).size!==deck.length||!deck[data.roundNumber-1]
+      ||deck[data.roundNumber-1].target!==data.target||deck[data.roundNumber-1].mode!==mode
+      ||!data.visited.every((id,i)=>deck[i]?.target===id))return null;
+    if(data.kind==='challenge'&&(deck.length!==10||settings.practice!=='exam'))return null;
+  }else if(data.deck!==undefined)return null;
+  if(!data.examResults.every(row=>!row.question || (row.question.target===row.id&&validSpec(row.question,byId,settings.clue))))return null;
   return {...data,round:{target:byId.get(data.target),choices:data.choices.map(id=>byId.get(id))}};
 }
 
@@ -124,7 +142,7 @@ export function parseProgressBackup(data,countries){
   const source=data.stats, ids=new Set(countries.map(c=>c.id)), skills={};
   const int=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
   if(!source.skills||typeof source.skills!=='object'||Array.isArray(source.skills)||!int(source.streak)||!int(source.bestStreak)||source.streak>source.bestStreak)throw Error('Invalid progress totals.');
-  const validSkills=new Set(Object.keys(clueNames).flatMap(clue=>clue==='reverse'?['reverse-choice']:[clue+'-type',clue+'-choice']));
+  const validSkills=new Set(Object.keys(clueNames).flatMap(clue=>forcedChoice(clue)?[clue+'-choice']:[clue+'-type',clue+'-choice']));
   for(const [key,entries] of Object.entries(source.skills)){
     if(!validSkills.has(key)||!entries||typeof entries!=='object'||Array.isArray(entries))throw Error('Invalid skill.');
     skills[key]={};

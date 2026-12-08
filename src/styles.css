@@ -644,3 +644,46 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .comparison-grid figcaption{font-size:.85rem;overflow-wrap:anywhere;}
 .session-review{margin:12px 0;}
 .session-review .stats-list li>span{min-width:0;max-width:100%;}
+
+.practice-heading,.quick-practice,.challenge-actions,.map-key {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+}
+.practice-heading { justify-content:space-between; gap:4px 18px; }
+.quick-practice { gap:2px 12px; }
+.quick-practice button {
+  padding:6px 0; min-height:36px; background:none; border:0; color:var(--accent);
+  font:700 .875rem/1.2 var(--sans); text-underline-offset:4px;
+}
+.quick-practice button:hover { text-decoration:underline; }
+.quick-practice button+button { color:var(--muted); }
+.clues.clues-locate { grid-template-columns:minmax(0,1fr); width:min(100%,850px); align-self:center; }
+.locate-clue { display:grid; gap:8px; }
+.locate-clue h2 { text-align:center; }
+.regional-map,.map-scroll { min-width:0; width:100%; }
+.map-scroll { overflow:auto; border-radius:var(--radius-md); background:#213842; overscroll-behavior:contain; }
+.map-scroll svg { display:block; max-width:none; }
+.map-scroll [role=button] { cursor:pointer; outline:none; }
+.map-scroll [role=button]:focus-visible path,.map-scroll [role=button]:focus-visible circle:not([fill=transparent]) {
+  stroke:#fff; stroke-width:4px; vector-effect:non-scaling-stroke; fill:#ffdc81;
+}
+.map-key { font-size:.9rem; font-weight:750; margin:7px 0; }
+.map-key span { display:flex; align-items:center; gap:6px; }
+.map-key span::before { content:''; width:.8em; height:.8em; border-radius:50%; background:#ffd285; border:1px solid #536359; }
+.map-key span+span::before { background:#86ccff; }
+.comparison-map { margin-top:10px; }
+.comparison-grid .outline-picture { height:100px; min-height:0; }
+.completion-card .stats-list li>span:first-child:has(details) { flex:1; }
+.challenge-screen { display:grid; gap:16px; align-content:start; }
+.challenge-screen>.hint-button,.challenge-screen>.submit { justify-self:start; }
+.challenge-screen .setting-field input { min-width:0; width:100%; }
+.challenge-score { font-size:1.15rem; }
+.challenge-score strong { font-variant-numeric:tabular-nums; }
+@media(max-width:600px){
+  .quick-practice button { font-size:.8rem; min-height:32px; }
+  .quick-practice { gap:0 12px; }
+  .practice-heading { align-items:baseline; }
+}
+.map-scroll { position:relative; }
+.map-loading { position:absolute; z-index:1; top:8px; left:8px; padding:4px 8px; border-radius:4px; background:var(--surface); color:var(--ink); font-size:.85rem; }
+.map-instruction { display:block; color:var(--muted); margin:2px 0 0; }
+.answer-card:has(>.answer-layout[hidden]) .practice-actions { border-top:0; margin-top:0; padding-top:0; }

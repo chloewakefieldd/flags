@@ -1,4 +1,4 @@
-export type Clue='both'|'flag'|'map'|'outline'|'reverse';
+export type Clue='both'|'flag'|'map'|'outline'|'reverse'|'locate';
 export type AnswerMode='type'|'choice';
 export type Practice='random'|'adaptive'|'complete'|'mistakes'|'exam'|'confusions';
 export type Outcome='correct'|'wrong'|'skip'|'reveal';
@@ -10,12 +10,14 @@ export interface Entry {rounds:number;first:number;wrong:number;hints:number;ski
 export interface Stats {skills:Record<string,Record<string,Entry>>;streak:number;bestStreak:number;history?:import('./history.ts').LearningHistory}
 export interface Attempts {wrong:number;hints:number;switched:boolean;confusions:string[]}
 export type Results=Record<Outcome,number>;
-export interface ExamResult {id:string;name:string;answer:string;outcome:Outcome;clean?:boolean;confusions?:string[]}
-export interface StoredSession {settings:Settings;mode:AnswerMode;target:string;choices:string[];visited:string[];completed:boolean;sessionResults:Results;examResults:ExamResult[];roundNumber:number;roundToken:string;guess:string;attempts:Attempts;outcome:Outcome|null}
+export interface Question {target:string;choices:string[];mode:AnswerMode}
+export interface SessionPlan {kind?:'daily'|'retry'|'challenge';deck?:Question[];opponentScore?:number|null}
+export interface ExamResult {question?:Question;id:string;name:string;answer:string;outcome:Outcome;clean?:boolean;confusions?:string[]}
+export interface StoredSession extends SessionPlan {settings:Settings;mode:AnswerMode;target:string;choices:string[];visited:string[];completed:boolean;sessionResults:Results;examResults:ExamResult[];roundNumber:number;roundToken:string;guess:string;attempts:Attempts;outcome:Outcome|null}
 export interface Session extends Omit<StoredSession,'target'|'choices'> {stats:Stats;round:Round;roundKey:number;feedback:Feedback;picked:string}
 export type Restored=Partial<StoredSession>&{round:Round};
 export type Action=
-  |{type:'START';settings:Settings;mode:AnswerMode;round:Round;roundToken:string}
+  |{type:'START';plan?:SessionPlan;restored?:Restored;settings:Settings;mode:AnswerMode;round:Round;roundToken:string}
   |{type:'IMPORT';stats:Stats}
   |{type:'CLEAR';roundToken:string}
   |{type:'ADVANCE';roundToken:string;round:Round|null;nextToken:string}

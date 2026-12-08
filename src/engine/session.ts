@@ -3,20 +3,20 @@ import type {Action,AnswerMode,Attempts,Restored,Results,Round,Session,Settings,
 const blankAttempts=():Attempts=>({wrong:0,hints:0,switched:false,confusions:[]});
 const blankResults=():Results=>({correct:0,skip:0,reveal:0,wrong:0});
 export function initialSession({settings,mode,stats,round,restored,roundToken}:{settings:Settings;mode:AnswerMode;stats:Stats;round:Round;restored?:Restored|null;roundToken:string}):Session{
-  return {settings,mode,stats,round:restored?.round??round,visited:restored?.visited??[],completed:!!restored?.completed,roundNumber:restored?.roundNumber??1,roundKey:0,roundToken:restored?.roundToken??roundToken,sessionResults:{...blankResults(),...restored?.sessionResults},examResults:restored?.examResults??[],guess:restored?.guess??'',attempts:{...blankAttempts(),...restored?.attempts},outcome:restored?.outcome??null,feedback:restored?.outcome==='reveal'?'revealed':null,picked:restored?.outcome==='reveal'?restored.round.target.name:''};
+  return {kind:restored?.kind,deck:restored?.deck,opponentScore:restored?.opponentScore,settings,mode,stats,round:restored?.round??round,visited:restored?.visited??[],completed:!!restored?.completed,roundNumber:restored?.roundNumber??1,roundKey:0,roundToken:restored?.roundToken??roundToken,sessionResults:{...blankResults(),...restored?.sessionResults},examResults:restored?.examResults??[],guess:restored?.guess??'',attempts:{...blankAttempts(),...restored?.attempts},outcome:restored?.outcome??null,feedback:restored?.outcome==='reveal'?'revealed':restored?.outcome==='correct'&&settings.practice!=='exam'?'correct':null,picked:restored?.outcome==='reveal'?restored.round.target.name:''};
 }
 export function serializeSession(s:Session):StoredSession{
-  return {settings:s.settings,mode:s.mode,target:s.round.target.id,choices:s.round.choices.map(c=>c.id),visited:s.visited,completed:s.completed,sessionResults:s.sessionResults,examResults:s.examResults,roundNumber:s.roundNumber,roundToken:s.roundToken,guess:s.guess,attempts:s.attempts,outcome:s.outcome};
+  return {kind:s.kind,deck:s.deck,opponentScore:s.opponentScore,settings:s.settings,mode:s.mode,target:s.round.target.id,choices:s.round.choices.map(c=>c.id),visited:s.visited,completed:s.completed,sessionResults:s.sessionResults,examResults:s.examResults,roundNumber:s.roundNumber,roundToken:s.roundToken,guess:s.guess,attempts:s.attempts,outcome:s.outcome};
 }
 export function reduceSession(s:Session,a:Action):Session{
-  if(a.type==='START')return {...initialSession({settings:a.settings,mode:a.mode,stats:s.stats,round:a.round,roundToken:a.roundToken}),roundKey:s.roundKey+1};
+  if(a.type==='START')return {...initialSession({settings:a.settings,mode:a.mode,stats:s.stats,round:a.round,roundToken:a.roundToken,restored:a.restored}),...a.plan,roundKey:s.roundKey+1};
   if(a.type==='IMPORT')return {...s,stats:a.stats};
   if(a.type==='CLEAR')return s.roundToken===a.roundToken&&!s.outcome?{...s,feedback:null,picked:''}:s;
   if(a.type==='ADVANCE'){
     if(s.roundToken!==a.roundToken||!s.outcome||s.completed)return s;
-    const visited=finiteSession(s.settings)?[...s.visited,s.round.target.id]:s.visited;
+    const visited=(s.deck || finiteSession(s.settings))?[...s.visited,s.round.target.id]:s.visited;
     if(!a.round)return {...s,visited,completed:true,feedback:null,picked:''};
-    return {...s,visited,round:a.round,roundKey:s.roundKey+1,roundToken:a.nextToken,roundNumber:s.roundNumber+1,guess:'',feedback:null,picked:'',attempts:blankAttempts(),outcome:null};
+    return {...s,visited,mode:s.deck?.[visited.length]?.mode??s.mode,round:a.round,roundKey:s.roundKey+1,roundToken:a.nextToken,roundNumber:s.roundNumber+1,guess:'',feedback:null,picked:'',attempts:blankAttempts(),outcome:null};
   }
   if(s.completed||s.outcome)return s;
   switch(a.type){
@@ -30,7 +30,9 @@ export function reduceSession(s:Session,a:Action):Session{
       const stats=recordResult(s.stats,skillKey(s.settings,s.mode),s.round.target.id,{...attempts,outcome:a.outcome},a.now);
       const exam=s.settings.practice==='exam';
       const clean=a.outcome==='correct'&&!attempts.wrong&&!attempts.hints&&!attempts.switched;
-      const examResults=finiteSession(s.settings)?[...s.examResults,{id:s.round.target.id,name:s.round.target.name,answer:a.outcome==='skip'?'Skipped':a.outcome==='reveal'?'Revealed':a.value??'',outcome:a.outcome,clean,confusions:attempts.confusions}]:s.examResults;
+      const question={target:s.round.target.id,choices:s.round.choices.map(c=>c.id),mode:s.mode};
+      const result={id:s.round.target.id,name:s.round.target.name,question,answer:a.outcome==='skip'?'Skipped':a.outcome==='reveal'?'Revealed':a.value??'',outcome:a.outcome,clean,confusions:attempts.confusions};
+      const examResults=[...(finiteSession(s.settings)||s.deck?s.examResults:s.examResults.slice(-9)),result];
       return {...s,attempts,stats,outcome:a.outcome,sessionResults:{...s.sessionResults,[a.outcome]:s.sessionResults[a.outcome]+1},examResults,feedback:exam?null:a.outcome==='reveal'?'revealed':a.outcome==='correct'?'correct':null,picked:a.outcome==='reveal'?s.round.target.name:a.value??'',guess:a.outcome==='reveal'?s.round.target.name:s.guess};
     }
     default:return s;

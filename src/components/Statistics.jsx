@@ -2,10 +2,10 @@ import React,{useEffect,useMemo,useState} from 'react';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {SatelliteMap} from '../SatelliteMap';
-import {regions,regionOf,clueNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
+import {forcedChoice,regions,regionOf,clueNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
 import {Screen} from './Screen';
 import {MasteryMap,History,ConfusionReview} from './LearningInsights';
-export default function Statistics({stats,settings,mode,onImport,onClose,navigate,onDaily}){
+export default function Statistics({stats,settings,mode,onImport,onClose,navigate,onDaily,dailyCount}){
   const [skill,setSkill]=useState(skillKey(settings,mode));
   const [filter,setFilter]=useState('');
   const [showMap,setShowMap]=useState(false);
@@ -19,10 +19,10 @@ export default function Statistics({stats,settings,mode,onImport,onClose,navigat
     <p>Progress for {settings.region==='World'?'all countries':settings.region}. Each clue and answer method has its own learning history.</p>
     <label className="setting-field"><span id="statistics-skill-label">Skill</span>
       <select aria-labelledby="statistics-skill-label" value={skill} onChange={event=>setSkill(event.target.value)}>
-        {Object.entries(clueNames).flatMap(([id,label])=>(id==='reverse'?['choice']:['type','choice']).map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {method==='type'?'Typed':'Multiple choice'}</option>))}
+        {Object.entries(clueNames).flatMap(([id,label])=>(forcedChoice(id)?['choice']:['type','choice']).map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {id==='locate'?'Map selection':method==='type'?'Typed':'Multiple choice'}</option>))}
       </select>
     </label>
-    <section className="daily-practice"><h3>Daily practice</h3><p>{values.due} due · {pool.length-values.seen} new in this region and skill. Start a fresh 10-country adaptive session, prioritising due reviews, then unseen countries.</p><button className="submit" onClick={()=>onDaily(skill)}>Start daily practice</button></section>
+    <section className="daily-practice"><h3>Daily practice</h3><p>{values.due} due · {pool.length-values.seen} new in this region and skill. Practise ten countries, prioritising due reviews, then unseen countries.</p><button className="submit" onClick={()=>onDaily(skill)}>{dailyCount(skill)!==null?'Continue daily practice · '+dailyCount(skill)+'/10':'Start daily practice'}</button></section>
     <div className="stats-grid">
       {[['Encountered',values.seen+'/'+pool.length],['Mastered',values.mastered+'/'+pool.length],['Unassisted accuracy',values.rounds?Math.round(values.first/values.rounds*100)+'%':'—'],['Due for review',values.due],['Needs review',values.review],['Rounds completed',values.rounds],['Best streak (all skills)',stats.bestStreak||0]].map(([label,value])=><div className="stat-tile" key={label}><span>{label}</span><strong>{value}</strong></div>)}
     </div>
@@ -31,7 +31,7 @@ export default function Statistics({stats,settings,mode,onImport,onClose,navigat
     <button className="hint-button" aria-expanded={showMap} onClick={()=>setShowMap(v=>!v)}>{showMap?'Hide mastery map':'Show mastery map'}</button>
     {showMap&&<MasteryMap pool={pool} entries={stats.skills[skill]??{}} navigate={navigate}/>}
     <h3>Practice history</h3><History days={stats.history?.[skill]}/>
-    <ConfusionReview entries={Object.fromEntries(pool.filter(c=>stats.skills[skill]?.[c.id]).map(c=>[c.id,stats.skills[skill][c.id]]))}/>
+    <ConfusionReview clue={skill.split('-')[0]} entries={Object.fromEntries(pool.filter(c=>stats.skills[skill]?.[c.id]).map(c=>[c.id,stats.skills[skill][c.id]]))}/>
     <h3>Progress backup</h3>
     <div className="backup-actions">
       <button className="hint-button" onClick={()=>{
