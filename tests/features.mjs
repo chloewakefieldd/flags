@@ -140,8 +140,14 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const flagArt=await facts.locator('.flag-facts-art img').boundingBox();
     assert.ok(flagArt.width>65,'flag has a substantial visual column on mobile');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-    await facts.getByRole('button',{name:'Another fact'}).click();
-    assert.notEqual(await facts.locator('p').innerText(),firstFact);
+    const seenFacts=new Set([firstFact,await facts.locator('p').innerText()]);
+    assert.equal(seenFacts.size,2);
+    for(let i=2;i<6;i++){
+      await facts.getByRole('button',{name:'Another fact'}).click();
+      const text=await facts.locator('p').innerText();
+      assert.ok(!seenFacts.has(text),'all six facts are distinct before wrapping');
+      seenFacts.add(text);
+    }
     await facts.getByRole('button',{name:'Another fact'}).click();
     assert.equal(await facts.locator('p').innerText(),firstFact);
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
