@@ -44,7 +44,10 @@ jobs:
           tar --zstd -xf "$RUNNER_TEMP/webkit-native.tar.zst" -C "$RUNNER_TEMP/native-webkit"
           bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"
           source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
-          DEBUG=pw:browser node ci/webkit/native/smoke.mjs
+          echo "Schema and EGL inventory:"
+          ls -l "$GSETTINGS_SCHEMA_DIR/gschemas.compiled" || true
+          printf 'EGL vendor: %s\n' "${__EGL_VENDOR_LIBRARY_FILENAMES:-host default}"
+          EGL_LOG_LEVEL=debug DEBUG=pw:browser timeout --kill-after=2s 20s node ci/webkit/native/smoke.mjs
       - name: Publish versioned experimental release asset
         id: publish
         env:
@@ -141,7 +144,7 @@ jobs:
           start=$(date +%s%3N)
           bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"
           source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
-          node ci/webkit/native/smoke.mjs
+          timeout --kill-after=2s 20s node ci/webkit/native/smoke.mjs
           echo "Native loader setup and smoke check: $(( $(date +%s%3N) - start ))ms"
       - name: Run unchanged QA and measure duration
         run: |

@@ -17,6 +17,9 @@ sudo chmod -R go-w "$root"
 # Root-owned loader directories, never the writable extracted workspace.
 for directory in usr/lib/x86_64-linux-gnu lib/x86_64-linux-gnu usr/lib lib usr/lib64 lib64; do
   if [[ -d "$root/$directory" ]]; then printf '%s\n' "$root/$directory"; fi
+  if [[ "$directory" == usr/lib/x86_64-linux-gnu && -d "$root/$directory" ]]; then
+    find "$root/$directory" -type f \( -name 'libpxbackend-*.so*' -o -name 'libpulsecommon-*.so*' -o -name 'libblas.so.*' -o -name 'liblapack.so.*' \) -printf '%h\n' | sort -u
+  fi
 done | sudo tee /etc/ld.so.conf.d/zz-flags-webkit-runtime.conf >/dev/null
 sudo ldconfig
 echo 'Wayland library inventory:'
