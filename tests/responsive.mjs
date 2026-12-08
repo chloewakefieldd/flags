@@ -35,7 +35,7 @@ async function checkLayout(page,width,height,id){
   if(layout.answerWidth>=700) assert.ok(close(layout.mode.y+layout.mode.height/2,layout.hint.y+layout.hint.height/2,3),'wide hint shares mode row');
   else assert.ok(layout.hint.y>=layout.row.bottom-1,'narrow hint below input');
 }
-for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]]){
+for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name.toLowerCase()===process.env.QA_BROWSER)){
   const browser=await browserType.launch({headless:true});
   try {
     for(let i=0;i<sizes.length;i++){

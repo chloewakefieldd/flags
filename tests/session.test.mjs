@@ -37,3 +37,11 @@ test('exam mixed outcomes are counted exactly once',()=>{
   assert.deepEqual(s.sessionResults,{correct:1,skip:1,reveal:0,wrong:1});
   assert.equal(s.examResults.length,3);
 });
+
+test('outline fit keeps dateline pieces together and zooms small countries more',async()=>{
+  const {outlineMetrics,fitOutline}=await import('../src/engine/geography.js');
+  const tiny=outlineMetrics('M359,90 359.2,90.1 359.1,90.2Z M0.1,90 0.2,90.2 0.3,90.1Z',359);
+  assert.ok(tiny.width<2);
+  const big=outlineMetrics('M100,20 250,20 250,100 100,100Z',175);
+  assert.ok(fitOutline(tiny,{w:540,h:270},[359,90]).zoom>fitOutline(big,{w:540,h:270},[175,60]).zoom);
+});

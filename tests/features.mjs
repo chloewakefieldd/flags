@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 const base=process.env.QA_URL||'http://127.0.0.1:4173';
-for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
+for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name.toLowerCase()===process.env.QA_BROWSER)){
   const browser=await engine.launch({headless:true});
   try{
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});

@@ -14,9 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  browser-qa:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -25,9 +24,36 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: node --test tests/*.test.mjs
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-build-${{ github.run_id }}
+          path: dist
+          overwrite: true
+          if-no-files-found: error
+  browser-qa:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      QA_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-build-${{ github.run_id }}
+          path: dist
       - run: npm install --no-save --package-lock=false playwright@1.55.0
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run responsive and interaction tests
         shell: bash
         run: |
@@ -40,3 +66,4 @@ jobs:
           done
           node tests/features.mjs
           node tests/responsive.mjs
+          node tests/offline.mjs

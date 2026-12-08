@@ -1,0 +1,41 @@
+import {readdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+async function walk(dir,prefix=''){
+  const out=[];
+  for(const item of await readdir(dir,{withFileTypes:true})){
+    const relative=prefix+item.name;
+    if(item.isDirectory())out.push(...await walk(join(dir,item.name),relative+'/'));
+    else if(item.name!=='sw.js')out.push(relative);
+  }
+  return out;
+}
+const assets=(await walk('dist')).sort();
+const hash=createHash('sha256');
+for(const asset of assets){hash.update(asset);hash.update(await readFile(join('dist',asset)));}
+const cache='flags-offline-'+hash.digest('hex').slice(0,20);
+const urls=assets.map(asset=>'/'+asset);
+const worker=`
+const CACHE=${JSON.stringify(cache)};
+const ASSETS=${JSON.stringify(urls)};
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  try{
+    for(let i=0;i<ASSETS.length;i+=20)await cache.addAll(ASSETS.slice(i,i+20).map(url=>new Request(url,{cache:'reload'})));
+  }catch(error){await caches.delete(CACHE);throw error;}
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  await Promise.all((await caches.keys()).filter(key=>key.startsWith('flags-offline-')&&key!==CACHE).map(key=>caches.delete(key)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const req=event.request,url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==self.location.origin)return;
+  // Keep one coherent version until its replacement activates; don't mix HTML
+  // and hashed JS from different deployments.
+  if(req.mode==='navigate'){event.respondWith(caches.open(CACHE).then(cache=>cache.match('/index.html')).then(response=>response||fetch(req)));return;}
+  if(ASSETS.includes(url.pathname))event.respondWith(caches.open(CACHE).then(cache=>cache.match(url.pathname)).then(response=>response||fetch(req)));
+});
+`;
+await writeFile('dist/sw.js',worker);
+console.log('Prepared '+assets.length+' offline assets ('+cache+')');

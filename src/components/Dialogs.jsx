@@ -1,4 +1,5 @@
 import React, {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {Offline} from './Offline';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {SatelliteMap,preloadCountryOutline} from '../SatelliteMap';
@@ -19,6 +20,7 @@ export function Help({dialog}) {
         <p>The set covers the 193 UN members, Palestine and Vatican City. These are the exact spellings used in both modes.</p>
         <ul className="country-list">{countries.map(c=><li key={c.id}>{c.name}</li>)}</ul>
       </details>
+      <Offline/>
       <p className="credits">Satellite imagery from NASA Blue Marble. Country boundaries from Natural Earth. Flag artwork from Flagcdn. Country data from <a href="https://github.com/mledoze/countries" target="_blank" rel="noreferrer">Countries</a> (ODbL).</p>
     </div>
   </dialog>;

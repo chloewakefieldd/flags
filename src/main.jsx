@@ -1,10 +1,10 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import countries from './countries.json';
-import {matchesName, letterHint} from './game';
+import {matchesName} from './game';
 import {Icon} from './Icons';
-import {SatelliteMap, preloadCountryOutline} from './SatelliteMap';
-import {regions,regionOf,clueNames,practiceNames,storageKeys,loadSettings,loadStats,saveStored,loadSession,eligible,skillKey,recordResult,summary,nextPracticeRound,flexibleMatch,finiteSession,sessionLimit,progressBackup,parseProgressBackup} from './learning';
+import {SatelliteMap} from './SatelliteMap';
+import {clueNames,practiceNames,loadSettings,loadStats,loadSession,eligible,skillKey,isDue,nextPracticeRound,flexibleMatch,finiteSession,sessionLimit,progressBackup,parseProgressBackup} from './learning';
 import './styles.css';
 
 import {Help,Settings,Statistics,Explorer} from './components/Dialogs';
@@ -32,16 +32,20 @@ function App() {
     let mode='type';
     try{mode=settings.clue==='reverse'||(saved?.session.mode??localStorage.getItem('flags-answer-mode'))==='choice'?'choice':'type';}catch{}
     let stats=loadStats();
-    if(saved)try{stats=parseProgressBackup(progressBackup(saved.stats),countries);}catch{}
+    try{stats=parseProgressBackup(progressBackup(saved?.stats??stats),countries);}catch{
+      try{stats=parseProgressBackup(progressBackup(stats),countries);}catch{stats={skills:{},streak:0,bestStreak:0};}
+    }
     const restored=loadSession(countries,settings,mode,saved?.session);
     if(restored){const draft=readDraft(restored);if(draft!==null&&!restored.outcome)restored.guess=draft;}
     return initialSession({settings,mode,stats,round:restored?.round??nextPracticeRound(countries,settings,stats,mode),restored,roundToken:token()});
   });
   const current=useRef(session);
   const [storageError,setStorageError]=useState(false);
+  const failedSnapshot=useRef(false);
   function persist(next,draftOnly=false){
     const ok=draftOnly?writeDraft(next.roundToken,next.guess):writeSnapshot(serializeSession(next),next.stats);
-    setStorageError(!ok);
+    if(!draftOnly)failedSnapshot.current=!ok;
+    setStorageError(!ok||failedSnapshot.current);
   }
   function dispatch(action){
     const next=reduceSession(current.current,action);
@@ -58,6 +62,9 @@ function App() {
   const finite=finiteSession(settings);
   const reverse=settings.clue==='reverse';
   const pool=eligible(countries,settings);
+  const history=stats.skills[skillKey(settings,mode)]??{};
+  const dueCount=settings.practice==='adaptive'?pool.filter(c=>isDue(history[c.id])).length:0;
+  const newCount=settings.practice==='adaptive'?pool.filter(c=>!history[c.id]).length:0;
   const nextRound=useRef(null);
   const timer=useRef();
   const advancing=useRef(null);
@@ -166,7 +173,7 @@ function App() {
           <PracticeTools theme={theme} themeLabel={themeLabel} count={pool.length} locked={blocked} exam={exam&&!completed} onExplorer={()=>{setExplorerOpen(true);explorerDialog.current.showModal();}} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>statsDialog.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
         </div>
         <h1 id="prompt">{completed?'Practice complete':reverse?'Select the flag':'Name the country'}<span>.</span></h1>
-        {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random'||finite)&&<p className="practice-context">{settings.region} · {settings.clue==='both'?'Flag + map':clueNames[settings.clue]}{settings.practice==='random'?'':' · '+practiceNames[settings.practice]}{finite?' · '+visited.length+'/'+sessionLimit(settings,pool)+' completed':''}</p>}
+        {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random'||finite)&&<p className="practice-context">{settings.region} · {settings.clue==='both'?'Flag + map':clueNames[settings.clue]}{settings.practice==='random'?'':' · '+practiceNames[settings.practice]}{finite?' · '+visited.length+'/'+sessionLimit(settings,pool)+' completed':''}{settings.practice==='adaptive'?' · '+dueCount+' due / '+newCount+' new':''}</p>}
       </section>
       {storageError&&<p role="alert" className="storage-warning">Progress could not be saved on this device. Export your progress before closing the app.</p>}
       {completed?<section className="answer-card completion-card"><h2>{exam?'Exam results':'Session finished'}</h2><p>{visited.length} of {sessionLimit(settings,pool)} countries attempted. {sessionResults.correct} answered correctly, {sessionResults.skip} skipped{exam?', '+sessionResults.wrong+' incorrect':', '+sessionResults.reveal+' revealed'}.</p>{exam&&<><strong className="exam-score">{Math.round(100*sessionResults.correct/sessionLimit(settings,pool))}%</strong><ul className="stats-list">{examResults.map(r=><li key={r.id}><span>{r.name}<small>{r.answer}</small></span><span>{r.outcome==='correct'?'Correct':r.outcome==='skip'?'Skipped':'Incorrect'}</span></li>)}</ul></>}<button className="submit" onClick={()=>startSession()}>Start again</button></section>:<>
@@ -192,7 +199,7 @@ function App() {
           <label className="sr-only" htmlFor="country-name">Enter the country name exactly</label>
           <div className="entry-row">
             <div className="answer-field">
-            <input id="country-name" ref={input} type="text" value={guess} placeholder={feedback==='empty'?'Enter a country name…':'Enter the country name exactly…'} aria-invalid={feedback==='incorrect' || feedback==='empty'} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={blocked}
+            <input id="country-name" ref={input} type="text" maxLength={1000} value={guess} placeholder={feedback==='empty'?'Enter a country name…':'Enter the country name exactly…'} aria-invalid={feedback==='incorrect' || feedback==='empty'} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={blocked}
               className={feedback || ''} onKeyDown={e=>{if(e.key==='Enter' && (e.nativeEvent.isComposing || e.nativeEvent.keyCode===229))e.preventDefault()}}
               onChange={e=>{clearTimeout(timer.current);dispatch({type:'GUESS',value:e.target.value})}}/>
             {feedback && <span className={'field-feedback '+feedback} aria-hidden="true"><span className="feedback-word">{feedback==='correct'?'Correct':feedback==='incorrect'?'Try again':feedback==='revealed'?'Revealed':'Required'}</span><Icon name={feedback==='correct'||feedback==='revealed'?'check':feedback==='incorrect'?'close':'info'} size={19}/></span>}

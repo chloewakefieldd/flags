@@ -1,5 +1,6 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Icon} from './Icons';
+import {outlineMetrics,fitOutline} from './engine/geography';
 
 const levels = [1, 1.6, 2.7, 4.5, 8, 14, 24, 40];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
@@ -8,6 +9,9 @@ const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const outlineCache = new Map();
 const resolvedOutlines = new Map();
 export function preloadCountryOutline(id) {
+  if(outlineCache.has(id)){
+    const existing=outlineCache.get(id);outlineCache.delete(id);outlineCache.set(id,existing);return existing;
+  }
   if(!outlineCache.has(id)) {
     const request = fetch('/geography/' + id + '.json')
       .then(response => {
@@ -23,7 +27,7 @@ export function preloadCountryOutline(id) {
         return '';
       });
     outlineCache.set(id,request);
-    if(outlineCache.size > 8) {
+    if(outlineCache.size > 195) {
       const oldest = outlineCache.keys().next().value;
       outlineCache.delete(oldest);
       resolvedOutlines.delete(oldest);
@@ -77,7 +81,8 @@ export function SatelliteMap({country}) {
   const {scale,width,height,left,top} = bounds(camera,size);
   const [x,y] = country.point;
   const px = 1/scale;
-  const small = country.area < 65000;
+  const metrics=useMemo(()=>outlineMetrics(outline,country.point[0]),[outline,country.id]);
+  const small=metrics?metrics.largest*scale<16:country.area<65000;
   const markerRadius = (zoomed ? 9 : 11) * px;
   const wrap = value => ((value%360)+360)%360;
   function constrain(zoom,centre) {
@@ -223,7 +228,7 @@ export function SatelliteMap({country}) {
     <div className="map-controls" role="group" aria-label="Map controls">
       <button type="button" title="Zoom in" aria-label="Zoom in" disabled={camera.zoom>=40-.001} onClick={()=>changeLevel(1)}><Icon name="plus" size={18}/></button>
       <button type="button" title="Zoom out" aria-label="Zoom out" disabled={!zoomed} onClick={()=>changeLevel(-1)}><Icon name="minus" size={18}/></button>
-      <button type="button" aria-label={zoomed?'Show whole world':'Zoom to highlighted country'} title={zoomed?'Show whole world':'Zoom to highlighted country'} onClick={()=>move(zoomed?{zoom:1,centre:[180,90]}:constrain(4.5,country.point),true)}><Icon name={zoomed?'globe':'locate'} size={18}/></button>
+      <button type="button" aria-label={zoomed?'Show whole world':'Zoom to highlighted country'} title={zoomed?'Show whole world':'Zoom to highlighted country'} onClick={()=>move(zoomed?{zoom:1,centre:[180,90]}:(()=>{const fitted=fitOutline(metrics,dimensions.current,country.point);return constrain(fitted.zoom,fitted.centre);})(),true)}><Icon name={zoomed?'globe':'locate'} size={18}/></button>
     </div>
     </div>
   </div>;
