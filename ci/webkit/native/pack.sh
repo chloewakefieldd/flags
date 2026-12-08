@@ -9,7 +9,8 @@ trap cleanup EXIT
 docker start "$cid" >/dev/null
 # Compare installed packages on the actual Ubuntu runner against the verified
 # image. Only ship files from packages absent on the host, not glibc or a
-# complete root filesystem. Preserve package copyright files.
+# complete root filesystem. Preserve package copyright files and both
+# legacy /lib and merged /usr/lib package paths.
 format='${db:Status-Abbrev}\t${Package}\n'
 dpkg-query -W -f="$format" | awk '$1=="ii"{print $2}' | sort -u > "$work/host"
 docker exec "$cid" dpkg-query -W -f="$format" | awk '$1=="ii"{print $2}' | sort -u > "$work/image"
@@ -21,7 +22,7 @@ docker exec "$cid" bash -euo pipefail -c '
     while IFS= read -r package; do
       dpkg-query -L "$package" | while IFS= read -r path; do
         case "$path" in
-          /usr/lib/*|/usr/share/*|/usr/bin/*|/etc/*)
+          /lib/*|/lib64/*|/usr/lib/*|/usr/lib64/*|/usr/share/*|/usr/bin/*|/etc/*)
             if [[ -L "$path" || -f "$path" ]]; then printf "%s\0" "${path#/}"; fi ;;
         esac
       done

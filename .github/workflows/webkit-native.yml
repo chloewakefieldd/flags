@@ -42,6 +42,7 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.55.0
           mkdir -p "$RUNNER_TEMP/native-webkit"
           tar --zstd -xf "$RUNNER_TEMP/webkit-native.tar.zst" -C "$RUNNER_TEMP/native-webkit"
+          bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"
           source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
           node ci/webkit/native/smoke.mjs
       - name: Publish versioned experimental release asset
@@ -116,7 +117,7 @@ jobs:
           else
             docker pull "$QA_IMAGE"
           fi
-          echo "Preparation: $(( $(date +%s%3N) - start ))ms"
+          echo "Download and extraction: $(( $(date +%s%3N) - start ))ms"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -134,12 +135,19 @@ jobs:
           tar -xf qa-artifact/qa-runtime.tar
           rm -rf qa-artifact
           node -e 'for(const name of ["playwright","playwright-core"]){if(require(name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")}'
+      - name: Register native libraries and measure setup
+        if: matrix.variant == 'native'
+        run: |
+          start=$(date +%s%3N)
+          bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"
+          source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
+          node ci/webkit/native/smoke.mjs
+          echo "Native loader setup and smoke check: $(( $(date +%s%3N) - start ))ms"
       - name: Run unchanged QA and measure duration
         run: |
           start=$(date +%s%3N)
           if [[ "${{ matrix.variant }}" == native ]]; then
             source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
-            node ci/webkit/native/smoke.mjs
             bash scripts/run-browser-qa.sh
           else
             docker run --rm --init --ipc=host --pull=never -v "$GITHUB_WORKSPACE:/workspace" -w /workspace -e QA_BROWSER -e QA_SHARD_COUNT -e QA_SHARD_INDEX "$QA_IMAGE" bash scripts/run-browser-qa.sh
