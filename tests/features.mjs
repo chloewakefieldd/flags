@@ -222,6 +222,10 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'All games'}).click();
     await page.getByRole('button',{name:/Around the world/}).click();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
+    assert.equal(await page.getByRole('heading',{name:/Name the country|Your world/}).count(),0,'redundant visible headings removed');
+    assert.ok(await page.getByRole('region',{name:'Name the country',exact:true}).isVisible());
+    assert.ok(await page.getByRole('region',{name:'World map and regional progress',exact:true}).isVisible());
+    assert.equal(await page.locator('#screen-title').evaluate(node=>getComputedStyle(node).outlineStyle),'none','programmatic heading focus has no outline');
     await page.getByLabel('How to play',{exact:true}).click();
     assert.ok(await page.getByText(/Incorrect or skipped countries return/).isVisible());
     await page.getByLabel('How to play',{exact:true}).click();
@@ -283,7 +287,21 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.locator('.conquest-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).transitionDuration),'0s','map respects reduced motion');
     await page.emulateMedia({reducedMotion:'no-preference'});
     const ratio=(wide.quiz.right-wide.quiz.left)/(wide.map.right-wide.map.left+wide.quiz.right-wide.quiz.left);
-    assert.ok(Math.abs(ratio-.44)<.02,'balanced quiz/map widths: '+ratio);
+    assert.ok(Math.abs(ratio-.40)<.02,'40/60 quiz/map widths: '+ratio);
+    const mapLayout=await page.locator('.conquest-map').evaluate(node=>{
+      const box=selector=>node.querySelector(selector).getBoundingClientRect();
+      const frame=box('.conquest-map-frame'),legend=box('.game-legend'),regions=box('.game-regions'),heading=box('.game-region-heading');
+      const items=[...node.querySelectorAll('.game-legend>span')].map(item=>item.getBoundingClientRect());
+      const rows=[...node.querySelectorAll('.game-regions>div')].map(item=>item.getBoundingClientRect());
+      return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,headingGap:regions.top-heading.bottom,rowGaps:[rows[2].top-rows[0].bottom,rows[4].top-rows[2].bottom],aspect:box('.conquest-world-svg').width/box('.conquest-world-svg').height};
+    });
+    assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
+    assert.ok(mapLayout.headingGap<=18&&mapLayout.rowGaps.every(gap=>gap>=0&&gap<=18),'regional progress remains compact: '+JSON.stringify(mapLayout));
+    assert.ok(Math.abs(mapLayout.aspect-360/156)<.03,'map retains geographic aspect ratio');
+    await page.setViewportSize({width:1024,height:900});
+    const medium=await layout();
+    assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.setViewportSize({width:390,height:844});
     await page.getByRole('button',{name:'Practice',exact:true}).click();
