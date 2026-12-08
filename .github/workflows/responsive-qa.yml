@@ -3,7 +3,7 @@ name: Responsive browser QA
 on:
   workflow_call:
   push:
-    branches: [safe-study-v10]
+    branches: [geography-fix]
   workflow_dispatch:
 
 permissions:

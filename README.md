@@ -52,3 +52,7 @@ Daily practice is available on the practice screen and can be paused and resumed
 ## Progress protection and study
 
 Completed rounds are stored as uniquely identified records in an epoch-scoped local-storage ledger. Concurrent tabs share the learning history without replacing one another's results; each tab retains its own session. Daily, challenge, retry and targeted drills preserve the interrupted session. Reset all data in Statistics starts a new learning epoch and clears sessions, history and settings; the theme and offline files are retained. Study mode displays the flag, map and name without scoring. Mixed mode stores each concrete clue independently, including in challenge links.
+
+## Geography data correction
+
+Australia's outline uses the Natural Earth 1:50m admin-0 country feature selected by `ADM0_A3=AUS` (not a last-write-wins ISO code lookup). Source: https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson (public domain). The mainland centroid is computed from the largest polygon; the boundary includes Tasmania and the islands in the Australia feature. The geography-data unit tests check every country outline and reject major area anomalies.

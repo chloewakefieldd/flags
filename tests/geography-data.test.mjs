@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {outlineMetrics} from '../src/engine/geography.js';
+const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url),'utf8'));
+const outlines=await Promise.all(countries.map(async c=>[c,JSON.parse(await readFile(new URL('../public/geography/'+c.id+'.json',import.meta.url),'utf8'))]));
+function areaKm2(path){
+  let area=0;
+  for(const part of path.match(/M[^M]+/g)??[]){
+    const points=[...part.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(m=>[Number(m[1]),Number(m[2])]);
+    assert.ok(points.length>=3,'Outline ring needs at least three vertices');
+    let sum=0;
+    for(let i=0;i<points.length;i++){
+      const [x,y]=points[i], [u,v]=points[(i+1)%points.length];
+      assert.ok([x,y,u,v].every(Number.isFinite));
+      assert.ok(x>=0&&x<=360&&y>=0&&y<=180,'Coordinate outside world map');
+      const dx=((u-x+540)%360)-180;
+      sum+=dx*Math.PI/180*(Math.sin((90-y)*Math.PI/180)+Math.sin((90-v)*Math.PI/180));
+    }
+    area+=Math.abs(sum)*6371**2/2;
+  }
+  return area;
+}
+test('all 195 country outlines contain usable, geographically plausible geometry',()=>{
+  assert.equal(outlines.length,195);
+  const failures=[];
+  for(const [country,path] of outlines){
+    assert.equal(typeof path,'string',country.name);
+    const metrics=outlineMetrics(path,country.point[0]);
+    assert.ok(metrics&&metrics.width>0&&metrics.height>0,country.name);
+    const estimated=areaKm2(path);
+    // Generalised coastlines and tiny islands cannot match reported land areas
+    // exactly. For larger countries a missing mainland is a clear data error.
+    if(country.area>=10000&&(estimated/country.area<.4||estimated/country.area>2.5))
+      failures.push(country.name+': '+(estimated/country.area).toFixed(3)+' of reported area');
+  }
+  assert.deepEqual(failures,[]);
+});
+test('Australia includes the mainland and Tasmania, and centres on the mainland',()=>{
+  const [country,path]=outlines.find(([c])=>c.id==='au');
+  const metrics=outlineMetrics(path,country.point[0]);
+  assert.ok(metrics.width>=35&&metrics.height>=30);
+  assert.ok(areaKm2(path)>7000000&&areaKm2(path)<8500000);
+  assert.ok(country.point[0]>300&&country.point[0]<325&&country.point[1]>105&&country.point[1]<120);
+  const rings=(path.match(/M[^M]+/g)??[]).map(p=>[...p.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(m=>[+m[1],+m[2]]));
+  assert.ok(rings.some(r=>r.some(([x,y])=>x>324&&x<329&&y>130&&y<134)),'Tasmania is missing');
+});
