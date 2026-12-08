@@ -87,6 +87,6 @@ export function nextPracticeRound(countries,settings,stats,mode,visited=[],previ
   return {target,choices};
 }
 export function flexibleMatch(guess,name){
-  const normalise=value=>value.normalize('NFD').replace(/\\p{M}/gu,'').toLocaleLowerCase('en').replace(/[’‘]/g,"'").trim().replace(/\\s+/g,' ');
+  const normalise=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('en').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ');
   return normalise(guess)===normalise(name);
 }

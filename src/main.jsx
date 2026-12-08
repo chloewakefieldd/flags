@@ -1,21 +1,21 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import countries from './countries.json';
-import {createRound, matchesName, letterHint} from './game';
+import {matchesName, letterHint} from './game';
 import {Icon} from './Icons';
 import {SatelliteMap, preloadCountryOutline} from './SatelliteMap';
-import {regions,regionOf,clueNames,practiceNames,defaultSettings,storageKeys,loadSettings,loadStats,saveStored,eligible,skillKey,recordResult,summary,nextPracticeRound,flexibleMatch} from './learning';
+import {regions,regionOf,clueNames,practiceNames,storageKeys,loadSettings,loadStats,saveStored,eligible,skillKey,recordResult,summary,nextPracticeRound,flexibleMatch} from './learning';
 import './styles.css';
 
 function Help({dialog}) {
   return <dialog ref={dialog} aria-labelledby="help-title" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
     <div className="help-body">
       <div className="help-title"><h2 id="help-title">How to play</h2><button className="icon-button" aria-label="Close help" onClick={()=>dialog.current.close()}><Icon name="close"/></button></div>
-      <p>Look at the national flag and find the amber highlight on the satellite map. Use the map controls, pinch on a touchscreen, or hold Ctrl or Command while scrolling over the map to take a closer look.</p>
-      <h3>Type answer</h3><p>Enter the English country name and press Enter. Capitals, spaces, accents, hyphens and apostrophes all count.</p>
+      <p>Identify the country from the national flag, the amber highlight on the satellite map, or both depending on your practice settings. Use the map controls, pinch on a touchscreen, or hold Ctrl or Command while scrolling over the map to take a closer look.</p>
+      <h3>Type answer</h3><p>Enter the English country name and press Enter. By default, capitals, spaces, accents, hyphens and apostrophes all count. You can optionally relax case and accents in Practice settings.</p>
       <h3>Multiple choice</h3><p>Pick one of four names, or press A, B, C or D on a keyboard. You can switch modes at any time during a round.</p>
       <p>In Type answer mode, use <strong>Reveal letter</strong> for a spelling hint. Each press uncovers the next letter.</p>
-      <p>A correct answer moves you to a new country. After a miss, you can keep trying.</p>
+      <p>A correct answer moves you to a new country. After a miss, keep trying, skip, or reveal the answer. Practice settings also offers regional, adaptive and all-countries-once sessions.</p>
       <details><summary>Accepted country names (195)</summary>
         <p>The set covers the 193 UN members, Palestine and Vatican City. These are the exact spellings used in both modes.</p>
         <ul className="country-list">{countries.map(c=><li key={c.id}>{c.name}</li>)}</ul>
@@ -87,8 +87,8 @@ function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, onSettings, on
   </div>;
 }
 
-function Modal({dialog,title,children}){
-  return <dialog ref={dialog} aria-label={title} onClick={event=>{if(event.target===dialog.current)dialog.current.close();}}>
+function Modal({dialog,title,children,onClose}){
+  return <dialog ref={dialog} aria-label={title} onClose={onClose} onClick={event=>{if(event.target===dialog.current)dialog.current.close();}}>
     <div className="help-body">
       <div className="help-title"><h2>{title}</h2><button className="icon-button" aria-label={'Close '+title.toLowerCase()} onClick={()=>dialog.current.close()}><Icon name="close"/></button></div>
       {children}
@@ -103,7 +103,7 @@ function Settings({dialog,settings,onApply}){
       {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
     </select>
   </label>;
-  return <Modal dialog={dialog} title="Practice settings">
+  return <Modal dialog={dialog} title="Practice settings" onClose={()=>setDraft(settings)}>
     <form className="settings-form" onSubmit={event=>{event.preventDefault();onApply(draft);dialog.current.close();}}>
       {field('clue','Clues',Object.entries(clueNames))}
       {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']))}
@@ -268,6 +268,7 @@ function App() {
 
   const [settings,setSettings] = useState(loadSettings);
   const [stats,setStats] = useState(loadStats);
+  const latestStats = useRef(stats);
   const [visited,setVisited] = useState([]);
   const [completed,setCompleted] = useState(false);
   const [sessionResults,setSessionResults] = useState({correct:0,skip:0,reveal:0});
@@ -347,7 +348,9 @@ function App() {
     if(outcomeRef.current)return;
     outcomeRef.current=outcome;
     const result={...attempts.current,outcome};
-    setStats(previous=>recordResult(previous,skillKey(settings,mode),round.target.id,result));
+    const updated=recordResult(latestStats.current,skillKey(settings,mode),round.target.id,result);
+    latestStats.current=updated;
+    setStats(updated);
     setSessionResults(previous=>({...previous,[outcome]:previous[outcome]+1}));
   }
   async function advance() {
@@ -356,7 +359,8 @@ function App() {
     if(upcoming?.ready)await Promise.race([upcoming.ready,new Promise(resolve=>setTimeout(resolve,400))]);
     if(token!==generation.current)return;
     const done=[...visited,round.target.id];
-    const next=upcoming?upcoming.round:nextPracticeRound(countries,settings,stats,mode,done,round.target.id);
+    const needsFreshSelection=settings.practice==='adaptive'||settings.practice==='mistakes';
+    const next=upcoming&&!needsFreshSelection?upcoming.round:nextPracticeRound(countries,settings,latestStats.current,mode,done,round.target.id);
     if(settings.practice==='complete')setVisited(done);
     if(!next){
       setCompleted(true);locked.current=false;setFeedback(null);setPicked('');
