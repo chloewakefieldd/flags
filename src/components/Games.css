@@ -1,6 +1,6 @@
 /* Game-specific styling, using the same theme tokens as practice and settings. */
-.games-screen{--conquest-won:#347747;--conquest-unwon:#a1aaa6;--conquest-border:#67746e;--conquest-latest:#d6f1c9;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);}
-:root[data-theme=dark] .games-screen{--conquest-won:#458c5d;--conquest-unwon:#74797c;--conquest-border:#383b3c;--conquest-latest:#c4e6c7;}
+.games-screen{--conquest-won:#347747;--conquest-unwon:#a1aaa6;--conquest-border:#58655e;--conquest-latest:#d6f1c9;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);}
+:root[data-theme=dark] .games-screen{--conquest-won:#458c5d;--conquest-unwon:#74797c;--conquest-border:#2c2e30;--conquest-latest:#c4e6c7;}
 .games-screen.wide-screen{max-width:var(--content-max-width,1440px);}
 .games-screen .screen-navigation{margin-bottom:0;}
 .games-screen .screen-navigation [aria-current=page]{background:var(--selected);border-color:var(--selected-line);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--selected-line) 30%,transparent);}
@@ -20,7 +20,7 @@
 .games-screen .game-help[open] summary{background:var(--selected);color:var(--ink);}
 .game-help-content{position:absolute;z-index:5;top:calc(100% + 4px);right:0;width:min(280px,80vw);padding:14px;background:var(--surface);border:1px solid var(--field-line);border-radius:var(--radius-md);box-shadow:0 4px 14px #0003;}
 .games-screen .game-help-content p{margin:6px 0 0;font-size:.83rem;line-height:1.45;}
-.conquest-count,.conquest-metric{display:grid;gap:2px;line-height:1.2;}
+.conquest-count,.conquest-metric{display:grid;gap:4px;line-height:1.2;}
 .conquest-count>strong{font-size:clamp(1.65rem,2.7vw,2rem);letter-spacing:-.025em;}
 .conquest-count>strong small{font-size:.64em;color:var(--muted);font-weight:650;letter-spacing:0;}
 .conquest-count>span,.conquest-metric>span{font-size:.84rem;font-weight:650;color:var(--muted);}
@@ -30,46 +30,45 @@
 .games-screen progress::-webkit-progress-bar{background:var(--raised);border-radius:20px;}
 .games-screen progress::-webkit-progress-value{background:var(--conquest-won);border-radius:20px;}
 .games-screen progress::-moz-progress-bar{background:var(--conquest-won);border-radius:20px;}
-.games-screen .conquest-progress{height:9px;border:1px solid var(--line);}
+.games-screen .conquest-progress{height:11px;border:1px solid var(--line);}
 .conquest-layout{--panel-border:color-mix(in srgb,var(--line) 52%,var(--surface));display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0;}
 .games-screen .game-panel{gap:12px;padding:clamp(12px,2vw,20px);}
 .games-screen .conquest-layout>.game-panel{padding:clamp(10px,1.2vw,13px);border-color:var(--panel-border);}
 .conquest-map{min-width:0;}
-.game-region-heading{font-size:1.12rem;font-weight:750;letter-spacing:-.015em;line-height:1.25;}
-/* A fixed overview-only vertical scale (9.1% taller than the previous
-   360:176 display); all original geographic bounds remain visible. */
+/* A fixed overview-only vertical scale (9.4% taller on desktop than the
+   previous 360:192 display). Narrow screens use a more compact overview. */
 .conquest-map-visual,.conquest-regional{display:grid;gap:10px;min-width:0;}
 .conquest-regional{gap:10px;}
-.conquest-map-frame{display:grid;place-items:center;min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--line) 38%,var(--raised));border-radius:var(--radius-md);background:var(--raised);}
-.conquest-map .conquest-world-svg{display:block;width:100%;height:auto;aspect-ratio:360/192;border:0;border-radius:0;background:var(--raised);}
+ .conquest-map-frame{display:grid;place-items:center;min-width:0;overflow:hidden;padding:5px;border:1px solid color-mix(in srgb,var(--line) 38%,var(--raised));border-radius:var(--radius-md);background:var(--raised);}
+.conquest-map .conquest-world-svg{display:block;width:100%;height:auto;aspect-ratio:360/210;border:0;border-radius:0;background:var(--raised);}
 @media(prefers-reduced-motion:no-preference){.conquest-world-svg g[data-country]{transition:fill 360ms ease-out,stroke 360ms ease-out,stroke-width 360ms ease-out;}}
 .conquered-swatch{background:var(--conquest-won);}
 .remaining-swatch{background:var(--conquest-unwon);}
-.game-region-heading{color:var(--ink);}
-.games-screen .game-legend{font-size:.91rem;gap:26px;justify-content:center;align-items:center;}
+.games-screen .game-legend{font-size:.95rem;gap:26px;justify-content:center;align-items:center;}
 .games-screen .game-legend i{width:13px;height:13px;}
 .games-screen .game-regions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;container-type:inline-size;}
 /* Use the actual settings tile surface, border, typography and region
    silhouettes. These are read-only progress indicators, not buttons. */
-.games-screen .game-regions>.conquest-region-card{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) auto;grid-template-rows:1fr;justify-items:start;align-items:center;align-content:stretch;gap:8px;min-width:0;min-height:62px;padding:8px 10px 14px;text-align:left;overflow:hidden;cursor:default;font-size:.9rem;font-weight:700;line-height:1.25;}
-.games-screen .conquest-region-card>.region-icon{width:38px;height:28px;max-width:100%;color:var(--muted);}
+.games-screen .game-regions>.conquest-region-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:44px auto auto;justify-items:center;align-items:center;align-content:center;gap:4px;min-width:0;min-height:112px;padding:8px 4px 16px;text-align:center;overflow:hidden;cursor:default;font-size:.91rem;font-weight:700;line-height:1.25;}
+.games-screen .conquest-region-card>.region-icon{width:78px;height:44px;max-width:100%;color:var(--ink);}
+.games-screen .conquest-region-card>.region-icon path:first-child{fill-opacity:.38;}
 .conquest-region-name{min-width:0;overflow-wrap:normal;}
-.conquest-region-count{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.conquest-region-count{white-space:nowrap;font-size:.78rem;font-variant-numeric:tabular-nums;}
 .games-screen .game-regions strong span{color:var(--muted);font-weight:500;}
 /* Cancel the legacy regional progress grid placement: absolutely positioned
    grid children otherwise use their assigned grid area as their containing block. */
-.games-screen .conquest-region-card>progress{position:absolute;grid-area:auto;inset:auto 0 0 0;justify-self:stretch;align-self:end;width:100%;height:6px;margin:0;padding:0;border:0;border-radius:0;background:var(--raised);}
-.games-screen .conquest-region-card>progress::-webkit-progress-bar{border-radius:0;}
+.games-screen .conquest-region-card>progress{position:absolute;grid-area:auto;inset:auto 0 0 0;justify-self:stretch;align-self:end;width:100%;height:8px;margin:0;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--line) 75%,var(--raised));}
+.games-screen .conquest-region-card>progress::-webkit-progress-bar{border-radius:0;background:color-mix(in srgb,var(--line) 75%,var(--raised));}
 .games-screen .conquest-region-card[data-complete=true]{background:var(--correct-bg);border-color:var(--correct-line);}
 .games-screen .conquest-region-card[data-complete=true]>.region-icon{color:var(--correct);}
 @container(max-width:480px){
- .games-screen .game-regions>.conquest-region-card{grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto auto;gap:2px 7px;align-content:center;padding:7px 8px 13px;}
- .games-screen .conquest-region-card>.region-icon{grid-row:1/3;width:32px;height:28px;}
- .conquest-region-count{grid-column:2;font-size:.82rem;}
+ .games-screen .game-regions>.conquest-region-card{grid-template-rows:36px auto auto;gap:3px;min-height:99px;padding:7px 3px 14px;font-size:.83rem;}
+ .games-screen .conquest-region-card>.region-icon{width:64px;height:36px;}
+ .conquest-region-count{font-size:.72rem;}
 }
-.conquest-flag-panel{position:relative;width:100%;aspect-ratio:1.3;min-width:0;min-height:0;}
+.conquest-flag-panel{position:relative;width:100%;aspect-ratio:1.5;min-width:0;min-height:0;}
 .games-screen .conquest-question .game-flag{position:absolute;inset:0;height:auto;min-height:0;}
-.conquest-controls{display:grid;gap:12px;min-width:0;}
+.conquest-controls{display:grid;gap:8px;min-width:0;}
  .conquest-question .mode-switch button{min-height:44px;white-space:nowrap;gap:6px;font-size:clamp(.9rem,1.3vw,1.03rem);padding:6px 5px;display:flex;align-items:center;justify-content:center;line-height:1.2;}
 .conquest-question .mode-switch button svg{width:21px;height:21px;flex:none;}
 .games-screen .game-flag .flag-picture{height:100%;width:100%;}
@@ -78,50 +77,54 @@
 .conquest-answer{display:grid;gap:8px;min-width:0;container-type:inline-size;}
 /* Explicit line budgets avoid WebKit's content-dependent fractional grid
    track sizing. Reserve enough room for long country names at each width. */
-.conquest-choices{--choice-pad-x:12px;--choice-pad-y:8px;--choice-gap:9px;--choice-font:1rem;--choice-lines:2;--choice-row:max(48px,calc(max(24px, var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:var(--choice-row);gap:6px;}
+.conquest-choices{--choice-pad-x:12px;--choice-pad-y:7px;--choice-gap:9px;--choice-font:1rem;--choice-lines:2;--choice-row:max(48px,calc(max(26px, var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:var(--choice-row);gap:6px;}
 .conquest-choices button{display:flex;align-items:center;gap:var(--choice-gap);min-height:0;height:100%;padding:var(--choice-pad-y) var(--choice-pad-x);background:var(--field);color:var(--ink);border:1px solid var(--field-line);border-radius:var(--radius-md);text-align:left;font-family:inherit;font-weight:650;font-size:var(--choice-font);line-height:1.25;min-width:0;}
 @container(min-width:430px){.conquest-choices{--choice-lines:1;}}
 @container(max-width:245px){.conquest-choices{--choice-lines:3;}}
 .conquest-choices button>span:nth-child(2){flex:1;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none;}
 .conquest-choice-result{width:18px;flex:none;display:grid;place-items:center;}
-.conquest-letter{display:grid;place-items:center;width:24px;height:24px;flex:none;border:1px solid var(--line);border-radius:5px;font-size:.75rem;color:var(--muted);}
+.conquest-letter{display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:.81rem;color:var(--muted);}
 .conquest-choices .game-correct{background:var(--correct-bg);color:var(--correct);border-color:var(--correct-line);}
 .conquest-choices .game-incorrect{background:var(--incorrect-bg);color:var(--incorrect);border-color:var(--incorrect-line);}
 .conquest-question .game-entry input{min-height:48px;font-size:16px;}
 .conquest-question .game-entry input.game-correct{background:var(--correct-bg);border-color:var(--correct-line);color:var(--correct);}
 .conquest-question .game-entry input.game-incorrect{background:var(--incorrect-bg);border-color:var(--incorrect-line);color:var(--incorrect);}
 .conquest-question .game-entry .submit:disabled{background:var(--raised);color:var(--muted);border:1px solid var(--line);}
-.conquest-feedback{height:calc(3 * 1.3em);min-height:0;display:grid;align-items:center;line-height:1.3;padding:0 4px;font-size:1.2rem;font-weight:800;}
+.conquest-feedback{height:calc(3 * 1.2em);min-height:0;display:grid;align-items:center;line-height:1.2;padding:0 4px;font-size:1.13rem;font-weight:800;}
 .conquest-feedback-message{min-width:0;display:grid;align-items:center;text-align:center;}
-@container(min-width:300px){.conquest-feedback{height:calc(2 * 1.3em);}}
+@container(min-width:270px){.conquest-feedback{height:calc(2 * 1.2em);}}
+@container(min-width:460px){.conquest-feedback{height:calc(1.2em + 4px);}}
 .conquest-feedback strong{font-size:inherit;font-weight:inherit;}
 .conquest-actions{display:grid;height:var(--control-height);min-height:var(--control-height);}
 .conquest-actions>button{height:100%;min-height:0;box-sizing:border-box;margin:0;padding-block:0;line-height:1.25;}
-.conquest-actions>.hint-button{justify-self:center;border-color:transparent;background:transparent;}
-.games-screen .conquest-next{width:100%;min-height:0;}
+.games-screen .conquest-actions>.conquest-skip{width:100%;justify-self:stretch;border:1px solid var(--field-line);border-radius:var(--radius-md);background:var(--field);color:var(--muted);font-size:1rem;font-weight:700;}
+.games-screen .conquest-next{width:100%;min-height:0;border-radius:var(--radius-md);}
+@media(hover:hover) and (pointer:fine){.games-screen .conquest-actions>.conquest-skip:hover{background:var(--selected);color:var(--ink);border-color:var(--selected-line);}}
 .games-screen .game-caption{font-size:.82rem;line-height:1.4;margin:0;}
 .games-screen .game-option{padding:12px;gap:10px;}
 .games-screen .game-menu-card{min-height:112px;}
 @media(min-width:760px){
  .conquest-layout{grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px;align-items:stretch;}
  .games-screen .conquest-question:not(.game-complete){container-type:inline-size;grid-template-rows:minmax(min-content,1fr) auto;}
- .conquest-flag-panel{min-height:calc(100cqw / 1.3);align-self:stretch;}
- .conquest-map{align-self:stretch;grid-template-rows:auto minmax(min-content,1fr);align-content:stretch;gap:12px;}
- .conquest-regional{grid-template-rows:auto minmax(min-content,1fr);}
- .games-screen .conquest-map .game-regions{grid-template-rows:repeat(3,minmax(62px,1fr));align-content:stretch;}
+ .conquest-flag-panel{min-height:calc(100cqw / 1.5);align-self:stretch;}
+ .games-screen .conquest-question:not(.game-complete){gap:8px;}
+ .conquest-map{align-self:stretch;grid-template-rows:auto minmax(min-content,1fr);align-content:stretch;gap:10px;}
+ .conquest-regional{grid-template-rows:minmax(min-content,1fr);}
+ .games-screen .conquest-map .game-regions{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(min-content,1fr));align-content:stretch;}
  .conquest-content .game-metrics{display:grid;grid-template-columns:10rem 7rem 7rem;gap:0;}
  .conquest-content .game-metrics>span+span{border-left:1px solid var(--line);padding-left:clamp(12px,1.8vw,24px);}
 }
-.games-screen .game-region-heading{border-top:1px solid var(--panel-border);padding-top:10px;margin:0;}
 @media(max-width:759px){
- /* On narrow screens show the flag, map, answers and regional breakdown
-    in that order. Each visual group has its own compact panel. */
+ /* Keep the flag, compact map, answers and regional tiles in one panel. */
  .conquest-layout:not(:has(.game-complete)){grid-template-columns:minmax(0,1fr);gap:12px;padding:10px;border:1px solid var(--panel-border);border-radius:var(--radius-lg);background:var(--surface);}
  .games-screen .conquest-question:not(.game-complete),.games-screen .conquest-layout:not(:has(.game-complete)) .conquest-map{display:contents;}
  .conquest-flag-panel,.conquest-controls,.conquest-layout:not(:has(.game-complete)) .conquest-map-visual,.conquest-layout:not(:has(.game-complete)) .conquest-regional{padding:0;border:0;background:transparent;}
- .conquest-flag-panel{grid-row:1;max-height:300px;}
+ .conquest-flag-panel{grid-row:1;max-height:clamp(112px,23svh,235px);}
  .games-screen .conquest-question .game-flag{inset:0;}
- .conquest-layout:not(:has(.game-complete)) .conquest-map-visual{grid-row:2;gap:8px;}
+ .conquest-layout:not(:has(.game-complete)) .conquest-map-visual{grid-row:2;gap:6px;}
+ .conquest-map .conquest-world-svg{aspect-ratio:360/174;max-height:clamp(130px,25svh,245px);}
+ .conquest-map-frame{padding:4px;}
+ @media(min-width:540px){.games-screen .game-regions{grid-template-columns:repeat(3,minmax(0,1fr));}}
  .conquest-controls{grid-row:3;gap:8px;}
  .conquest-layout:not(:has(.game-complete)) .conquest-regional{grid-row:4;gap:10px;}
  .conquest-content .game-metrics{display:grid;grid-template-columns:8rem 5.5rem 5.5rem;gap:0;}
@@ -133,7 +136,6 @@
  @container(min-width:620px){
   .conquest-choices{--choice-lines:2;}
  }
- .game-region-heading{font-size:1.08rem;}
  .games-screen .game-regions>.conquest-region-card{font-size:.86rem;}
 }
 @media(max-width:480px){

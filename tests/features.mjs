@@ -308,20 +308,22 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.emulateMedia({reducedMotion:'no-preference'});
     const ratio=(wide.quiz.right-wide.quiz.left)/(wide.map.right-wide.map.left+wide.quiz.right-wide.quiz.left);
     assert.ok(Math.abs(ratio-.40)<.02,'40/60 quiz/map widths: '+ratio);
+    assert.equal(await page.getByRole('heading',{name:'Regional progress',exact:true}).count(),0,'redundant regional heading removed');
+    assert.equal(await page.locator('.conquest-regional').getAttribute('aria-label'),'Regional progress');
     const mapLayout=await page.locator('.conquest-map').evaluate(node=>{
       const box=selector=>node.querySelector(selector).getBoundingClientRect();
-      const frame=box('.conquest-map-frame'),legend=box('.game-legend'),regions=box('.game-regions'),heading=box('.game-region-heading'),visual=box('.conquest-map-visual'),regional=box('.conquest-regional');
+      const frame=box('.conquest-map-frame'),legend=box('.game-legend'),visual=box('.conquest-map-visual'),regional=box('.conquest-regional');
       const items=[...node.querySelectorAll('.game-legend>span')].map(item=>item.getBoundingClientRect());
       const rows=[...node.querySelectorAll('.game-regions>div')].map(item=>item.getBoundingClientRect());
-      return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,sectionGap:regional.top-visual.bottom,headingGap:regions.top-heading.bottom,rowGaps:[rows[2].top-rows[0].bottom,rows[4].top-rows[2].bottom],aspect:box('.conquest-world-svg').width/box('.conquest-world-svg').height};
+      return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,sectionGap:regional.top-visual.bottom,columns:getComputedStyle(node.querySelector('.game-regions')).gridTemplateColumns.trim().split(/\s+/).length,rowGap:rows[3].top-rows[0].bottom,aspect:box('.conquest-world-svg').width/box('.conquest-world-svg').height};
     });
     assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
-    assert.ok(mapLayout.headingGap<=20&&mapLayout.rowGaps.every(gap=>gap>=0&&gap<=18),'regional progress remains compact: '+JSON.stringify(mapLayout));
-    assert.ok(Math.abs(mapLayout.aspect-360/192)<.03,'map uses the intended taller overview aspect ratio');
+    assert.ok(mapLayout.columns===3&&mapLayout.rowGap>=0&&mapLayout.rowGap<=12,'three-column regional progress remains compact: '+JSON.stringify(mapLayout));
+    assert.ok(Math.abs(mapLayout.aspect-360/210)<.03,'map uses the intended taller overview aspect ratio');
     assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
     const visuals=await geometry();
     assert.ok(Math.abs(visuals['.conquest-flag-panel'][2]-visuals['.conquest-controls'][2])<2,'flag and answer slots have equal widths');
-    assert.ok(visuals['.conquest-flag-panel'][3]>=visuals['.conquest-flag-panel'][2]/1.3-2,'flag slot allows full width for common flag proportions');
+    assert.ok(visuals['.conquest-flag-panel'][3]>=visuals['.conquest-flag-panel'][2]/1.5-2,'flag slot allows full width for common flag proportions');
     await page.waitForFunction(()=>{
       const img=document.querySelector('.conquest-question .game-flag img'),slot=img?.parentElement;
       if(!img?.naturalWidth||!slot)return false;
@@ -335,11 +337,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       // A full-width bar spans the inner border edges, not the outer border box.
       const expected={left:b.left+parseFloat(style.borderLeftWidth),right:b.right-parseFloat(style.borderRightWidth),bottom:b.bottom-parseFloat(style.borderBottomWidth)};
       const actual={left:bar.left,right:bar.right,bottom:bar.bottom};
-      return {name:card.querySelector('.conquest-region-name').textContent,icon:!!card.querySelector('.region-icon'),expected,actual,height:bar.height};
+      const icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.conquest-region-name').getBoundingClientRect(),count=card.querySelector('.conquest-region-count').getBoundingClientRect();
+      return {name:card.querySelector('.conquest-region-name').textContent,icon:icon.height>=35&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,expected,actual,height:bar.height};
     }));
     const assertCardBars=async()=>{
       const bars=await cardBars();
-      assert.ok(bars.every(({icon,expected,actual,height})=>icon&&height>=5&&Object.keys(expected).every(key=>Math.abs(expected[key]-actual[key])<1)), 'settings-style region cards have full-width bottom progress bars: '+JSON.stringify(bars));
+      assert.ok(bars.every(({icon,expected,actual,height})=>icon&&height>=7&&Object.keys(expected).every(key=>Math.abs(expected[key]-actual[key])<1)), 'settings-style region cards have full-width bottom progress bars: '+JSON.stringify(bars));
     };
     await assertCardBars();
     assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').value,0)),2);
@@ -354,9 +357,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const reviewedDesktop=await geometry();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');
+    const skipStyle=await page.getByRole('button',{name:'Skip country',exact:true}).evaluate(node=>{const b=node.getBoundingClientRect(),p=node.parentElement.getBoundingClientRect(),s=getComputedStyle(node);return {width:b.width,parentWidth:p.width,height:b.height,border:s.borderTopWidth,background:s.backgroundColor};});
+    assert.ok(Math.abs(skipStyle.width-skipStyle.parentWidth)<1&&parseFloat(skipStyle.border)>0&&skipStyle.background!=='rgba(0, 0, 0, 0)','Skip country is a full-width secondary button');
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
     await page.locator('.conquest-choices button[data-choice="'+desktopTarget+'"]').click();
     assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
+    await page.waitForFunction(id=>document.querySelector('.conquest-map [data-country="'+id+'"]')?.dataset.highlighted==='false',desktopTarget,{timeout:4000});
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop skipped answer does not move layout');

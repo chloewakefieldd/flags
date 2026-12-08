@@ -74,6 +74,16 @@ function Spot({epoch}){
 const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
 function ConquestMap({claimed,latest}){
  const [paths,setPaths]=useState({});
+ const previousLatest=useRef(latest);
+ const [highlight,setHighlight]=useState(null);
+ useEffect(()=>{
+  if(previousLatest.current===latest)return;
+  previousLatest.current=latest;
+  setHighlight(latest??null);
+  if(!latest)return;
+  const timer=setTimeout(()=>setHighlight(null),900);
+  return ()=>clearTimeout(timer);
+ },[latest]);
  useEffect(()=>{
   let active=true;
   (async()=>{for(let i=0;i<countries.length&&active;i+=12){
@@ -86,9 +96,9 @@ function ConquestMap({claimed,latest}){
  return <section className="game-panel conquest-map" aria-label="World map and regional progress">
   <div className="conquest-map-visual" role="group" aria-label="World map">
   <div className="conquest-map-frame">
-  <svg className="conquest-world-svg" viewBox="0 0 360 156" width="360" height="192" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
+  <svg className="conquest-world-svg" viewBox="0 0 360 156" width="360" height="210" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
    <rect width="360" height="156" fill="var(--raised)"/>
-   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--conquest-won)':'var(--conquest-unwon)'} stroke={latest===c.id?'var(--conquest-latest)':'var(--conquest-border)'} strokeWidth={latest===c.id?'.55':'.23'} fillRule="evenodd">
+   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} data-highlighted={highlight===c.id} fill={won.has(c.id)?'var(--conquest-won)':'var(--conquest-unwon)'} stroke={highlight===c.id?'var(--conquest-latest)':'var(--conquest-border)'} strokeWidth={highlight===c.id?'.55':'.28'} fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
     {paths[c.id]&&[-360,0,360].map(x=><path key={x} d={paths[c.id]} transform={'translate('+x+' 0)'}/>)}
     {(!paths[c.id]||c.area<65000)&&<circle cx={c.point[0]} cy={c.point[1]} r={won.has(c.id)?1.55:1.05}/>}
@@ -97,14 +107,13 @@ function ConquestMap({claimed,latest}){
   </div>
   <div className="game-legend" aria-label="Map legend"><span><i className="conquered-swatch" aria-hidden="true"/>Identified</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></div>
   </div>
-  <div className="conquest-regional" role="group" aria-labelledby="game-regional-heading">
-  <h2 className="game-region-heading" id="game-regional-heading">Regional progress</h2>
+  <div className="conquest-regional" role="group" aria-label="Regional progress">
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
    return <div className="conquest-region-card setting-option-body" key={region} data-complete={count===pool.length}>
     <RegionIcon region={region}/>
     <span className="conquest-region-name">{region}</span>
-    <strong className="conquest-region-count">{count}<span> / {pool.length}</span></strong>
+    <strong className="conquest-region-count">{count}<span> / {pool.length} countries</span></strong>
     <progress aria-label={region+' identified'} value={count} max={pool.length}/>
    </div>;
   })}</div>
@@ -144,7 +153,7 @@ function Conquer({epoch}){
      <div className="conquest-feedback-message" role="status" aria-atomic="true">{state.result&&<strong className={state.result.correct?'game-positive':'game-negative'}>{state.result.correct?'Correct!':'Answer: '+country.name}</strong>}</div>
     </div>
    </div>
-   <div className="conquest-actions">{state.result?<button className="submit conquest-next" onClick={next}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button>:<button className="hint-button" onClick={()=>answer(true)}>Skip country <Icon name="next" size={16}/></button>}</div>
+   <div className="conquest-actions">{state.result?<button className="submit conquest-next" onClick={next}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button>:<button className="hint-button conquest-skip" onClick={()=>answer(true)}>Skip country <Icon name="next" size={18}/></button>}</div>
    </div>
   </section>}
   <ConquestMap claimed={state.claimed} latest={state.claimed.at(-1)}/>
