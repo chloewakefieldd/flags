@@ -12,6 +12,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     await page.goto(base);
     const settings=page.getByRole('button',{name:'Practice settings',exact:true});
     await settings.click();
+    const dialog=page.getByRole('dialog',{name:'Practice settings'});
+    const fits=await dialog.evaluate(node=>node.scrollHeight<=node.clientHeight+1);
+    assert.ok(fits,'settings fit without scrolling on mobile');
     await page.getByLabel('Clues',{exact:true}).selectOption('flag');
     await page.getByLabel('Region',{exact:true}).selectOption('Oceania');
     await page.getByLabel('Practice mode',{exact:true}).selectOption('complete');
@@ -28,6 +31,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
       assert.ok(ids.has(id));assert.ok(!visited.has(id),'no repeated country in completion mode');
       visited.add(id);
     }
+    const initialFlag=await page.locator('.flag').getAttribute('src');
+    await page.locator('#country-name').fill('unfinished answer');
+    await page.getByRole('button',{name:'Reveal letter',exact:true}).click();
+    await page.reload();
+    assert.equal(await page.locator('.flag').getAttribute('src'),initialFlag);
+    assert.equal(await page.locator('#country-name').inputValue(),'unfinished answer');
+    assert.ok(await page.locator('.hint-spelling').isVisible());
     await capture();
     await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
     assert.ok(await page.locator('.revealed-answer').isVisible());
@@ -60,6 +70,22 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     assert.equal(await page.locator('.choices button').count(),4);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);
     assert.equal(overflow,false);
+    await page.getByRole('button',{name:'Country explorer',exact:true}).click();
+    await page.getByRole('textbox',{name:'Search countries'}).fill('Ghana');
+    await page.getByRole('button',{name:/Ghana/}).click();
+    assert.ok(await page.getByRole('heading',{name:'Ghana'}).isVisible());
+    await page.getByRole('button',{name:'Close country explorer'}).click();
+    await settings.click();
+    await page.getByLabel('Practice mode',{exact:true}).selectOption('exam');
+    await page.getByRole('button',{name:'Apply settings'}).click();
+    assert.equal(await page.getByRole('button',{name:'Reveal answer',exact:true}).count(),0);
+    assert.ok(await page.getByRole('button',{name:'Country explorer',exact:true}).isDisabled());
+    for(let i=0;i<14;i++){
+      await page.waitForFunction(n=>document.querySelector('.round').textContent.includes(String(n).padStart(2,'0')),i+1);
+      await page.getByRole('button',{name:'Skip',exact:true}).click();
+    }
+    await page.getByRole('heading',{name:'Exam results'}).waitFor();
+    assert.equal(await page.locator('.exam-score').innerText(),'0%');
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' feature flow');
     await context.close();

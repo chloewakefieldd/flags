@@ -3,7 +3,7 @@ name: Responsive browser QA
 on:
   workflow_call:
   push:
-    branches: [learning-features]
+    branches: [mobile-study-v6]
   workflow_dispatch:
 
 permissions:

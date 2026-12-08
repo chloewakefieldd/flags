@@ -4,7 +4,7 @@ import countries from './countries.json';
 import {matchesName, letterHint} from './game';
 import {Icon} from './Icons';
 import {SatelliteMap, preloadCountryOutline} from './SatelliteMap';
-import {regions,regionOf,clueNames,practiceNames,storageKeys,loadSettings,loadStats,saveStored,eligible,skillKey,recordResult,summary,nextPracticeRound,flexibleMatch} from './learning';
+import {regions,regionOf,clueNames,practiceNames,storageKeys,loadSettings,loadStats,saveStored,loadSession,eligible,skillKey,recordResult,summary,nextPracticeRound,flexibleMatch} from './learning';
 import './styles.css';
 
 function Help({dialog}) {
@@ -16,6 +16,7 @@ function Help({dialog}) {
       <h3>Multiple choice</h3><p>Pick one of four names, or press A, B, C or D on a keyboard. You can switch modes at any time during a round.</p>
       <p>In Type answer mode, use <strong>Reveal letter</strong> for a spelling hint. Each press uncovers the next letter.</p>
       <p>A correct answer moves you to a new country. After a miss, keep trying, skip, or reveal the answer. Practice settings also offers regional, adaptive and all-countries-once sessions.</p>
+      <h3>Practice modes</h3><p>Adaptive practice prioritises difficult and due countries. Review mistakes revisits missed or assisted answers, or uses random practice if there are none. All countries once visits every country in the selected region. Exam mode allows one attempt per country, hides hints and reveals results only at the end. Settings and progress are saved on this device.</p>
       <details><summary>Accepted country names (195)</summary>
         <p>The set covers the 193 UN members, Palestine and Vatican City. These are the exact spellings used in both modes.</p>
         <ul className="country-list">{countries.map(c=><li key={c.id}>{c.name}</li>)}</ul>
@@ -25,13 +26,12 @@ function Help({dialog}) {
   </dialog>;
 }
 
-function LetterHint({name, solved, onReveal}) {
-  const [count, setCount] = useState(0);
+function LetterHint({name, solved, onReveal, count}) {
   const {prefix, maskedRest, total} = letterHint(name, count);
   return <div className="letter-hint">
     <button type="button" className="hint-button" aria-controls="hint-spelling"
       disabled={solved || count >= total}
-      onClick={()=>{onReveal();setCount(current=>Math.min(current + 1, total))}}>
+      onClick={onReveal}>
       <Icon name="bulb" size={18}/>Reveal letter
     </button>
     <span id="hint-spelling" aria-live="polite" aria-atomic="true">
@@ -71,15 +71,16 @@ function Flag({country}) {
   </div>;
 }
 
-function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, onSettings, onStats, count, locked}) {
+function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, onSettings, onStats, onExplorer, count, locked, exam}) {
   return <div className="practice-tools">
     <span className="country-count"><Icon name="globe" size={18}/>{count} countries</span>
     <div className="utility-actions">
-      <button type="button" onClick={onHelp} aria-label="How to play" title="How to play">
+      <button type="button" onClick={onHelp} disabled={exam} aria-label="How to play" title="How to play">
         <Icon name="help" size={18}/><span>How to play</span>
       </button>
       <button type="button" aria-label="Practice settings" title="Practice settings" disabled={locked} onClick={onSettings}><Icon name="settings" size={18}/></button>
-      <button type="button" aria-label="Statistics" title="Statistics" onClick={onStats}><Icon name="stats" size={18}/></button>
+      <button type="button" aria-label="Statistics" title="Statistics" disabled={exam} onClick={onStats}><Icon name="stats" size={18}/></button>
+      <button type="button" aria-label="Country explorer" title="Country explorer" disabled={exam} onClick={onExplorer}><Icon name="book" size={18}/></button>
       <button type="button" title={themeLabel} aria-label={themeLabel} onClick={onToggleTheme}>
         <Icon name={theme==='dark'?'sun':'moon'} size={18}/>
       </button>
@@ -87,8 +88,8 @@ function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, onSettings, on
   </div>;
 }
 
-function Modal({dialog,title,children,onClose}){
-  return <dialog ref={dialog} aria-label={title} onClose={onClose} onClick={event=>{if(event.target===dialog.current)dialog.current.close();}}>
+function Modal({dialog,title,children,onClose,className}){
+  return <dialog ref={dialog} className={className} aria-label={title} onClose={onClose} onClick={event=>{if(event.target===dialog.current)dialog.current.close();}}>
     <div className="help-body">
       <div className="help-title"><h2>{title}</h2><button className="icon-button" aria-label={'Close '+title.toLowerCase()} onClick={()=>dialog.current.close()}><Icon name="close"/></button></div>
       {children}
@@ -103,14 +104,14 @@ function Settings({dialog,settings,onApply}){
       {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
     </select>
   </label>;
-  return <Modal dialog={dialog} title="Practice settings" onClose={()=>setDraft(settings)}>
+  return <Modal dialog={dialog} className="settings-dialog" title="Practice settings" onClose={()=>setDraft(settings)}>
     <form className="settings-form" onSubmit={event=>{event.preventDefault();onApply(draft);dialog.current.close();}}>
       {field('clue','Clues',Object.entries(clueNames))}
       {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']))}
       {field('practice','Practice mode',Object.entries(practiceNames))}
       {field('difficulty','Multiple-choice alternatives',[['random','Random'],['similar','More challenging (similar or nearby)']])}
       {field('spelling','Typed answer spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']])}
-      <p className="settings-note">Adaptive practice prioritises difficult and due countries. Review mistakes focuses on missed or assisted answers; if none exist, it uses normal practice. Applying changed settings starts a new session. Progress is stored on this device.</p>
+      <p className="settings-note">Changing settings starts a new session.</p>
       <button type="submit" className="submit">Apply settings</button>
     </form>
   </Modal>;
@@ -136,6 +137,27 @@ function Statistics({dialog,stats,settings,mode}){
     <h3>Country progress</h3>
     <input className="stats-search" aria-label="Filter country progress" placeholder="Filter countries…" value={filter} onChange={event=>setFilter(event.target.value)}/>
     {rows.length?<ul className="stats-list">{rows.map(c=>{const entry=stats.skills[skill][c.id];return <li key={c.id}><span>{c.name}<small>{regionOf(c.id)} · {entry.rounds} rounds</small></span><span>{entry.level>=4?'Mastered':entry.lastOutcome==='review'?'Review':'Learning'}<small>{entry.level}/5</small></span></li>})}</ul>:<p>No matching completed rounds yet.</p>}
+  </Modal>;
+}
+
+function Explorer({dialog,stats,settings,mode,open,onClose}){
+  const [query,setQuery]=useState('');
+  const [region,setRegion]=useState('World');
+  const [selected,setSelected]=useState(null);
+  const list=countries.filter(c=>(region==='World'||regionOf(c.id)===region)&&c.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  return <Modal dialog={dialog} title="Country explorer" className="explorer-dialog" onClose={onClose}>
+    {open&&<>{selected?<div className="explorer-detail">
+      <button className="hint-button" onClick={()=>setSelected(null)}>Back to countries</button>
+      <h3>{selected.name}</h3><p>{regionOf(selected.id)} · {selected.area.toLocaleString('en-GB')} km²</p>
+      <div className="explorer-flag"><img src={'/flags/'+selected.id+'.svg'} alt={selected.name+' flag'}/></div>
+      <SatelliteMap key={selected.id} country={selected}/>
+      <p>Current skill mastery: {stats.skills[skillKey(settings,mode)]?.[selected.id]?.level??0}/5</p>
+    </div>:<>
+      <label className="setting-field">Search countries<input aria-label="Search countries" placeholder="Search countries…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+      <label className="setting-field">Region<select aria-label="Explorer region" value={region} onChange={e=>setRegion(e.target.value)}>{['World',...Object.keys(regions)].map(r=><option key={r}>{r}</option>)}</select></label>
+      <p>{list.length} countries</p>
+      <ul className="explorer-list">{list.map(c=><li key={c.id}><button onClick={()=>setSelected(c)}><img loading="lazy" src={'/flags/'+c.id+'.svg'} alt=""/><span>{c.name}<small>{regionOf(c.id)}</small></span><Icon name="next" size={16}/></button></li>)}</ul>
+    </>}</>}
   </Modal>;
 }
 
@@ -269,19 +291,23 @@ function App() {
   const [settings,setSettings] = useState(loadSettings);
   const [stats,setStats] = useState(loadStats);
   const latestStats = useRef(stats);
-  const [visited,setVisited] = useState([]);
-  const [completed,setCompleted] = useState(false);
-  const [sessionResults,setSessionResults] = useState({correct:0,skip:0,reveal:0});
-  const [roundNumber,setRoundNumber] = useState(1);
   const [mode,setMode] = useState(()=>{
     try { return localStorage.getItem('flags-answer-mode')==='choice'?'choice':'type'; }
     catch { return 'type'; }
   });
+  const [restored] = useState(()=>loadSession(countries,settings,mode));
+  const [visited,setVisited] = useState(()=>restored?.visited??[]);
+  const [completed,setCompleted] = useState(()=>!!restored?.completed);
+  const [sessionResults,setSessionResults] = useState(()=>({correct:0,skip:0,reveal:0,wrong:0,...restored?.sessionResults}));
+  const [examResults,setExamResults] = useState(()=>restored?.examResults??[]);
+  const [roundNumber,setRoundNumber] = useState(()=>restored?.roundNumber??1);
   useEffect(()=>{
     try { localStorage.setItem('flags-answer-mode',mode); } catch {}
   },[mode]);
-  const [round,setRound] = useState(()=>nextPracticeRound(countries,settings,stats,mode));
+  const [round,setRound] = useState(()=>restored?.round??nextPracticeRound(countries,settings,stats,mode));
   const [roundKey,setRoundKey] = useState(0);
+  const exam=settings.practice==='exam';
+  const finite=exam||settings.practice==='complete';
   const pool = eligible(countries,settings);
   const nextRound = useRef(null);
   useEffect(()=>{
@@ -295,21 +321,26 @@ function App() {
   },[round,roundKey,settings,mode,completed]);
   useEffect(()=>saveStored(storageKeys.settings,settings),[settings]);
   useEffect(()=>saveStored(storageKeys.stats,stats),[stats]);
-  const [guess,setGuess] = useState('');
-  const [feedback,setFeedback] = useState(null);
-  const [picked,setPicked] = useState('');
+  const [guess,setGuess] = useState(()=>restored?.guess??'');
+  const [feedback,setFeedback] = useState(()=>restored?.outcome==='reveal'?'revealed':null);
+  const [picked,setPicked] = useState(()=>restored?.outcome==='reveal'?round.target.name:'');
+  const [hintCount,setHintCount]=useState(()=>restored?.attempts?.hints??0);
+  const [attemptRevision,bumpAttempts]=useState(0);
   const timer = useRef();
-  const locked = useRef(false);
+  const locked = useRef(!!restored?.outcome && !restored?.completed);
   const input = useRef(null);
   useMobileKeyboard(input, mode, completed);
   const firstChoice = useRef(null);
   const help = useRef(null);
   const settingsDialog = useRef(null);
   const statsDialog = useRef(null);
-  const attempts = useRef({wrong:0,hints:0,switched:false});
+  const explorerDialog=useRef(null);
+  const [explorerOpen,setExplorerOpen]=useState(false);
+  const attempts = useRef(restored?.attempts??{wrong:0,hints:0,switched:false});
   const generation = useRef(0);
-  const outcomeRef = useRef(null);
-  const modalOpen=()=>help.current?.open||settingsDialog.current?.open||statsDialog.current?.open;
+  const pickedAnswer=useRef('');
+  const outcomeRef = useRef(restored?.outcome??null);
+  const modalOpen=()=>help.current?.open||settingsDialog.current?.open||statsDialog.current?.open||explorerDialog.current?.open;
   const shouldFocus = useRef(false);
   useEffect(()=>()=>clearTimeout(timer.current),[]);
   useEffect(()=>{
@@ -319,13 +350,14 @@ function App() {
     shouldFocus.current=false;
   },[round,roundKey,mode,completed]);
   function setAnswerMode(next){
-    if(mode===next || locked.current) return;
+    if(mode===next || locked.current || exam) return;
     clearTimeout(timer.current);
     if(attempts.current.wrong || attempts.current.hints || guess)attempts.current.switched=true;
     setFeedback(null); setPicked(''); setMode(next);
   }
   function resetRound(next) {
     attempts.current={wrong:0,hints:0,switched:false};
+    setHintCount(0);
     outcomeRef.current=null;
     setRound(next);
     setRoundKey(k=>k+1);
@@ -338,7 +370,7 @@ function App() {
     nextRound.current=null;
     setSettings(nextSettings);
     setVisited([]);setCompleted(false);setRoundNumber(1);
-    setSessionResults({correct:0,skip:0,reveal:0});
+    setSessionResults({correct:0,skip:0,reveal:0,wrong:0});setExamResults([]);
     resetRound(nextPracticeRound(countries,nextSettings,stats,mode));
   }
   function applySettings(next) {
@@ -352,6 +384,7 @@ function App() {
     latestStats.current=updated;
     setStats(updated);
     setSessionResults(previous=>({...previous,[outcome]:previous[outcome]+1}));
+    if(exam)setExamResults(previous=>[...previous,{id:round.target.id,name:round.target.name,answer:outcome==='skip'?'Skipped':pickedAnswer.current,outcome}]);
   }
   async function advance() {
     const token=generation.current;
@@ -361,7 +394,7 @@ function App() {
     const done=[...visited,round.target.id];
     const needsFreshSelection=settings.practice==='adaptive'||settings.practice==='mistakes';
     const next=upcoming&&!needsFreshSelection?upcoming.round:nextPracticeRound(countries,settings,latestStats.current,mode,done,round.target.id);
-    if(settings.practice==='complete')setVisited(done);
+    if(finite)setVisited(done);
     if(!next){
       setCompleted(true);locked.current=false;setFeedback(null);setPicked('');
       return;
@@ -375,7 +408,7 @@ function App() {
     record('skip');advance();
   }
   function reveal(){
-    if(locked.current||completed)return;
+    if(locked.current||completed||exam)return;
     locked.current=true;clearTimeout(timer.current);
     record('reveal');setFeedback('revealed');setPicked(round.target.name);setGuess(round.target.name);
   }
@@ -388,12 +421,20 @@ function App() {
       return;
     }
     const correct = mode==='type' && settings.spelling==='flexible'?flexibleMatch(value,round.target.name):matchesName(value,round.target.name);
+    if(exam){
+      pickedAnswer.current=value;
+      locked.current=true;
+      if(!correct)attempts.current.wrong++;
+      record(correct?'correct':'wrong');
+      advance();
+      return;
+    }
     setPicked(value);setFeedback(correct?'correct':'incorrect');
     if(correct) {
       locked.current=true;record('correct');
       timer.current=setTimeout(advance,1000);
     } else {
-      attempts.current.wrong++;
+      attempts.current.wrong++;bumpAttempts(n=>n+1);
       if(mode==='type')input.current?.select();
       timer.current=setTimeout(()=>{setFeedback(null);setPicked('')},1500);
     }
@@ -411,6 +452,12 @@ function App() {
     window.addEventListener('keydown',onKey);
     return ()=>window.removeEventListener('keydown',onKey);
   },[mode,round,roundKey,settings,completed,visited,stats]);
+  useEffect(()=>{
+    saveStored(storageKeys.session,{settings,mode,target:round.target.id,choices:round.choices.map(c=>c.id),visited,completed,sessionResults,examResults,roundNumber,guess,attempts:attempts.current,outcome:outcomeRef.current});
+  },[settings,mode,round,roundKey,visited,completed,sessionResults,examResults,roundNumber,guess,hintCount,attemptRevision,feedback]);
+  useEffect(()=>{
+    if(restored?.outcome && restored.outcome!=='reveal' && !restored.completed)advance();
+  },[]);
   const msg = feedback==='correct'?'Correct!':feedback==='incorrect'?'Incorrect. Try again.':feedback==='empty'?'Enter a country name.':feedback==='revealed'?'The answer is '+round.target.name+'.':'';
   const blocked=feedback==='correct'||feedback==='revealed';
   return <>
@@ -418,12 +465,12 @@ function App() {
       <section className="intro" aria-labelledby="prompt">
         <div className="round-bar">
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
-          <PracticeTools theme={theme} themeLabel={themeLabel} count={pool.length} locked={blocked} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>statsDialog.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
+          <PracticeTools theme={theme} themeLabel={themeLabel} count={pool.length} locked={blocked} exam={exam&&!completed} onExplorer={()=>{setExplorerOpen(true);explorerDialog.current.showModal();}} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>statsDialog.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
         </div>
         <h1 id="prompt">{completed?'Practice complete':'Name the country'}<span>.</span></h1>
-        {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random')&&<p className="practice-context">{settings.region} · {clueNames[settings.clue]} · {practiceNames[settings.practice]}{settings.practice==='complete'?' · '+visited.length+'/'+pool.length+' completed':''}</p>}
+        {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random')&&<p className="practice-context">{settings.region} · {settings.clue==='both'?'Flag + map':clueNames[settings.clue]}{settings.practice==='random'?'':' · '+practiceNames[settings.practice]}{finite?' · '+visited.length+'/'+pool.length+' completed':''}</p>}
       </section>
-      {completed?<section className="answer-card completion-card"><h2>Session finished</h2><p>{visited.length} of {pool.length} countries attempted. {sessionResults.correct} answered correctly, {sessionResults.skip} skipped, {sessionResults.reveal} revealed.</p><button className="submit" onClick={()=>startSession()}>Start again</button></section>:<>
+      {completed?<section className="answer-card completion-card"><h2>{exam?'Exam results':'Session finished'}</h2><p>{visited.length} of {pool.length} countries attempted. {sessionResults.correct} answered correctly, {sessionResults.skip} skipped{exam?', '+sessionResults.wrong+' incorrect':', '+sessionResults.reveal+' revealed'}.</p>{exam&&<><strong className="exam-score">{Math.round(100*sessionResults.correct/pool.length)}%</strong><ul className="stats-list">{examResults.map(r=><li key={r.id}><span>{r.name}<small>{r.answer}</small></span><span>{r.outcome==='correct'?'Correct':r.outcome==='skip'?'Skipped':'Incorrect'}</span></li>)}</ul></>}<button className="submit" onClick={()=>startSession()}>Start again</button></section>:<>
       <div className={'clues clues-'+settings.clue} key={roundKey+'-'+round.target.id}>
         {settings.clue!=='map'&&<figure className="clue flag-clue">
           <Flag country={round.target}/>
@@ -436,8 +483,8 @@ function App() {
         <div className="answer-layout">
         <div className="answer-top">
           <div className="mode-switch" role="group" aria-label="Answer mode">
-            <button aria-pressed={mode==='type'} onClick={()=>setAnswerMode('type')} aria-disabled={blocked}><Icon name="keyboard" size={18}/>Type answer</button>
-            <button aria-pressed={mode==='choice'} onClick={()=>setAnswerMode('choice')} aria-disabled={blocked}><Icon name="grid" size={18}/>Multiple choice</button>
+            <button aria-pressed={mode==='type'} onClick={()=>setAnswerMode('type')} aria-disabled={blocked||exam}><Icon name="keyboard" size={18}/>Type answer</button>
+            <button aria-pressed={mode==='choice'} onClick={()=>setAnswerMode('choice')} aria-disabled={blocked||exam}><Icon name="grid" size={18}/>Multiple choice</button>
           </div>
         </div>
         <div className="answer-body">{mode==='type'? <form onSubmit={e=>{e.preventDefault();if(!e.nativeEvent.isComposing)submit(guess)}}>
@@ -456,12 +503,12 @@ function App() {
             <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span><span className="choice-name">{c.name}</span><span className={'choice-feedback '+(picked===c.name?feedback||'':'')} aria-hidden="true">{picked===c.name && feedback && <Icon name={feedback==='correct'||feedback==='revealed'?'check':'close'} size={19}/>}</span>
           </button>)}
         </div>}</div>
-        <div className="hint-area" hidden={mode!=='type'}><LetterHint key={roundKey+'-'+round.target.id} name={round.target.name} solved={blocked} onReveal={()=>attempts.current.hints++}/></div>
+        <div className="hint-area" hidden={mode!=='type'||exam}><LetterHint key={roundKey+'-'+round.target.id} name={round.target.name} solved={blocked} count={hintCount} onReveal={()=>{attempts.current.hints++;setHintCount(n=>n+1)}}/></div>
         </div>
         <div className="practice-actions">
           {feedback==='revealed'?<><span className="revealed-answer">Answer: {round.target.name}</span><button className="hint-button" onClick={event=>{event.currentTarget.disabled=true;advance();}}>Next country <Icon name="next" size={18}/></button></>:<>
             <button className="hint-button" disabled={blocked} onClick={skip}>Skip <Icon name="next" size={18}/></button>
-            <button className="hint-button" disabled={blocked} onClick={reveal}>Reveal answer</button>
+            {!exam&&<button className="hint-button" disabled={blocked} onClick={reveal}>Reveal answer</button>}
           </>}
         </div>
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
@@ -470,6 +517,7 @@ function App() {
     <Help dialog={help}/>
     <Settings dialog={settingsDialog} settings={settings} onApply={applySettings}/>
     <Statistics dialog={statsDialog} stats={stats} settings={settings} mode={mode}/>
+    <Explorer dialog={explorerDialog} stats={stats} settings={settings} mode={mode} open={explorerOpen} onClose={()=>setExplorerOpen(false)}/>
   </>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

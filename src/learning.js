@@ -12,9 +12,9 @@ const regionById = Object.fromEntries(Object.entries(regions).flatMap(([region,i
 export const regionOf = id=>regionById[id];
 export const defaultSettings = {clue:'both',region:'World',practice:'random',difficulty:'random',spelling:'exact'};
 export const clueNames = {both:'Flag and map',flag:'Flag only',map:'Map only'};
-export const practiceNames = {random:'Random practice',adaptive:'Adaptive practice',complete:'All countries once',mistakes:'Review mistakes'};
+export const practiceNames = {random:'Random practice',adaptive:'Adaptive practice',complete:'All countries once',mistakes:'Review mistakes',exam:'Exam (one attempt)'};
 const allowed = {clue:Object.keys(clueNames),region:['World',...Object.keys(regions)],practice:Object.keys(practiceNames),difficulty:['random','similar'],spelling:['exact','flexible']};
-export const storageKeys = {settings:'flags-learning-settings-v1',stats:'flags-learning-stats-v1'};
+export const storageKeys = {settings:'flags-learning-settings-v1',stats:'flags-learning-stats-v1',session:'flags-session-v1'};
 export function readStored(key,fallback) {
   try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
 }
@@ -57,7 +57,7 @@ export function nextPracticeRound(countries,settings,stats,mode,visited=[],previ
   const pool=eligible(countries,settings);
   const history=stats.skills[skillKey(settings,mode)]??{};
   let targets=pool;
-  if(settings.practice==='complete')targets=pool.filter(c=>!visited.includes(c.id));
+  if(['complete','exam'].includes(settings.practice))targets=pool.filter(c=>!visited.includes(c.id));
   if(settings.practice==='mistakes'){
     const review=pool.filter(c=>history[c.id]?.lastOutcome==='review');
     if(review.length)targets=review;
@@ -89,4 +89,13 @@ export function nextPracticeRound(countries,settings,stats,mode,visited=[],previ
 export function flexibleMatch(guess,name){
   const normalise=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('en').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ');
   return normalise(guess)===normalise(name);
+}
+
+export function loadSession(countries,settings,mode) {
+  const data=readStored(storageKeys.session,null);
+  if(!data || JSON.stringify(data.settings)!==JSON.stringify(settings) || data.mode!==mode)return null;
+  const pool=eligible(countries,settings), byId=new Map(pool.map(c=>[c.id,c]));
+  if(!byId.has(data.target)||!Array.isArray(data.choices)||data.choices.length!==4||new Set(data.choices).size!==4||!data.choices.includes(data.target)||!data.choices.every(id=>byId.has(id)))return null;
+  if(!Array.isArray(data.visited)||!data.visited.every(id=>byId.has(id))||!Number.isInteger(data.roundNumber)||data.roundNumber<1)return null;
+  return {...data,round:{target:byId.get(data.target),choices:data.choices.map(id=>byId.get(id))}};
 }
