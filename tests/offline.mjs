@@ -27,7 +27,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     const page=await context.newPage();
     await page.goto(base);
     await page.getByRole('button',{name:'Practice settings',exact:true}).click();
-    await page.getByRole('tab',{name:'How to play',exact:true}).click();
+    await page.getByRole('tab',{name:'Preferences',exact:true}).click();
     await page.getByRole('button',{name:'Enable offline practice',exact:true}).click();
     await page.getByText(/Offline collection is ready/).waitFor({timeout:120000});
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);

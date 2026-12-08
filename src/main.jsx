@@ -371,7 +371,7 @@ function App() {
       <section className="intro" aria-labelledby="prompt">
         <div className="round-bar">
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
-          <PracticeTools count={pool.length} exam={exam&&!completed} onExplorer={()=>navigate('explore')} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>navigate('progress')}/>
+          <PracticeTools count={pool.length} exam={exam&&!completed} onExplorer={()=>navigate('explore')} onSettings={()=>{settingsDialog.current.showModal();settingsDialog.current.querySelector('#settings-title')?.focus({preventScroll:true});}} onStats={()=>navigate('progress')}/>
         </div>
         <div className="practice-heading"><h1 id="prompt">{completed?'Practice complete':study?round.target.name:locate?'Find it on the map':reverse?'Select the flag':'Name the country'}<span>.</span></h1>
           {!completed&&<div className="quick-practice">

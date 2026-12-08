@@ -26,7 +26,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await selectSetting(page,'Question type','flag');
     await selectSetting(page,'Region','Oceania');
     await selectSetting(page,'Practice mode','complete');
-    await selectSetting(page,'Multiple-choice difficulty','similar');
+    await selectSetting(page,'Multiple choice','similar');
     await selectSetting(page,'Spelling','flexible');
     await page.getByRole('button',{name:'Apply settings'}).click();
     await page.waitForFunction(()=>document.querySelector('.clues-flag .flag')?.dataset.fitted==='true');
@@ -179,8 +179,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.waitForFunction(()=>document.querySelector('.practice-context')?.textContent.includes('Adaptive practice')&&document.querySelector('.practice-context')?.textContent.includes('0/10 completed'));
     const beforeReset=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')));
     await settings.click();
-    assert.ok(await dialog.getByRole('button',{name:'Apply settings'}).isDisabled());
-    await dialog.getByRole('tab',{name:'Appearance',exact:true}).click();
+    await dialog.getByRole('tab',{name:'Preferences',exact:true}).click();
+    assert.equal(await dialog.getByRole('button',{name:'Apply settings'}).count(),0);
     await dialog.getByRole('button',{name:'Light',exact:true}).click();
     await dialog.locator('.settings-facts-toggle').click();
     const reset=dialog.getByRole('button',{name:'Reset all data',exact:true});

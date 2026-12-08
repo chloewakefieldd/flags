@@ -21,7 +21,6 @@ function HelpContent() {
       </section>)}
     </div>
     <div className="help-resources">
-      <Offline/>
       <details className="help-reference"><summary>Accepted country names (195)</summary>
         <p>193 UN members, Palestine and Vatican City. These are the exact spellings used by the app; spelling preferences are under Difficulty.</p>
         <ul className="country-list">{countries.map(c=><li key={c.id}>{c.name}</li>)}</ul>
@@ -33,7 +32,7 @@ function HelpContent() {
   </div>;
 }
 const clueDetails={
-  both:['flagMap','Recognise a flag and its location'],
+  both:['flagMap','Identify countries using both clues'],
   flag:['flag','Recognise the national flag'],
   map:['map','Identify the highlighted country'],
   outline:['outline','Recognise the country’s shape'],
@@ -45,7 +44,7 @@ const clueDetails={
   study:['book','Explore without answering'],
 };
 const practiceDetails={
-  random:'A varied selection from your region',
+  random:'Practise countries in random order',
   adaptive:'Prioritise countries due for review and countries you have not practised',
   complete:'Visit each country once',
   mistakes:'Revisit missed or assisted answers',
@@ -54,17 +53,17 @@ const practiceDetails={
 };
 
 const settingsTabs=[
-  ['question','Question Style','flag'],
+  ['question','Question style','flag'],
   ['region','Region','globe'],
   ['session','Practice mode','game'],
-  ['answers','Difficulty','sliders'],
-  ['appearance','Appearance','sun'],
+  ['answers','Difficulty','target'],
+  ['appearance','Preferences','sliders'],
   ['help','How to play','help'],
 ];
 // Short settings labels are contextual; retain the full names in the quiz,
  // help, progress summaries and shared challenge descriptions.
 const questionLabels={both:'Flag and map',flag:'Flag only',map:'Map only',outline:'Country outline',reverse:'Choose flag',locate:'Find on map',mixed:'Mixed clues',progressive:'Progressive',worldlocate:'Find on world map',study:'Study'};
-const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Each country once',mistakes:'Review mistakes',exam:'Exam',confusions:'Confused countries'};
+const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Every country',mistakes:'Review mistakes',exam:'Exam',confusions:'Confused countries'};
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
@@ -77,10 +76,11 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   const [pointerFocus,setPointerFocus]=useState(false);
   useEffect(()=>setDraft(settings),[settings]);
   useEffect(()=>{if(examActive&&view==='help')setView('question');},[examActive,view]);
-  function resetDialog(){setDraft(settings);setView('question');setConfirmReset(false);setResetError(false);setPointerFocus(false);}
+  function resetDialog(){setDraft(settings);setConfirmReset(false);setResetError(false);setPointerFocus(false);}
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
+  const showApply=changed||!['appearance','help'].includes(view);
   const pending={question:draft.clue!==settings.clue,region:draft.region!==settings.region,session:['practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
-  function resetQuiz(){if(onReset()){close();}else setResetError(true);}
+  function resetQuiz(){if(onReset()){setView('question');close();}else setResetError(true);}
   const change=(key,value)=>setDraft(previous=>{
     const next={...previous,[key]:value};
     if(next.clue==='study'&&!['random','complete'].includes(next.practice))next.practice='random';
@@ -127,7 +127,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
       </header>
       <nav className="settings-nav" data-exam={examActive} role="tablist" aria-label="Settings categories" hidden={confirmReset}>
-        {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={()=>setView(id)}><Icon name={icon} size={21}/><span>{label}</span></button>)}
+        {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);setView(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
       <div className="settings-body" key={confirmReset?'reset':view}>
         {confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
@@ -143,22 +143,29 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
             {draft.practice==='exam'&&field('length','Exam length',[['all','All'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
           </>}
           {view==='answers'&&<>
-            {field('spelling','Spelling',[['exact','Exact'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
-            {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
+            {field('spelling','Spelling',[['exact','Exact'],['flexible','Flexible']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
+            {field('difficulty','Multiple choice',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
           </>}
           {view==='help'&&!examActive&&<HelpContent/>}
           {view==='appearance'&&<>
             <div className="setting-field setting-theme">
               <span className="setting-label" id="setting-label-theme">Theme</span>
               <div className="theme-bank" role="group" aria-labelledby="setting-label-theme">
-                {['light','dark','system'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':value==='dark'?'moon':'monitor'} size={27}/><span>{value==='light'?'Light':value==='dark'?'Dark':'Follow system'}</span></button>)}
+                {['light','dark','system'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':value==='dark'?'moon':'monitor'} size={27}/><span>{value==='light'?'Light':value==='dark'?'Dark':'System'}</span></button>)}
               </div>
             </div>
             <div className="setting-field setting-facts">
               <span className="setting-label">Flag facts</span>
               <label className="settings-facts-toggle"><Icon name="book" size={25}/><span>Show after correct answers</span><input type="checkbox" aria-label="Flag facts" checked={showFacts} onChange={event=>onShowFacts(event.target.checked)}/><span className="settings-switch" aria-hidden="true"/></label>
             </div>
-            <p className="setting-description">Changes take effect immediately.</p>
+            <p className="setting-description">Preferences take effect immediately.</p>
+            <div className="preferences-data">
+              <Offline/>
+              <section className="preferences-reset">
+                <div><h3>Reset all data</h3><p>Clear your progress, history and saved quizzes, and restore default settings.</p></div>
+                <button type="button" className="settings-reset" onClick={()=>setConfirmReset(true)}>Reset all data</button>
+              </section>
+            </div>
           </>}
         </section>}
       </div>
@@ -167,11 +174,10 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           <button type="button" className="hint-button" onClick={()=>{setConfirmReset(false);setResetError(false);}}>Cancel reset</button>
           <button type="button" className="settings-confirm-reset" onClick={resetQuiz}>Confirm reset all data</button>
         </div></>:<>
-        <button type="button" className="settings-reset" onClick={()=>setConfirmReset(true)}>Reset all data</button>
         <p className="settings-note">{locked?'Leave the challenge to change quiz settings.':changed?'Applying starts a new session.':''}</p>
         <div className="settings-footer-actions">
           <button type="button" className="hint-button" onClick={close}>{changed&&!locked?'Cancel':'Close'}</button>
-          <button type="submit" className="submit" disabled={locked||!changed}>Apply settings</button>
+          {showApply&&<button type="submit" className="submit" disabled={locked||!changed}>Apply settings</button>}
         </div></>}
       </footer>
     </form>
