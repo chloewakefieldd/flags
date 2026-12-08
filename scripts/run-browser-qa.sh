@@ -4,6 +4,15 @@ if [[ "$(node -p 'process.versions.node.split(".")[0]')" != 22 ]]; then
   echo 'Expected Node 22 in the pinned Playwright image' >&2
   exit 1
 fi
+# Fallback environments may not have completed the early client download.
+if [[ ! -f node_modules/playwright/package.json || ! -f node_modules/playwright-core/package.json ]]; then
+  client=$(mktemp -d)
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix "$client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.55.0
+  mkdir -p node_modules
+  cp -a "$client/node_modules/playwright" "$client/node_modules/playwright-core" node_modules/
+  rm -rf "$client"
+fi
+node -e 'for(const name of ["playwright","playwright-core"])if(require(name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")'
 node scripts/serve-qa-build.mjs > /tmp/flags-qa-server.log 2>&1 &
 server=$!
 cleanup() {

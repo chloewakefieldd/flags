@@ -28,11 +28,14 @@ jobs:
     outputs:
       pages_artifact: ${{ steps.pages-name.outputs.name }}
     steps:
-      - name: Prefetch pinned build tools concurrently
+      - name: Prefetch lockfile-verified build dependencies
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           nohup bash -c '
             set -euo pipefail
+            stage=$(date +%s%3N)
             node_bin=""
             for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
               [[ -x "$candidate/node" ]] && node_bin="$candidate"
@@ -40,34 +43,37 @@ jobs:
             if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
             [[ "$("$node_bin/node" -p "process.versions.node.split(\".\")[0]")" == 22 ]]
             export PATH="$node_bin:$PATH"
-            printf "%s\n" "$node_bin" > "$RUNNER_TEMP/build-node.tmp"
-            mv "$RUNNER_TEMP/build-node.tmp" "$RUNNER_TEMP/build-node"
-            if PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 timeout --kill-after=2s 20s npm install --prefix "$RUNNER_TEMP/build-prefetch" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline playwright@1.55.0 typescript@5.9.3; then
-              printf "ready\n" > "$RUNNER_TEMP/build-prefetch-mode.tmp"
+            work="$RUNNER_TEMP/build-dependencies"
+            mkdir -p "$work"
+            for file in package.json package-lock.json; do
+              curl --fail --silent --show-error --max-time 10 \
+                -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" \
+                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" -o "$work/$file" &
+            done
+            wait
+            unset GH_TOKEN
+            if [[ -s "$work/package.json" && -s "$work/package-lock.json" ]] &&
+               (cd "$work" && npm ci --no-audit --no-fund --prefer-offline); then
+              printf "ready\n" > "$RUNNER_TEMP/build-dependency-mode.tmp"
             else
-              printf "failed\n" > "$RUNNER_TEMP/build-prefetch-mode.tmp"
+              printf "failed\n" > "$RUNNER_TEMP/build-dependency-mode.tmp"
             fi
-            mv "$RUNNER_TEMP/build-prefetch-mode.tmp" "$RUNNER_TEMP/build-prefetch-mode"
-          ' > "$RUNNER_TEMP/build-prefetch.log" 2>&1 </dev/null &
-          echo "Build tool prefetch started"
+            mv "$RUNNER_TEMP/build-dependency-mode.tmp" "$RUNNER_TEMP/build-dependency-mode"
+            echo "Early build dependencies: $(( $(date +%s%3N) - stage ))ms"
+          ' > "$RUNNER_TEMP/build-dependency.log" 2>&1 </dev/null &
+          echo "Build dependency prefetch started"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Build using preinstalled Node 22
+      - name: Build production files with Node 22
         id: node
         timeout-minutes: 2
         shell: bash
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: |
           node_bin=""
-          if [[ -s "$RUNNER_TEMP/build-node" ]]; then
-            node_bin=$(cat "$RUNNER_TEMP/build-node")
-          else
-            for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
-              [[ -x "$candidate/node" ]] && node_bin="$candidate"
-            done
-          fi
+          for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
+            [[ -x "$candidate/node" ]] && node_bin="$candidate"
+          done
           if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
           if [[ ! -x "$node_bin/node" ]] || [[ "$("$node_bin/node" -p 'process.versions.node.split(".")[0]')" != 22 ]]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
@@ -75,42 +81,40 @@ jobs:
           fi
           export PATH="$node_bin:$PATH"
           echo "available=true" >> "$GITHUB_OUTPUT"
-          npm ci --no-audit --no-fund --prefer-offline
-          bash scripts/prepare-qa-build.sh
+          bash scripts/build-pages-qa.sh
       - uses: actions/setup-node@v7
         if: steps.node.outputs.available != 'true'
         with:
           node-version: '22'
       - name: Build with installed Node 22 fallback
         if: steps.node.outputs.available != 'true'
-        timeout-minutes: 2
         shell: bash
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-        run: |
-          npm ci --no-audit --no-fund --prefer-offline
-          bash scripts/prepare-qa-build.sh
-      - name: Pack validated build for transfer
-        shell: bash
-        run: |
-          tar -C qa-artifact -cf "$RUNNER_TEMP/qa-bundle.tar" dist qa-runtime.tar
-      - name: Upload validated QA build
-        uses: actions/upload-artifact@v4
-        with:
-          name: tested-build-${{ github.run_id }}
-          path: ${{ runner.temp }}/qa-bundle.tar
-          retention-days: 1
-          overwrite: true
-          if-no-files-found: error
+        run: bash scripts/build-pages-qa.sh
       - name: Name Pages artifact
-        if: inputs.prepare_pages
         id: pages-name
-        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v5
-        if: inputs.prepare_pages
+        run: echo "name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Upload shared production artifact
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
           name: ${{ steps.pages-name.outputs.name }}
+  validate:
+    # Separate source validation overlaps artifact upload and browser QA.
+    # The caller cannot publish unless this job AND build AND every shard pass.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Validate unit tests, TypeScript and pinned Playwright runtime
+        shell: bash
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: bash scripts/validate-pages-qa.sh
   browser-qa:
     # Start container/dependency preparation in parallel with the build.
     # A successful build and its exact artifact are still required before testing.
@@ -119,8 +123,8 @@ jobs:
       matrix:
         browser: [chromium, webkit]
         # Six full-app layout/flag shards, plus three dedicated feature suites.
-        # Eighteen browser jobs plus the build fit within the standard free
-        # account concurrency ceiling when no unrelated workflows are running.
+        # Eighteen browser jobs + build + source validation use at most
+        # twenty standard runners (no paid larger runners).
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-24.04
     # Both native engines passed the complete browser QA suite on this host.
@@ -174,8 +178,7 @@ jobs:
             printf "%s\n" "$node_bin" > "$RUNNER_TEMP/qa-prefetch-node.tmp"
             mv "$RUNNER_TEMP/qa-prefetch-node.tmp" "$RUNNER_TEMP/qa-prefetch-node"
             echo "Early Node selection: $(( $(date +%s%3N) - stage ))ms"
-            package=playwright-core
-            if [[ "$QA_BROWSER" == chromium ]]; then package=playwright; fi
+            package=playwright
             stage=$(date +%s%3N)
             if PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 timeout --kill-after=2s 15s npm install --prefix "$RUNNER_TEMP/qa-prefetch-client-files" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline "$package@1.55.0"; then
               mode=ready
@@ -202,27 +205,33 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          sparse-checkout: |
+            ci
+            scripts
+            src
+            tests
       - name: Start browser preparation concurrently
         shell: bash
         run: |
           nohup bash scripts/prepare-browser-environment.sh > "$RUNNER_TEMP/qa-browser-preparation.log" 2>&1 </dev/null &
           echo "Browser preparation started"
-      - name: Wait for validated QA artifact
+      - name: Wait for shared production artifact
+        id: artifact
         timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/wait-for-qa-build.mjs --artifact-ready
+        run: node scripts/wait-for-qa-build.mjs --pages-artifact
       - uses: actions/download-artifact@v4
         with:
-          name: tested-build-${{ github.run_id }}
+          name: ${{ steps.artifact.outputs.name }}
           path: qa-artifact
-      - name: Restore tested build and Playwright client
+      - name: Extract exact Pages production files
         shell: bash
         run: |
-          tar -xf qa-artifact/qa-bundle.tar
-          tar -xf qa-runtime.tar
-          rm -rf qa-artifact qa-runtime.tar
-          node -e 'for(const name of ["playwright","playwright-core"]){if(require(name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")}'
+          mkdir -p dist
+          tar -xf qa-artifact/artifact.tar -C dist
+          rm -rf qa-artifact
+          test -f dist/index.html
       - name: Join browser preparation
         timeout-minutes: 5
         shell: bash
@@ -246,6 +255,16 @@ jobs:
         run: |
           # Select the execution environment before running any test. Never
           # retry a failing assertion in a different environment.
+          # Use the already-prefetched version-checked client, never include
+          # a Node dependency in the Pages artifact.
+          for client in "$RUNNER_TEMP/native-playwright" "$RUNNER_TEMP/webkit-smoke-client" "$RUNNER_TEMP/qa-prefetch-client-files"; do
+            if [[ -f "$client/node_modules/playwright/package.json" && -f "$client/node_modules/playwright-core/package.json" ]] &&
+               node -e 'for(const name of ["playwright","playwright-core"])if(require(process.argv[1]+"/node_modules/"+name+"/package.json").version!=="1.55.0")process.exit(1)' "$client"; then
+              mkdir -p node_modules
+              cp -a "$client/node_modules/playwright" "$client/node_modules/playwright-core" node_modules/
+              break
+            fi
+          done
           case "$(cat "$RUNNER_TEMP/qa-browser-mode")" in
             native)
               export PATH="$(cat "$RUNNER_TEMP/qa-node-bin"):$PATH"
@@ -267,8 +286,5 @@ jobs:
               ;;
             *) exit 1 ;;
           esac
-      - name: Confirm build completed successfully
-        timeout-minutes: 2
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/wait-for-qa-build.mjs
+      # The reusable workflow itself waits for both build and validate.
+      # The caller's needs: qa gate prevents publication on either failure.

@@ -71,7 +71,7 @@ case "$QA_BROWSER" in
         # A timed-out early download may still own its directory.
         # Install independently and move only a complete package into place.
         fallback_client="$RUNNER_TEMP/webkit-client-fallback"
-        timeout --kill-after=2s 20s npm install --prefix "$fallback_client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline playwright-core@1.55.0 &&
+        timeout --kill-after=2s 20s npm install --prefix "$fallback_client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline playwright@1.55.0 &&
         mkdir -p "$client" &&
         cp -a "$fallback_client/node_modules" "$client/"
       ) &&
