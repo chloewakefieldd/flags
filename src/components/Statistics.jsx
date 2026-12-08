@@ -5,12 +5,13 @@ import {SatelliteMap} from '../SatelliteMap';
 import {forcedChoice,regions,regionOf,clueNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
 import {Screen} from './Screen';
 import {MasteryMap,History,ConfusionReview} from './LearningInsights';
-export default function Statistics({stats,settings,mode,onImport,onClose,navigate,onDaily,dailyCount}){
+export default function Statistics({stats,settings,mode,onImport,onReset,onClose,navigate,onDaily,dailyCount}){
   const [skill,setSkill]=useState(skillKey(settings,mode));
   const [filter,setFilter]=useState('');
   const [showMap,setShowMap]=useState(false);
   const [backupMessage,setBackupMessage]=useState('');
   const [pendingBackup,setPendingBackup]=useState(null);
+  const [confirmReset,setConfirmReset]=useState(false);
   const pool=eligible(countries,settings), values=summary(stats,skill,pool);
   const rows=pool.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase()) && stats.skills[skill]?.[c.id])
     .sort((a,b)=>retentionLevel(stats.skills[skill][a.id])-retentionLevel(stats.skills[skill][b.id])||a.name.localeCompare(b.name));
@@ -48,7 +49,11 @@ export default function Statistics({stats,settings,mode,onImport,onClose,navigat
       }}/></label>
     </div>
     {backupMessage&&<p role="status">{backupMessage}</p>}
-    {pendingBackup&&<div className="backup-actions"><button className="hint-button" onClick={()=>{onImport(pendingBackup);setPendingBackup(null);setBackupMessage('Progress imported.')}}>Replace progress</button><button className="hint-button" onClick={()=>{setPendingBackup(null);setBackupMessage('Import cancelled.')}}>Cancel</button></div>}
+    {pendingBackup&&<div className="backup-actions"><button className="hint-button" onClick={()=>{if(onImport(pendingBackup)){setPendingBackup(null);setBackupMessage('Progress imported.');}else setBackupMessage('Could not save imported progress.')}}>Replace progress</button><button className="hint-button" onClick={()=>{setPendingBackup(null);setBackupMessage('Import cancelled.')}}>Cancel</button></div>}
+    <section className="reset-progress"><h3>Reset all learning data</h3>
+      <p>Clear all mastery, history, streaks, quiz sessions, daily practice and practice settings on this browser. Your theme and downloaded offline assets stay available.</p>
+      {!confirmReset?<button className="hint-button" onClick={()=>setConfirmReset(true)}>Reset all data</button>:<div className="backup-actions"><p role="alert">This cannot be undone. Export a backup first if you want to keep your progress.</p><button className="hint-button" onClick={()=>{if(!onReset())setBackupMessage('Reset failed. Your progress has not been cleared.');}}>Confirm reset all data</button><button className="hint-button" onClick={()=>setConfirmReset(false)}>Cancel reset</button></div>}
+    </section>
     <h3>Country progress</h3>
     <input className="stats-search" aria-label="Filter country progress" placeholder="Filter countries…" value={filter} onChange={event=>setFilter(event.target.value)}/>
     {rows.length?<ul className="stats-list">{rows.map(c=>{const entry=stats.skills[skill][c.id];return <li key={c.id}><span>{c.name}<small>{regionOf(c.id)} · {entry.rounds} rounds</small></span><span>{retentionLevel(entry)>=4?'Mastered':entry.lastOutcome==='review'?'Review':'Learning'}<small>Retention {retentionLevel(entry)}/5 · Familiarity {entry.level}/5</small></span></li>})}</ul>:<p>No matching completed rounds yet.</p>}

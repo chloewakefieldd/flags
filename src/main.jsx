@@ -4,7 +4,7 @@ import countries from './countries.json';
 import {matchesName} from './game';
 import {Icon} from './Icons';
 import {SatelliteMap} from './SatelliteMap';
-import {forcedChoice,clueNames,practiceNames,loadSettings,loadStats,loadSession,eligible,skillKey,isDue,nextPracticeRound,flexibleMatch,finiteSession,sessionLimit,progressBackup,parseProgressBackup} from './learning';
+import {defaultSettings,emptyStats,forcedChoice,clueNames,practiceNames,loadSettings,loadStats,loadSession,eligible,skillKey,isDue,nextPracticeRound,flexibleMatch,finiteSession,sessionLimit,progressBackup,parseProgressBackup} from './learning';
 import './styles.css';
 
 import {Help,Settings} from './components/Dialogs';
@@ -20,6 +20,7 @@ import {materialise,retryDeck,buildChallenge,encodeChallenge,decodeChallenge} fr
 import {useMobileKeyboard} from './hooks/useMobileKeyboard';
 import {prepareRoundAssets} from './engine/assets';
 import {readSnapshot,writeSnapshot,readDraft,writeDraft} from './storage/snapshot';
+import {openLedger,readLedger,replaceLedger,appendRound,ledgerStats,isLedgerEvent,readTab,writeTab,clearObsoleteEvents} from './storage/ledger';
 import {initialSession,reduceSession,serializeSession} from './engine/session';
 
 function readRoute(){
@@ -44,38 +45,97 @@ function App() {
 
   const token=()=>globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random();
   const dailySlots=useRef({});
+  const returnStack=useRef([]);
+  const ledgerRef=useRef(null);
+  const pendingEvents=useRef([]);
+  const transitionGeneration=useRef(0);
   const dailyKey=(settings,mode)=>settings.region+'/'+skillKey(settings,mode);
   const [session,setSession]=useState(()=>{
-    const saved=readSnapshot();
+    const shared=readSnapshot();
+    let base=loadStats();
+    try{base=parseProgressBackup(progressBackup(shared?.stats??base),countries);}catch{base=emptyStats();}
+    const ledger=openLedger(base);
+    ledgerRef.current=ledger;
+    const tab=readTab();
+    const saved=tab?.epoch===ledger.epoch?tab:(shared?.epoch===ledger.epoch||(!shared?.epoch&&ledger.epoch==='migration-v1'))?shared:null;
     dailySlots.current=saved?.daily && typeof saved.daily==='object'?saved.daily:{};
-    const legacySettings=loadSettings();
-    const settings=saved?loadSettings(saved.session.settings):legacySettings;
+    returnStack.current=Array.isArray(saved?.returnStack)?saved.returnStack:[];
+    const settings=saved?loadSettings(saved.session.settings):ledger.epoch==='migration-v1'?loadSettings():defaultSettings;
     let mode='type';
-    try{mode=forcedChoice(settings.clue)||(saved?.session.mode??localStorage.getItem('flags-answer-mode'))==='choice'?'choice':'type';}catch{}
-    let stats=loadStats();
-    try{stats=parseProgressBackup(progressBackup(saved?.stats??stats),countries);}catch{
-      try{stats=parseProgressBackup(progressBackup(stats),countries);}catch{stats={skills:{},streak:0,bestStreak:0};}
-    }
-    const restored=loadSession(countries,settings,mode,saved?.session);
-    if(restored){const draft=readDraft(restored);if(draft!==null&&!restored.outcome)restored.guess=draft;}
+    try{mode=forcedChoice(settings.clue)||(saved?.session.mode??(ledger.epoch==='migration-v1'?localStorage.getItem('flags-answer-mode'):null))==='choice'?'choice':'type';}catch{}
+    let stats=base;
+    try{stats=ledgerStats(ledger);}catch{}
+    const restored=saved?loadSession(countries,settings,mode,saved.session):ledger.epoch==='migration-v1'&&!shared?loadSession(countries,settings,mode):null;
+    if(restored){let draft=null;try{draft=readDraft(restored,sessionStorage);}catch{}if(draft===null&&!saved?.epoch)draft=readDraft(restored);if(draft!==null&&!restored.outcome)restored.guess=draft;}
     return initialSession({settings,mode,stats,round:restored?.round??nextPracticeRound(countries,settings,stats,mode),restored,roundToken:token()});
   });
   const current=useRef(session);
   const [storageError,setStorageError]=useState(false);
   const failedSnapshot=useRef(false);
-  function persist(next,draftOnly=false){
-    const ok=draftOnly?writeDraft(next.roundToken,next.guess):writeSnapshot(serializeSession(next),next.stats,undefined,dailySlots.current);
-    if(!draftOnly)failedSnapshot.current=!ok;
+  function activeLedger(){
+    const ledger=readLedger();
+    if(ledger&&ledger.epoch!==ledgerRef.current.epoch){window.location.reload();return null;}
+    return ledger??ledgerRef.current;
+  }
+  function syncProgress(next){
+    const ledger=activeLedger();
+    if(!ledger)return next;
+    try{
+      pendingEvents.current=pendingEvents.current.filter(event=>!appendRound(ledger.epoch,event));
+      return pendingEvents.current.length?next:{...next,stats:ledgerStats(ledger)};
+    }catch{return next;}
+  }
+  function persist(next,draftOnly=false,mirror=true){
+    const ledger=activeLedger();
+    if(!ledger)return;
+    let ok=false;
+    if(draftOnly){try{ok=writeDraft(next.roundToken,next.guess,sessionStorage);}catch{}}
+    else{
+      const data={version:2,epoch:ledger.epoch,session:serializeSession(next),stats:next.stats,daily:dailySlots.current,returnStack:returnStack.current};
+      const tabOk=writeTab(data);
+      const sharedOk=mirror?writeSnapshot(data.session,data.stats,undefined,data.daily,{epoch:data.epoch,returnStack:data.returnStack}):true;
+      ok=tabOk&&sharedOk&&!!readLedger()&&!pendingEvents.current.length;
+      failedSnapshot.current=!ok;
+    }
     setStorageError(!ok||failedSnapshot.current);
   }
   function dispatch(action){
-    const next=reduceSession(current.current,action);
-    if(next===current.current)return next;
-    current.current=next;setSession(next);
-    // A round outcome and its statistics are committed in one storage write.
-    // Typing only writes the small draft record, not the entire learning history.
-    persist(next,action.type==='GUESS');
+    if(!activeLedger())return current.current;
+    const before=current.current;
+    let next=reduceSession(before,action);
+    if(next===before)return next;
+    if(action.type==='FINISH'){
+      pendingEvents.current.push({id:token(),roundToken:before.roundToken,skill:skillKey(before.settings,before.mode),country:before.round.target.id,result:{...next.attempts,outcome:action.outcome},now:action.now});
+    }
+    if(action.type!=='GUESS')next=syncProgress(next);
+    current.current=next;setSession(next);persist(next,action.type==='GUESS');
     return next;
+  }
+  useEffect(()=>{
+    const sync=e=>{
+      if(!isLedgerEvent(e.key)||!activeLedger())return;
+      const next=syncProgress(current.current);
+      current.current=next;setSession(next);persist(next,false,false);
+    };
+    window.addEventListener('storage',sync);
+    return ()=>window.removeEventListener('storage',sync);
+  },[]);
+  function replaceProgress(stats,reset=false){
+    const ledger=replaceLedger(stats);
+    if(!ledger){setStorageError(true);return false;}
+    ledgerRef.current=ledger;pendingEvents.current=[];
+    clearObsoleteEvents(ledger.epoch);
+    if(reset){
+      transitionGeneration.current++;clearTimeout(timer.current);nextRound.current=null;advancing.current=null;
+      dailySlots.current={};returnStack.current=[];
+      const next=initialSession({settings:defaultSettings,mode:'type',stats,round:nextPracticeRound(countries,defaultSettings,stats,'type'),roundToken:token()});
+      current.current={...next,roundKey:current.current.roundKey+1};setSession(current.current);persist(current.current);
+      navigate('practice');
+    }else{
+      const next={...current.current,stats};
+      current.current=next;setSession(next);persist(next);
+    }
+    return true;
   }
   const {settings,stats,mode,visited,completed,roundNumber,round,roundKey,guess,feedback,picked,attempts,outcome}=session;
   const hintCount=attempts.hints;
@@ -138,11 +198,12 @@ function App() {
     if(s.mode===next||s.outcome||s.settings.practice==='exam'||forcedChoice(s.settings.clue)||s.deck||s.kind==='daily')return;
     clearTimeout(timer.current);dispatch({type:'MODE',mode:next});
   }
-  function startSession(nextSettings=settings,requestedMode=current.current.mode,plan={},restored=null){
-    clearTimeout(timer.current);nextRound.current=null;
+  function startSession(nextSettings=settings,requestedMode=current.current.mode,plan={},restored=null,interrupt=false){
+    transitionGeneration.current++;clearTimeout(timer.current);nextRound.current=null;advancing.current=null;
     const s=current.current;
+    if(interrupt)returnStack.current.push(serializeSession(s));
     if(s.kind==='daily'&&!s.completed)dailySlots.current[dailyKey(s.settings,s.mode)]=serializeSession(s);
-    const nextMode=plan.deck?.[0]?.mode??(forcedChoice(nextSettings.clue)?'choice':requestedMode);
+    const nextMode=restored?.mode??plan.deck?.[0]?.mode??(forcedChoice(nextSettings.clue)?'choice':requestedMode);
     if(plan.kind==='daily'||restored?.kind==='daily')delete dailySlots.current[dailyKey(nextSettings,nextMode)];
     const round=restored?.round??materialise(plan.deck?.[0],countries)??nextPracticeRound(countries,nextSettings,s.stats,nextMode);
     const next=dispatch({type:'START',settings:nextSettings,mode:nextMode,round,roundToken:token(),plan,restored});
@@ -157,13 +218,13 @@ function App() {
   function dailyPractice(skill,saved=storedDaily(skill)){
     navigate('practice');
     if(saved===current.current){document.querySelector('.practice .answer-card')?.scrollIntoView({block:'nearest'});return;}
-    if(saved){startSession(saved.settings,saved.mode,{},saved);return;}
+    if(saved){startSession(saved.settings,saved.mode,{},saved,true);return;}
     const [clue,answerMode]=skill.split('-');
-    startSession({...current.current.settings,clue,practice:'adaptive',length:'10'},answerMode,{kind:'daily'});
+    startSession({...current.current.settings,clue,practice:'adaptive',length:'10'},answerMode,{kind:'daily'},null,true);
   }
   function retry(){
     const s=current.current,deck=retryDeck(s,countries);
-    if(deck.length)startSession({...s.settings,practice:'random'},deck[0].mode,{kind:'retry',deck});
+    if(deck.length)startSession({...s.settings,practice:'random'},deck[0].mode,{kind:'retry',deck},null,true);
   }
   function shareChallenge(){
     const code=encodeChallenge(buildChallenge(current.current,countries));
@@ -172,28 +233,35 @@ function App() {
   function playChallenge(){
     if(!invitation)return;
     navigate('practice');
-    startSession(invitation.settings,invitation.deck[0].mode,{kind:'challenge',deck:invitation.deck,opponentScore:invitation.score});
+    startSession(invitation.settings,invitation.deck[0].mode,{kind:'challenge',deck:invitation.deck,opponentScore:invitation.score},null,true);
   }
   function leaveSession(){
-    startSession({...settings,practice:'random',length:'all'});
+    let previous;
+    while(returnStack.current.length&&!previous){
+      const saved=returnStack.current.pop();
+      previous=loadSession(countries,loadSettings(saved.settings),saved.mode,saved);
+    }
+    if(previous)startSession(previous.settings,previous.mode,{},previous);
+    else startSession({...current.current.settings,practice:'random',length:'all'});
   }
   function restart(){
     startSession(settings,mode,{kind:session.kind,deck:session.deck,opponentScore:session.opponentScore});
   }
   function applySettings(next){
-    if(JSON.stringify(next)!==JSON.stringify(current.current.settings))startSession(next);
+    if(JSON.stringify(next)!==JSON.stringify(current.current.settings)){returnStack.current=[];startSession(next);}
   }
   async function advance(s=current.current){
     if(!s.outcome||s.completed||advancing.current===s.roundToken)return;
     advancing.current=s.roundToken;
+    const generation=transitionGeneration.current;
     let upcoming=nextRound.current?.token===s.roundToken?nextRound.current:null;
     if(!upcoming){const next=selectNext(s);upcoming={round:next,ready:prepareRoundAssets(next,s.settings.clue)};}
     await Promise.race([upcoming.ready,new Promise(resolve=>setTimeout(resolve,400))]);
-    if(current.current.roundToken===s.roundToken){
+    if(generation===transitionGeneration.current&&current.current.roundToken===s.roundToken){
       shouldFocus.current=true;
       dispatch({type:'ADVANCE',roundToken:s.roundToken,round:upcoming.round,nextToken:token()});
     }
-    if(advancing.current===s.roundToken)advancing.current=null;
+    if(generation===transitionGeneration.current&&advancing.current===s.roundToken)advancing.current=null;
   }
   function finish(result,value,confusedId){
     const s=current.current;
@@ -315,7 +383,7 @@ function App() {
     <Help dialog={help}/>
     <Settings dialog={settingsDialog} settings={settings} onApply={applySettings}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
-      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>dispatch({type:'IMPORT',stats:next})} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer stats={stats} settings={settings} mode={mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
+      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer stats={stats} settings={settings} mode={mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
     </Suspense>}
   </>;
 }

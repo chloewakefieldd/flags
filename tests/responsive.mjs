@@ -179,6 +179,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
       await page.addInitScript(()=>{
         localStorage.removeItem('flags-session-v1');
         localStorage.removeItem('flags-app-v2');
+        sessionStorage.removeItem('flags-tab-v1');
+        sessionStorage.removeItem('flags-draft-v2');
         localStorage.removeItem('flags-draft-v2');
         const seed=Number(new URL(location.href).searchParams.get('qaSeed'));
         if(Number.isFinite(seed))Math.random=()=>seed;
