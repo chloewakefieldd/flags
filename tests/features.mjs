@@ -388,13 +388,21 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         const layout=document.querySelector('.conquest-layout'),r=layout.getBoundingClientRect();
         const cards=[...document.querySelectorAll('.conquest-region-card')];
         const sections=Object.fromEntries(['.screen-navigation','.help-title','.game-header','.conquest-progress','.conquest-map-visual','.conquest-controls','.conquest-regional','.conquest-feedback','.conquest-choices','.conquest-actions'].map(selector=>{const node=document.querySelector(selector);const b=node?.getBoundingClientRect();return [selector,b?[b.top+scrollY,b.height]:null];}));
-        return {viewport:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
+        return {viewport:[innerWidth,innerHeight],layoutViewport:[document.documentElement.clientWidth,document.documentElement.clientHeight],visualViewport:[visualViewport?.width,visualViewport?.height],density:getComputedStyle(document.querySelector('.games-screen')).getPropertyValue('--phone-density').trim(),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
       });
       assert.ok(bounds.scroll[0]<=bounds.viewport[0]+1&&bounds.scroll[1]<=bounds.viewport[1]+1&&bounds.bottom<=bounds.viewport[1]+1&&bounds.cards.every(card=>card.bottom<=bounds.viewport[1]+1),label+' fits without scrolling: '+JSON.stringify(bounds));
     };
+    const settlePhone=async viewport=>{
+      const density=viewport.width<=330||viewport.height<=600?'short':viewport.width<=375||viewport.height<=700?'compact':'regular';
+      await page.waitForFunction(({viewport,density})=>{
+        const screen=document.querySelector('.games-screen.wide-screen');
+        return screen&&innerWidth===viewport.width&&innerHeight===viewport.height&&getComputedStyle(screen).getPropertyValue('--phone-density').trim()===density;
+      },{viewport,density});
+      await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.scrollTo(0,0);});
+    };
     for(const viewport of [{width:390,height:844},{width:360,height:640},{width:320,height:568}]){
       await page.setViewportSize(viewport);
-      await page.evaluate(()=>{window.scrollTo(0,0);return document.fonts.ready;});
+      await settlePhone(viewport);
       await assertCardBars();
       await assertPhoneFits('reviewed '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
@@ -409,6 +417,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       await assertPhoneFits('skipped '+viewport.width+'x'+viewport.height);
     }
     await page.setViewportSize({width:390,height:844});
+    await settlePhone({width:390,height:844});
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Type answer',exact:true}).click();
     await assertPhoneFits('typed phone mode');

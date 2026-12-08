@@ -179,7 +179,7 @@
    a compact two-up clue row and two rows of read-only continent tiles.
    Never hide overflow or clip controls on unusually small or zoomed screens. */
 @media(max-width:480px){
- .games-screen.wide-screen{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:6px;}
+ .games-screen.wide-screen{--phone-density:regular;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:6px;}
  .games-screen.wide-screen .screen-navigation{gap:4px;}
  .games-screen.wide-screen .help-title{padding-bottom:4px;}
  .games-screen.wide-screen .help-title h1{font-size:1.35rem;}
@@ -219,11 +219,10 @@
  .games-screen .conquest-region-card>.region-icon{width:64px;height:36px;}
  .conquest-region-count{font-size:.71rem;}
 }
-@media(max-width:350px) and (min-height:701px){
- .games-screen .game-regions{grid-template-columns:repeat(2,minmax(0,1fr));}
-}
-@media(max-width:480px) and (max-height:700px){
- .games-screen.wide-screen{gap:4px;padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom));}
+/* Width fallback also covers mobile WebKit's layout viewport while browser
+   chrome or a viewport resize updates the height media queries. */
+@media(max-width:375px), (max-width:480px) and (max-height:700px){
+ .games-screen.wide-screen{--phone-density:compact;gap:4px;padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom));}
  .games-screen.wide-screen .screen-navigation button{min-height:36px;}
  .games-screen.wide-screen .help-title h1{font-size:1.2rem;}
  .games-screen.wide-screen .help-title{padding-bottom:2px;}
@@ -258,7 +257,7 @@
 
 /* Short-phone budget. The map keeps its aspect ratio by reducing width, not
    squashing the geography. Cards retain every region, label and count. */
-@media(max-width:480px) and (max-height:700px){
+@media(max-width:375px), (max-width:480px) and (max-height:700px){
  .games-screen.wide-screen .screen-navigation button{min-height:36px;padding-block:2px;}
  .conquest-map .conquest-world-svg{width:min(100%,calc(92px * 360 / 200));height:auto;max-height:none;}
  .conquest-map-frame{padding:2px;}
@@ -267,8 +266,8 @@
  .games-screen .game-regions>.conquest-region-card{grid-template-rows:22px auto auto;min-height:57px;padding:2px 2px 7px;gap:1px;}
  .games-screen .conquest-region-card>.region-icon{width:40px;height:22px;}
 }
-@media(max-width:480px) and (max-height:600px){
- .games-screen.wide-screen{gap:3px;padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom));}
+@media(max-width:330px), (max-width:480px) and (max-height:600px){
+ .games-screen.wide-screen{--phone-density:short;gap:3px;padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom));}
  .games-screen.wide-screen .game-content{gap:3px;}
  .conquest-layout:not(:has(.game-complete)){gap:4px;padding:5px;}
  .conquest-map .conquest-world-svg{width:min(100%,calc(70px * 360 / 200));}
