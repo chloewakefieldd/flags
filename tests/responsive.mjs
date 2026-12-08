@@ -191,6 +191,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.equal(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0);
           assert.equal(await settingsDialog.locator('.help-topic').count(),6);
           assert.equal(await settingsDialog.locator('.help-reference[open]').count(),0,'long reference material is collapsed');
+          assert.equal(await settingsDialog.locator('.help-reference summary svg').count(),2,'custom disclosure chevrons');
+          assert.equal(await settingsDialog.locator('.help-intro').evaluate(el=>getComputedStyle(el).userSelect),'auto','help remains selectable');
           assert.equal(await settingsDialog.locator('.settings-body').evaluate(body=>body.scrollWidth>body.clientWidth+1),false,'help fits horizontally');
           await settingsDialog.getByRole('tab',{name:'Question style',exact:true}).click();
           const roundBeforeTheme=await page.locator('.round').innerText();
@@ -218,6 +220,12 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
           await checkSettingsPanel();
           assert.equal(await settingsDialog.getByRole('tab',{name:'Question style',exact:true}).getAttribute('data-pending'),'true');
+          assert.equal(await clueBank.locator('.setting-option').first().evaluate(el=>getComputedStyle(el).userSelect),'none','option text cannot be highlighted');
+          await page.mouse.click(1,1);
+          assert.ok(await settingsDialog.isVisible(),'backdrop cannot discard pending changes');
+          assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
+          await page.keyboard.press('Escape');
+          assert.ok(await settingsDialog.isVisible(),'Escape cannot discard pending changes');
           await settingsDialog.getByRole('tab',{name:'Region',exact:true}).click();
           assert.ok(Math.abs((await settingsDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary');
           const regionBank=settingsDialog.getByRole('radiogroup',{name:'Region',exact:true});
@@ -258,6 +266,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await settingsDialog.getByRole('tab',{name:'Preferences',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).isVisible());
           assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled());
+          const dataButtons=await settingsDialog.locator('.preferences-data button').evaluateAll(buttons=>buttons.map(button=>({button:button.getBoundingClientRect().width,card:button.closest('section').clientWidth-parseFloat(getComputedStyle(button.closest('section')).paddingLeft)-parseFloat(getComputedStyle(button.closest('section')).paddingRight)})));
+          assert.ok(dataButtons.every(({button,card})=>Math.abs(button-card)<=2),'data actions fill their cards');
           assert.ok(Math.abs((await settingsDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary across tabs');
           assert.equal(await settingsDialog.getByRole('tab',{name:'Practice mode',exact:true}).getAttribute('data-pending'),'true');
           assert.equal(await settingsDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');

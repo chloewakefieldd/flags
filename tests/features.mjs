@@ -22,6 +22,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const dialog=page.getByRole('dialog',{name:'Practice settings'});
     const fits=await dialog.evaluate(node=>{const body=node.querySelector('.settings-body');return body.scrollHeight<=body.clientHeight+1;});
     assert.ok(fits,'settings fit without scrolling on mobile');
+    assert.equal(await dialog.evaluate(el=>getComputedStyle(el).animationName),'none','reduced motion disables opening animation');
     assert.ok(await dialog.getByRole('button',{name:'Apply settings'}).isDisabled(),'unchanged quiz settings cannot restart the session');
     await selectSetting(page,'Question type','flag');
     await selectSetting(page,'Region','Oceania');

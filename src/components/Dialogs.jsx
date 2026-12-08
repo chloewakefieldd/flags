@@ -1,4 +1,4 @@
-import React, {useEffect,useState} from 'react';
+import React, {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Offline} from './Offline';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
@@ -21,11 +21,11 @@ function HelpContent() {
       </section>)}
     </div>
     <div className="help-resources">
-      <details className="help-reference"><summary>Accepted country names (195)</summary>
+      <details className="help-reference"><summary><span>Accepted country names (195)</span><Icon name="chevronDown" size={18}/></summary>
         <p>193 UN members, Palestine and Vatican City. These are the exact spellings used by the app; spelling preferences are under Difficulty.</p>
         <ul className="country-list">{countries.map(c=><li key={c.id}>{c.name}</li>)}</ul>
       </details>
-      <details className="help-reference"><summary>Sources and credits</summary>
+      <details className="help-reference"><summary><span>Sources and credits</span><Icon name="chevronDown" size={18}/></summary>
         <p>Satellite imagery: NASA Blue Marble. Boundaries: Natural Earth. Flags: Flagcdn. Country data: <a href="https://github.com/mledoze/countries" target="_blank" rel="noreferrer">Countries</a> (ODbL).</p>
       </details>
     </div>
@@ -74,9 +74,39 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   const [confirmReset,setConfirmReset]=useState(false);
   const [resetError,setResetError]=useState(false);
   const [pointerFocus,setPointerFocus]=useState(false);
+  const formRef=useRef(null);
+  const previousHeight=useRef(null);
+  const heightAnimation=useRef(null);
+
+  // Capture the currently displayed height before changing panels. Animate
+  // only the form's height, so the header stays anchored and the body scrolls
+  // naturally when content is taller than the available viewport.
+  function captureHeight(){
+    const form=formRef.current;
+    if(!dialog.current?.open||!form||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    previousHeight.current=form.getBoundingClientRect().height;
+    heightAnimation.current?.cancel();
+    heightAnimation.current=null;
+  }
+  function selectView(next){
+    if(next===view)return;
+    captureHeight();setView(next);
+  }
+  function selectReset(next){
+    if(next===confirmReset)return;
+    captureHeight();setConfirmReset(next);
+  }
+  useLayoutEffect(()=>{
+    const from=previousHeight.current;
+    previousHeight.current=null;
+    const form=formRef.current;
+    if(from===null||!form||!dialog.current?.open||window.matchMedia('(prefers-reduced-motion: reduce)').matches||!form.animate)return;
+    const to=form.getBoundingClientRect().height;
+    if(Math.abs(from-to)>1)heightAnimation.current=form.animate([{height:from+'px'},{height:to+'px'}],{duration:150,easing:'ease-out'});
+  },[view,confirmReset]);
   useEffect(()=>setDraft(settings),[settings]);
   useEffect(()=>{if(examActive&&view==='help')setView('question');},[examActive,view]);
-  function resetDialog(){setDraft(settings);setConfirmReset(false);setResetError(false);setPointerFocus(false);}
+  function resetDialog(){heightAnimation.current?.cancel();heightAnimation.current=null;previousHeight.current=null;setDraft(settings);setConfirmReset(false);setResetError(false);setPointerFocus(false);}
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
   const showApply=changed||!['appearance','help'].includes(view);
   const pending={question:draft.clue!==settings.clue,region:draft.region!==settings.region,session:['practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
@@ -117,17 +147,17 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     if(!(event.key in moves))return;
     event.preventDefault();
     const next=(index+moves[event.key]+tabs.length)%tabs.length;
-    setView(tabs[next][0]);
+    selectView(tabs[next][0]);
     event.currentTarget.parentElement.children[next].focus();
   }
-  return <dialog ref={dialog} className="settings-dialog" data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={()=>setPointerFocus(false)} aria-label="Practice settings" onClose={resetDialog} onClick={event=>{if(event.target===dialog.current)close();}}>
-    <form className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(!locked&&changed)onApply(draft);close();}}>
+  return <dialog ref={dialog} className="settings-dialog" data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label="Practice settings" onClose={resetDialog} onCancel={event=>{if(changed||confirmReset)event.preventDefault();}} onClick={event=>{if(event.target===dialog.current&&!changed&&!confirmReset)close();}}>
+    <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(!locked&&changed)onApply(draft);close();}}>
       <header className="settings-header">
         <h2 id="settings-title" tabIndex={-1} autoFocus>Settings</h2>
         <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
       </header>
       <nav className="settings-nav" data-exam={examActive} role="tablist" aria-label="Settings categories" hidden={confirmReset}>
-        {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);setView(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
+        {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectView(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
       <div className="settings-body" key={confirmReset?'reset':view}>
         {confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
@@ -163,7 +193,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
               <Offline/>
               <section className="preferences-reset">
                 <div><h3>Reset all data</h3><p>Clear your progress, history and saved quizzes, and restore default settings.</p></div>
-                <button type="button" className="settings-reset" onClick={()=>setConfirmReset(true)}>Reset all data</button>
+                <button type="button" className="settings-reset" onClick={()=>selectReset(true)}>Reset all data</button>
               </section>
             </div>
           </>}
@@ -171,7 +201,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
       </div>
       <footer className="settings-footer">
         {confirmReset?<><p className="settings-note">This removes all saved app data.</p><div className="settings-footer-actions">
-          <button type="button" className="hint-button" onClick={()=>{setConfirmReset(false);setResetError(false);}}>Cancel reset</button>
+          <button type="button" className="hint-button" onClick={()=>{selectReset(false);setResetError(false);}}>Cancel reset</button>
           <button type="button" className="settings-confirm-reset" onClick={resetQuiz}>Confirm reset all data</button>
         </div></>:<>
         <p className="settings-note">{locked?'Leave the challenge to change quiz settings.':changed?'Applying starts a new session.':''}</p>
