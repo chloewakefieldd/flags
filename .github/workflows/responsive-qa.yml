@@ -2,12 +2,20 @@ name: Responsive browser QA
 
 on:
   workflow_call:
+    inputs:
+      prepare_pages:
+        type: boolean
+        default: false
+    outputs:
+      pages_artifact:
+        value: ${{ jobs.build.outputs.pages_artifact }}
   push:
     branches: [geography-fix]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: responsive-qa-${{ github.ref }}-${{ github.workflow }}
@@ -16,6 +24,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      pages_artifact: ${{ steps.pages-name.outputs.name }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,12 +45,23 @@ jobs:
           path: dist
           overwrite: true
           if-no-files-found: error
+      - name: Name Pages artifact
+        if: inputs.prepare_pages
+        id: pages-name
+        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
+        if: inputs.prepare_pages
+        with:
+          path: dist
+          name: ${{ steps.pages-name.outputs.name }}
   browser-qa:
-    needs: build
+    # Start container/dependency preparation in parallel with the build.
+    # A successful build and its exact artifact are still required before testing.
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
+        shard: [0, 1, 2, 3, 4, 5]
     runs-on: ubuntu-24.04
     # Keep the browser binaries and OS libraries in a reproducible environment.
     # The image tag must match the Playwright npm package below.
@@ -49,6 +71,8 @@ jobs:
     timeout-minutes: 8
     env:
       QA_BROWSER: ${{ matrix.browser }}
+      QA_SHARD_INDEX: ${{ matrix.shard }}
+      QA_SHARD_COUNT: 6
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -56,15 +80,20 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: tested-build-${{ github.run_id }}
-          path: dist
       - name: Install matching Playwright client (browsers preinstalled)
         timeout-minutes: 2
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: npm install --no-save --package-lock=false playwright@1.55.0
+      - name: Wait for successful build
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/wait-for-qa-build.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-build-${{ github.run_id }}
+          path: dist
       - name: Run responsive and interaction tests
         timeout-minutes: 5
         shell: bash
@@ -80,6 +109,18 @@ jobs:
             cat /tmp/flags-qa-server.log
             exit 1
           fi
-          node tests/features.mjs
-          node tests/responsive.mjs
-          node tests/offline.mjs
+          # Each shard has an isolated runner and browser context. All jobs must pass.
+          # Responsive/flag subsets are disjoint and cover the full original matrix.
+          node tests/responsive.mjs &
+          layout_pid=$!
+          extra_pid=
+          case "$QA_SHARD_INDEX" in
+            0) QA_FEATURE_SUITE=main node tests/features.mjs & extra_pid=$! ;;
+            1) QA_FEATURE_SUITE=practice node tests/features.mjs & extra_pid=$! ;;
+            2) QA_FEATURE_SUITE=safe node tests/features.mjs & extra_pid=$! ;;
+            3) node tests/offline.mjs & extra_pid=$! ;;
+          esac
+          result=0
+          wait "$layout_pid" || result=1
+          if [[ -n "$extra_pid" ]]; then wait "$extra_pid" || result=1; fi
+          exit "$result"

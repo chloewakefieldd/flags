@@ -18,44 +18,29 @@ concurrency:
 jobs:
   qa:
     uses: ./.github/workflows/responsive-qa.yml
+    with:
+      prepare_pages: true
 
   deploy:
     needs: qa
     runs-on: ubuntu-latest
-    env:
-      PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 8
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: tested-build-${{ github.run_id }}
-          path: dist
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-          name: ${{ env.PAGES_ARTIFACT }}
-      - name: Verify artifact is available for deployment
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          for attempt in {1..12}; do
-            if count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT" --jq '.total_count'); then
-              if [[ "$count" == 1 ]]; then
-                echo "Artifact ready: $PAGES_ARTIFACT"
-                exit 0
-              fi
-            fi
-            echo "Waiting for artifact metadata (attempt $attempt/12)"
-            sleep 5
-          done
-          echo "::error::Pages artifact was not uniquely visible after 60 seconds"
-          exit 1
-      - name: Publish to GitHub Pages
+      - name: Publish the QA-tested build
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v5
         with:
-          artifact_name: ${{ env.PAGES_ARTIFACT }}
+          artifact_name: ${{ needs.qa.outputs.pages_artifact }}
+          timeout: 180000
+      - name: Retry publication once if necessary
+        if: steps.deployment.outcome == 'failure'
+        id: retry
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.qa.outputs.pages_artifact }}
+          timeout: 180000

@@ -3,9 +3,12 @@ import {testPracticeFlows} from './practice-flows.mjs';
 import {testSafeStudy} from './safe-study.mjs';
 import {chromium,webkit} from 'playwright';
 const base=process.env.QA_URL||'http://127.0.0.1:4173';
+const suite=process.env.QA_FEATURE_SUITE??'all';
+assert.ok(['all','main','practice','safe'].includes(suite),'valid feature suite');
 for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name.toLowerCase()===process.env.QA_BROWSER)){
   const browser=await engine.launch({headless:true});
   try{
+    if(suite==='all'||suite==='main'){
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const page=await context.newPage();
     page.setDefaultTimeout(8000);
@@ -150,7 +153,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' feature flow');
     await context.close();
-    await testPracticeFlows(browser,name);
-    await testSafeStudy(browser,name);
+    }
+    if(suite==='all'||suite==='practice')await testPracticeFlows(browser,name);
+    if(suite==='all'||suite==='safe')await testSafeStudy(browser,name);
   }finally{await browser.close();}
 }
