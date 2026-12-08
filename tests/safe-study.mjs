@@ -1,3 +1,4 @@
+import {selectSetting} from './settings-controls.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const base=process.env.QA_URL||'http://127.0.0.1:4173';
@@ -9,7 +10,7 @@ const rounds=p=>p.evaluate(()=>Object.values(JSON.parse(sessionStorage.getItem('
 const waitRound=(p,n)=>p.waitForFunction(n=>JSON.parse(sessionStorage.getItem('flags-tab-v1'))?.session.roundNumber===n,n);
 async function configure(p,options){
   await btn(p,'Practice settings').click();
-  for(const [label,value] of Object.entries(options))await p.getByRole('combobox',{name:label,exact:true}).selectOption(value);
+  for(const [label,value] of Object.entries(options))await selectSetting(p,label,value);
   await btn(p,'Apply settings').click();
 }
 async function waitTotal(p,total){

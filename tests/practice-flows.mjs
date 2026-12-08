@@ -1,3 +1,4 @@
+import {selectSetting} from './settings-controls.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const base=process.env.QA_URL||'http://127.0.0.1:4173';
@@ -86,8 +87,8 @@ export async function testRegionalMap(browser,name){
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base);
     await button(page,'Practice settings').click();
-    await page.getByRole('combobox',{name:'Question type',exact:true}).selectOption('locate');
-    await page.getByRole('combobox',{name:'Region',exact:true}).selectOption('Europe');
+    await selectSetting(page,'Question type','locate');
+    await selectSetting(page,'Region','Europe');
     await button(page,'Apply settings').click();
     const target=(await snapshot(page)).target;
     const wrong=target==='va'?'mc':'va';
