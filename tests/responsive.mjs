@@ -202,7 +202,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
         try {
           if(i%2===0)await page.setViewportSize({width:390,height:844});
           else await page.setViewportSize({width:1440,height:900});
-          await page.goto(base+'/?qaSeed='+((i+.5)/countries.length));
+          await page.goto(base+'/?qaSeed='+((i+.5)/countries.length),{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>document.querySelector('.flag')?.dataset.fitted==='true');
           const data=await page.locator('.flag').evaluate(img=>{
             const r=img.getBoundingClientRect(), p=img.parentElement.getBoundingClientRect();

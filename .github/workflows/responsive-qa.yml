@@ -33,16 +33,29 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: npm test
       - run: npm run report:assets
       - name: Strict TypeScript core
         run: npm exec --yes --package=typescript@5.9.3 -- tsc --project tsconfig.json
+      - name: Prepare shared browser QA runtime
+        timeout-minutes: 2
+        shell: bash
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          # Install only the version-matched JS client once, not on every shard.
+          npm install --prefix "$RUNNER_TEMP/qa-runtime" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.55.0
+          node -e 'for(const name of ["playwright","playwright-core"]){const version=require(process.env.RUNNER_TEMP+"/qa-runtime/node_modules/"+name+"/package.json").version;if(version!=="1.55.0")throw Error(name+" version mismatch: "+version)}'
+          mkdir -p qa-artifact
+          cp -a dist qa-artifact/dist
+          tar -C "$RUNNER_TEMP/qa-runtime" -cf qa-artifact/qa-runtime.tar node_modules/playwright node_modules/playwright-core
       - uses: actions/upload-artifact@v4
         with:
           name: tested-build-${{ github.run_id }}
-          path: dist
+          path: qa-artifact/
+          retention-days: 1
           overwrite: true
           if-no-files-found: error
       - name: Name Pages artifact
@@ -75,16 +88,14 @@ jobs:
       QA_SHARD_COUNT: 6
     steps:
       - uses: actions/checkout@v7
+      - name: Check container Node version
+        id: node
+        shell: bash
+        run: echo "compatible=$(node -p 'process.versions.node.split(".")[0] === "22"')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
+        if: steps.node.outputs.compatible != 'true'
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
-      - name: Install matching Playwright client (browsers preinstalled)
-        timeout-minutes: 2
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-        run: npm install --no-save --package-lock=false playwright@1.55.0
       - name: Wait for successful build
         timeout-minutes: 2
         env:
@@ -93,17 +104,25 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: tested-build-${{ github.run_id }}
-          path: dist
+          path: qa-artifact
+      - name: Restore tested build and Playwright client
+        shell: bash
+        run: |
+          mv qa-artifact/dist dist
+          tar -xf qa-artifact/qa-runtime.tar
+          rm -rf qa-artifact
+          node -e 'for(const name of ["playwright","playwright-core"]){if(require(name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")}'
       - name: Run responsive and interaction tests
         timeout-minutes: 5
         shell: bash
         run: |
-          npm exec vite -- preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/flags-qa-server.log 2>&1 &
+          node scripts/serve-qa-build.mjs > /tmp/flags-qa-server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for attempt in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
-            sleep 1
+          for attempt in {1..100}; do
+            if curl --max-time 1 --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            if ! kill -0 "$server" 2>/dev/null; then break; fi
+            sleep 0.1
           done
           if ! curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then
             cat /tmp/flags-qa-server.log
