@@ -110,12 +110,12 @@
 .games-screen .game-menu-card{min-height:112px;}
 @media(min-width:760px){
  .conquest-layout{grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px;align-items:stretch;}
- .games-screen .conquest-question:not(.game-complete){container-type:inline-size;grid-template-rows:auto minmax(min-content,1fr);gap:8px;}
+ .games-screen .conquest-question:not(.game-complete){display:grid;container-type:inline-size;grid-template-rows:auto minmax(min-content,1fr);gap:8px;}
  .conquest-flag-panel{min-height:calc(100cqw / 1.5);align-self:start;}
  .games-screen .conquest-question .game-flag .flag{top:0;transform:translateX(-50%);}
  .conquest-controls{grid-template-rows:auto auto minmax(var(--control-height),1fr);align-items:start;}
  .conquest-actions{align-self:end;}
- .conquest-map{align-self:stretch;grid-template-rows:minmax(min-content,1fr) auto;align-content:stretch;gap:12px;}
+ .games-screen .conquest-map{display:grid;align-self:stretch;grid-template-rows:minmax(min-content,1fr) auto;align-content:stretch;gap:12px;}
  .conquest-map-visual{grid-template-rows:minmax(min-content,1fr) auto;}
  .conquest-map-frame{aspect-ratio:360/210;align-self:stretch;}
  .conquest-map .conquest-world-svg{height:100%;min-height:0;}
@@ -250,4 +250,31 @@
  .conquest-choices{--choice-row:62px;}
  .games-screen .game-legend{font-size:.64rem;gap:6px;}
  .games-screen .game-legend i{width:8px;height:8px;}
+}
+
+/* Short-phone budget. The map keeps its aspect ratio by reducing width, not
+   squashing the geography. Cards retain every region, label and count. */
+@media(max-width:480px) and (max-height:700px){
+ .games-screen.wide-screen .screen-navigation button{min-height:36px;padding-block:2px;}
+ .conquest-map .conquest-world-svg{width:min(100%,calc(92px * 360 / 200));height:auto;max-height:none;}
+ .conquest-map-frame{padding:2px;}
+ .conquest-choices{--choice-row:52px;}
+ .conquest-feedback{height:calc(2 * 1.15em);}
+ .games-screen .game-regions>.conquest-region-card{grid-template-rows:22px auto auto;min-height:57px;padding:2px 2px 7px;gap:1px;}
+ .games-screen .conquest-region-card>.region-icon{width:40px;height:22px;}
+}
+@media(max-width:480px) and (max-height:600px){
+ .games-screen.wide-screen{gap:3px;padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom));}
+ .games-screen.wide-screen .game-content{gap:3px;}
+ .conquest-layout:not(:has(.game-complete)){gap:4px;padding:5px;}
+ .conquest-map .conquest-world-svg{width:min(100%,calc(76px * 360 / 200));}
+ .conquest-choices{--choice-row:54px;}
+ .conquest-question .mode-switch button{min-height:34px;}
+ .conquest-controls{gap:3px;}
+ .conquest-answer{gap:3px;}
+ .conquest-feedback{font-size:.85rem;}
+ .conquest-actions{height:40px;min-height:40px;}
+ .games-screen .game-regions>.conquest-region-card{grid-template-rows:20px auto auto;min-height:53px;padding:2px 1px 7px;gap:0;font-size:.69rem;}
+ .games-screen .conquest-region-card>.region-icon{width:36px;height:20px;}
+ .conquest-region-count{font-size:.63rem;}
 }

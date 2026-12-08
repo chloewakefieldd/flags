@@ -296,7 +296,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(mobile['.conquest-controls'][1]>=mobile['.conquest-map-visual'][1]+mobile['.conquest-map-visual'][3]-1,'mobile answers follow map');
     assert.ok(mobile['.conquest-regional'][1]>=mobile['.conquest-controls'][1]+mobile['.conquest-controls'][3]-1,'regional progress follows answers');
     await page.setViewportSize({width:1280,height:900});
-    await page.waitForFunction(()=>matchMedia('(min-width:760px)').matches);
+    // WebKit can report the media query before laying out sections previously
+    // styled display:contents. Wait for the actual desktop boxes, not just MQ.
+    const waitDesktopLayout=()=>page.waitForFunction(()=>{
+      const q=document.querySelector('.conquest-question'),m=document.querySelector('.conquest-map');
+      if(!q||!m||!matchMedia('(min-width:760px)').matches)return false;
+      const a=q.getBoundingClientRect(),b=m.getBoundingClientRect();
+      return getComputedStyle(q).display==='grid'&&getComputedStyle(m).display==='grid'&&a.width>0&&b.width>0&&a.height>0&&b.height>0&&b.left>=a.right-1;
+    });
+    await waitDesktopLayout();
     const wide=await layout();
     assert.ok(wide.map.left>=wide.quiz.right-1&&Math.abs(wide.map.top-wide.quiz.top)<2,'wide layout keeps the map next to the question: '+JSON.stringify(wide));
     assert.ok(Math.abs(wide.quiz.bottom-wide.map.bottom)<2,'desktop panels have equal height: '+JSON.stringify(wide));
@@ -307,7 +315,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.locator('.conquest-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).transitionDuration),'0s','map respects reduced motion');
     await page.emulateMedia({reducedMotion:'no-preference'});
     const ratio=(wide.quiz.right-wide.quiz.left)/(wide.map.right-wide.map.left+wide.quiz.right-wide.quiz.left);
-    assert.ok(Math.abs(ratio-.40)<.02,'40/60 quiz/map widths: '+ratio);
+    assert.ok(Number.isFinite(ratio)&&Math.abs(ratio-.40)<.02,'40/60 quiz/map widths: '+JSON.stringify({ratio,wide}));
     assert.equal(await page.getByRole('heading',{name:'Regional progress',exact:true}).count(),0,'redundant regional heading removed');
     assert.equal(await page.locator('.conquest-regional').getAttribute('aria-label'),'Regional progress');
     const mapLayout=await page.locator('.conquest-map').evaluate(node=>{
@@ -339,7 +347,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const actual={left:bar.left,right:bar.right,bottom:bar.bottom};
       const icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.conquest-region-name').getBoundingClientRect(),count=card.querySelector('.conquest-region-count').getBoundingClientRect();
       const pStyle=getComputedStyle(progress);
-      return {name:card.querySelector('.conquest-region-name').textContent,icon:icon.height>=25&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,expected,actual,height:bar.height,matchingTrack:pStyle.backgroundColor===style.backgroundColor};
+      return {name:card.querySelector('.conquest-region-name').textContent,icon:icon.height>=20&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,expected,actual,height:bar.height,matchingTrack:pStyle.backgroundColor===style.backgroundColor};
     }));
     const assertCardBars=async()=>{
       const bars=await cardBars();
@@ -349,6 +357,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').value,0)),2);
     assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').max,0)),195);
     await page.setViewportSize({width:1024,height:900});
+    await waitDesktopLayout();
     await assertCardBars();
     const medium=await layout();
     assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
@@ -374,7 +383,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const bounds=await page.evaluate(()=>{
         const layout=document.querySelector('.conquest-layout'),r=layout.getBoundingClientRect();
         const cards=[...document.querySelectorAll('.conquest-region-card')];
-        return {viewport:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
+        const sections=Object.fromEntries(['.screen-navigation','.help-title','.game-header','.conquest-progress','.conquest-map-visual','.conquest-controls','.conquest-regional','.conquest-feedback','.conquest-choices','.conquest-actions'].map(selector=>{const node=document.querySelector(selector);const b=node?.getBoundingClientRect();return [selector,b?[b.top+scrollY,b.height]:null];}));
+        return {viewport:[innerWidth,innerHeight],scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
       });
       assert.ok(bounds.scroll[0]<=bounds.viewport[0]+1&&bounds.scroll[1]<=bounds.viewport[1]+1&&bounds.bottom<=bounds.viewport[1]+1&&bounds.cards.every(card=>card.bottom<=bounds.viewport[1]+1),label+' fits without scrolling: '+JSON.stringify(bounds));
     };
