@@ -86,6 +86,21 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     }
     await page.getByRole('heading',{name:'Exam results'}).waitFor();
     assert.equal(await page.locator('.exam-score').innerText(),'0%');
+    await settings.click();
+    await page.getByLabel('Clues',{exact:true}).selectOption('outline');
+    await page.getByLabel('Practice mode',{exact:true}).selectOption('random');
+    await page.getByLabel('Session length',{exact:true}).selectOption('10');
+    await page.getByRole('button',{name:'Apply settings'}).click();
+    await page.waitForFunction(()=>document.querySelector('.outline-picture svg')?.style.visibility==='visible');
+    assert.equal(await page.locator('.flag,.world').count(),0);
+    await settings.click();
+    await page.getByLabel('Clues',{exact:true}).selectOption('reverse');
+    await page.getByRole('button',{name:'Apply settings'}).click();
+    assert.equal(await page.locator('.choice-flag').count(),4);
+    const correctId=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-session-v1')).target);
+    await page.locator('.flag-choices button').filter({has:page.locator('img[src="/flags/'+correctId+'.svg"]')}).click();
+    await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
+    assert.equal(await page.locator('.choice-flag').count(),4);
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' feature flow');
     await context.close();

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {regions,regionOf,defaultSettings,emptyStats,eligible,nextPracticeRound,recordResult,summary,flexibleMatch} from '../src/learning.js';
+import {regions,regionOf,defaultSettings,emptyStats,eligible,nextPracticeRound,recordResult,summary,flexibleMatch,progressBackup,parseProgressBackup} from '../src/learning.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url),'utf8'));
 test('every country has exactly one region',()=>{
   const ids=Object.values(regions).flatMap(s=>s.split(' '));
@@ -39,4 +39,26 @@ test('adaptive selection and difficult alternatives contain distinct countries',
   const settings={...defaultSettings,practice:'adaptive',difficulty:'similar'};
   const r=nextPracticeRound(countries,settings,emptyStats(),'choice',[],'fr',()=>.1);
   assert.notEqual(r.target.id,'fr');assert.equal(new Set(r.choices.map(c=>c.id)).size,4);
+});
+
+test('short sessions stop at the requested length without repeating targets',()=>{
+  const settings={...defaultSettings,length:'10'};
+  const visited=[];
+  for(let i=0;i<10;i++){
+    const r=nextPracticeRound(countries,settings,emptyStats(),'type',visited,visited.at(-1),()=>.2);
+    assert.ok(!visited.includes(r.target.id));visited.push(r.target.id);
+  }
+  assert.equal(nextPracticeRound(countries,settings,emptyStats(),'type',visited),null);
+});
+test('confusion history increases priority of recognised mistakes',()=>{
+  const stats=recordResult(emptyStats(),'both-choice','td',{outcome:'correct',wrong:1,hints:0,switched:false,confusions:['ro']},0);
+  assert.equal(stats.skills['both-choice'].td.confusions.ro,1);
+  const r=nextPracticeRound(countries,{...defaultSettings,practice:'confusions'},stats,'choice',[],undefined,()=>0);
+  assert.equal(r.target.id,'td');assert.ok(r.choices.some(c=>c.id==='ro'));
+});
+
+test('progress backup validates and round trips without losing learning history',()=>{
+  const stats=recordResult(emptyStats(),'reverse-choice','fr',{outcome:'correct',wrong:0,hints:0,switched:false},0);
+  assert.deepEqual(parseProgressBackup(progressBackup(stats),countries),stats);
+  assert.throws(()=>parseProgressBackup({format:'flags-progress',version:1,stats:{skills:{invalid:{}},streak:0,bestStreak:0}},countries));
 });

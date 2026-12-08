@@ -3,7 +3,7 @@ name: Responsive browser QA
 on:
   workflow_call:
   push:
-    branches: [mobile-study-v6]
+    branches: [quiz-expansion-v7]
   workflow_dispatch:
 
 permissions:
