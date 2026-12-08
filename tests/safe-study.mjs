@@ -83,7 +83,11 @@ export async function testSafeStudy(browser,name){
   const focus=(await tab(page)).session;assert.equal(focus.kind,'focus');assert.equal(focus.target,'ci');assert.equal(focus.mode,'type');
   // A typed confusion produces a pair drill with exactly the two countries.
   await page.locator('#country-name').fill('Ireland');await btn(page,'Check answer').click();
+  assert.equal(await page.locator('.flag-facts').count(),0,'wrong answer must not reveal facts');
   await page.locator('#country-name').fill(byId.get('ci').name);await btn(page,'Check answer').click();
+  const facts=page.locator('.flag-facts[data-country="ci"]');
+  await facts.waitFor({state:'visible'});
+  assert.ok((await facts.locator('p').innerText()).includes('savannah'));
   await page.getByText('Compare with Ireland',{exact:true}).click();
   await btn(page,'Practise this pair').click();
   const pair=(await tab(page)).session;
@@ -103,6 +107,7 @@ export async function testSafeStudy(browser,name){
   await second.reload();await waitTotal(second,0);
   assert.deepEqual((await tab(page)).daily,{});
   assert.deepEqual((await tab(page)).returnStack,[]);
+  assert.equal(await page.locator('.flag-facts').count(),0,'reset clears last correct facts');
   await configure(page,{Clues:'progressive',Region:'Oceania','Session length':'10'});
   const progressive=(await tab(page)).session;
   assert.equal(progressive.roundClue,'both');assert.equal(progressive.mode,'choice');

@@ -11,6 +11,7 @@ import {Help,Settings} from './components/Dialogs';
 const Statistics=lazy(()=>import('./components/Statistics'));
 const Explorer=lazy(()=>import('./components/Explorer'));
 import {Flag,CountryOutline,LetterHint} from './components/Clues';
+import {FlagFacts} from './components/FlagFacts';
 import {PracticeTools} from './components/PracticeTools';
 import {ClueComparison} from './components/LearningInsights';
 import {Completion} from './components/Completion';
@@ -71,6 +72,9 @@ function App() {
     return initialSession({settings,mode,stats,round:restored?.round??nextPracticeRound(countries,settings,stats,mode),restored,roundToken:token()});
   });
   const current=useRef(session);
+  // Keep the last solved flag readable after automatic round advancement.
+  // This is ephemeral feedback, not part of progress or the shared ledger.
+  const [lastCorrect,setLastCorrect]=useState(()=>session.outcome==='correct'?session.round.target.id:null);
   const [storageError,setStorageError]=useState(false);
   const failedSnapshot=useRef(false);
   function activeLedger(){
@@ -106,7 +110,9 @@ function App() {
     const before=current.current;
     let next=reduceSession(before,action);
     if(next===before)return next;
+    if(action.type==='START')setLastCorrect(next.outcome==='correct'?next.round.target.id:null);
     if(action.type==='FINISH'){
+      if(action.outcome==='correct'&&next.outcome==='correct')setLastCorrect(before.round.target.id);
       pendingEvents.current.push({id:token(),roundToken:before.roundToken,skill:skillKey({...before.settings,clue:activeClue(before)},before.mode),country:before.round.target.id,result:{...next.attempts,outcome:action.outcome},now:action.now});
     }
     if(action.type!=='GUESS')next=syncProgress(next);
@@ -129,7 +135,7 @@ function App() {
     clearObsoleteEvents(ledger.epoch);
     if(reset){
       transitionGeneration.current++;clearTimeout(timer.current);nextRound.current=null;advancing.current=null;
-      dailySlots.current={};returnStack.current=[];
+      dailySlots.current={};returnStack.current=[];setLastCorrect(null);
       try{for(const key of ['flags-learning-settings-v1','flags-learning-stats-v1','flags-session-v1','flags-draft-v2','flags-answer-mode'])localStorage.removeItem(key);sessionStorage.removeItem('flags-draft-v2');}catch{}
       const next=initialSession({settings:defaultSettings,mode:'type',stats,round:nextPracticeRound(countries,defaultSettings,stats,'type'),roundToken:token()});
       current.current={...next,roundKey:current.current.roundKey+1};setSession(current.current);persist(current.current);
@@ -399,6 +405,7 @@ function App() {
         {comparisonReady&&<ClueComparison clue={clue} target={round.target} otherIds={attempts.confusions} onPair={(a,b,c)=>practicePair(a,b,c,mode)}/>}
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
       </section>}</>}
+      {!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect}/>}
     </main>
     <Help dialog={help}/>
     <Settings dialog={settingsDialog} settings={settings} onApply={applySettings}/>

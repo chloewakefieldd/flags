@@ -114,9 +114,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Apply settings'}).click();
     assert.equal(await page.locator('.choice-flag').count(),4);
     const correctId=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-app-v2')).session.target);
+    assert.equal(await page.locator('.flag-facts').count(),0,'no flag facts before solving');
     await page.locator('.flag-choices button').filter({has:page.locator('img[src="/flags/'+correctId+'.svg"]')}).click();
+    const facts=page.locator('.flag-facts[data-country="'+correctId+'"]');
+    await facts.waitFor({state:'visible'});
+    assert.ok((await facts.locator('p').innerText()).length>50);
+    assert.match(await facts.getByRole('link').getAttribute('href'),/^https:\/\//);
     await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
     assert.equal(await page.locator('.choice-flag').count(),4);
+    assert.ok(await facts.isVisible(),'facts remain readable after auto-advance');
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'Overview',exact:true}).getAttribute('aria-pressed'),'true');

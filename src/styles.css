@@ -760,3 +760,17 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .progress-metric > small { font-size:.72rem; }
   .progress-country-result { max-width:48%; }
 }
+
+/* Read at your own pace without changing the answer controls or auto-advance. */
+.flag-facts {
+  display:grid;gap:10px;min-width:0;
+  border:1px solid var(--line);border-radius:var(--radius-lg);
+  background:var(--surface);padding:clamp(12px,2vw,20px);
+  color:var(--ink);overflow-wrap:anywhere;
+}
+.flag-facts-heading {display:flex;align-items:center;gap:12px;}
+.flag-facts-heading img {width:48px;height:32px;object-fit:contain;flex:none;}
+.flag-facts-label {font-size:.75rem;font-weight:750;color:var(--correct);}
+.flag-facts h2 {font-size:1.15rem;line-height:1.25;}
+.flag-facts p {font-size:.95rem;line-height:1.55;max-width:75ch;}
+.flag-facts a {font-size:.8rem;color:var(--muted);justify-self:start;text-underline-offset:3px;}
