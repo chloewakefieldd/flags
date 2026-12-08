@@ -41,7 +41,12 @@ jobs:
       matrix:
         browser: [chromium, webkit]
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # Keep the browser binaries and OS libraries in a reproducible environment.
+    # The image tag must match the Playwright npm package below.
+    container:
+      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      options: --ipc=host
+    timeout-minutes: 8
     env:
       QA_BROWSER: ${{ matrix.browser }}
     steps:
@@ -55,9 +60,13 @@ jobs:
         with:
           name: tested-build-${{ github.run_id }}
           path: dist
-      - run: npm install --no-save --package-lock=false playwright@1.55.0
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install matching Playwright client (browsers preinstalled)
+        timeout-minutes: 2
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm install --no-save --package-lock=false playwright@1.55.0
       - name: Run responsive and interaction tests
+        timeout-minutes: 5
         shell: bash
         run: |
           npm exec vite -- preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/flags-qa-server.log 2>&1 &
@@ -67,6 +76,10 @@ jobs:
             if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
             sleep 1
           done
+          if ! curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then
+            cat /tmp/flags-qa-server.log
+            exit 1
+          fi
           node tests/features.mjs
           node tests/responsive.mjs
           node tests/offline.mjs
