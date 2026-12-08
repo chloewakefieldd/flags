@@ -221,7 +221,39 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/wait-for-qa-build.mjs --pages-artifact
-      - uses: actions/download-artifact@v4
+      # GitHub can report an upload step successful before the artifact
+      # download service has propagated it to all runners. Retry transfer
+      # only, never the browser assertions; always use the same named artifact.
+      - name: Download shared production artifact
+        id: download
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: qa-artifact
+      - name: Wait for artifact propagation
+        if: steps.download.outcome == 'failure'
+        shell: bash
+        run: |
+          rm -rf qa-artifact
+          sleep 3
+      - name: Retry artifact download
+        id: retry-download
+        if: steps.download.outcome == 'failure'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: qa-artifact
+      - name: Wait for final artifact transfer attempt
+        if: steps.retry-download.outcome == 'failure'
+        shell: bash
+        run: |
+          rm -rf qa-artifact
+          sleep 5
+      - name: Final artifact download attempt
+        if: steps.retry-download.outcome == 'failure'
+        uses: actions/download-artifact@v4
         with:
           name: ${{ steps.artifact.outputs.name }}
           path: qa-artifact
