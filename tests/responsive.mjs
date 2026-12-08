@@ -99,11 +99,16 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
           await noOverflow(page,label+' next round');
           const world=page.locator('.world');
-          const initialView=await world.getAttribute('viewBox');
-          await world.evaluate(node=>node.dispatchEvent(new WheelEvent('wheel',{deltaY:-180,bubbles:true,cancelable:true})));
-          assert.equal(await world.getAttribute('viewBox'),initialView,'plain wheel does not hijack scroll');
-          await world.evaluate(node=>{const r=node.getBoundingClientRect();node.dispatchEvent(new WheelEvent('wheel',{deltaY:-180,ctrlKey:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true,cancelable:true}));});
-          await page.waitForFunction(initial=>document.querySelector('.world').getAttribute('viewBox')!==initial,initialView);
+          // The viewBox also changes when ResizeObserver measures the new map.
+          // Test the camera zoom itself, not a string affected by layout.
+          await page.waitForFunction(()=>Number(document.querySelector('.world')?.dataset.zoom)===1);
+          const plainWheelAllowed=await world.evaluate(node=>node.dispatchEvent(new WheelEvent('wheel',{deltaY:-180,bubbles:true,cancelable:true})));
+          assert.equal(plainWheelAllowed,true,'plain wheel must not prevent default scrolling');
+          await world.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+          assert.equal(Number(await world.getAttribute('data-zoom')),1,'plain wheel does not change camera zoom');
+          const modifiedWheelAllowed=await world.evaluate(node=>{const r=node.getBoundingClientRect();return node.dispatchEvent(new WheelEvent('wheel',{deltaY:-180,ctrlKey:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true,cancelable:true}));});
+          assert.equal(modifiedWheelAllowed,false,'modified wheel handles map zoom');
+          await page.waitForFunction(()=>Number(document.querySelector('.world')?.dataset.zoom)>1);
           await page.getByRole('button',{name:'Zoom in',exact:true}).click();
           assert.ok(await page.getByRole('button',{name:'Zoom out',exact:true}).isEnabled());
           await page.getByRole('button',{name:'Show whole world',exact:true}).click();

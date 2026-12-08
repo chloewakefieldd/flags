@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {Icon} from './Icons';
 
 const levels = [1, 1.6, 2.7, 4.5, 8, 14, 24, 40];
@@ -35,7 +35,7 @@ export function preloadCountryOutline(id) {
 export function SatelliteMap({country}) {
   const frame = useRef(null);
   const drag = useRef(null);
-  const [size,setSize] = useState({w:540,h:300});
+  const [size,setSize] = useState({w:540,h:270});
   const [camera,setCamera] = useState({zoom:1,centre:[180,90]});
   const current = useRef(camera);
   const destination = useRef(camera);
@@ -49,11 +49,22 @@ export function SatelliteMap({country}) {
     preloadCountryOutline(country.id).then(path=>{if(active) setOutline(path);});
     return ()=>{active = false;};
   }, [country.id]);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    function measure(w,h) {
+      if(w<=0 || h<=0) return;
+      const next={w,h};
+      dimensions.current=next;
+      setSize(previous=>previous.w===w && previous.h===h?previous:next);
+    }
+    // Measure before the first paint. ResizeObserver keeps subsequent changes
+    // accurate, including fractional dimensions in WebKit.
+    const element=frame.current;
+    const rect=element.getBoundingClientRect();
+    measure(rect.width,rect.height);
     const observer = new ResizeObserver(([entry]) => {
-      setSize({w:entry.contentRect.width,h:entry.contentRect.height});
+      measure(entry.contentRect.width,entry.contentRect.height);
     });
-    observer.observe(frame.current);
+    observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
@@ -190,7 +201,7 @@ export function SatelliteMap({country}) {
   },[]);
   return <div className="map-shell">
     <div ref={frame} className={'map-picture'+(zoomed?' zoomed':'')}>
-    <svg className="world" viewBox={[left,top,width,height].join(' ')} preserveAspectRatio="none"
+    <svg className="world" data-zoom={camera.zoom} viewBox={[left,top,width,height].join(' ')} preserveAspectRatio="none"
       role="img" aria-label="Unlabelled satellite world map. The target country is highlighted in amber."
       onPointerDown={startPan} onPointerMove={pan} onPointerUp={event=>{if(event.pointerType!=='touch')drag.current=null;}} onPointerCancel={event=>{if(event.pointerType!=='touch')drag.current=null;}} onLostPointerCapture={event=>{if(event.pointerType!=='touch')drag.current=null;}}>
       {[-360,0,360].map(offset=><g key={offset} transform={'translate('+offset+' 0)'}>
