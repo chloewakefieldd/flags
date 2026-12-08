@@ -400,7 +400,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       },{viewport,density});
       await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.scrollTo(0,0);});
     };
-    for(const viewport of [{width:440,height:740},{width:390,height:844},{width:360,height:640},{width:320,height:568}]){
+    for(const viewport of [{width:440,height:740},{width:416,height:715},{width:390,height:844},{width:360,height:640},{width:320,height:568}]){
       await page.setViewportSize(viewport);
       await settlePhone(viewport);
       await assertCardBars();
