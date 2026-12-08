@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {testPracticeFlows} from './practice-flows.mjs';
+import {testPracticeFlows,testRegionalMap} from './practice-flows.mjs';
 import {testSafeStudy} from './safe-study.mjs';
 import {chromium,webkit} from 'playwright';
 import {launchQaBrowser} from './qa-browser.mjs';
@@ -156,7 +156,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await context.close();
     }
     if(suite==='all'||suite==='practice')await testPracticeFlows(browser,name);
-    if(suite==='all'||suite==='safe')await testSafeStudy(browser,name);
+    if(suite==='all'||suite==='safe'){
+      // Separate browser contexts; retain both scenarios and wait for all
+      // cleanup before reporting a failure or closing the shared browser.
+      const results=await Promise.allSettled([testSafeStudy(browser,name),testRegionalMap(browser,name)]);
+      for(const result of results)if(result.status==='rejected')throw result.reason;
+    }
   }finally{
     const started=Date.now();
     await closeBrowser();

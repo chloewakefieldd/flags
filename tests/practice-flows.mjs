@@ -38,7 +38,7 @@ export async function testPracticeFlows(browser,name){
     const link=await page.getByLabel('Challenge link').inputValue();
     assert.ok((await page.locator('.challenge-score').innerText()).includes('7/10'));
     // The exported challenge is self-contained. Its replay uses an independent
-    // browser context, so it can run alongside the original player's retry/map flow.
+    // browser context, so it can run alongside the original player's retry flow.
     const replay=async()=>{
       const friend=await browser.newContext({viewport:{width:1280,height:800}});
       try{
@@ -69,6 +69,22 @@ export async function testPracticeFlows(browser,name){
     }
     await page.getByRole('heading',{name:'Retry results'}).waitFor();
     assert.ok((await page.locator('.completion-card').innerText()).includes('3 of 3'));
+
+    };
+    const results=await Promise.allSettled([original(),replay()]);
+    for(const result of results)if(result.status==='rejected')throw result.reason;
+    assert.deepEqual(errors,[]);
+    console.log('PASS '+name+' daily resume, exact retries and scored challenge replay');
+    await context.close();
+}
+
+ // Independent location practice uses its own context and real UI navigation.
+export async function testRegionalMap(browser,name){
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  try{
+    const page=await context.newPage(),errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(base);
     await button(page,'Practice settings').click();
     await page.getByLabel('Clues',{exact:true}).selectOption('locate');
     await page.getByLabel('Region',{exact:true}).selectOption('Europe');
@@ -101,10 +117,7 @@ export async function testPracticeFlows(browser,name){
     await button(page,'Review').click();
     await page.getByText('Compare with '+byId.get(wrong).name,{exact:true}).click();
     await page.getByRole('img',{name:'Locations of '+byId.get(target).name+' and '+byId.get(wrong).name}).waitFor();
-    };
-    const results=await Promise.allSettled([original(),replay()]);
-    for(const result of results)if(result.status==='rejected')throw result.reason;
     assert.deepEqual(errors,[]);
-    console.log('PASS '+name+' daily resume, exact retries, scored challenge replay and regional map interaction');
-    await context.close();
+    console.log('PASS '+name+' regional map interaction');
+  }finally{await context.close();}
 }

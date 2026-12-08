@@ -10,11 +10,25 @@ const base = process.env.QA_URL || 'http://127.0.0.1:4173';
 const failures = [];
 const shardCount=Number(process.env.QA_SHARD_COUNT??1),shardIndex=Number(process.env.QA_SHARD_INDEX??0);
 assert.ok(Number.isInteger(shardCount)&&shardCount>0&&Number.isInteger(shardIndex)&&shardIndex>=0&&shardIndex<shardCount,'valid shard configuration');
-const owns=index=>index%shardCount===shardIndex;
+// The offline shard has a second browser process. Give it fewer flags
+// rather than adding more parallel processes or reducing coverage.
+const flagOwners=Array.from({length:countries.length},(_,index)=>index%shardCount);
+if(shardCount===6){
+  // Move twelve flags from shard 5 evenly to the other shards.
+  // Each country keeps its original mobile/desktop parity.
+  const otherShards=[0,1,2,3,4];
+  let moved=0;
+  for(let index=5;index<countries.length&&moved<12;index+=shardCount){
+    flagOwners[index]=otherShards[moved%otherShards.length];
+    moved++;
+  }
+  assert.equal(moved,12);
+}
+const owns=index=>flagOwners[index]===shardIndex;
 // Balance viewport work independently of the fixed country partition. Long
 // country names require more reveal-letter clicks; touch cases add gestures.
 // The keyboard and offline jobs are accounted for when assigning cases.
-const layoutLoads=Array.from({length:shardCount},(_,index)=>index===0?12:index===5?18:0);
+const layoutLoads=Array.from({length:shardCount},(_,index)=>index===0?12:index===5?55:0);
 const layoutCases=sizes.flatMap(([width,height],i)=>['dark','light'].map((theme,j)=>{
   const target=countries.find(c=>c.id===unusual[(i+j)%unusual.length]);
   return {id:i*2+j,weight:20+target.name.length+(width<768||height<=480?10:0)};
