@@ -827,7 +827,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 5px;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;font-weight:750;text-align:center;line-height:1.2;border-radius:var(--radius-md);}
 .settings-nav[data-exam=true] {grid-template-columns:repeat(5,minmax(0,1fr));}
 .settings-nav button {position:relative;}
-.settings-help-content {display:grid;gap:16px;min-width:0;}
+.settings-help-content {display:grid;gap:16px;min-width:0;-webkit-user-select:text;user-select:text;}
 .help-intro {margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
 .help-topic-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 .help-topic {display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);min-width:0;}
