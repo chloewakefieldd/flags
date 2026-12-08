@@ -98,8 +98,8 @@ function Modal({dialog,title,children,onClose}){
 function Settings({dialog,settings,onApply}){
   const [draft,setDraft]=useState(settings);
   useEffect(()=>setDraft(settings),[settings]);
-  const field=(key,label,options)=> <label className="setting-field">{label}
-    <select value={draft[key]} onChange={event=>setDraft({...draft,[key]:event.target.value})}>
+  const field=(key,label,options)=> <label className="setting-field"><span id={"setting-label-"+key}>{label}</span>
+    <select aria-labelledby={"setting-label-"+key} value={draft[key]} onChange={event=>setDraft({...draft,[key]:event.target.value})}>
       {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
     </select>
   </label>;
@@ -124,8 +124,8 @@ function Statistics({dialog,stats,settings,mode}){
   useEffect(()=>setSkill(skillKey(settings,mode)),[settings,mode]);
   return <Modal dialog={dialog} title="Statistics">
     <p>Progress for {settings.region==='World'?'all countries':settings.region}. Each clue and answer method has its own learning history.</p>
-    <label className="setting-field">Skill
-      <select value={skill} onChange={event=>setSkill(event.target.value)}>
+    <label className="setting-field"><span id="statistics-skill-label">Skill</span>
+      <select aria-labelledby="statistics-skill-label" value={skill} onChange={event=>setSkill(event.target.value)}>
         {Object.entries(clueNames).flatMap(([id,label])=>['type','choice'].map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {method==='type'?'Typed':'Multiple choice'}</option>))}
       </select>
     </label>
