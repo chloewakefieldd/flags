@@ -22,9 +22,13 @@ export function readStored(key,fallback) {
   try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
 }
 export function saveStored(key,value) {try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
-export function loadSettings(saved=readStored(storageKeys.settings,{})) {
+export function loadSettings(saved=readStored(storageKeys.settings,{}),kind) {
   const settings=Object.fromEntries(Object.entries(defaultSettings).map(([key,value])=>[key,allowed[key].includes(saved?.[key])?saved[key]:value]));
   if(settings.clue==='study'&&!['random','complete'].includes(settings.practice))settings.practice='random';
+  // Keep the internal daily limit, but remove legacy custom limits from all
+  // ordinary practice. Exam length is the only user-configurable limit.
+  if(kind==='daily')settings.length='10';
+  else if(settings.practice!=='exam')settings.length='all';
   return settings;
 }
 export const forcedChoice = clue => clue === 'reverse' || clue === 'locate' || clue === 'worldlocate';
@@ -158,7 +162,10 @@ export function flexibleMatch(guess,name){
 }
 
 export function loadSession(countries,settings,mode,data=readStored(storageKeys.session,null)) {
-  if(!data || !data.settings || Object.keys(defaultSettings).some(key=>(data.settings[key]??defaultSettings[key])!==settings[key]) || data.mode!==mode)return null;
+  if(!data || !data.settings || Object.keys(defaultSettings).some(key=>key==='length'?loadSettings(data.settings,data.kind).length!==settings.length:(data.settings[key]??defaultSettings[key])!==settings[key]) || data.mode!==mode)return null;
+  // A completed legacy short practice has no meaningful endpoint in the new
+  // unlimited mode. Start a fresh round, preserving all ledger progress.
+  if(data.completed&&!data.kind&&!finiteSession(settings)&&data.settings.length&&data.settings.length!=='all')return null;
   const pool=eligible(countries,settings), byId=new Map(pool.map(c=>[c.id,c]));
   if(!byId.has(data.target)||!Array.isArray(data.choices)||data.choices.length!==4||new Set(data.choices).size!==4||!data.choices.includes(data.target)||!data.choices.every(id=>byId.has(id)))return null;
   if(!Array.isArray(data.visited)||!data.visited.every(id=>byId.has(id))||!Number.isInteger(data.roundNumber)||data.roundNumber<1)return null;

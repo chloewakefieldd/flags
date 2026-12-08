@@ -75,12 +75,13 @@ function App() {
     const saved=tab?.epoch===ledger.epoch?tab:(shared?.epoch===ledger.epoch||(!shared?.epoch&&ledger.epoch==='migration-v1'))?shared:null;
     dailySlots.current=saved?.daily && typeof saved.daily==='object'?saved.daily:{};
     returnStack.current=Array.isArray(saved?.returnStack)?saved.returnStack:[];
-    const settings=saved?loadSettings(saved.session.settings):ledger.epoch==='migration-v1'?loadSettings():defaultSettings;
+    const savedSettings=saved?loadSettings(saved.session.settings,saved.session.kind):ledger.epoch==='migration-v1'?loadSettings():defaultSettings;
     let mode='type';
-    try{mode=forcedChoice(settings.clue)||(saved?.session.mode??(ledger.epoch==='migration-v1'?localStorage.getItem('flags-answer-mode'):null))==='choice'?'choice':'type';}catch{}
+    try{mode=forcedChoice(savedSettings.clue)||(saved?.session.mode??(ledger.epoch==='migration-v1'?localStorage.getItem('flags-answer-mode'):null))==='choice'?'choice':'type';}catch{}
     let stats=base;
     try{stats=ledgerStats(ledger);}catch{}
-    const restored=saved?loadSession(countries,settings,mode,saved.session):ledger.epoch==='migration-v1'&&!shared?loadSession(countries,settings,mode):null;
+    const restored=saved?loadSession(countries,savedSettings,mode,saved.session):ledger.epoch==='migration-v1'&&!shared?loadSession(countries,savedSettings,mode):null;
+    const settings=restored?savedSettings:loadSettings(savedSettings);
     if(restored){let draft=null;try{draft=readDraft(restored,sessionStorage);}catch{}if(draft===null&&!saved?.epoch)draft=readDraft(restored);if(draft!==null&&!restored.outcome)restored.guess=draft;}
     return initialSession({settings,mode,stats,round:restored?.round??nextPracticeRound(countries,settings,stats,mode),restored,roundToken:token()});
   });
@@ -238,7 +239,7 @@ function App() {
     clearTimeout(timer.current);dispatch({type:'MODE',mode:next});
   }
   function startSession(nextSettings=settings,requestedMode=current.current.preferredMode??current.current.mode,plan={},restored=null,interrupt=false){
-    nextSettings=loadSettings(nextSettings);
+    nextSettings=loadSettings(nextSettings,plan.kind??restored?.kind);
     transitionGeneration.current++;clearTimeout(timer.current);nextRound.current=null;advancing.current=null;
     const s=current.current;
     if(interrupt)returnStack.current.push(serializeSession(s));
@@ -253,7 +254,7 @@ function App() {
     const s=current.current,key=s.settings.region+'/'+skill;
     if(s.kind==='daily'&&!s.completed&&dailyKey(s.settings,s.mode)===key)return s;
     const saved=dailySlots.current[key];
-    return saved?.kind==='daily'&&!saved.completed?loadSession(countries,loadSettings(saved.settings),saved.mode,saved):null;
+    return saved?.kind==='daily'&&!saved.completed?loadSession(countries,loadSettings(saved.settings,saved.kind),saved.mode,saved):null;
   }
   function dailyPractice(skill,saved=storedDaily(skill)){
     navigate('practice');
@@ -287,7 +288,7 @@ function App() {
     let previous;
     while(returnStack.current.length&&!previous){
       const saved=returnStack.current.pop();
-      previous=loadSession(countries,loadSettings(saved.settings),saved.mode,saved);
+      previous=loadSession(countries,loadSettings(saved.settings,saved.kind),saved.mode,saved);
     }
     if(previous)startSession(previous.settings,previous.mode,{},previous);
     else startSession({...current.current.settings,practice:'random',length:'all'});
@@ -363,7 +364,7 @@ function App() {
   const activeSkill=skillKey({...settings,clue},mode);
   const dailyCount=skill=>storedDaily(skill)?.visited.length??null;
   const latestDaily=Object.values(dailySlots.current).at(-1);
-  const homeDaily=storedDaily(activeSkill)??(latestDaily?.kind==='daily'?loadSession(countries,loadSettings(latestDaily.settings),latestDaily.mode,latestDaily):null);
+  const homeDaily=storedDaily(activeSkill)??(latestDaily?.kind==='daily'?loadSession(countries,loadSettings(latestDaily.settings,latestDaily.kind),latestDaily.mode,latestDaily):null);
   const savedCount=homeDaily?.visited.length??null;
   const comparisonReady=!locate&&!exam&&waitsForNext(session)&&attempts.confusions.length>0;
   return <>

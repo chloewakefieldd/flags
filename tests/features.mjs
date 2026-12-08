@@ -95,10 +95,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Close country explorer'}).click();
     await settings.click();
     await selectSetting(page,'Practice mode','exam');
+    await selectSetting(page,'Exam length','10');
     await page.getByRole('button',{name:'Apply settings'}).click();
     assert.equal(await page.getByRole('button',{name:'Reveal answer',exact:true}).count(),0);
     assert.ok(await page.getByRole('button',{name:'Country explorer',exact:true}).isDisabled());
-    for(let i=0;i<14;i++){
+    for(let i=0;i<10;i++){
       await page.waitForFunction(n=>document.querySelector('.round').textContent.includes(String(n).padStart(2,'0')),i+1);
       await page.getByRole('button',{name:'Skip',exact:true}).click();
     }
@@ -106,8 +107,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.locator('.exam-score').innerText(),'0%');
     await settings.click();
     await selectSetting(page,'Question type','outline');
-    await selectSetting(page,'Practice mode','random');
-    await selectSetting(page,'Session length','10');
+    await selectSetting(page,'Practice mode','complete');
+    assert.equal(await dialog.getByRole('radiogroup',{name:'Exam length',exact:true}).count(),0);
     await page.getByRole('button',{name:'Apply settings'}).click();
     await page.waitForFunction(()=>document.querySelector('.outline-picture svg')?.style.visibility==='visible');
     assert.equal(await page.locator('.flag,.world').count(),0);
@@ -150,12 +151,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Replace progress',exact:true}).click();
     await page.getByText('Progress imported.').waitFor();
     await page.getByRole('button',{name:'Close statistics'}).click();
-    for(let i=2;i<=10;i++){
+    for(let i=2;i<=14;i++){
       await page.waitForFunction(n=>document.querySelector('.round').textContent.includes(String(n).padStart(2,'0')),i);
       await page.getByRole('button',{name:'Skip',exact:true}).click();
     }
     await page.getByRole('heading',{name:'Practice complete.'}).waitFor();
-    assert.ok((await page.locator('.completion-card').innerText()).includes('10 of 10 countries attempted'));
+    assert.ok((await page.locator('.completion-card').innerText()).includes('14 of 14 countries attempted'));
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Practice history'}).waitFor();
     await page.getByRole('button',{name:'Countries',exact:true}).click();

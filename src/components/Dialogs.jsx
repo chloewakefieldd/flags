@@ -12,7 +12,7 @@ export function Help({dialog}) {
       <h3>Type answer</h3><p>Enter the English country name and press Enter. By default, capitals, spaces, accents, hyphens and apostrophes all count. You can optionally relax case and accents in Practice settings.</p>
       <h3>Multiple choice</h3><p>Pick one of four names, or press A, B, C or D on a keyboard. You can switch modes at any time during a round.</p>
       <p>In Type answer mode, use <strong>Reveal letter</strong> for a spelling hint. Each press uncovers the next letter.</p>
-      <p>Mixed clues alternates flag, outline, map and select-the-flag questions and prioritises weaker skills. Progressive learning starts each country with supported recognition, advances through typed recall and independent clues, then regional and world map location. Due reviews remain a priority. Study shows the flag, map and country name without a guess or score. Country outline uses a simplified silhouette; Select the flag displays a country name with four flag alternatives. Confused countries prioritises countries you have mistaken for one another. Set a session length to practise a fixed number of distinct countries.</p>
+      <p>Mixed clues alternates flag, outline, map and select-the-flag questions and prioritises weaker skills. Progressive learning starts each country with supported recognition, advances through typed recall and independent clues, then regional and world map location. Due reviews remain a priority. Study shows the flag, map and country name without a guess or score. Country outline uses a simplified silhouette; Select the flag displays a country name with four flag alternatives. Confused countries prioritises countries you have mistaken for one another. Exam length lets you choose a fixed number of distinct countries. Other practice modes have no adjustable length.</p>
       <p>A correct answer moves you to a new country. After a miss, keep trying, skip, or reveal the answer. Practice settings also offers regional, adaptive and all-countries-once sessions.</p>
       <p>In Find it on the map, select the named country on the regional map. Find it on the world map removes the regional hint; incorrect answers show the approximate distance between country reference points. Small locations have markers. Zoom in and scroll the map for a closer view. Your selection and the correct country appear after each practice answer.</p>
       <p>Daily practice saves your place when paused. At the end of a session you can retry just its missed or assisted countries. Challenge someone shares a ten-country quiz with one attempt per country. The invitation shows a score when ten completed questions are available.</p>
@@ -57,10 +57,10 @@ const practiceDetails={
 };
 
 const settingsTabs=[
-  ['question','Questions','flag'],
+  ['question','Question Style','flag'],
   ['region','Region','globe'],
-  ['session','Session','game'],
-  ['answers','Answers','sliders'],
+  ['session','Practice mode','game'],
+  ['answers','Difficulty','sliders'],
   ['appearance','Appearance','sun'],
 ];
 // Short settings labels are contextual; retain the full names in the quiz,
@@ -81,7 +81,13 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
   const pending={question:draft.clue!==settings.clue,region:draft.region!==settings.region,session:['practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
   function resetQuiz(){if(onReset()){close();}else setResetError(true);}
-  const change=(key,value)=>setDraft(previous=>({...previous,[key]:value,...(key==='clue'&&value==='study'&&!['random','complete'].includes(previous.practice)?{practice:'random'}:{})}));
+  const change=(key,value)=>setDraft(previous=>{
+    const next={...previous,[key]:value};
+    if(next.clue==='study'&&!['random','complete'].includes(next.practice))next.practice='random';
+    // A length belongs to an exam only; daily practice has its own internal limit.
+    if(next.practice!=='exam'||previous.practice!=='exam')next.length='all';
+    return next;
+  });
   const mapLocation=['locate','worldlocate'].includes(draft.clue);
   const noGuess=draft.clue==='study';
 
@@ -133,12 +139,12 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           {view==='question'&&field('clue','Question type',Object.keys(clueNames).map(id=>[id,questionLabels[id]]),{hideLabel:true})}
           {view==='region'&&field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region,region==='World'?countries.length:regions[region].split(' ').length]),{hideLabel:true})}
           {view==='session'&&<>
-            {field('practice','Practice mode',Object.keys(practiceNames).filter(id=>!noGuess||['random','complete'].includes(id)).map(id=>[id,practiceLabels[id]]))}
-            {field('length','Session length',[['all','All'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
+            {field('practice','Practice mode',Object.keys(practiceNames).filter(id=>!noGuess||['random','complete'].includes(id)).map(id=>[id,practiceLabels[id]]),{hideLabel:true})}
+            {draft.practice==='exam'&&field('length','Exam length',[['all','All'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
           </>}
           {view==='answers'&&<>
-            {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
             {field('spelling','Spelling',[['exact','Exact'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
+            {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
           </>}
           {view==='appearance'&&<>
             <div className="setting-field setting-theme">

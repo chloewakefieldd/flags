@@ -1,4 +1,4 @@
-const tabs={'Question type':'Questions','Region':'Region','Practice mode':'Session','Session length':'Session','Multiple-choice difficulty':'Answers','Spelling':'Answers'};
+const tabs={'Question type':'Question Style','Region':'Region','Practice mode':'Practice mode','Exam length':'Practice mode','Multiple-choice difficulty':'Difficulty','Spelling':'Difficulty'};
 export async function selectSetting(page,label,value){
   const dialog=page.getByRole('dialog',{name:'Practice settings'});
   const tab=dialog.getByRole('tab',{name:tabs[label],exact:true});

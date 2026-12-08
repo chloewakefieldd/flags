@@ -909,7 +909,8 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .settings-header,.settings-footer {padding:10px 14px;}
   .settings-header h2 {font-size:1.35rem;}
   .settings-nav {padding:0 10px 8px;gap:3px;}
-  .settings-nav button {font-size:.73rem;min-height:54px;padding:6px 3px;gap:3px;}
+  .settings-nav button {font-size:.73rem;min-height:64px;padding:6px 3px;gap:3px;}
+  .settings-nav button>span {min-height:2.4em;display:grid;place-items:center;}
   .settings-nav button svg {width:19px;height:19px;}
   .settings-body {padding:14px;gap:12px;}
   .settings-panel {gap:14px;}
