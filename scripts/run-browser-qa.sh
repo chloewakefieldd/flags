@@ -7,8 +7,26 @@ fi
 node scripts/serve-qa-build.mjs > /tmp/flags-qa-server.log 2>&1 &
 server=$!
 cleanup() {
+  local status=$?
+  trap - EXIT
   kill "$server" 2>/dev/null || true
   wait "$server" 2>/dev/null || true
+  if [[ -n "${QA_WEBKIT_ENDPOINT:-}" ]]; then
+    touch "$RUNNER_TEMP/qa-webkit-stop"
+    for attempt in {1..100}; do
+      [[ -s "$RUNNER_TEMP/qa-webkit-finished" ]] && break
+      sleep 0.1
+    done
+    cat "$RUNNER_TEMP/qa-webkit-server.log" || true
+    if [[ "$(cat "$RUNNER_TEMP/qa-webkit-finished" 2>/dev/null || true)" != success ]]; then
+      echo "::error::Managed WebKit server did not complete verified cleanup"
+      if [[ -s "$RUNNER_TEMP/qa-webkit-pid" ]]; then
+        kill "$(cat "$RUNNER_TEMP/qa-webkit-pid")" 2>/dev/null || true
+      fi
+      if [[ "$status" == 0 ]]; then status=1; fi
+    fi
+  fi
+  exit "$status"
 }
 trap cleanup EXIT
 for attempt in {1..100}; do
@@ -26,7 +44,8 @@ case "$QA_SHARD_INDEX" in
   0|1|2|3|4) node tests/responsive.mjs ;;
   5)
     node tests/responsive.mjs & layout_pid=$!
-    node tests/offline.mjs & offline_pid=$!
+    # Keep the disconnected-origin test in its own browser process.
+    env -u QA_WEBKIT_ENDPOINT node tests/offline.mjs & offline_pid=$!
     result=0
     wait "$layout_pid" || result=1
     wait "$offline_pid" || result=1
@@ -37,4 +56,4 @@ case "$QA_SHARD_INDEX" in
   8) QA_FEATURE_SUITE=safe node tests/features.mjs ;;
   *) echo "Unknown QA shard: $QA_SHARD_INDEX" >&2; exit 1 ;;
 esac
-echo "All assertions and browser shutdown completed at $(date -u +%FT%TZ)"
+echo "All assertions and test clients completed at $(date -u +%FT%TZ)"

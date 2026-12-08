@@ -20,6 +20,15 @@ export async function launchQaBrowser(engine,options={}){
     const browser=await engine.launch(options);
     return {browser,close:()=>browser.close()};
   }
+  // A native preflight may have already launched and validated this exact
+  // browser version. Each test still creates its own isolated contexts.
+  const endpoint=process.env.QA_WEBKIT_ENDPOINT;
+  if(endpoint){
+    const url=new URL(endpoint);
+    if(url.protocol!=='ws:'||!['127.0.0.1','localhost'].includes(url.hostname))throw Error('Expected a loopback WebKit server');
+    const browser=await engine.connect(endpoint,{timeout:15000});
+    return {browser,close:()=>browser.close()};
+  }
   const server=await engine.launchServer({...options,host:'127.0.0.1'});
   try{
     const browser=await engine.connect(server.wsEndpoint(),{timeout:15000});

@@ -1,0 +1,27 @@
+name: Package pinned WebKit preflight client
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Package and verify the exact client
+        run: |
+          mkdir -p "$RUNNER_TEMP/client"
+          npm install --prefix "$RUNNER_TEMP/client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          node -e 'if(require(process.env.RUNNER_TEMP+"/client/node_modules/playwright-core/package.json").version!=="1.55.0")throw Error("version mismatch")'
+          tar -C "$RUNNER_TEMP/client" -czf "$RUNNER_TEMP/webkit-client-1.55.0.tar.gz" node_modules/playwright-core
+      - name: Publish versioned client archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="$RUNNER_TEMP/webkit-client-1.55.0.tar.gz"
+          sha=$(sha256sum "$file" | cut -d' ' -f1)
+          tag="ci-webkit-client-1.55.0-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "CI-only Playwright core 1.55.0" --notes "Pinned npm playwright-core 1.55.0, original package licenses included. SHA-256: $sha"

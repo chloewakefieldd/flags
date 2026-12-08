@@ -26,8 +26,8 @@ case "$QA_BROWSER" in
     fi
     ;;
   webkit)
-    # Prepare a separate pinned smoke-test client concurrently with the
-    # archive download and library registration. Never touch the QA artifact.
+    elapsed(){ echo "$1: $(( $(date +%s%3N) - stage ))ms"; }
+    stage=$(date +%s%3N)
     node_home=$(find "$RUNNER_TOOL_CACHE/node" -mindepth 1 -maxdepth 1 -type d -name '22.*' 2>/dev/null | sort -V | tail -1 || true)
     if [[ "$(node -p 'process.versions.node.split(".")[0]')" == 22 ]]; then
       node_bin=$(dirname "$(command -v node)")
@@ -38,38 +38,82 @@ case "$QA_BROWSER" in
       exit 0
     fi
     export PATH="$node_bin:$PATH"
+    elapsed 'Node selection'
     client="$RUNNER_TEMP/webkit-smoke-client"
     (
+      stage=$(date +%s%3N)
       export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-      timeout --kill-after=2s 20s npm install --prefix "$client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline playwright@1.55.0 &&
-      node -e 'for(const name of ["playwright","playwright-core"]){if(require(process.argv[1]+"/node_modules/"+name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")}' "$client" &&
-      cp ci/webkit/native/smoke.mjs "$client/smoke.mjs"
+      (
+        if [[ -n "${WEBKIT_CLIENT_URL:-}" && -n "${WEBKIT_CLIENT_SHA256:-}" ]]; then
+          mkdir -p "$client"
+          if curl --fail --location --silent --show-error --max-time 10 "$WEBKIT_CLIENT_URL" -o "$RUNNER_TEMP/webkit-client.tar.gz" &&
+             printf '%s  %s\n' "$WEBKIT_CLIENT_SHA256" "$RUNNER_TEMP/webkit-client.tar.gz" | sha256sum -c - &&
+             tar -xzf "$RUNNER_TEMP/webkit-client.tar.gz" -C "$client"; then
+            exit 0
+          fi
+          rm -rf "$client"
+        fi
+        timeout --kill-after=2s 20s npm install --prefix "$client" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline playwright-core@1.55.0
+      ) &&
+      node -e 'if(require(process.argv[1]+"/node_modules/playwright-core/package.json").version!=="1.55.0")throw Error("Playwright core version mismatch")' "$client" &&
+      cp tests/webkit-preflight.mjs tests/qa-browser.mjs "$client/" &&
+      elapsed 'Pinned preflight client'
     ) > "$RUNNER_TEMP/qa-webkit-client.log" 2>&1 &
     client_pid=$!
+    stage=$(date +%s%3N)
     for attempt in {1..160}; do
       [[ -s "$RUNNER_TEMP/qa-webkit-download" ]] && break
       sleep 0.25
     done
     cat "$RUNNER_TEMP/qa-webkit-download.log" || true
+    elapsed 'Wait for verified archive'
     registered=false
+    stage=$(date +%s%3N)
     if [[ "$(cat "$RUNNER_TEMP/qa-webkit-download" 2>/dev/null || true)" == ready ]] &&
-       timeout --kill-after=2s 20s bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"; then
+       QA_WEBKIT_DIAGNOSTICS=0 timeout --kill-after=2s 20s bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"; then
       registered=true
     fi
+    elapsed 'Register libraries'
     client_ready=false
     if wait "$client_pid"; then client_ready=true; fi
     cat "$RUNNER_TEMP/qa-webkit-client.log"
-    if [[ "$registered" == true && "$client_ready" == true ]] &&
-       timeout --kill-after=2s 20s bash -euo pipefail -c '
-         source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
-         node "$RUNNER_TEMP/webkit-smoke-client/smoke.mjs"
-       '; then
-      printf '%s\n' "$node_bin" > "$RUNNER_TEMP/qa-node-bin"
-      echo "Native WebKit environment and smoke test ready in $((SECONDS-started))s"
-      write_mode webkit-native
-    else
-      docker_fallback
+    if [[ "$registered" == true && "$client_ready" == true ]]; then
+      stage=$(date +%s%3N)
+      (
+        set -euo pipefail
+        source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
+        exec node "$client/webkit-preflight.mjs"
+      ) > "$RUNNER_TEMP/qa-webkit-server.log" 2>&1 </dev/null &
+      preflight_pid=$!
+      printf '%s\n' "$preflight_pid" > "$RUNNER_TEMP/qa-webkit-pid"
+      for attempt in {1..100}; do
+        [[ -s "$RUNNER_TEMP/qa-webkit-endpoint" ]] && break
+        [[ -s "$RUNNER_TEMP/qa-webkit-finished" ]] && break
+        kill -0 "$preflight_pid" 2>/dev/null || break
+        sleep 0.2
+      done
+      cat "$RUNNER_TEMP/qa-webkit-server.log"
+      elapsed 'Preflight launch and rendering'
+      if [[ -s "$RUNNER_TEMP/qa-webkit-endpoint" ]] &&
+         [[ ! -s "$RUNNER_TEMP/qa-webkit-finished" ]] &&
+         kill -0 "$preflight_pid" 2>/dev/null; then
+        printf '%s\n' "$node_bin" > "$RUNNER_TEMP/qa-node-bin"
+        echo "Native WebKit environment and smoke test ready in $((SECONDS-started))s"
+        write_mode webkit-native
+        exit 0
+      fi
+      touch "$RUNNER_TEMP/qa-webkit-stop"
+      if kill -0 "$preflight_pid" 2>/dev/null; then
+        kill "$preflight_pid" 2>/dev/null || true
+        for attempt in {1..40}; do
+          kill -0 "$preflight_pid" 2>/dev/null || break
+          sleep 0.2
+        done
+        kill -KILL "$preflight_pid" 2>/dev/null || true
+      fi
+      wait "$preflight_pid" || true
     fi
+    docker_fallback
     ;;
   *) write_mode failed; exit 1 ;;
 esac

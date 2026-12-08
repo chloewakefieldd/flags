@@ -22,6 +22,10 @@ for directory in usr/lib/x86_64-linux-gnu lib/x86_64-linux-gnu usr/lib lib usr/l
   fi
 done | sudo tee /etc/ld.so.conf.d/zz-flags-webkit-runtime.conf >/dev/null
 sudo ldconfig
+# Real smoke test remains mandatory; verbose ldd is for investigations.
+if [[ "${QA_WEBKIT_DIAGNOSTICS:-1}" == 0 ]]; then
+  exit 0
+fi
 echo 'Wayland library inventory:'
 find "$bundle" -name 'libwayland-server.so*' -ls
 ldconfig -p | grep 'libwayland-server.so.0'

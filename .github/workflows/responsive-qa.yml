@@ -115,11 +115,16 @@ jobs:
         shell: bash
         run: |
           nohup bash -c '
+            set -o pipefail
             started=$SECONDS
+            stage=$(date +%s%3N)
             if curl --fail --location --silent --show-error --max-time 20 "$WEBKIT_ARCHIVE_URL" -o "$RUNNER_TEMP/webkit-native.tar.zst" &&
+               { echo "Archive download: $(( $(date +%s%3N) - stage ))ms"; stage=$(date +%s%3N); } &&
                printf "%s  %s\n" "$WEBKIT_ARCHIVE_SHA256" "$RUNNER_TEMP/webkit-native.tar.zst" | sha256sum -c - &&
+               { echo "Archive verification: $(( $(date +%s%3N) - stage ))ms"; stage=$(date +%s%3N); } &&
                mkdir -p "$RUNNER_TEMP/native-webkit" &&
                timeout --kill-after=2s 15s tar --zstd -xf "$RUNNER_TEMP/webkit-native.tar.zst" -C "$RUNNER_TEMP/native-webkit"; then
+              echo "Archive extraction: $(( $(date +%s%3N) - stage ))ms"
               echo "Verified WebKit archive ready in $((SECONDS-started))s"
               mode=ready
             else
@@ -183,6 +188,7 @@ jobs:
               ;;
             webkit-native)
               export PATH="$(cat "$RUNNER_TEMP/qa-node-bin"):$PATH"
+              export QA_WEBKIT_ENDPOINT="$(cat "$RUNNER_TEMP/qa-webkit-endpoint")"
               source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
               bash scripts/run-browser-qa.sh
               ;;
