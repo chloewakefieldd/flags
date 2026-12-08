@@ -421,7 +421,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     }
     for(const viewport of [{width:680,height:850},{width:520,height:760}]){
       await page.setViewportSize(viewport);
-      await page.waitForFunction(({width,height})=>innerWidth===width&&innerHeight===height&&matchMedia('(min-width:481px) and (max-width:759px)').matches,viewport);
+      await page.waitForFunction(({width,height})=>{
+        const screen=document.querySelector('.games-screen.wide-screen');
+        const density=width<=560||height<=790?'compact':'regular';
+        return innerWidth===width&&innerHeight===height&&screen&&getComputedStyle(screen).getPropertyValue('--narrow-density').trim()===density;
+      },viewport);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await assertCardBars();
       await assertPhoneFits('narrow window '+viewport.width+'x'+viewport.height);
