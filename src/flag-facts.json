@@ -14,6 +14,21 @@
       "topic": "Design details",
       "text": "In the former republic's design, the white emblem straddles the red centre band and includes a mosque framed by wheat. This is not the white flag used by Taliban authorities since 2021.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Afghanistan is Kabul.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Afghanistan has an area of approximately 652,230 square kilometres, roughly comparable to Somalia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Afghanistan lies in Southern Asia and shares land borders with Iran, Pakistan, Turkmenistan, Uzbekistan, Tajikistan and China.",
+      "source": "country-dataset"
     }
   ],
   "al": [
@@ -31,6 +46,21 @@
       "topic": "Design details",
       "text": "Both eagle heads face outwards and share one body, a common heraldic motif also found on the flags of Serbia and Montenegro.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Albania is Tirana. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Albania has an area of approximately 28,748 square kilometres, roughly comparable to Solomon Islands.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Albania lies in Southeast Europe and shares land borders with Montenegro, Greece, North Macedonia and Kosovo.",
+      "source": "country-dataset"
     }
   ],
   "dz": [
@@ -48,6 +78,21 @@
       "topic": "Design details",
       "text": "The crescent and star cross the boundary between green and white; unlike Tunisia's flag, they sit directly on the two-colour field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Algeria is Algiers. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Algeria has an area of approximately 2,381,741 square kilometres, roughly comparable to Democratic Republic of the Congo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Algeria lies in Northern Africa and shares land borders with Tunisia, Libya, Niger, Western Sahara, Mauritania, Mali and Morocco.",
+      "source": "country-dataset"
     }
   ],
   "ad": [
@@ -65,6 +110,21 @@
       "topic": "Design details",
       "text": "The motto on the shield is Virtus Unita Fortior, a Latin expression meaning united strength is stronger.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Andorra is Andorra la Vella.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Andorra has an area of approximately 468 square kilometres, roughly comparable to Palau.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Andorra lies in Southern Europe and shares land borders with France and Spain.",
+      "source": "country-dataset"
     }
   ],
   "ao": [
@@ -82,6 +142,21 @@
       "topic": "Design details",
       "text": "The central emblem also contains a five-pointed star. Its yellow colour contrasts with the red and black, giving the flag a distinctive three-colour palette.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Angola is Luanda. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Angola has an area of approximately 1,246,700 square kilometres, roughly comparable to Mali.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Angola lies in Middle Africa and shares land borders with Congo, DR Congo, Zambia and Namibia.",
+      "source": "country-dataset"
     }
   ],
   "ag": [
@@ -99,6 +174,21 @@
       "topic": "Design details",
       "text": "Unlike a conventional horizontal tricolour, the bands at the centre are framed by large red triangles, so the sun appears to rise from the black field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Antigua and Barbuda is Saint John's.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Antigua and Barbuda has an area of approximately 442 square kilometres, roughly comparable to Seychelles.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Antigua and Barbuda lies in the Lesser Antilles in the Caribbean.",
+      "source": "country-dataset"
     }
   ],
   "ar": [
@@ -116,6 +206,21 @@
       "topic": "Design details",
       "text": "The Sun of May has a human face, unlike the plain sun discs of Japan and Bangladesh. Uruguay also displays a faced golden sun.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Argentina is Buenos Aires.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Argentina has an area of approximately 2,780,400 square kilometres, roughly comparable to Kazakhstan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Argentina lies in South America and shares land borders with Bolivia, Brazil, Chile, Paraguay and Uruguay.",
+      "source": "country-dataset"
     }
   ],
   "am": [
@@ -133,6 +238,21 @@
       "topic": "Design details",
       "text": "The bottom stripe is orange, not the yellow found on the similar red-blue-yellow colours of some other flags. There is no emblem in the national design.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Armenia is Yerevan. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Armenia has an area of approximately 29,743 square kilometres, roughly comparable to Lesotho.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Armenia is a landlocked country in the South Caucasus.",
+      "source": "country-dataset"
     }
   ],
   "au": [
@@ -150,6 +270,21 @@
       "topic": "Design details",
       "text": "Australia's Southern Cross has five stars, whereas New Zealand's has four. Australia also has the large separate Commonwealth Star beneath the Union Flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Australia is Canberra.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Australia has an area of approximately 7,692,024 square kilometres, roughly comparable to Brazil.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Australia lies in Oceania between the Indian and Pacific oceans.",
+      "source": "country-dataset"
     }
   ],
   "at": [
@@ -167,6 +302,21 @@
       "topic": "Design details",
       "text": "The two red bands are equal in width and separated by an equally wide white stripe. It can be turned upside down without changing the pattern.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Austria is Vienna. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Austria has an area of approximately 83,871 square kilometres, roughly comparable to United Arab Emirates.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Austria lies in Central Europe and shares land borders with Czechia, Germany, Hungary, Italy, Liechtenstein, Slovakia, Slovenia and Switzerland.",
+      "source": "country-dataset"
     }
   ],
   "az": [
@@ -184,6 +334,21 @@
       "topic": "Design details",
       "text": "The star has eight points rather than the five seen on many crescent-and-star flags. Both symbols are white and sit entirely on the red middle stripe.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Azerbaijan is Baku. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Azerbaijan has an area of approximately 86,600 square kilometres, roughly comparable to Serbia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Azerbaijan lies in the South Caucasus beside the Caspian Sea.",
+      "source": "country-dataset"
     }
   ],
   "bs": [
@@ -201,6 +366,21 @@
       "topic": "Design details",
       "text": "The gold stripe is sandwiched between two aquamarine ones. The black triangle points away from the flagpole, into the centre.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Bahamas is Nassau. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Bahamas has an area of approximately 13,943 square kilometres, roughly comparable to Montenegro.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "The Bahamas is an archipelago in the Atlantic Ocean, east of Florida and north of Cuba.",
+      "source": "country-dataset"
     }
   ],
   "bh": [
@@ -218,6 +398,21 @@
       "topic": "Design details",
       "text": "Bahrain can be distinguished from Qatar by its bright red field and five points; Qatar has a darker maroon field and nine points.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Bahrain is Manama. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Bahrain has an area of approximately 765 square kilometres, roughly comparable to Dominica.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Bahrain is an island country in the Persian Gulf, connected to Saudi Arabia by a causeway.",
+      "source": "country-dataset"
     }
   ],
   "bd": [
@@ -235,6 +430,21 @@
       "topic": "Design details",
       "text": "The disc is deliberately offset towards the flagpole rather than exactly centred, so the design looks balanced when flying.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Bangladesh is Dhaka. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Bangladesh has an area of approximately 147,570 square kilometres, roughly comparable to Nepal.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Bangladesh lies in Southern Asia and shares land borders with Myanmar and India.",
+      "source": "country-dataset"
     }
   ],
   "bb": [
@@ -252,6 +462,21 @@
       "topic": "Design details",
       "text": "The trident head has three points but no long handle. It is placed on the central gold stripe, between two blue stripes.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Barbados is Bridgetown.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Barbados has an area of approximately 430 square kilometres, roughly comparable to Antigua and Barbuda.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Barbados lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "by": [
@@ -269,6 +494,21 @@
       "topic": "Design details",
       "text": "The decorative vertical band by the flagpole is unusual: rather than a coat of arms, it features a red-and-white textile-style pattern.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Belarus is Minsk. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Belarus has an area of approximately 207,600 square kilometres, roughly comparable to Guyana.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Belarus lies in Eastern Europe and shares land borders with Latvia, Lithuania, Poland, Russia and Ukraine.",
+      "source": "country-dataset"
     }
   ],
   "be": [
@@ -286,6 +526,21 @@
       "topic": "Design details",
       "text": "Belgium and Germany share black, red and yellow or gold, but Belgium's bands are vertical and the red is on the outer edge.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Belgium is Brussels. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Belgium has an area of approximately 30,528 square kilometres, roughly comparable to Lesotho.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Belgium lies in Western Europe and shares land borders with France, Germany, Luxembourg and Netherlands.",
+      "source": "country-dataset"
     }
   ],
   "bz": [
@@ -303,6 +558,21 @@
       "topic": "Design details",
       "text": "The central shield is surrounded by a circular wreath of leaves. The detailed human figures make this flag especially unusual among national flags.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Belize is Belmopan. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Belize has an area of approximately 22,966 square kilometres, roughly comparable to Djibouti.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Belize lies in Central America and shares land borders with Guatemala and Mexico.",
+      "source": "country-dataset"
     }
   ],
   "bj": [
@@ -320,6 +590,21 @@
       "topic": "Design details",
       "text": "Its green band is vertical while yellow and red are horizontal. This arrangement distinguishes it from the vertical Pan-African tricolours of Mali and Guinea.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Benin is Porto-Novo. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Benin has an area of approximately 112,622 square kilometres, roughly comparable to Honduras.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Benin lies in Western Africa and shares land borders with Burkina Faso, Niger, Nigeria and Togo.",
+      "source": "country-dataset"
     }
   ],
   "bt": [
@@ -337,6 +622,21 @@
       "topic": "Design details",
       "text": "The dragon holds jewels in its claws. It lies along the diagonal boundary between the two colours rather than sitting upright in the middle.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Bhutan is Thimphu. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Bhutan has an area of approximately 38,394 square kilometres, roughly comparable to Guinea-Bissau.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Bhutan lies in Southern Asia and shares land borders with China and India.",
+      "source": "country-dataset"
     }
   ],
   "bo": [
@@ -354,6 +654,21 @@
       "topic": "Design details",
       "text": "The central coat of arms on the state version shows a landscape and a mountain, while the plain civil flag has only the three coloured bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Sucre is Bolivia’s constitutional capital; La Paz is the seat of government.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Bolivia has an area of approximately 1,098,581 square kilometres, roughly comparable to Ethiopia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Bolivia lies in South America and shares land borders with Argentina, Brazil, Chile, Paraguay and Peru.",
+      "source": "country-dataset"
     }
   ],
   "ba": [
@@ -371,6 +686,21 @@
       "topic": "Design details",
       "text": "The diagonal line of white stars continues beyond the top and bottom of the design, with partial stars at both edges suggesting a continuous pattern.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Bosnia and Herzegovina is Sarajevo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Bosnia and Herzegovina has an area of approximately 51,209 square kilometres, roughly comparable to Costa Rica.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Bosnia and Herzegovina lies in Southeast Europe and shares land borders with Croatia, Montenegro and Serbia.",
+      "source": "country-dataset"
     }
   ],
   "bw": [
@@ -388,6 +718,21 @@
       "topic": "Design details",
       "text": "The narrow white borders make the central black stripe stand out. The light blue field is unlike the Pan-African red-yellow-green palette used by many neighbours.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Botswana is Gaborone.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Botswana has an area of approximately 582,000 square kilometres, roughly comparable to Kenya.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Botswana lies in Southern Africa and shares land borders with Namibia, South Africa, Zambia and Zimbabwe.",
+      "source": "country-dataset"
     }
   ],
   "br": [
@@ -405,6 +750,21 @@
       "topic": "Design details",
       "text": "The stars are arranged to resemble constellations rather than a regular grid. The white motto band curves across the blue globe.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Brazil is Brasília. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Brazil has an area of approximately 8,515,767 square kilometres, roughly comparable to United States.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Brazil lies in South America and shares land borders with Argentina, Bolivia, Colombia, French Guiana, Guyana, Paraguay, Peru, Suriname, Uruguay and Venezuela.",
+      "source": "country-dataset"
     }
   ],
   "bn": [
@@ -422,6 +782,21 @@
       "topic": "Design details",
       "text": "The crest includes a royal parasol above a crescent, with two upraised hands on either side. It is superimposed on two diagonal bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Brunei is Bandar Seri Begawan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Brunei has an area of approximately 5,765 square kilometres, roughly comparable to Palestine.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Brunei lies in South-Eastern Asia and shares land borders with Malaysia.",
+      "source": "country-dataset"
     }
   ],
   "bg": [
@@ -439,6 +814,21 @@
       "topic": "Design details",
       "text": "White, green and red appear in equal horizontal bands. Unlike Hungary's flag, which uses the same colours, Bulgaria places white at the top.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Bulgaria is Sofia. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Bulgaria has an area of approximately 110,879 square kilometres, roughly comparable to Liberia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Bulgaria lies in Southeast Europe and shares land borders with Greece, North Macedonia, Romania, Serbia and Türkiye.",
+      "source": "country-dataset"
     }
   ],
   "bf": [
@@ -456,6 +846,21 @@
       "topic": "Design details",
       "text": "The golden star is centred across the boundary of the red and green halves. Ghana also has a central star, but it is black.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Burkina Faso is Ouagadougou.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Burkina Faso has an area of approximately 272,967 square kilometres, roughly comparable to New Zealand.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Burkina Faso lies in Western Africa and shares land borders with Benin, Ivory Coast, Ghana, Mali, Niger and Togo.",
+      "source": "country-dataset"
     }
   ],
   "bi": [
@@ -473,6 +878,21 @@
       "topic": "Design details",
       "text": "The central stars are six-pointed and edged in green. A white diagonal cross divides the red and green fields.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Burundi is Gitega. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Burundi has an area of approximately 27,834 square kilometres, roughly comparable to Haiti.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Burundi lies in Eastern Africa and shares land borders with DR Congo, Rwanda and Tanzania.",
+      "source": "country-dataset"
     }
   ],
   "cv": [
@@ -490,6 +910,21 @@
       "topic": "Design details",
       "text": "The circle of ten stars is offset towards the flagpole. It overlaps a thin red stripe edged in white, well below the flag's midpoint.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Cabo Verde is Praia. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Cabo Verde has an area of approximately 4,033 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Cabo Verde is an Atlantic archipelago off the west coast of Africa.",
+      "source": "country-dataset"
     }
   ],
   "kh": [
@@ -507,6 +942,21 @@
       "topic": "Design details",
       "text": "The central red band is twice as tall as either blue band. The temple is shown in white, including its characteristic three visible towers.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Cambodia is Phnom Penh.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Cambodia has an area of approximately 181,035 square kilometres, roughly comparable to Uruguay.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Cambodia lies in South-Eastern Asia and shares land borders with Laos, Thailand and Vietnam.",
+      "source": "country-dataset"
     }
   ],
   "cm": [
@@ -524,6 +974,21 @@
       "topic": "Design details",
       "text": "The gold star is on the central red band of a vertical green-red-yellow tricolour. Senegal and Mali also use these three colours vertically, but place yellow in the centre.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Cameroon is Yaoundé. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Cameroon has an area of approximately 475,442 square kilometres, roughly comparable to Turkmenistan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Cameroon lies in Middle Africa and shares land borders with Central African Republic, Chad, Congo, Equatorial Guinea, Gabon and Nigeria.",
+      "source": "country-dataset"
     }
   ],
   "ca": [
@@ -541,6 +1006,21 @@
       "topic": "Design details",
       "text": "The white central square occupies half the flag's total width. The red panels on either side are each one quarter of its width.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Canada is Ottawa. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Canada has an area of approximately 9,984,670 square kilometres, roughly comparable to China.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Canada lies in North America and shares land borders with United States.",
+      "source": "country-dataset"
     }
   ],
   "cf": [
@@ -558,6 +1038,21 @@
       "topic": "Design details",
       "text": "A single yellow star appears in the upper left. The vertical red band makes this one of the uncommon national flags with intersecting horizontal and vertical bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Central African Republic is Bangui.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Central African Republic has an area of approximately 622,984 square kilometres, roughly comparable to South Sudan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Central African Republic lies in Middle Africa and shares land borders with Cameroon, Chad, DR Congo, Congo, South Sudan and Sudan.",
+      "source": "country-dataset"
     }
   ],
   "td": [
@@ -575,6 +1070,21 @@
       "topic": "Design details",
       "text": "Chad and Romania have virtually identical layouts. Their principal visual distinction is the shade of blue, with Chad generally using a darker tone.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Chad is N'Djamena. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Chad has an area of approximately 1,284,000 square kilometres, roughly comparable to Peru.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Chad lies in Middle Africa and shares land borders with Cameroon, Central African Republic, Libya, Niger, Nigeria and Sudan.",
+      "source": "country-dataset"
     }
   ],
   "cl": [
@@ -592,6 +1102,21 @@
       "topic": "Design details",
       "text": "The single star is contained in a blue square at the top left. Unlike the United States flag, the lower half is an uninterrupted red band.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Chile is Santiago. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Chile has an area of approximately 756,102 square kilometres, roughly comparable to Zambia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Chile lies in South America and shares land borders with Argentina, Bolivia and Peru.",
+      "source": "country-dataset"
     }
   ],
   "cn": [
@@ -609,6 +1134,21 @@
       "topic": "Design details",
       "text": "Each small star has a point directed towards the large star. The arrangement makes the four small stars appear to arc around it.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of China is Beijing. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "China has an area of approximately 9,706,961 square kilometres, roughly comparable to Canada.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "China lies in Eastern Asia and shares land borders with Afghanistan, Bhutan, Myanmar, Hong Kong, India, Kazakhstan, Nepal, North Korea, Kyrgyzstan, Laos, Macau, Mongolia, Pakistan, Russia, Tajikistan and Vietnam.",
+      "source": "country-dataset"
     }
   ],
   "co": [
@@ -626,6 +1166,21 @@
       "topic": "Design details",
       "text": "Colombia's civil flag has no central emblem or stars, unlike Ecuador's state flag and Venezuela's flag, which use the same broad colour family.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Colombia is Bogotá. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Colombia has an area of approximately 1,141,748 square kilometres, roughly comparable to Ethiopia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Colombia lies in South America and shares land borders with Brazil, Ecuador, Panama, Peru and Venezuela.",
+      "source": "country-dataset"
     }
   ],
   "km": [
@@ -643,6 +1198,21 @@
       "topic": "Design details",
       "text": "The crescent opens towards the four stars arranged vertically inside the green triangle. The triangle cuts across four differently coloured horizontal bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Comoros is Moroni. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Comoros has an area of approximately 1,862 square kilometres, roughly comparable to Mauritius.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Comoros lies in Eastern Africa and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "cr": [
@@ -660,6 +1230,21 @@
       "topic": "Design details",
       "text": "Costa Rica's wide red central stripe distinguishes it from the blue-white-blue flags of several Central American neighbours. Its state version carries a coat of arms.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Costa Rica is San José.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Costa Rica has an area of approximately 51,100 square kilometres, roughly comparable to Bosnia and Herzegovina.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Costa Rica lies in Central America and shares land borders with Nicaragua and Panama.",
+      "source": "country-dataset"
     }
   ],
   "hr": [
@@ -677,6 +1262,21 @@
       "topic": "Design details",
       "text": "The chequerboard is topped by a crown of five smaller shields, not a monarch's crown. The checks are red and white rather than black and white.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Croatia is Zagreb. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Croatia has an area of approximately 56,594 square kilometres, roughly comparable to Togo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Croatia lies in Southeast Europe and shares land borders with Bosnia and Herzegovina, Hungary, Montenegro, Serbia and Slovenia.",
+      "source": "country-dataset"
     }
   ],
   "cu": [
@@ -694,6 +1294,21 @@
       "topic": "Design details",
       "text": "Cuba and Puerto Rico have related designs with their red and blue colours interchanged. Cuba has a red triangle and three blue stripes.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Cuba is Havana. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Cuba has an area of approximately 109,884 square kilometres, roughly comparable to Bulgaria.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Cuba lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "cy": [
@@ -711,6 +1326,21 @@
       "topic": "Design details",
       "text": "Cyprus is one of the few national flags that show a map of the country. The island's long northeastern peninsula is visible in the silhouette.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Cyprus is Nicosia. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Cyprus has an area of approximately 9,251 square kilometres, roughly comparable to Lebanon.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Cyprus is an island in the eastern Mediterranean, south of Türkiye.",
+      "source": "country-dataset"
     }
   ],
   "cz": [
@@ -728,6 +1358,21 @@
       "topic": "Design details",
       "text": "The blue triangle extends halfway across the flag. Above and below it are equal white and red fields, which makes the flag easy to distinguish from Poland.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Czechia is Prague. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Czechia has an area of approximately 78,865 square kilometres, roughly comparable to Panama.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Czechia lies in Central Europe and shares land borders with Austria, Germany, Poland and Slovakia.",
+      "source": "country-dataset"
     }
   ],
   "ci": [
@@ -745,6 +1390,21 @@
       "topic": "Design details",
       "text": "Côte d'Ivoire and Ireland have the same three colours in reverse order. Remember that Côte d'Ivoire's orange is nearest the flagpole.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Côte d'Ivoire is Yamoussoukro.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Côte d'Ivoire has an area of approximately 322,463 square kilometres, roughly comparable to Norway.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Côte d'Ivoire lies in Western Africa and shares land borders with Burkina Faso, Ghana, Guinea, Liberia and Mali.",
+      "source": "country-dataset"
     }
   ],
   "cd": [
@@ -762,6 +1422,21 @@
       "topic": "Design details",
       "text": "A yellow-edged diagonal red band rises from the lower left to the upper right. The single gold star occupies the otherwise clear upper-left corner.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Democratic Republic of the Congo is Kinshasa.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Democratic Republic of the Congo has an area of approximately 2,344,858 square kilometres, roughly comparable to Algeria.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Democratic Republic of the Congo lies in Middle Africa and shares land borders with Angola, Burundi, Central African Republic, Congo, Rwanda, South Sudan, Tanzania, Uganda and Zambia.",
+      "source": "country-dataset"
     }
   ],
   "dk": [
@@ -779,6 +1454,21 @@
       "topic": "Design details",
       "text": "The vertical arm of the white cross is closer to the flagpole, the feature shared by all the Nordic cross designs.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Denmark is Copenhagen.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Denmark has an area of approximately 43,094 square kilometres, roughly comparable to Netherlands.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Denmark's European mainland and islands are in Northern Europe; its kingdom also includes Greenland and the Faroe Islands.",
+      "source": "country-dataset"
     }
   ],
   "dj": [
@@ -796,6 +1486,21 @@
       "topic": "Design details",
       "text": "A white triangle interrupts the two horizontal bands. Its red star is the only red element in the design.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Djibouti is Djibouti.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Djibouti has an area of approximately 23,200 square kilometres, roughly comparable to Belize.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Djibouti lies in Eastern Africa and shares land borders with Eritrea, Ethiopia and Somalia.",
+      "source": "country-dataset"
     }
   ],
   "dm": [
@@ -813,6 +1518,21 @@
       "topic": "Design details",
       "text": "The parrot's plumage includes purple, an uncommon colour on national flags. Three narrow stripes form each arm of the cross.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Dominica is Roseau. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Dominica has an area of approximately 751 square kilometres, roughly comparable to Tonga.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Dominica lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "do": [
@@ -830,6 +1550,21 @@
       "topic": "Design details",
       "text": "The blue and red quarters alternate diagonally across the white cross. Haiti uses the same two main colours in a simpler horizontal bicolour.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Dominican Republic is Santo Domingo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Dominican Republic has an area of approximately 48,671 square kilometres, roughly comparable to Slovakia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Dominican Republic lies in Caribbean and shares land borders with Haiti.",
+      "source": "country-dataset"
     }
   ],
   "ec": [
@@ -847,6 +1582,21 @@
       "topic": "Design details",
       "text": "The coat of arms includes a steamboat on a river beneath the snow-covered Chimborazo volcano. A condor spreads its wings above the shield.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Ecuador is Quito. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Ecuador has an area of approximately 276,841 square kilometres, roughly comparable to Burkina Faso.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Ecuador lies in South America and shares land borders with Colombia and Peru.",
+      "source": "country-dataset"
     }
   ],
   "eg": [
@@ -864,6 +1614,21 @@
       "topic": "Design details",
       "text": "The Eagle of Saladin has a shield on its chest and a scroll beneath it. The red-white-black layout is shared by several other Arab national flags.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Egypt is Cairo. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Egypt has an area of approximately 1,002,450 square kilometres, roughly comparable to Mauritania.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Egypt lies in Northern Africa and shares land borders with Israel, Libya, Palestine and Sudan.",
+      "source": "country-dataset"
     }
   ],
   "sv": [
@@ -881,6 +1646,21 @@
       "topic": "Design details",
       "text": "The triangular coat of arms contains a Phrygian cap, a rainbow and a row of volcanoes. It is surrounded by five small flags.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of El Salvador is San Salvador.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "El Salvador has an area of approximately 21,041 square kilometres, roughly comparable to Israel.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "El Salvador lies in Central America and shares land borders with Guatemala and Honduras.",
+      "source": "country-dataset"
     }
   ],
   "gq": [
@@ -898,6 +1678,21 @@
       "topic": "Design details",
       "text": "Beneath the tree in the shield is a scroll with the national motto Unidad, Paz, Justicia: unity, peace and justice.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Ciudad de la Paz was designated the capital of Equatorial Guinea in 2026, replacing Malabo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Equatorial Guinea has an area of approximately 28,051 square kilometres, roughly comparable to Burundi.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Equatorial Guinea lies in Middle Africa and shares land borders with Cameroon and Gabon.",
+      "source": "country-dataset"
     }
   ],
   "er": [
@@ -915,6 +1710,21 @@
       "topic": "Design details",
       "text": "The red triangle extends from the full height at the flagpole to a point at the opposite edge. The yellow olive branch sits inside the red area.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Eritrea is Asmara. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Eritrea has an area of approximately 117,600 square kilometres, roughly comparable to Malawi.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Eritrea lies in Eastern Africa and shares land borders with Djibouti, Ethiopia and Sudan.",
+      "source": "country-dataset"
     }
   ],
   "ee": [
@@ -932,6 +1742,21 @@
       "topic": "Design details",
       "text": "The three stripes are equal and the flag has no emblem. The black middle band is particularly distinctive among European tricolours.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Estonia is Tallinn. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Estonia has an area of approximately 45,227 square kilometres, roughly comparable to Denmark.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Estonia lies in Northern Europe and shares land borders with Latvia and Russia.",
+      "source": "country-dataset"
     }
   ],
   "sz": [
@@ -949,6 +1774,21 @@
       "topic": "Design details",
       "text": "The central shield is black and white with two spears above it. Narrow yellow stripes separate the central red band from the blue ones.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Mbabane is Eswatini’s administrative capital; Lobamba is the royal and legislative capital.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Eswatini has an area of approximately 17,364 square kilometres, roughly comparable to Kuwait.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Eswatini lies in Southern Africa and shares land borders with Mozambique and South Africa.",
+      "source": "country-dataset"
     }
   ],
   "et": [
@@ -966,6 +1806,21 @@
       "topic": "Design details",
       "text": "The yellow star inside the disc is made of intersecting lines rather than being a solid shape. Five straight rays extend between its points.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Ethiopia is Addis Ababa.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Ethiopia has an area of approximately 1,104,300 square kilometres, roughly comparable to Bolivia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Ethiopia lies in Eastern Africa and shares land borders with Djibouti, Eritrea, Kenya, Somalia, South Sudan and Sudan.",
+      "source": "country-dataset"
     }
   ],
   "fj": [
@@ -983,6 +1838,21 @@
       "topic": "Design details",
       "text": "The shield is divided by a red cross, with a lion across the top. The Union Flag occupies the upper-left corner of the light-blue field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Fiji is Suva. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Fiji has an area of approximately 18,272 square kilometres, roughly comparable to Kuwait.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Fiji lies in Melanesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "fi": [
@@ -1000,6 +1870,21 @@
       "topic": "Design details",
       "text": "Finland's cross is blue on white, while Sweden's is yellow on blue. Both use the off-centre Nordic cross layout.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Finland is Helsinki. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Finland has an area of approximately 338,424 square kilometres, roughly comparable to Republic of the Congo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Finland lies in Northern Europe and shares land borders with Norway, Sweden and Russia.",
+      "source": "country-dataset"
     }
   ],
   "fr": [
@@ -1017,6 +1902,21 @@
       "topic": "Design details",
       "text": "The flag's three equal vertical bands are arranged blue nearest the pole, white in the centre and red at the outer edge.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of France is Paris. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "France has an area of approximately 551,695 square kilometres, roughly comparable to Yemen.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Metropolitan France lies in Western Europe; France also has overseas territory in South America, including French Guiana.",
+      "source": "country-dataset"
     }
   ],
   "ga": [
@@ -1034,6 +1934,21 @@
       "topic": "Design details",
       "text": "The flag has equal green, gold and blue horizontal bands and no central star. This distinguishes it from several nearby flags using Pan-African colours.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Gabon is Libreville. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Gabon has an area of approximately 267,668 square kilometres, roughly comparable to New Zealand.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Gabon lies in Middle Africa and shares land borders with Cameroon, Congo and Equatorial Guinea.",
+      "source": "country-dataset"
     }
   ],
   "gm": [
@@ -1051,6 +1966,21 @@
       "topic": "Design details",
       "text": "Two thin white lines frame the blue river stripe. The red and green bands above and below it represent the surrounding landscape.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Gambia is Banjul. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Gambia has an area of approximately 10,689 square kilometres, roughly comparable to Lebanon.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Gambia lies in Western Africa and shares land borders with Senegal.",
+      "source": "country-dataset"
     }
   ],
   "ge": [
@@ -1068,6 +1998,21 @@
       "topic": "Design details",
       "text": "The central red cross reaches all four edges, while a smaller cross sits in each of the white quarters.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Georgia is Tbilisi. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Georgia has an area of approximately 69,700 square kilometres, roughly comparable to Ireland.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Georgia lies in the South Caucasus, with a coastline on the Black Sea.",
+      "source": "country-dataset"
     }
   ],
   "de": [
@@ -1085,6 +2030,21 @@
       "topic": "Design details",
       "text": "The bottom stripe is officially gold, not orange. The three bands are horizontal, with black above red.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Germany is Berlin. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Germany has an area of approximately 357,114 square kilometres, roughly comparable to Philippines.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Germany lies in Western Europe and shares land borders with Austria, Belgium, Czechia, Denmark, France, Luxembourg, Netherlands, Poland and Switzerland.",
+      "source": "country-dataset"
     }
   ],
   "gh": [
@@ -1102,6 +2062,21 @@
       "topic": "Design details",
       "text": "The solid black five-pointed star is centred on the golden band. It contrasts with the golden stars used by Cameroon and Burkina Faso.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Ghana is Accra. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Ghana has an area of approximately 238,533 square kilometres, roughly comparable to Romania.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Ghana lies in Western Africa and shares land borders with Burkina Faso, Ivory Coast and Togo.",
+      "source": "country-dataset"
     }
   ],
   "gr": [
@@ -1119,6 +2094,21 @@
       "topic": "Design details",
       "text": "Nine alternating blue and white stripes surround a blue canton containing a white cross. The cross is not centred on the entire flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Greece is Athens. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Greece has an area of approximately 131,990 square kilometres, roughly comparable to Nicaragua.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Greece lies in Southern Europe and shares land borders with Albania, Bulgaria, Türkiye and North Macedonia.",
+      "source": "country-dataset"
     }
   ],
   "gd": [
@@ -1136,6 +2126,21 @@
       "topic": "Design details",
       "text": "The small nutmeg illustration is inside the green triangle nearest the pole. Three gold stars appear along each red border, and one in the centre.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Grenada is St. George's.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Grenada has an area of approximately 344 square kilometres, roughly comparable to Malta.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Grenada lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "gt": [
@@ -1153,6 +2158,21 @@
       "topic": "Design details",
       "text": "Crossed rifles and swords appear behind the scroll, with a laurel wreath around them. The green quetzal perches on top of the scroll.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Guatemala is Guatemala City.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Guatemala has an area of approximately 108,889 square kilometres, roughly comparable to Cuba.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Guatemala lies in Central America and shares land borders with Belize, El Salvador, Honduras and Mexico.",
+      "source": "country-dataset"
     }
   ],
   "gn": [
@@ -1170,6 +2190,21 @@
       "topic": "Design details",
       "text": "Its red band is nearest the pole, followed by yellow and green. Mali uses precisely the reverse order.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Guinea is Conakry. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Guinea has an area of approximately 245,857 square kilometres, roughly comparable to United Kingdom.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Guinea lies in Western Africa and shares land borders with Ivory Coast, Guinea-Bissau, Liberia, Mali, Senegal and Sierra Leone.",
+      "source": "country-dataset"
     }
   ],
   "gw": [
@@ -1187,6 +2222,21 @@
       "topic": "Design details",
       "text": "The black star sits in the vertical red band, while the yellow and green stripes run horizontally to its right.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Guinea-Bissau is Bissau.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Guinea-Bissau has an area of approximately 36,125 square kilometres, roughly comparable to Bhutan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Guinea-Bissau lies in Western Africa and shares land borders with Guinea and Senegal.",
+      "source": "country-dataset"
     }
   ],
   "gy": [
@@ -1204,6 +2254,21 @@
       "topic": "Design details",
       "text": "Two nested pointed shapes stretch from the flagpole towards the fly edge. Thin white and black borders separate the gold and red from the surrounding green.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Guyana is Georgetown.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Guyana has an area of approximately 214,969 square kilometres, roughly comparable to Belarus.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Guyana lies in South America and shares land borders with Brazil, Suriname and Venezuela.",
+      "source": "country-dataset"
     }
   ],
   "ht": [
@@ -1221,6 +2286,21 @@
       "topic": "Design details",
       "text": "The white panel of the state version shows a trophy of arms and a palm tree topped by a liberty cap. The plain civil design omits the panel.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Haiti is Port-au-Prince.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Haiti has an area of approximately 27,750 square kilometres, roughly comparable to Burundi.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Haiti lies in Caribbean and shares land borders with Dominican Republic.",
+      "source": "country-dataset"
     }
   ],
   "hn": [
@@ -1238,6 +2318,21 @@
       "topic": "Design details",
       "text": "Four stars form the corners of a small rectangle and the fifth is at its centre, forming a quincunx rather than a single row.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Honduras is Tegucigalpa.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Honduras has an area of approximately 112,492 square kilometres, roughly comparable to Benin.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Honduras lies in Central America and shares land borders with Guatemala, El Salvador and Nicaragua.",
+      "source": "country-dataset"
     }
   ],
   "hu": [
@@ -1255,6 +2350,21 @@
       "topic": "Design details",
       "text": "Hungary uses red above white above green. Bulgaria uses the same three colours but starts with white and ends with red.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Hungary is Budapest. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Hungary has an area of approximately 93,028 square kilometres, roughly comparable to Portugal.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Hungary lies in Central Europe and shares land borders with Austria, Croatia, Romania, Serbia, Slovakia, Slovenia and Ukraine.",
+      "source": "country-dataset"
     }
   ],
   "is": [
@@ -1272,6 +2382,21 @@
       "topic": "Design details",
       "text": "A narrow red cross sits inside a wider white cross. Both are offset towards the pole on the blue field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Iceland is Reykjavik.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Iceland has an area of approximately 103,000 square kilometres, roughly comparable to South Korea.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Iceland lies in Northern Europe and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "in": [
@@ -1289,6 +2414,21 @@
       "topic": "Design details",
       "text": "The wheel is derived from the Lion Capital of Ashoka, and its 24 spokes are evenly arranged. The white middle band makes the dark blue wheel stand out.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of India is New Delhi. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "India has an area of approximately 3,287,590 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "India lies in Southern Asia and shares land borders with Bangladesh, Bhutan, Myanmar, China, Nepal and Pakistan.",
+      "source": "country-dataset"
     }
   ],
   "id": [
@@ -1306,6 +2446,21 @@
       "topic": "Design details",
       "text": "Indonesia's red-white bicolour resembles Monaco's, but Indonesia uses a wider shape. Poland reverses the two bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Jakarta is Indonesia’s longstanding capital; Nusantara in East Kalimantan is the planned new capital.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Indonesia has an area of approximately 1,904,569 square kilometres, roughly comparable to Sudan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Indonesia is a vast archipelago between the Indian and Pacific oceans, spanning thousands of islands.",
+      "source": "country-dataset"
     }
   ],
   "ir": [
@@ -1323,6 +2478,21 @@
       "topic": "Design details",
       "text": "The white lettering along the green and red stripes is highly geometric, in a form of Kufic script. It frames the central white band.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Iran is Tehran. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Iran has an area of approximately 1,648,195 square kilometres, roughly comparable to Mongolia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Iran lies in Southern Asia and shares land borders with Afghanistan, Armenia, Azerbaijan, Iraq, Pakistan, Türkiye and Turkmenistan.",
+      "source": "country-dataset"
     }
   ],
   "iq": [
@@ -1340,6 +2510,21 @@
       "topic": "Design details",
       "text": "The remaining green inscription is written across the white stripe in stylised Arabic lettering. There are no stars on the present version.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Iraq is Baghdad. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Iraq has an area of approximately 438,317 square kilometres, roughly comparable to Morocco.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Iraq lies in Western Asia and shares land borders with Iran, Jordan, Kuwait, Saudi Arabia, Syria and Türkiye.",
+      "source": "country-dataset"
     }
   ],
   "ie": [
@@ -1357,6 +2542,21 @@
       "topic": "Design details",
       "text": "Its green stripe is nearest the pole. The flag has no emblem and is distinguished from Côte d'Ivoire's by its reversed colour order.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Ireland is Dublin. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Ireland has an area of approximately 70,273 square kilometres, roughly comparable to Georgia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Ireland lies in Northern Europe and shares land borders with United Kingdom.",
+      "source": "country-dataset"
     }
   ],
   "il": [
@@ -1374,6 +2574,21 @@
       "topic": "Design details",
       "text": "The two blue stripes are set in from the top and bottom rather than meeting the outer edges. The Star of David lies between them.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Israel designates Jerusalem as its capital and seats its government there; Jerusalem’s international status is disputed.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Israel has an area of approximately 20,770 square kilometres, roughly comparable to El Salvador.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Israel lies on the eastern Mediterranean coast in Western Asia.",
+      "source": "country-dataset"
     }
   ],
   "it": [
@@ -1391,6 +2606,21 @@
       "topic": "Design details",
       "text": "Italy's equal vertical green-white-red stripes resemble Mexico's, but Mexico has a central coat of arms.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Italy is Rome. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Italy has an area of approximately 301,336 square kilometres, roughly comparable to Oman.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Italy lies in Southern Europe and shares land borders with Austria, France, San Marino, Slovenia, Switzerland and Vatican City.",
+      "source": "country-dataset"
     }
   ],
   "jm": [
@@ -1408,6 +2638,21 @@
       "topic": "Design details",
       "text": "An early proposed design used horizontal bands, but the final design used diagonal gold bands to avoid confusion with Tanganyika's flag.",
       "source": "jamaica-library"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Jamaica is Kingston. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Jamaica has an area of approximately 10,991 square kilometres, roughly comparable to Gambia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Jamaica lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "jp": [
@@ -1425,6 +2670,21 @@
       "topic": "Design details",
       "text": "Japan's red disc is centred on white. Bangladesh and Palau also use a single disc, but place it slightly towards the flagpole.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Japan is Tokyo. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Japan has an area of approximately 377,930 square kilometres, roughly comparable to Zimbabwe.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Japan is an island country in the north-western Pacific Ocean, off the coast of East Asia.",
+      "source": "country-dataset"
     }
   ],
   "jo": [
@@ -1442,6 +2702,21 @@
       "topic": "Design details",
       "text": "The white star is set inside a red triangle, which meets horizontal black, white and green bands. It distinguishes Jordan's design from Palestine's.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Jordan is Amman. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Jordan has an area of approximately 89,342 square kilometres, roughly comparable to Serbia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Jordan lies in Western Asia and shares land borders with Iraq, Israel, Palestine, Saudi Arabia and Syria.",
+      "source": "country-dataset"
     }
   ],
   "kz": [
@@ -1459,6 +2734,21 @@
       "topic": "Design details",
       "text": "The gold ornament beside the pole forms a narrow vertical band. The eagle flies beneath a sun with rays shaped like grains.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Kazakhstan is Astana.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Kazakhstan has an area of approximately 2,724,900 square kilometres, roughly comparable to Argentina.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Kazakhstan stretches across Central Asia and a small part of Eastern Europe.",
+      "source": "country-dataset"
     }
   ],
   "ke": [
@@ -1476,6 +2766,21 @@
       "topic": "Design details",
       "text": "The white stripes outline the central red band. The shield and crossed spears are superimposed over all three main horizontal colours.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Kenya is Nairobi. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Kenya has an area of approximately 580,367 square kilometres, roughly comparable to Botswana.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Kenya lies in Eastern Africa and shares land borders with Ethiopia, Somalia, South Sudan, Tanzania and Uganda.",
+      "source": "country-dataset"
     }
   ],
   "ki": [
@@ -1493,6 +2798,21 @@
       "topic": "Design details",
       "text": "The sun rises from a series of blue and white waves, while the bird flies above it. It is one of the few flags with a full-width wavy lower field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Kiribati is South Tarawa.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Kiribati has an area of approximately 811 square kilometres, roughly comparable to Bahrain.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Kiribati is a Pacific island country spread across a vast area of the central Pacific.",
+      "source": "country-dataset"
     }
   ],
   "kw": [
@@ -1510,6 +2830,21 @@
       "topic": "Design details",
       "text": "The black shape is a trapezoid rather than a triangle. The red-white-green stripes are horizontal and the green stripe is at the top.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Kuwait is Kuwait City.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Kuwait has an area of approximately 17,818 square kilometres, roughly comparable to Fiji.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Kuwait lies in Western Asia and shares land borders with Iraq and Saudi Arabia.",
+      "source": "country-dataset"
     }
   ],
   "kg": [
@@ -1527,6 +2862,21 @@
       "topic": "Design details",
       "text": "The central lattice represents the tunduk, the circular opening at the top of a yurt. The emblem is placed entirely inside the golden sun.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Kyrgyzstan is Bishkek.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Kyrgyzstan has an area of approximately 199,951 square kilometres, roughly comparable to Senegal.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Kyrgyzstan lies in Central Asia and shares land borders with China, Kazakhstan, Tajikistan and Uzbekistan.",
+      "source": "country-dataset"
     }
   ],
   "la": [
@@ -1544,6 +2894,21 @@
       "topic": "Design details",
       "text": "The blue middle stripe is twice as wide as either red stripe. A large white circle is centred on the blue band.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Laos is Vientiane. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Laos has an area of approximately 236,800 square kilometres, roughly comparable to Romania.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Laos lies in South-Eastern Asia and shares land borders with Myanmar, Cambodia, China, Thailand and Vietnam.",
+      "source": "country-dataset"
     }
   ],
   "lv": [
@@ -1561,6 +2926,21 @@
       "topic": "Design details",
       "text": "The unusually dark carmine red and narrow white stripe distinguish it from Austria's brighter and equally spaced red-white-red bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Latvia is Riga. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Latvia has an area of approximately 64,559 square kilometres, roughly comparable to Lithuania.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Latvia lies in Northern Europe and shares land borders with Belarus, Estonia, Lithuania and Russia.",
+      "source": "country-dataset"
     }
   ],
   "lb": [
@@ -1578,6 +2958,21 @@
       "topic": "Design details",
       "text": "The white middle band is twice as wide as either red band. The cedar reaches from one red band to the other.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Lebanon is Beirut. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Lebanon has an area of approximately 10,452 square kilometres, roughly comparable to Gambia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Lebanon lies in Western Asia and shares land borders with Israel and Syria.",
+      "source": "country-dataset"
     }
   ],
   "ls": [
@@ -1595,6 +2990,21 @@
       "topic": "Design details",
       "text": "The black hat is set in a wide white central stripe. Blue and green bands border it above and below.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Lesotho is Maseru. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Lesotho has an area of approximately 30,355 square kilometres, roughly comparable to Belgium.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Lesotho is a landlocked country entirely surrounded by South Africa.",
+      "source": "country-dataset"
     }
   ],
   "lr": [
@@ -1612,6 +3022,21 @@
       "topic": "Design details",
       "text": "The flag's blue square holds just one white star, rather than the many stars on the US flag. The stripes alternate red and white.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Liberia is Monrovia. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Liberia has an area of approximately 111,369 square kilometres, roughly comparable to Bulgaria.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Liberia lies in Western Africa and shares land borders with Guinea, Ivory Coast and Sierra Leone.",
+      "source": "country-dataset"
     }
   ],
   "ly": [
@@ -1629,6 +3054,21 @@
       "topic": "Design details",
       "text": "The black middle band is twice as tall as either the red or green band. The white crescent and star sit entirely within it.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Libya is Tripoli. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Libya has an area of approximately 1,759,540 square kilometres, roughly comparable to Iran.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Libya lies in Northern Africa and shares land borders with Algeria, Chad, Egypt, Niger, Sudan and Tunisia.",
+      "source": "country-dataset"
     }
   ],
   "li": [
@@ -1646,6 +3086,21 @@
       "topic": "Design details",
       "text": "The golden crown is positioned close to the pole in the upper blue half rather than in the centre of the whole flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Liechtenstein is Vaduz.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Liechtenstein has an area of approximately 160 square kilometres, roughly comparable to Marshall Islands.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Liechtenstein lies in Western Europe and shares land borders with Austria and Switzerland.",
+      "source": "country-dataset"
     }
   ],
   "lt": [
@@ -1663,6 +3118,21 @@
       "topic": "Design details",
       "text": "Lithuania has yellow above green above red, whereas Bolivia uses red above yellow above green. Neither plain flag has a central emblem.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Lithuania is Vilnius.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Lithuania has an area of approximately 65,300 square kilometres, roughly comparable to Sri Lanka.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Lithuania lies in Northern Europe and shares land borders with Belarus, Latvia, Poland and Russia.",
+      "source": "country-dataset"
     }
   ],
   "lu": [
@@ -1680,6 +3150,21 @@
       "topic": "Design details",
       "text": "The red and white bands sit above a lighter sky-blue band than that used in the Netherlands. This is the main clue for distinguishing the two flags.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Luxembourg is Luxembourg.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Luxembourg has an area of approximately 2,586 square kilometres, roughly comparable to Samoa.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Luxembourg lies in Western Europe and shares land borders with Belgium, France and Germany.",
+      "source": "country-dataset"
     }
   ],
   "mg": [
@@ -1697,6 +3182,21 @@
       "topic": "Design details",
       "text": "A white vertical band occupies the pole side, while two horizontal red and green bands occupy the rest. The layout resembles Benin's with different colours.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Madagascar is Antananarivo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Madagascar has an area of approximately 587,041 square kilometres, roughly comparable to Botswana.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Madagascar lies in Eastern Africa and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "mw": [
@@ -1714,6 +3214,21 @@
       "topic": "Design details",
       "text": "The sun is a semicircle rising from the red stripe into the black band, with numerous narrow rays above it.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Malawi is Lilongwe. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Malawi has an area of approximately 118,484 square kilometres, roughly comparable to Eritrea.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Malawi lies in Eastern Africa and shares land borders with Mozambique, Tanzania and Zambia.",
+      "source": "country-dataset"
     }
   ],
   "my": [
@@ -1731,6 +3246,21 @@
       "topic": "Design details",
       "text": "The crescent and star are gold on a dark blue canton. The red and white stripes are reminiscent of Liberia and the United States.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Malaysia is Kuala Lumpur.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Malaysia has an area of approximately 330,803 square kilometres, roughly comparable to Vietnam.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Malaysia lies in South-Eastern Asia and shares land borders with Brunei, Indonesia and Thailand.",
+      "source": "country-dataset"
     }
   ],
   "mv": [
@@ -1748,6 +3278,21 @@
       "topic": "Design details",
       "text": "The design is made of a green rectangle inside a red border. The white crescent sits in the green area rather than directly on red.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Maldives is Malé. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Maldives has an area of approximately 300 square kilometres, roughly comparable to Malta.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "The Maldives is a chain of coral atolls in the Indian Ocean.",
+      "source": "country-dataset"
     }
   ],
   "ml": [
@@ -1765,6 +3310,21 @@
       "topic": "Design details",
       "text": "Mali's simple green-yellow-red tricolour is the reverse of Guinea's. Senegal has the same colour order as Mali but includes a green star.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Mali is Bamako. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Mali has an area of approximately 1,240,192 square kilometres, roughly comparable to Angola.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Mali lies in Western Africa and shares land borders with Algeria, Burkina Faso, Guinea, Ivory Coast, Mauritania, Niger and Senegal.",
+      "source": "country-dataset"
     }
   ],
   "mt": [
@@ -1782,6 +3342,21 @@
       "topic": "Design details",
       "text": "The small cross is in the upper-left corner of the white half and is outlined in red. Poland has the same main colours, but in horizontal bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Malta is Valletta. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Malta has an area of approximately 316 square kilometres, roughly comparable to Maldives.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Malta lies in Southern Europe and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "mh": [
@@ -1799,6 +3374,21 @@
       "topic": "Design details",
       "text": "The star's four longest rays point in the cardinal directions. The orange and white diagonal bands widen towards the upper-right corner.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Marshall Islands is Majuro.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Marshall Islands has an area of approximately 181 square kilometres, roughly comparable to Liechtenstein.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Marshall Islands lies in Micronesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "mr": [
@@ -1816,6 +3406,21 @@
       "topic": "Design details",
       "text": "Unlike the crescent on Türkiye's flag, Mauritania's crescent opens upwards towards the star. The upper and lower red bands frame the green field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Mauritania is Nouakchott.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Mauritania has an area of approximately 1,030,700 square kilometres, roughly comparable to Egypt.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Mauritania lies in Western Africa and shares land borders with Algeria, Mali, Senegal and Western Sahara.",
+      "source": "country-dataset"
     }
   ],
   "mu": [
@@ -1833,6 +3438,21 @@
       "topic": "Design details",
       "text": "All four horizontal stripes have equal width. It is one of the few national flags made of four plain, differently coloured horizontal bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Mauritius is Port Louis.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Mauritius has an area of approximately 2,040 square kilometres, roughly comparable to Comoros.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Mauritius lies in Eastern Africa and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "mx": [
@@ -1850,6 +3470,21 @@
       "topic": "Design details",
       "text": "The cactus grows from a rock in a lake, and oak and laurel branches frame the scene. These details distinguish Mexico's flag from Italy's.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Mexico is Mexico City.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Mexico has an area of approximately 1,964,375 square kilometres, roughly comparable to Indonesia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Mexico lies in North America and shares land borders with Belize, Guatemala and United States.",
+      "source": "country-dataset"
     }
   ],
   "fm": [
@@ -1867,6 +3502,21 @@
       "topic": "Design details",
       "text": "The four white stars form a diamond, with one star near each of the four sides of the central field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Micronesia is Palikir.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Micronesia has an area of approximately 702 square kilometres, roughly comparable to Singapore.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Micronesia lies in Micronesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "md": [
@@ -1884,6 +3534,21 @@
       "topic": "Design details",
       "text": "The eagle holds a cross in its beak, an olive branch and a sceptre in its talons. The aurochs shield sits on its breast.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Moldova is Chișinău. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Moldova has an area of approximately 33,846 square kilometres, roughly comparable to Guinea-Bissau.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Moldova lies in Eastern Europe and shares land borders with Romania and Ukraine.",
+      "source": "country-dataset"
     }
   ],
   "mc": [
@@ -1901,6 +3566,21 @@
       "topic": "Design details",
       "text": "The flag has no coat of arms. Its relatively short proportions distinguish it from Indonesia's longer red-white flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Monaco is a city-state on the Mediterranean coast rather than a country with a separate capital city.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Monaco has an area of approximately 2.02 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Monaco lies in Western Europe and shares land borders with France.",
+      "source": "country-dataset"
     }
   ],
   "mn": [
@@ -1918,6 +3598,21 @@
       "topic": "Design details",
       "text": "The Soyombo is positioned entirely within the red band nearest the pole. Its vertical stack of geometric figures includes two interlocking shapes.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Mongolia is Ulan Bator.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Mongolia has an area of approximately 1,564,110 square kilometres, roughly comparable to Iran.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Mongolia lies in Eastern Asia and shares land borders with China and Russia.",
+      "source": "country-dataset"
     }
   ],
   "me": [
@@ -1935,6 +3630,21 @@
       "topic": "Design details",
       "text": "A continuous gold border frames all four sides. The eagle holds a sceptre and orb, and bears a small shield on its chest.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Montenegro is Podgorica.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Montenegro has an area of approximately 13,812 square kilometres, roughly comparable to Bahamas.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Montenegro lies in Southeast Europe and shares land borders with Albania, Bosnia and Herzegovina, Croatia, Kosovo and Serbia.",
+      "source": "country-dataset"
     }
   ],
   "ma": [
@@ -1952,6 +3662,21 @@
       "topic": "Design details",
       "text": "The green star is formed by interlacing lines, not a solid five-pointed shape. It is the only emblem on the red field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Morocco is Rabat. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Morocco has an area of approximately 446,550 square kilometres, roughly comparable to Uzbekistan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Morocco lies in north-western Africa, with coastlines on the Atlantic Ocean and Mediterranean Sea.",
+      "source": "country-dataset"
     }
   ],
   "mz": [
@@ -1969,6 +3694,21 @@
       "topic": "Design details",
       "text": "Two narrow white lines border the black central stripe. The complex emblem is confined to the red triangle at the hoist.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Mozambique is Maputo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Mozambique has an area of approximately 801,590 square kilometres, roughly comparable to Türkiye.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Mozambique lies in Eastern Africa and shares land borders with Malawi, South Africa, Eswatini, Tanzania, Zambia and Zimbabwe.",
+      "source": "country-dataset"
     }
   ],
   "mm": [
@@ -1986,6 +3726,21 @@
       "topic": "Design details",
       "text": "A large white five-pointed star crosses the boundaries of all three horizontal bands, unlike Ghana's smaller star confined to one band.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Myanmar is Naypyidaw.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Myanmar has an area of approximately 676,578 square kilometres, roughly comparable to Afghanistan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Myanmar lies in South-Eastern Asia and shares land borders with Bangladesh, China, India, Laos and Thailand.",
+      "source": "country-dataset"
     }
   ],
   "na": [
@@ -2003,6 +3758,21 @@
       "topic": "Design details",
       "text": "The red diagonal stripe is bordered by narrow white lines and divides a blue triangle from a green one. The golden sun has twelve rays.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Namibia is Windhoek. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Namibia has an area of approximately 825,615 square kilometres, roughly comparable to Mozambique.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Namibia lies in Southern Africa and shares land borders with Angola, Botswana, South Africa and Zambia.",
+      "source": "country-dataset"
     }
   ],
   "nr": [
@@ -2020,6 +3790,21 @@
       "topic": "Design details",
       "text": "The white star lies below the thin yellow line and nearer the pole than the centre. This layout acts as a simplified geographical diagram.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Nauru has no official capital; government offices are located in the district of Yaren.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Nauru has an area of approximately 21 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Nauru lies in Micronesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "np": [
@@ -2037,6 +3822,21 @@
       "topic": "Design details",
       "text": "The two triangular pennants are outlined in blue and joined vertically. Their outer points are at different heights.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Nepal is Kathmandu. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Nepal has an area of approximately 147,181 square kilometres, roughly comparable to Bangladesh.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Nepal lies in Southern Asia and shares land borders with China and India.",
+      "source": "country-dataset"
     }
   ],
   "nl": [
@@ -2054,6 +3854,21 @@
       "topic": "Design details",
       "text": "The simple horizontal tricolour is similar to Luxembourg's, but uses a darker blue. Russia puts white at the top rather than red.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Amsterdam is the capital of the Netherlands, while the government and parliament sit in The Hague.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Netherlands has an area of approximately 41,850 square kilometres, roughly comparable to Switzerland.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Netherlands lies in Western Europe and shares land borders with Belgium and Germany.",
+      "source": "country-dataset"
     }
   ],
   "nz": [
@@ -2071,6 +3886,21 @@
       "topic": "Design details",
       "text": "Its four stars are red with white edges, unlike Australia's white stars. New Zealand has no large Commonwealth Star below the Union Flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of New Zealand is Wellington.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "New Zealand has an area of approximately 270,467 square kilometres, roughly comparable to Burkina Faso.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "New Zealand lies in the south-western Pacific Ocean, with two principal islands.",
+      "source": "country-dataset"
     }
   ],
   "ni": [
@@ -2088,6 +3918,21 @@
       "topic": "Design details",
       "text": "A triangular emblem contains a rainbow, five volcanoes and a liberty cap. The blue-white-blue pattern is shared with El Salvador.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Nicaragua is Managua.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Nicaragua has an area of approximately 130,373 square kilometres, roughly comparable to Greece.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Nicaragua lies in Central America and shares land borders with Costa Rica and Honduras.",
+      "source": "country-dataset"
     }
   ],
   "ne": [
@@ -2105,6 +3950,21 @@
       "topic": "Design details",
       "text": "The orange disc sits centrally on the white stripe, matching the orange upper stripe. India instead uses a blue wheel in its white stripe.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Niger is Niamey. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Niger has an area of approximately 1,267,000 square kilometres, roughly comparable to Chad.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Niger lies in Western Africa and shares land borders with Algeria, Benin, Burkina Faso, Chad, Libya, Mali and Nigeria.",
+      "source": "country-dataset"
     }
   ],
   "ng": [
@@ -2122,6 +3982,21 @@
       "topic": "Design details",
       "text": "The design consists of three equal vertical stripes with green on both sides. It is symmetric, so the arrangement looks the same from either side.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Nigeria is Abuja. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Nigeria has an area of approximately 923,768 square kilometres, roughly comparable to Venezuela.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Nigeria lies in Western Africa and shares land borders with Benin, Cameroon, Chad and Niger.",
+      "source": "country-dataset"
     }
   ],
   "kp": [
@@ -2139,6 +4014,21 @@
       "topic": "Design details",
       "text": "The white disc containing a red star is shifted towards the pole. Thin white stripes separate the wide red centre from the blue outer stripes.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of North Korea is Pyongyang.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "North Korea has an area of approximately 120,538 square kilometres, roughly comparable to Malawi.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "North Korea lies in Eastern Asia and shares land borders with China, South Korea and Russia.",
+      "source": "country-dataset"
     }
   ],
   "mk": [
@@ -2156,6 +4046,21 @@
       "topic": "Design details",
       "text": "The sun's rays widen as they reach the edges of the rectangle. It differs from Japan's flag, which shows a sun disc without rays.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of North Macedonia is Skopje.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "North Macedonia has an area of approximately 25,713 square kilometres, roughly comparable to Rwanda.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "North Macedonia lies in Southeast Europe and shares land borders with Albania, Bulgaria, Greece, Kosovo and Serbia.",
+      "source": "country-dataset"
     }
   ],
   "no": [
@@ -2173,6 +4078,21 @@
       "topic": "Design details",
       "text": "The dark blue cross is edged in white. Iceland uses the same three colours but swaps the main red and blue areas.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Norway is Oslo. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Norway has an area of approximately 323,802 square kilometres, roughly comparable to Côte d'Ivoire.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Norway lies in Northern Europe and shares land borders with Finland, Sweden and Russia.",
+      "source": "country-dataset"
     }
   ],
   "om": [
@@ -2190,6 +4110,21 @@
       "topic": "Design details",
       "text": "The national emblem is white on the upper part of a red vertical band. A red stripe also runs across the middle of the flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Oman is Muscat. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Oman has an area of approximately 309,500 square kilometres, roughly comparable to Poland.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Oman lies in Western Asia and shares land borders with Saudi Arabia, United Arab Emirates and Yemen.",
+      "source": "country-dataset"
     }
   ],
   "pk": [
@@ -2207,6 +4142,21 @@
       "topic": "Design details",
       "text": "The white vertical stripe at the pole sets Pakistan's flag apart from other green crescent designs. The crescent tilts upwards towards the white star.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Pakistan is Islamabad.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Pakistan has an area of approximately 881,912 square kilometres, roughly comparable to Venezuela.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Pakistan lies in Southern Asia and shares land borders with Afghanistan, China, India and Iran.",
+      "source": "country-dataset"
     }
   ],
   "pw": [
@@ -2224,6 +4174,21 @@
       "topic": "Design details",
       "text": "The yellow moon is slightly closer to the flagpole than the centre. The disc design resembles Japan's flag but the two flags have entirely different colours.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Palau is Ngerulmud. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Palau has an area of approximately 459 square kilometres, roughly comparable to Seychelles.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Palau lies in Micronesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "ps": [
@@ -2241,6 +4206,21 @@
       "topic": "Design details",
       "text": "The red triangle has no star. That is the easiest visual distinction from Jordan's closely related black-white-green flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Palestine claims East Jerusalem as its capital; Ramallah is its administrative centre.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Palestine has an area of approximately 6,220 square kilometres, roughly comparable to Brunei.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "The Palestinian territories comprise the West Bank and the Gaza Strip.",
+      "source": "country-dataset"
     }
   ],
   "pa": [
@@ -2258,6 +4238,21 @@
       "topic": "Design details",
       "text": "Two plain coloured quarters alternate with two white quarters, each bearing a star. The blue and red stars mirror the colours of the plain quarters.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Panama is Panama City.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Panama has an area of approximately 75,417 square kilometres, roughly comparable to Czechia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Panama lies in Central America and shares land borders with Colombia and Costa Rica.",
+      "source": "country-dataset"
     }
   ],
   "pg": [
@@ -2275,6 +4270,21 @@
       "topic": "Design details",
       "text": "The flag is split diagonally into a black triangle with five white stars and a red triangle with a golden bird-of-paradise.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Papua New Guinea is Port Moresby.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Papua New Guinea has an area of approximately 462,840 square kilometres, roughly comparable to Cameroon.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Papua New Guinea lies in Melanesia and shares land borders with Indonesia.",
+      "source": "country-dataset"
     }
   ],
   "py": [
@@ -2292,6 +4302,21 @@
       "topic": "Design details",
       "text": "The reverse emblem shows a lion and a liberty cap with a motto. The obverse shows a star surrounded by a wreath instead.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Paraguay is Asunción.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Paraguay has an area of approximately 406,752 square kilometres, roughly comparable to Zimbabwe.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Paraguay lies in South America and shares land borders with Argentina, Bolivia and Brazil.",
+      "source": "country-dataset"
     }
   ],
   "pe": [
@@ -2309,6 +4334,21 @@
       "topic": "Design details",
       "text": "The white stripe is flanked by two red ones. The state version's coat of arms is positioned in the centre of the white band.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Peru is Lima. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Peru has an area of approximately 1,285,216 square kilometres, roughly comparable to Chad.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Peru lies in South America and shares land borders with Bolivia, Brazil, Chile, Colombia and Ecuador.",
+      "source": "country-dataset"
     }
   ],
   "ph": [
@@ -2326,6 +4366,21 @@
       "topic": "Design details",
       "text": "The Philippines reverses the blue and red stripes when officially flown in wartime. The white triangle remains beside the pole.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Philippines is Manila.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Philippines has an area of approximately 342,353 square kilometres, roughly comparable to Republic of the Congo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "The Philippines is an archipelago in the western Pacific Ocean in South-Eastern Asia.",
+      "source": "country-dataset"
     }
   ],
   "pl": [
@@ -2343,6 +4398,21 @@
       "topic": "Design details",
       "text": "The white band is on top of the red. This makes the design the reverse of the national flags of Indonesia and Monaco.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Poland is Warsaw. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Poland has an area of approximately 312,679 square kilometres, roughly comparable to Oman.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Poland lies in Central Europe and shares land borders with Belarus, Czechia, Germany, Lithuania, Russia, Slovakia and Ukraine.",
+      "source": "country-dataset"
     }
   ],
   "pt": [
@@ -2360,6 +4430,21 @@
       "topic": "Design details",
       "text": "The green section is narrower than the red, and the coat of arms is centred on their junction rather than the centre of the whole flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Portugal is Lisbon. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Portugal has an area of approximately 92,090 square kilometres, roughly comparable to Hungary.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Portugal lies in Southern Europe and shares land borders with Spain.",
+      "source": "country-dataset"
     }
   ],
   "qa": [
@@ -2377,6 +4462,21 @@
       "topic": "Design details",
       "text": "The maroon flag is noticeably long and narrow. Nine serrations divide it from the white band, compared with Bahrain's five.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Qatar is Doha. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Qatar has an area of approximately 11,586 square kilometres, roughly comparable to Vanuatu.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Qatar occupies a peninsula extending into the Persian Gulf and shares its land border with Saudi Arabia.",
+      "source": "country-dataset"
     }
   ],
   "cg": [
@@ -2394,6 +4494,21 @@
       "topic": "Design details",
       "text": "The yellow stripe rises diagonally from bottom left to top right, separating two large green and red triangular fields.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Republic of the Congo is Brazzaville.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Republic of the Congo has an area of approximately 342,000 square kilometres, roughly comparable to Philippines.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Republic of the Congo lies in Middle Africa and shares land borders with Angola, Cameroon, Central African Republic, DR Congo and Gabon.",
+      "source": "country-dataset"
     }
   ],
   "ro": [
@@ -2411,6 +4526,21 @@
       "topic": "Design details",
       "text": "The three stripes are vertical and equal in width. It is notoriously similar to Chad's, which generally uses darker blue.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Romania is Bucharest.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Romania has an area of approximately 238,391 square kilometres, roughly comparable to Ghana.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Romania lies in Southeast Europe and shares land borders with Bulgaria, Hungary, Moldova, Serbia and Ukraine.",
+      "source": "country-dataset"
     }
   ],
   "ru": [
@@ -2428,6 +4558,21 @@
       "topic": "Design details",
       "text": "The horizontal bands place white on top and red on the bottom, unlike Serbia, whose red band is on top.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Russia is Moscow. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Russia has an area of approximately 17,098,242 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Russia extends across northern Asia and Eastern Europe, spanning both continents.",
+      "source": "country-dataset"
     }
   ],
   "rw": [
@@ -2445,6 +4590,21 @@
       "topic": "Design details",
       "text": "The blue upper band is twice as wide as each of the lower bands, with the golden sun near the upper-right corner.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Rwanda is Kigali. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Rwanda has an area of approximately 26,338 square kilometres, roughly comparable to North Macedonia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Rwanda lies in Eastern Africa and shares land borders with Burundi, DR Congo, Tanzania and Uganda.",
+      "source": "country-dataset"
     }
   ],
   "kn": [
@@ -2462,6 +4622,21 @@
       "topic": "Design details",
       "text": "The two white stars lie along the black diagonal band. Thin yellow edges separate it from the green upper and red lower triangles.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Saint Kitts and Nevis is Basseterre.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Saint Kitts and Nevis has an area of approximately 261 square kilometres, roughly comparable to Maldives.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Saint Kitts and Nevis lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "lc": [
@@ -2479,6 +4654,21 @@
       "topic": "Design details",
       "text": "A golden triangle overlays a taller black triangle edged in white, both centred against a light-blue field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Saint Lucia is Castries.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Saint Lucia has an area of approximately 616 square kilometres, roughly comparable to Micronesia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Saint Lucia lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "vc": [
@@ -2496,6 +4686,21 @@
       "topic": "Design details",
       "text": "The central golden band is twice as wide as each outer band. The three green diamonds are arranged in a V rather than in a straight row.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Saint Vincent and the Grenadines is Kingstown.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Saint Vincent and the Grenadines has an area of approximately 389 square kilometres, roughly comparable to Barbados.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Saint Vincent and the Grenadines lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "ws": [
@@ -2513,6 +4718,21 @@
       "topic": "Design details",
       "text": "The white Southern Cross stars occupy a blue canton in the upper-left corner of a red field. There is no Union Flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Samoa is Apia. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Samoa has an area of approximately 2,842 square kilometres, roughly comparable to Luxembourg.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Samoa lies in Polynesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "sm": [
@@ -2530,6 +4750,21 @@
       "topic": "Design details",
       "text": "The coat of arms features three towers each topped by a feather. A crown and green branches surround the shield.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of San Marino is City of San Marino.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "San Marino has an area of approximately 61 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "San Marino is a landlocked microstate entirely surrounded by Italy.",
+      "source": "country-dataset"
     }
   ],
   "sa": [
@@ -2547,6 +4782,21 @@
       "topic": "Design details",
       "text": "The sword lies horizontally beneath the Shahada. The inscription is never intended to appear backwards on the reverse side.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Saudi Arabia is Riyadh.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Saudi Arabia has an area of approximately 2,149,690 square kilometres, roughly comparable to Democratic Republic of the Congo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Saudi Arabia lies in Western Asia and shares land borders with Iraq, Jordan, Kuwait, Oman, Qatar, United Arab Emirates and Yemen.",
+      "source": "country-dataset"
     }
   ],
   "sn": [
@@ -2564,6 +4814,21 @@
       "topic": "Design details",
       "text": "The central star is green, matching the stripe closest to the pole. Mali's otherwise similar tricolour has no star.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Senegal is Dakar. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Senegal has an area of approximately 196,722 square kilometres, roughly comparable to Kyrgyzstan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Senegal lies in Western Africa and shares land borders with Gambia, Guinea, Guinea-Bissau, Mali and Mauritania.",
+      "source": "country-dataset"
     }
   ],
   "rs": [
@@ -2581,6 +4846,21 @@
       "topic": "Design details",
       "text": "The state flag's eagle and crown sit slightly left of centre. A smaller shield on the eagle contains a cross with four firesteels.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Serbia is Belgrade. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Serbia has an area of approximately 88,361 square kilometres, roughly comparable to Jordan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Serbia lies in Southeast Europe and shares land borders with Bosnia and Herzegovina, Bulgaria, Croatia, Hungary, Kosovo, North Macedonia, Montenegro and Romania.",
+      "source": "country-dataset"
     }
   ],
   "sc": [
@@ -2598,6 +4878,21 @@
       "topic": "Design details",
       "text": "All five bands appear to radiate from the lower-left corner, creating a fan-like pattern rather than ordinary parallel stripes.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Seychelles is Victoria.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Seychelles has an area of approximately 452 square kilometres, roughly comparable to Palau.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Seychelles is an archipelago in the western Indian Ocean.",
+      "source": "country-dataset"
     }
   ],
   "sl": [
@@ -2615,6 +4910,21 @@
       "topic": "Design details",
       "text": "The green stripe is above white, with blue at the bottom. The flag has no emblem or lettering.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Sierra Leone is Freetown.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Sierra Leone has an area of approximately 71,740 square kilometres, roughly comparable to Ireland.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Sierra Leone lies in Western Africa and shares land borders with Guinea and Liberia.",
+      "source": "country-dataset"
     }
   ],
   "sg": [
@@ -2632,6 +4942,21 @@
       "topic": "Design details",
       "text": "The crescent opens towards five stars arranged in a circle. The emblem sits in the upper-left corner, unlike Indonesia's plain red-white bicolour.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Singapore is a city-state, meaning the city and the country share the same name.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Singapore has an area of approximately 710 square kilometres, roughly comparable to Micronesia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Singapore lies at the southern end of the Malay Peninsula in South-Eastern Asia.",
+      "source": "country-dataset"
     }
   ],
   "sk": [
@@ -2649,6 +4974,21 @@
       "topic": "Design details",
       "text": "The shield is offset towards the flagpole and outlined in white. The double cross stands on three blue hills.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Slovakia is Bratislava.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Slovakia has an area of approximately 49,037 square kilometres, roughly comparable to Dominican Republic.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Slovakia lies in Central Europe and shares land borders with Austria, Czechia, Hungary, Poland and Ukraine.",
+      "source": "country-dataset"
     }
   ],
   "si": [
@@ -2666,6 +5006,21 @@
       "topic": "Design details",
       "text": "The shield sits where the top white and middle blue stripes meet. This distinguishes Slovenia from Slovakia, whose shield sits lower.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Slovenia is Ljubljana.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Slovenia has an area of approximately 20,273 square kilometres, roughly comparable to Israel.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Slovenia lies in Central Europe and shares land borders with Austria, Croatia, Italy and Hungary.",
+      "source": "country-dataset"
     }
   ],
   "sb": [
@@ -2683,6 +5038,21 @@
       "topic": "Design details",
       "text": "The five white stars occupy the blue triangle in the upper left. A thin yellow diagonal stripe divides it from the green triangle.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Solomon Islands is Honiara.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Solomon Islands has an area of approximately 28,896 square kilometres, roughly comparable to Albania.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Solomon Islands lies in Melanesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "so": [
@@ -2700,6 +5070,21 @@
       "topic": "Design details",
       "text": "A single large five-pointed star is centred on the light-blue field. Unlike Micronesia's blue flag, there are no additional stars.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Somalia is Mogadishu.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Somalia has an area of approximately 637,657 square kilometres, roughly comparable to Afghanistan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Somalia lies in Eastern Africa and shares land borders with Djibouti, Ethiopia and Kenya.",
+      "source": "country-dataset"
     }
   ],
   "za": [
@@ -2717,6 +5102,21 @@
       "topic": "Design details",
       "text": "The Y is horizontal, with its two branches meeting at the flagpole side. Six different colours appear in the design.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "South Africa has three capitals: Pretoria (executive), Cape Town (legislative) and Bloemfontein (judicial).",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "South Africa has an area of approximately 1,221,037 square kilometres, roughly comparable to Mali.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "South Africa lies in Southern Africa and shares land borders with Botswana, Lesotho, Mozambique, Namibia, Eswatini and Zimbabwe.",
+      "source": "country-dataset"
     }
   ],
   "kr": [
@@ -2734,6 +5134,21 @@
       "topic": "Design details",
       "text": "Each of the four trigrams has three solid or broken bars. They are arranged diagonally around the red-and-blue circle.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of South Korea is Seoul.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "South Korea has an area of approximately 100,210 square kilometres, roughly comparable to Iceland.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "South Korea lies in Eastern Asia and shares land borders with North Korea.",
+      "source": "country-dataset"
     }
   ],
   "ss": [
@@ -2751,6 +5166,21 @@
       "topic": "Design details",
       "text": "The blue triangle contains a single yellow star, while two narrow white stripes separate the three main horizontal bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of South Sudan is Juba. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "South Sudan has an area of approximately 619,745 square kilometres, roughly comparable to Central African Republic.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "South Sudan lies in Middle Africa and shares land borders with Central African Republic, DR Congo, Ethiopia, Kenya, Sudan and Uganda.",
+      "source": "country-dataset"
     }
   ],
   "es": [
@@ -2768,6 +5198,21 @@
       "topic": "Design details",
       "text": "The yellow band is twice as wide as either red band. The coat of arms is placed nearer the flagpole than the outer edge.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Spain is Madrid. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Spain has an area of approximately 505,992 square kilometres, roughly comparable to Thailand.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Spain lies in Southern Europe and shares land borders with Andorra, France, Gibraltar, Portugal and Morocco.",
+      "source": "country-dataset"
     }
   ],
   "lk": [
@@ -2785,6 +5230,21 @@
       "topic": "Design details",
       "text": "The lion panel is separated from the orange and green vertical bands by a gold frame. A leaf sits in each of its four corners.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Sri Jayawardenepura Kotte is Sri Lanka’s legislative capital; Colombo is its major commercial centre.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Sri Lanka has an area of approximately 65,610 square kilometres, roughly comparable to Lithuania.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Sri Lanka is an island in the Indian Ocean, separated from India by the Palk Strait and Gulf of Mannar.",
+      "source": "country-dataset"
     }
   ],
   "sd": [
@@ -2802,6 +5262,21 @@
       "topic": "Design details",
       "text": "The green triangle is the distinctive feature compared with the plain red-white-black flag of Yemen.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Sudan is Khartoum. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Sudan has an area of approximately 1,886,068 square kilometres, roughly comparable to Indonesia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Sudan lies in Northern Africa and shares land borders with Central African Republic, Chad, Egypt, Eritrea, Ethiopia, Libya and South Sudan.",
+      "source": "country-dataset"
     }
   ],
   "sr": [
@@ -2819,6 +5294,21 @@
       "topic": "Design details",
       "text": "The central red band is wider than the green outer bands and the white separators. A single golden star is centred on the red.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Suriname is Paramaribo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Suriname has an area of approximately 163,820 square kilometres, roughly comparable to Tunisia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Suriname lies in South America and shares land borders with Brazil, French Guiana and Guyana.",
+      "source": "country-dataset"
     }
   ],
   "se": [
@@ -2836,6 +5326,21 @@
       "topic": "Design details",
       "text": "The golden cross on blue is shifted towards the hoist, like the crosses of Denmark, Finland, Iceland and Norway.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Sweden is Stockholm. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Sweden has an area of approximately 450,295 square kilometres, roughly comparable to Uzbekistan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Sweden lies in Northern Europe and shares land borders with Finland and Norway.",
+      "source": "country-dataset"
     }
   ],
   "ch": [
@@ -2853,6 +5358,21 @@
       "topic": "Design details",
       "text": "Its cross does not reach the edges, unlike the Nordic flags. The maritime ensign is rectangular, but the ordinary national flag is square.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Bern is Switzerland’s federal city and the seat of its federal government.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Switzerland has an area of approximately 41,284 square kilometres, roughly comparable to Netherlands.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Switzerland lies in Western Europe and shares land borders with Austria, France, Italy, Liechtenstein and Germany.",
+      "source": "country-dataset"
     }
   ],
   "sy": [
@@ -2870,6 +5390,21 @@
       "topic": "Design details",
       "text": "The three red stars are aligned horizontally on the white stripe. This distinguishes it from the former flag's two green stars.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Syria is Damascus. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Syria has an area of approximately 185,180 square kilometres, roughly comparable to Cambodia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Syria lies in Western Asia and shares land borders with Iraq, Israel, Jordan, Lebanon and Türkiye.",
+      "source": "country-dataset"
     }
   ],
   "st": [
@@ -2887,6 +5422,21 @@
       "topic": "Design details",
       "text": "The wide yellow band is flanked by green bands. A red triangle joins the three stripes at the flagpole.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of São Tomé and Príncipe is São Tomé.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "São Tomé and Príncipe has an area of approximately 964 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "São Tomé and Príncipe lies in Middle Africa and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "tj": [
@@ -2904,6 +5454,21 @@
       "topic": "Design details",
       "text": "The seven gold stars form an arc over the crown. The white middle band is wider than the red and green bands.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Tajikistan is Dushanbe.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Tajikistan has an area of approximately 143,100 square kilometres, roughly comparable to Nepal.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Tajikistan lies in Central Asia and shares land borders with Afghanistan, China, Kyrgyzstan and Uzbekistan.",
+      "source": "country-dataset"
     }
   ],
   "tz": [
@@ -2921,6 +5486,21 @@
       "topic": "Design details",
       "text": "A broad black diagonal band edged in yellow separates the green and blue triangles. The band rises from the lower-left corner.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Tanzania is Dodoma. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Tanzania has an area of approximately 945,087 square kilometres, roughly comparable to Nigeria.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Tanzania lies in Eastern Africa and shares land borders with Burundi, DR Congo, Kenya, Malawi, Mozambique, Rwanda, Uganda and Zambia.",
+      "source": "country-dataset"
     }
   ],
   "th": [
@@ -2938,6 +5518,21 @@
       "topic": "Design details",
       "text": "The central blue stripe is twice the width of any other stripe. Red and white bands repeat symmetrically on either side.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Thailand is Bangkok. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Thailand has an area of approximately 513,120 square kilometres, roughly comparable to Spain.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Thailand lies in South-Eastern Asia and shares land borders with Myanmar, Cambodia, Laos and Malaysia.",
+      "source": "country-dataset"
     }
   ],
   "tl": [
@@ -2955,6 +5550,21 @@
       "topic": "Design details",
       "text": "A black triangle overlays a larger yellow triangle, both pointing into the red field. The white star is inside the black triangle.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Timor-Leste is Dili. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Timor-Leste has an area of approximately 14,874 square kilometres, roughly comparable to Bahamas.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Timor-Leste lies in South-Eastern Asia and shares land borders with Indonesia.",
+      "source": "country-dataset"
     }
   ],
   "tg": [
@@ -2972,6 +5582,21 @@
       "topic": "Design details",
       "text": "Five alternating green and yellow stripes surround a red square with a white star. The canton is much smaller than the striped field.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Togo is Lomé. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Togo has an area of approximately 56,785 square kilometres, roughly comparable to Croatia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Togo lies in Western Africa and shares land borders with Benin, Burkina Faso and Ghana.",
+      "source": "country-dataset"
     }
   ],
   "to": [
@@ -2989,6 +5614,21 @@
       "topic": "Design details",
       "text": "A white canton at the upper left contains a red cross. Unlike Switzerland's design, the cross sits in a separate white panel.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Tonga is Nuku'alofa. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Tonga has an area of approximately 747 square kilometres, roughly comparable to Dominica.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Tonga lies in Polynesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "tt": [
@@ -3006,6 +5646,21 @@
       "topic": "Design details",
       "text": "The black diagonal band runs from upper left to lower right, with thin white borders. This direction is opposite to Tanzania's diagonal.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Trinidad and Tobago is Port of Spain.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Trinidad and Tobago has an area of approximately 5,130 square kilometres, roughly comparable to Brunei.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Trinidad and Tobago lies in Caribbean and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "tn": [
@@ -3023,6 +5678,21 @@
       "topic": "Design details",
       "text": "Both the crescent and star are red inside a white circle. Türkiye instead places white symbols directly on a red background.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Tunisia is Tunis. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Tunisia has an area of approximately 163,610 square kilometres, roughly comparable to Suriname.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Tunisia lies in Northern Africa and shares land borders with Algeria and Libya.",
+      "source": "country-dataset"
     }
   ],
   "tm": [
@@ -3040,6 +5710,21 @@
       "topic": "Design details",
       "text": "Five intricately patterned carpet guls run down a red band close to the pole. Olive branches appear beneath them.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Turkmenistan is Ashgabat.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Turkmenistan has an area of approximately 488,100 square kilometres, roughly comparable to Cameroon.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Turkmenistan lies in Central Asia and shares land borders with Afghanistan, Iran, Kazakhstan and Uzbekistan.",
+      "source": "country-dataset"
     }
   ],
   "tv": [
@@ -3057,6 +5742,21 @@
       "topic": "Design details",
       "text": "The nine stars appear in the fly half, on a light-blue background. Their arrangement represents the islands rather than forming a constellation.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Tuvalu is Funafuti. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Tuvalu has an area of approximately 26 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Tuvalu lies in Polynesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "tr": [
@@ -3074,6 +5774,21 @@
       "topic": "Design details",
       "text": "The crescent opens to the right towards a five-pointed white star. Neither is enclosed in a separate disc.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Türkiye is Ankara. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Türkiye has an area of approximately 783,562 square kilometres, roughly comparable to Mozambique.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Türkiye spans south-eastern Europe and Western Asia, with the Bosphorus separating its European and Asian parts.",
+      "source": "country-dataset"
     }
   ],
   "ug": [
@@ -3091,6 +5806,21 @@
       "topic": "Design details",
       "text": "The six stripes repeat the same black-yellow-red sequence twice. The crane stands on one leg inside the central white disc.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Uganda is Kampala. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Uganda has an area of approximately 241,550 square kilometres, roughly comparable to United Kingdom.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Uganda lies in Eastern Africa and shares land borders with DR Congo, Kenya, Rwanda, South Sudan and Tanzania.",
+      "source": "country-dataset"
     }
   ],
   "ua": [
@@ -3108,6 +5838,21 @@
       "topic": "Design details",
       "text": "The two horizontal bands are equal in size, with blue above yellow. No coat of arms appears on the plain national flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Ukraine is Kyiv. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Ukraine has an area of approximately 603,500 square kilometres, roughly comparable to South Sudan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Ukraine lies in Eastern Europe and shares land borders with Belarus, Hungary, Moldova, Poland, Romania, Russia and Slovakia.",
+      "source": "country-dataset"
     }
   ],
   "ae": [
@@ -3125,6 +5870,21 @@
       "topic": "Design details",
       "text": "The red vertical band is at the pole, with green, white and black stripes extending to its right. This is distinct from Kuwait's trapezoid.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of United Arab Emirates is Abu Dhabi.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "United Arab Emirates has an area of approximately 83,600 square kilometres, roughly comparable to Austria.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "United Arab Emirates lies in Western Asia and shares land borders with Oman and Saudi Arabia.",
+      "source": "country-dataset"
     }
   ],
   "gb": [
@@ -3142,6 +5902,21 @@
       "topic": "Design details",
       "text": "The diagonal red stripes are offset relative to the white diagonals. The flag is therefore not identical when flown upside down.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of United Kingdom is London.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "United Kingdom has an area of approximately 242,900 square kilometres, roughly comparable to Uganda.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "The United Kingdom shares a land border with Ireland on the island of Ireland.",
+      "source": "country-dataset"
     }
   ],
   "us": [
@@ -3159,6 +5934,21 @@
       "topic": "Design details",
       "text": "The stars alternate between rows of six and rows of five. The thirteen stripes begin and end with red.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of United States is Washington D.C..",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "United States has an area of approximately 9,372,610 square kilometres, roughly comparable to China.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "The contiguous United States borders Canada and Mexico; Alaska also borders Canada.",
+      "source": "country-dataset"
     }
   ],
   "uy": [
@@ -3176,6 +5966,21 @@
       "topic": "Design details",
       "text": "The Sun of May sits in a white canton in the upper-left corner, while Argentina places its sun in the centre of the flag.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Uruguay is Montevideo.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Uruguay has an area of approximately 181,034 square kilometres, roughly comparable to Cambodia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Uruguay lies in South America and shares land borders with Argentina and Brazil.",
+      "source": "country-dataset"
     }
   ],
   "uz": [
@@ -3193,6 +5998,21 @@
       "topic": "Design details",
       "text": "Two narrow red lines separate the three main bands. The twelve white stars are arranged in rows of three, four and five.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Uzbekistan is Tashkent.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Uzbekistan has an area of approximately 447,400 square kilometres, roughly comparable to Morocco.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Uzbekistan lies in Central Asia and shares land borders with Afghanistan, Kazakhstan, Kyrgyzstan, Tajikistan and Turkmenistan.",
+      "source": "country-dataset"
     }
   ],
   "vu": [
@@ -3210,6 +6030,21 @@
       "topic": "Design details",
       "text": "The black triangle contains a curved golden tusk surrounding two crossed fern fronds. The golden Y is edged in black.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Vanuatu is Port Vila.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Vanuatu has an area of approximately 12,189 square kilometres, roughly comparable to Qatar.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Vanuatu lies in Melanesia and has no land borders with other countries.",
+      "source": "country-dataset"
     }
   ],
   "va": [
@@ -3227,6 +6062,21 @@
       "topic": "Design details",
       "text": "The two keys are crossed, one gold and one silver, and tied by a cord beneath the tiara. The emblems appear in the white half.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Vatican City is a city-state, so the country itself serves as its capital.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Vatican City has an area of approximately 0.44 square kilometres.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Vatican City is entirely surrounded by the city of Rome in Italy.",
+      "source": "country-dataset"
     }
   ],
   "ve": [
@@ -3244,6 +6094,21 @@
       "topic": "Design details",
       "text": "The white stars form an upward arch across the blue central band. Colombia has no stars and Ecuador's state flag has a coat of arms instead.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Venezuela is Caracas.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Venezuela has an area of approximately 916,445 square kilometres, roughly comparable to Nigeria.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Venezuela lies in South America and shares land borders with Brazil, Colombia and Guyana.",
+      "source": "country-dataset"
     }
   ],
   "vn": [
@@ -3261,6 +6126,21 @@
       "topic": "Design details",
       "text": "A single solid yellow five-pointed star sits in the centre of the red field. China has a large star and four smaller ones near the pole instead.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Vietnam is Hanoi. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Vietnam has an area of approximately 331,212 square kilometres, roughly comparable to Malaysia.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Vietnam lies in South-Eastern Asia and shares land borders with Cambodia, China and Laos.",
+      "source": "country-dataset"
     }
   ],
   "ye": [
@@ -3278,6 +6158,21 @@
       "topic": "Design details",
       "text": "There are no stars, crescents or coats of arms on the present flag. Egypt and Iraq use the same three stripe colours but add emblems.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "Sana’a is Yemen’s constitutional capital; Aden has served as the temporary seat of its internationally recognised government.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Yemen has an area of approximately 527,968 square kilometres, roughly comparable to Thailand.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Yemen lies in Western Asia and shares land borders with Oman and Saudi Arabia.",
+      "source": "country-dataset"
     }
   ],
   "zm": [
@@ -3295,6 +6190,21 @@
       "topic": "Design details",
       "text": "Unlike most flags with a small emblem, Zambia places its eagle and three vertical stripes near the outer edge, far from the pole.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Zambia is Lusaka. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Zambia has an area of approximately 752,612 square kilometres, roughly comparable to Chile.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Zambia lies in Eastern Africa and shares land borders with Angola, Botswana, DR Congo, Malawi, Mozambique, Namibia, Tanzania and Zimbabwe.",
+      "source": "country-dataset"
     }
   ],
   "zw": [
@@ -3312,6 +6222,21 @@
       "topic": "Design details",
       "text": "Seven horizontal bands are arranged symmetrically around the black middle stripe. A white triangle contains the red star and golden bird.",
       "source": "factbook"
+    },
+    {
+      "topic": "Capital",
+      "text": "The national capital of Zimbabwe is Harare. This is the capital listed in the country reference data.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Country size",
+      "text": "Zimbabwe has an area of approximately 390,757 square kilometres, roughly comparable to Japan.",
+      "source": "country-dataset"
+    },
+    {
+      "topic": "Geography",
+      "text": "Zimbabwe lies in Eastern Africa and shares land borders with Botswana, Mozambique, South Africa and Zambia.",
+      "source": "country-dataset"
     }
   ]
 }

@@ -9,7 +9,8 @@ test('every quiz country has distinct sourced symbolism, history and design fact
   assert.deepEqual(Object.keys(facts).sort(),countries.map(c=>c.id).sort());
   for(const {id,name} of countries){
     const entries=facts[id];
-    assert.ok(entries.length>=3,name+' at least three facts');
+    assert.equal(entries.length,6,name+' exactly six facts');
+    assert.deepEqual(entries.slice(3).map(f=>f.topic),['Capital','Country size','Geography'],name);
     assert.equal(new Set(entries.map(f=>f.text)).size,entries.length,name+' no duplicated facts');
     assert.deepEqual(entries.slice(0,3).map(f=>f.topic),['Symbolism','Flag history','Design details'],name);
     for(const fact of entries){

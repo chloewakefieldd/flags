@@ -15,7 +15,7 @@ export function FlagFacts({countryId,index,onNext}){
     </div>
     <div className="flag-facts-content">
       <div className="flag-facts-heading">
-        <span className="flag-facts-label">Last correct answer · Flag facts</span>
+        <span className="flag-facts-label">Last correct answer · Country facts</span>
         <h2 id="flag-facts-title">{country.name}</h2>
         <span className="flag-facts-topic">{fact.topic} · {index+1} of {entries.length}</span>
       </div>
