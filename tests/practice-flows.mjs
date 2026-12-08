@@ -53,7 +53,7 @@ export async function testPracticeFlows(browser,name){
           await button(other,'Skip').click();
         }
         await other.getByRole('heading',{name:'Challenge results'}).waitFor();
-        await other.getByText(/Your challenger scored 7\\/10/).waitFor();
+        await other.getByText('Your challenger scored 7/10',{exact:false}).waitFor();
         await button(other,'Challenge someone').click();
         assert.equal(await other.locator('.challenge-score strong').innerText(),'0/10');
       }finally{await friend.close();}
