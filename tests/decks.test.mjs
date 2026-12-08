@@ -56,7 +56,14 @@ test('mixed challenge links preserve each concrete clue and its choices',()=>{
   const session=initialSession({settings:mixed,stats,round:first,mode:'type',roundToken:'mixed'});
   const original=buildChallenge(session,countries), decoded=decodeChallenge(encodeChallenge(original),countries);
   assert.ok(decoded);assert.deepEqual(decoded.deck,original.deck);
-  assert.ok(decoded.deck.every(row=>['flag','outline','map'].includes(row.clue)));
+  assert.ok(decoded.deck.every(row=>['flag','outline','map','reverse'].includes(row.clue)));
+  assert.ok(decoded.deck.some(row=>row.clue==='reverse'));
+  assert.ok(decoded.deck.filter(row=>row.clue==='reverse').every(row=>row.mode==='choice'));
+  // Version 2 links from earlier releases still reproduce their original questions.
+  const older=original.deck.map(row=>({...row,clue:row.clue==='reverse'?'flag':row.clue}));
+  const codes={flag:'f',outline:'o',map:'m'};
+  const legacy=btoa(JSON.stringify([2,'mixed',mixed.region,mixed.spelling,older.map(row=>row.target+row.choices.join('')+(row.mode==='type'?'t':'c')+codes[row.clue]),null])).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  assert.deepEqual(decodeChallenge(legacy,countries).deck,older);
   assert.deepEqual(materialise(decoded.deck[0],countries),first);
 });
 test('study advances without recording a score and mixed rounds use the concrete skill',()=>{

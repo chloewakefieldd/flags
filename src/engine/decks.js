@@ -7,7 +7,7 @@ export const roundSpec = (round, mode) => ({
 export function materialise(row, countries) {
   if (!row) return null;
   const byId = new Map(countries.map(country => [country.id, country]));
-  return {target: byId.get(row.target), choices: row.choices.map(id => byId.get(id)),mode:row.mode,...(row.clue?{clue:row.clue}:{})};
+  return {target: byId.get(row.target), choices: row.choices.map(id => byId.get(id)),...(row.clue?{clue:row.clue,mode:row.mode}:{})};
 }
 
 export function missedResults(results) {

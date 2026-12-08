@@ -656,7 +656,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 }
 .quick-practice button:hover { text-decoration:underline; }
 .quick-practice button+button { color:var(--muted); }
-.clues.clues-locate { grid-template-columns:minmax(0,1fr); width:min(100%,850px); align-self:center; }
+.clues.clues-locate, .clues.clues-worldlocate { grid-template-columns:minmax(0,1fr); width:min(100%,850px); align-self:center; }
 .locate-clue { display:grid; gap:8px; }
 .locate-clue h2 { text-align:center; }
 .regional-map,.map-scroll { min-width:0; width:100%; }

@@ -111,6 +111,10 @@ export async function testSafeStudy(browser,name){
   await page.locator('.map-loading').waitFor({state:'hidden',timeout:30000});
   await page.getByRole('group',{name:'Unlabelled map of World'}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  const wrong=page.locator('[data-location="br"]');
+  await wrong.waitFor();await wrong.focus();await wrong.press('Enter');
+  await page.getByText(/km between country reference points/).waitFor();
+  await page.reload();await page.getByText(/km between country reference points/).waitFor();
   assert.deepEqual(errors,[]);
   console.log('PASS '+name+' cross-tab progress, interrupted resume, study, mixed clues, targeted pair and reset');
   await context.close();
