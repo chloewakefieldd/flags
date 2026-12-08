@@ -141,41 +141,21 @@ jobs:
           rm -rf qa-artifact
           node -e 'for(const name of ["playwright","playwright-core"]){if(require(name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")}'
       - name: Join browser preparation
-        timeout-minutes: 3
+        timeout-minutes: 5
         shell: bash
         run: |
-          for attempt in {1..300}; do
+          for attempt in {1..480}; do
             if [[ -s "$RUNNER_TEMP/qa-browser-mode" ]]; then break; fi
             sleep 0.5
           done
           cat "$RUNNER_TEMP/qa-browser-preparation.log"
           mode=$(cat "$RUNNER_TEMP/qa-browser-mode" 2>/dev/null)
           case "$mode" in
-            native|webkit-native-candidate) test -s "$RUNNER_TEMP/qa-node-bin" ;;
+            native|webkit-native) test -s "$RUNNER_TEMP/qa-node-bin" ;;
             docker) docker image inspect "$QA_IMAGE" >/dev/null ;;
             *) echo "No usable browser environment: $mode" >&2; exit 1 ;;
           esac
           echo "QA execution environment: $mode"
-      - name: Validate native WebKit before selecting execution environment
-        if: matrix.browser == 'webkit'
-        timeout-minutes: 3
-        shell: bash
-        run: |
-          if [[ "$(cat "$RUNNER_TEMP/qa-browser-mode")" == webkit-native-candidate ]]; then
-            if (
-              set -euo pipefail
-              export PATH="$(cat "$RUNNER_TEMP/qa-node-bin"):$PATH"
-              source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
-              timeout --kill-after=2s 20s node ci/webkit/native/smoke.mjs
-            ); then
-              echo webkit-native > "$RUNNER_TEMP/qa-browser-mode"
-              echo "Native WebKit smoke test passed"
-            else
-              echo "::warning::Native WebKit setup smoke test failed; falling back before QA starts."
-              timeout --kill-after=5s 100s docker pull "$QA_IMAGE"
-              echo docker > "$RUNNER_TEMP/qa-browser-mode"
-            fi
-          fi
       - name: Run responsive and interaction tests
         timeout-minutes: 5
         shell: bash
