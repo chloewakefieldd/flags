@@ -29,7 +29,9 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     await page.getByRole('button',{name:'Practice settings',exact:true}).click();
     await page.getByRole('tab',{name:'Preferences',exact:true}).click();
     await page.getByRole('button',{name:'Enable offline practice',exact:true}).click();
-    await page.getByText(/Offline collection is ready/).waitFor({timeout:120000});
+    await page.waitForFunction(()=>{const status=document.querySelector('.offline-settings [role="status"]');return status&&!status.textContent.startsWith('Preparing');},{},{timeout:125000});
+    const offlineStatus=await page.locator('.offline-settings [role="status"]').innerText();
+    assert.match(offlineStatus,/Offline collection is ready/,'offline installation result: '+offlineStatus);
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
     const inventory=await page.evaluate(async()=>{
       const keys=await caches.keys(), cache=await caches.open(keys.find(k=>k.startsWith('flags-offline-')));

@@ -22,7 +22,16 @@ const ASSETS=${JSON.stringify(urls)};
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   try{
-    for(let i=0;i<ASSETS.length;i+=20)await cache.addAll(ASSETS.slice(i,i+20).map(url=>new Request(url,{cache:'reload'})));
+    // Retry a transient network failure without accepting an incomplete inventory.
+    for(let i=0;i<ASSETS.length;i+=12){
+      const urls=ASSETS.slice(i,i+12);
+      let failure;
+      for(let attempt=0;attempt<3;attempt++){
+        try{await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));failure=null;break;}
+        catch(error){failure=error;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));}
+      }
+      if(failure)throw Error('Offline batch '+i+' failed: '+failure.message);
+    }
     const html=await cache.match('/index.html');
     if(!html)throw Error('Missing offline document');
     await cache.put('/',html.clone());

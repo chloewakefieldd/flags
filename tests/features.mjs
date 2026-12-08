@@ -222,7 +222,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'All games'}).click();
     await page.getByRole('button',{name:/Conquer the world/}).click();
     const countriesData=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../src/countries.json',import.meta.url),'utf8')).then(JSON.parse);
-    const flagSrc=await page.locator('.conquest-question img').getAttribute('src');
+    const flagImage=page.locator('.conquest-question .game-flag img');
+    await page.waitForFunction(()=>document.querySelector('.conquest-question .game-flag img')?.naturalWidth>0);
+    const flagSrc=await flagImage.getAttribute('src');
+    const flagBounds=await flagImage.boundingBox();
+    const entryBounds=await page.locator('.game-entry').boundingBox();
+    assert.ok(flagBounds.y+flagBounds.height<=entryBounds.y+1,'flag is contained above the answer controls');
     const targetId=flagSrc.split('/').at(-1).split('.')[0];
     await page.getByRole('textbox',{name:'Country name'}).fill(countriesData.find(c=>c.id===targetId).name);
     await page.getByRole('button',{name:'Check',exact:true}).click();
