@@ -14,6 +14,8 @@ const paths = {
   help: <><circle cx="12" cy="12" r="8.7"/><path d="M9.6 9a2.45 2.45 0 1 1 4.4 1.5c-1.1 1.1-2 1.1-2 2.8"/><path d="M12 16.5h.01"/></>,
   plus: <path d="M5 12h14m-7-7v14"/>, minus: <path d="M5 12h14"/>,
   locate: <><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1.5"/></>,
+  chevronDown: <path d="m6 9 6 6 6-6"/>,
+  monitor: <><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></>,
   check: <path d="m4.5 12 5 5 10-11"/>, close: <path d="m6 6 12 12M18 6 6 18"/>,
   enter: <path d="M19 5v7a2 2 0 0 1-2 2H5m4-4-4 4 4 4"/>,
   info: <><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8h.01"/></>,

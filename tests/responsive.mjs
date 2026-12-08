@@ -187,20 +187,23 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await page.getByRole('button',{name:'Practice settings',exact:true}).click();
           const settingsDialog=page.getByRole('dialog',{name:'Practice settings'});
           const roundBeforeTheme=await page.locator('.round').innerText();
+          const modalBefore=await settingsDialog.boundingBox();
+          const footerBefore=await settingsDialog.locator('.settings-footer').boundingBox();
+          assert.ok(await settingsDialog.getByRole('button',{name:'Reset quiz settings',exact:true}).isEnabled(),'reset is available even without draft changes');
           if(width>=768&&height>=600){
-            const clueBank=settingsDialog.getByRole('radiogroup',{name:'Clues',exact:true});
+            const clueBank=settingsDialog.getByRole('radiogroup',{name:'Question type',exact:true});
             assert.ok(await clueBank.isVisible(),'desktop clue choice bank');
             assert.ok(await clueBank.getByRole('radio',{name:'Flag and map',exact:true}).isChecked());
             assert.equal(await clueBank.getByRole('radio').count(),4,'common question types initially visible');
-            await settingsDialog.getByRole('button',{name:'More question types',exact:false}).click();
+            await settingsDialog.getByRole('button',{name:/Show 6 more question types/}).click();
             assert.equal(await clueBank.getByRole('radio').count(),10,'all question types available');
-            await settingsDialog.getByRole('button',{name:'More practice modes',exact:false}).click();
+            await settingsDialog.getByRole('button',{name:/Show 3 more practice modes/}).click();
             assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).getByRole('radio').count(),6);
             await clueBank.getByText('Flag only',{exact:true}).click();
             assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
             // Cancel the draft: appearance persists independently of quiz settings.
             const modalFits=await settingsDialog.evaluate(node=>{
-              const body=node.querySelector('.settings-body'),fields=[...body.querySelectorAll('.setting-field,.settings-facts-toggle')];
+              const body=node.querySelector('.settings-body'),fields=[...body.querySelectorAll('.setting-field')];
               const rects=fields.map(el=>el.getBoundingClientRect());
               const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1));
               return {overflow:body.scrollWidth>body.clientWidth+1,overlap,clues:node.querySelectorAll('.setting-clue input[type=radio]').length};
@@ -212,6 +215,9 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled());
           }
           await settingsDialog.getByRole('button',{name:'Preferences',exact:true}).click();
+          const modalAfter=await settingsDialog.boundingBox(),footerAfter=await settingsDialog.locator('.settings-footer').boundingBox();
+          for(const key of ['x','y','width','height'])assert.ok(close(modalBefore[key],modalAfter[key],1),'settings modal stays stationary '+key);
+          assert.ok(close(footerBefore.y,footerAfter.y,1),'settings footer stays stationary');
           await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
           assert.equal(await page.locator('html').getAttribute('data-theme'),theme==='dark'?'light':'dark');
           const factsToggle=settingsDialog.getByRole('checkbox',{name:/Flag facts/});
@@ -221,7 +227,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await settingsDialog.locator('.settings-facts-toggle').click();
           assert.equal(await factsToggle.isChecked(),true);
           assert.ok(await page.locator('.flag-facts').isVisible());
-          await settingsDialog.getByRole('button',{name:'System',exact:true}).click();
+          await settingsDialog.getByRole('button',{name:'Follow system',exact:true}).click();
           assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
           await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
           await settingsDialog.getByRole('button',{name:'Close practice settings'}).click();

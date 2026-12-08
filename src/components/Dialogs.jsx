@@ -62,6 +62,13 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   useEffect(()=>setDraft(settings),[settings]);
   function resetDialog(){setDraft(settings);setView('quiz');setExpanded({});}
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
+  function resetQuiz(){
+    if(locked)return;
+    const defaults={...defaultSettings};
+    setDraft(defaults);
+    onApply(defaults);
+    close();
+  }
   const change=(key,value)=>setDraft(previous=>({...previous,[key]:value,...(key==='clue'&&value==='study'&&!['random','complete'].includes(previous.practice)?{practice:'random'}:{})}));
   const mapLocation=['locate','worldlocate'].includes(draft.clue);
   const noGuess=draft.clue==='study';
@@ -70,7 +77,8 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     const common=key==='clue'?['both','flag','map','outline']:key==='practice'?['random','adaptive','complete']:null;
     const showAll=!common||expanded[key]||!common.includes(draft[key]);
     const visibleOptions=showAll?options:options.filter(([value])=>common.includes(value));
-    const detail=key==='clue'?clueDetails[draft[key]]?.[1]:key==='practice'?practiceDetails[draft[key]]:null;
+    const detail=key==='clue'?clueDetails[draft[key]]?.[1]:key==='practice'?practiceDetails[draft[key]]:key==='difficulty'?(draft.difficulty==='similar'?'Alternatives have similar flags or nearby locations':'Alternatives are chosen from the region'):null;
+    const extraCount=common?options.filter(([value])=>!common.includes(value)).length:0;
     return <div className={'setting-field setting-'+key} data-disabled={disabled||locked}>
       <span id={'setting-label-'+key} className="setting-label">{label}</span>
       <select className={bank?'setting-compact':undefined} aria-label={name} disabled={locked||disabled} value={draft[key]} onChange={event=>change(key,event.target.value)}>
@@ -80,20 +88,21 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         {visibleOptions.map(([value,text])=><label key={value} className="setting-option">
           <input type="radio" name={'setting-'+key} value={value} aria-label={text} checked={draft[key]===value} disabled={locked||disabled} onChange={()=>change(key,value)}/>
           <span className="setting-option-body">
+            {key==='clue'&&<Icon name={clueDetails[value][0]} size={18}/>}
             <span className="setting-option-copy"><strong>{text}</strong></span>
             {descriptive&&<span className="setting-option-check"><Icon name="check" size={15}/></span>}
           </span>
         </label>)}
       </div>}
-      {common&&options.some(([value])=>!common.includes(value))&&common.includes(draft[key])&&<button type="button" className="settings-more" aria-expanded={showAll} onClick={()=>setExpanded(previous=>({...previous,[key]:!showAll}))}>{showAll?'Fewer': 'More'} {key==='clue'?'question types':'practice modes'} <span aria-hidden="true">{showAll?'−':'+'}</span></button>}
-      {descriptive&&detail&&<p className="setting-description">{detail}.</p>}
+      {detail&&<p className="setting-description">{detail}.</p>}
+      {extraCount>0&&common.includes(draft[key])&&<button type="button" className="settings-more" aria-expanded={showAll} onClick={()=>setExpanded(previous=>({...previous,[key]:!showAll}))}>{showAll?'Show fewer':'Show '+extraCount+' more'} {key==='clue'?'question types':'practice modes'} <Icon name="chevronDown" size={16}/></button>}
     </div>;
   }
   function close(){dialog.current.close();}
   return <dialog ref={dialog} className="settings-dialog" aria-label="Practice settings" onClose={resetDialog} onClick={event=>{if(event.target===dialog.current)close();}}>
     <form className="settings-form" onSubmit={event=>{event.preventDefault();if(!locked&&changed)onApply(draft);close();}}>
       <header className="settings-header">
-        <div><h2 id="settings-title">Settings</h2><p>Make practice work for you.</p></div>
+        <h2 id="settings-title">Settings</h2>
         <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
       </header>
       <nav className="settings-nav" aria-label="Settings categories">
@@ -103,18 +112,20 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
       <div className="settings-body" key={view}>
         {view==='quiz'?<div className="settings-primary">
           <section className="settings-section settings-questions" aria-label="Question settings">
-            {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']),{bank:false})}
-            {field('clue','Clues',Object.entries(clueNames),{descriptive:true})}
+            {field('clue','Question type',Object.entries(clueNames),{descriptive:true})}
           </section>
           <section className="settings-section settings-practice" aria-label="Practice settings group">
             {field('practice','Practice mode',Object.entries(practiceNames).filter(([id])=>!noGuess||['random','complete'].includes(id)),{descriptive:true})}
-            {field('length','Session length',[['all','Default / all'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
+          </section>
+          <section className="settings-pair settings-scope" aria-label="Session scope">
+            {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']),{bank:false})}
+            {field('length','Session length (countries)',[['all','All'],['10','10'],['20','20'],['50','50']])}
           </section>
         </div>:<>
         <section className="settings-section settings-preferences" aria-label="Answer preferences">
-          <h3>Answer preferences</h3>
+          <h3>Answer preferences <small>Applying changes starts a new quiz</small></h3>
           <div className="settings-pair">
-            {field('difficulty','Multiple-choice alternatives',[['random','Random'],['similar','More challenging (similar or nearby)']],{disabled:noGuess||mapLocation})}
+            {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
             {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
           </div>
         </section>
@@ -122,19 +133,22 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           <h3>Appearance &amp; feedback <small>Changes immediately</small></h3>
           <div className="settings-pair">
             <div className="setting-field setting-theme">
-              <span className="setting-label" id="setting-label-theme">Appearance</span>
+              <span className="setting-label" id="setting-label-theme">Theme</span>
               <div className="theme-bank" role="group" aria-labelledby="setting-label-theme">
-                {['light','dark','system'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':value==='dark'?'moon':'layers'} size={18}/>{value==='light'?'Light':value==='dark'?'Dark':'System'}</button>)}
+                {['light','dark','system'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':value==='dark'?'moon':'monitor'} size={18}/>{value==='light'?'Light':value==='dark'?'Dark':'Follow system'}</button>)}
               </div>
             </div>
-            <label className="settings-facts-toggle"><span><strong>Flag facts</strong><small>Show educational feedback after correct answers</small></span><input type="checkbox" checked={showFacts} onChange={event=>onShowFacts(event.target.checked)}/><span className="settings-switch" aria-hidden="true"/></label>
+            <div className="setting-field setting-facts">
+              <span className="setting-label">Flag facts</span>
+              <label className="settings-facts-toggle"><span>Show after correct answers</span><input type="checkbox" aria-label="Flag facts" checked={showFacts} onChange={event=>onShowFacts(event.target.checked)}/><span className="settings-switch" aria-hidden="true"/></label>
+            </div>
           </div>
         </section>
         </>}
       </div>
       <footer className="settings-footer">
-        <button type="button" className="settings-reset" disabled={locked||Object.keys(defaultSettings).every(key=>draft[key]===defaultSettings[key])} onClick={()=>setDraft({...defaultSettings})}>Reset quiz settings</button>
-        <p className="settings-note">{locked?'Quiz settings are locked for this round.':changed?'Applying starts a new session.':''}</p>
+        <button type="button" className="settings-reset" disabled={locked} onClick={resetQuiz} title="Restore default quiz settings now; keep learning progress">Reset quiz settings</button>
+        <p className="settings-note">{locked?'Quiz settings are locked for this round.':changed?'Applying starts a new session.':'Reset restores quiz defaults, not progress.'}</p>
         <div className="settings-footer-actions">
           <button type="button" className="hint-button" onClick={close}>{changed&&!locked?'Cancel':'Close'}</button>
           <button type="submit" className="submit" disabled={locked||!changed}>Apply settings</button>

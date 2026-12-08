@@ -20,7 +20,7 @@ export async function testSafeStudy(browser,name){
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base);
-  await configure(page,{Region:'Europe','Session length':'20'});
+  await configure(page,{Region:'Europe','Session length (countries)':'20'});
   await btn(page,'Skip').click();await waitRound(page,2);
   await page.locator('#country-name').fill('unfinished Europe draft');
   const interrupted=(await tab(page)).session;
@@ -52,7 +52,7 @@ export async function testSafeStudy(browser,name){
   assert.equal((await tab(second)).session.mode,beforeChallenge.mode);
   assert.deepEqual((await tab(second)).session.settings,beforeChallenge.settings);
   // Study has neither answer controls nor score changes, and reload preserves it.
-  await configure(page,{Clues:'study','Session length':'10'});
+  await configure(page,{Clues:'study','Session length (countries)':'10'});
   const study=(await tab(page)).session;
   assert.ok(await page.locator('.flag').isVisible());
   assert.ok(await page.locator('.world').isVisible());
@@ -62,7 +62,7 @@ export async function testSafeStudy(browser,name){
   await page.reload();await waitRound(page,2);
   assert.equal(await rounds(page),4);
   // Mixed questions keep their own skills and restore their actual clue.
-  await configure(page,{Clues:'mixed',Region:'Oceania','Practice mode':'random','Session length':'10'});
+  await configure(page,{Clues:'mixed',Region:'Oceania','Practice mode':'random','Session length (countries)':'10'});
   const mixed=(await tab(page)).session;
   await page.reload();
   assert.equal((await tab(page)).session.roundClue,mixed.roundClue);
@@ -109,14 +109,14 @@ export async function testSafeStudy(browser,name){
   assert.deepEqual((await tab(page)).returnStack,[]);
   assert.equal(await page.locator('.flag-facts').count(),0,'reset clears last correct facts');
   assert.equal(await page.evaluate(()=>localStorage.getItem('flags-fact-rotation-v1')),null,'reset clears fact rotation');
-  await configure(page,{Clues:'progressive',Region:'Oceania','Session length':'10'});
+  await configure(page,{Clues:'progressive',Region:'Oceania','Session length (countries)':'10'});
   const progressive=(await tab(page)).session;
   assert.equal(progressive.roundClue,'both');assert.equal(progressive.mode,'choice');
   await page.reload();await waitRound(page,1);
   assert.equal((await tab(page)).session.roundClue,'both');
   assert.equal((await tab(page)).session.mode,'choice');
   await btn(page,'Skip').click();await waitRound(page,2);
-  await configure(page,{Clues:'worldlocate',Region:'Oceania','Session length':'10'});
+  await configure(page,{Clues:'worldlocate',Region:'Oceania','Session length (countries)':'10'});
   await page.locator('.map-loading').waitFor({state:'hidden',timeout:30000});
   await page.getByRole('group',{name:'Unlabelled map of World'}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
