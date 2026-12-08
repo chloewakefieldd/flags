@@ -2,21 +2,29 @@ import React,{useEffect,useMemo,useState} from 'react';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {SatelliteMap} from '../SatelliteMap';
-import {regions,regionOf,clueNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
+import {normaliseSearch,regions,regionOf,clueNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
 import {Screen} from './Screen';
-export default function Explorer({stats,settings,mode,onClose,navigate,countryId}){
+export default function Explorer({stats,settings,mode,onClose,navigate,countryId,onFocus}){
   const [query,setQuery]=useState('');
   const [region,setRegion]=useState('World');
   const selected=countries.find(c=>c.id===countryId)??null;
   const setSelected=country=>navigate(country?'explore/'+country.id:'explore');
-  const list=countries.filter(c=>(region==='World'||regionOf(c.id)===region)&&c.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const list=countries.filter(c=>(region==='World'||regionOf(c.id)===region)&&normaliseSearch(c.name).includes(normaliseSearch(query.trim())));
+  const skills=selected?['flag','outline','map','locate'].map(clue=>{
+    const method=clue==='locate'?'choice':mode;
+    const entry=stats.skills[skillKey({clue},method)]?.[selected.id];
+    return {clue,method,entry,level:retentionLevel(entry)};
+  }):[];
+  const weakest=skills.slice().sort((a,b)=>a.level-b.level||((a.entry?.first??0)/Math.max(1,a.entry?.rounds??0))-((b.entry?.first??0)/Math.max(1,b.entry?.rounds??0))||((a.entry?.rounds??0)-(b.entry?.rounds??0)))[0];
   return <Screen title="Country explorer" onClose={onClose} navigate={navigate} screen="explore">
     {selected?<div className="explorer-detail">
       <button className="hint-button" onClick={()=>setSelected(null)}>Back to countries</button>
       <h3>{selected.name}</h3><p>{regionOf(selected.id)} · {selected.area.toLocaleString('en-GB')} km²</p>
       <div className="explorer-flag"><img src={'/flags/'+selected.id+'.svg'} alt={selected.name+' flag'}/></div>
       <SatelliteMap key={selected.id} country={selected}/>
-      <p>Current skill retention: {retentionLevel(stats.skills[skillKey(settings,mode)]?.[selected.id])}/5</p>
+      <h3>Learning progress</h3>
+      <ul className="stats-list">{skills.map(({clue,method,entry,level})=><li key={clue}><span>{clueNames[clue]}<small>{clue==='locate'?'Map selection':method==='type'?'Typed':'Multiple choice'} · {entry?.rounds??0} rounds</small></span><span>Retention {level}/5<small>{entry?'Familiarity '+entry.level+'/5':'Not practised'}</small></span></li>)}</ul>
+      <button className="submit" onClick={()=>onFocus(selected.id,weakest.clue,weakest.method)}>Practise weakest skill · {clueNames[weakest.clue]}</button>
     </div>:<>
       <label className="setting-field">Search countries<input aria-label="Search countries" placeholder="Search countries…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
       <label className="setting-field">Region<select aria-label="Explorer region" value={region} onChange={e=>setRegion(e.target.value)}>{['World',...Object.keys(regions)].map(r=><option key={r}>{r}</option>)}</select></label>

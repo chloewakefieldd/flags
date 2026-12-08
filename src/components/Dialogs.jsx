@@ -11,7 +11,7 @@ export function Help({dialog}) {
       <h3>Type answer</h3><p>Enter the English country name and press Enter. By default, capitals, spaces, accents, hyphens and apostrophes all count. You can optionally relax case and accents in Practice settings.</p>
       <h3>Multiple choice</h3><p>Pick one of four names, or press A, B, C or D on a keyboard. You can switch modes at any time during a round.</p>
       <p>In Type answer mode, use <strong>Reveal letter</strong> for a spelling hint. Each press uncovers the next letter.</p>
-      <p>Country outline uses a simplified silhouette; Select the flag displays a country name with four flag alternatives. Confused countries prioritises countries you have mistaken for one another. Set a session length to practise a fixed number of distinct countries.</p>
+      <p>Mixed clues alternates flag, outline and map questions and prioritises weaker skills. Study shows the flag, map and country name without a guess or score. Country outline uses a simplified silhouette; Select the flag displays a country name with four flag alternatives. Confused countries prioritises countries you have mistaken for one another. Set a session length to practise a fixed number of distinct countries.</p>
       <p>A correct answer moves you to a new country. After a miss, keep trying, skip, or reveal the answer. Practice settings also offers regional, adaptive and all-countries-once sessions.</p>
       <p>In Find it on the map, select the named country on the regional map. Small locations have markers. Zoom in and scroll the map for a closer view. Your selection and the correct country appear after each practice answer.</p>
       <p>Daily practice saves your place when paused. At the end of a session you can retry just its missed or assisted countries. Challenge someone shares a ten-country quiz with one attempt per country. The invitation shows a score when ten completed questions are available.</p>
@@ -38,7 +38,7 @@ export function Settings({dialog,settings,onApply}){
   const [draft,setDraft]=useState(settings);
   useEffect(()=>setDraft(settings),[settings]);
   const field=(key,label,options)=> <label className="setting-field"><span id={"setting-label-"+key}>{label}</span>
-    <select {...(key==='spelling'?{'aria-label':'Typed answer spelling'}:{'aria-labelledby':"setting-label-"+key})} value={draft[key]} onChange={event=>setDraft({...draft,[key]:event.target.value})}>
+    <select {...(key==='spelling'?{'aria-label':'Typed answer spelling'}:{'aria-labelledby':"setting-label-"+key})} value={draft[key]} onChange={event=>setDraft({...draft,[key]:event.target.value,...(key==='clue'&&event.target.value==='study'&&!['random','complete'].includes(draft.practice)?{practice:'random'}:{})})}>
       {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
     </select>
   </label>;
@@ -46,7 +46,7 @@ export function Settings({dialog,settings,onApply}){
     <form className="settings-form" onSubmit={event=>{event.preventDefault();onApply(draft);dialog.current.close();}}>
       {field('clue','Clues',Object.entries(clueNames))}
       {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']))}
-      {field('practice','Practice mode',Object.entries(practiceNames))}
+      {field('practice','Practice mode',Object.entries(practiceNames).filter(([id])=>draft.clue!=='study'||['random','complete'].includes(id)))}
       {field('difficulty','Multiple-choice alternatives',[['random','Random'],['similar','More challenging (similar or nearby)']])}
       {field('length','Session length',[['all','Default / all'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
       {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']])}

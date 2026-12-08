@@ -687,3 +687,9 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .map-loading { position:absolute; z-index:1; top:8px; left:8px; padding:4px 8px; border-radius:4px; background:var(--surface); color:var(--ink); font-size:.85rem; }
 .map-instruction { display:block; color:var(--muted); margin:2px 0 0; }
 .answer-card:has(>.answer-layout[hidden]) .practice-actions { border-top:0; margin-top:0; padding-top:0; }
+
+.study-actions { display:flex; justify-content:center; }
+.study-actions .submit { min-width:min(100%,240px); }
+.reset-progress { border-top:1px solid var(--line); margin-top:18px; padding-top:8px; }
+.map-controls .region-reset { width:auto; gap:4px; padding-inline:8px; font-size:.76rem; }
+@media(max-width:360px){.map-controls .region-reset span { display:none; }}

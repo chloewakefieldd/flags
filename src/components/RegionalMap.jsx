@@ -100,6 +100,17 @@ export function RegionalMap({target, other, selectedId, reveal=false, onPick, lo
   const groups=zoom<16?groupNearby(smallItems):[];
   const singles=zoom===16?smallItems:groups.filter(g=>g.members.length===1).map(g=>g.members[0]);
   const markers=result?placeMarkers(resultItems,w,h,13):zoom===16?placeMarkers(singles,w,h,22):singles.map(p=>({...p,mx:p.x,my:p.y}));
+  function splitGroup(group){
+    const ids=new Set(group.members.map(p=>p.country.id));
+    let next=Math.min(16,zoom*2);
+    for(;next<16;next=Math.min(16,next*2)){
+      const factor=next/zoom;
+      const projected=items.filter(({country})=>!paths[country.id]||Math.sqrt(country.area)/111*scale*factor<9).map(item=>({...item,x:item.x*factor,y:item.y*factor}));
+      if(!groupNearby(projected).some(g=>g.members.length>1&&g.members.some(p=>ids.has(p.country.id))))break;
+    }
+    changeZoom(next,group);
+  }
+  function showAll(){anchor.current=null;setZoom(1);viewport.current.scrollTo(0,0);}
   function changeZoom(next,point){
     const node=viewport.current;
     anchor.current=point?{x:point.x/w,y:point.y/h}:{x:(node.scrollLeft+width/2)/w,y:(node.scrollTop+height/2)/h};
@@ -137,7 +148,7 @@ export function RegionalMap({target, other, selectedId, reveal=false, onPick, lo
         </g>
         {!result&&!loading&&groups.filter(g=>g.members.length>1).map(group=>{
           const key=group.members.map(p=>p.country.id).join(' ');
-          const enlarge=()=>changeZoom(zoom*2,group);
+          const enlarge=()=>splitGroup(group);
           return <g key={key} role="button" tabIndex={0} data-group={key} aria-label={'Zoom into group of '+group.members.length+' small countries'}
             onClick={enlarge} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlarge();}}}>
             <circle cx={group.x} cy={group.y} r="11" fill="#edf1df" stroke="#293d32" strokeWidth="2"/>
@@ -159,6 +170,7 @@ export function RegionalMap({target, other, selectedId, reveal=false, onPick, lo
     </div>
     {compare?<div className="map-key"><span>① {target.name}</span><span>② {other.name}</span></div>:<>
       <div className="map-toolbar"><span className="imagery-credit">{region} · NASA Blue Marble</span><div className="map-controls">
+        <button className="region-reset" aria-label={'Show all '+region} disabled={zoom===1} onClick={showAll}><Icon name="globe" size={18}/><span>Show all {region}</span></button>
         <button aria-label="Zoom out of region" disabled={zoom===1} onClick={()=>changeZoom(zoom/2)}><Icon name="minus" size={18}/></button>
         <button aria-label="Zoom into region" disabled={zoom===16} onClick={()=>changeZoom(zoom*2)}><Icon name="plus" size={18}/></button>
       </div></div>

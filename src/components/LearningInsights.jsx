@@ -58,7 +58,7 @@ const pairNotes={
   'co-ve':'Venezuela has an arc of stars; Colombia has no stars.',
   'jp-bd':'Japan has a red circle on white; Bangladesh has a red circle on green.'
 };
-export function ClueComparison({target,otherIds=[],clue}){
+export function ClueComparison({target,otherIds=[],clue,onPair}){
   const [open,setOpen]=useState(false);
   const others=[...new Set(otherIds)].filter(id=>id!==target.id&&byId.has(id)).map(id=>byId.get(id));
   if(!others.length)return null;
@@ -67,21 +67,21 @@ export function ClueComparison({target,otherIds=[],clue}){
       {(clue==='map'||clue==='locate'||clue==='both')&&<RegionalMap target={target} other={other}/>}
       {clue==='outline'&&<div className="comparison-grid">{[target,other].map(c=><figure key={c.id}><CountryOutline country={c}/><figcaption>{c.name}</figcaption></figure>)}</div>}
       {['flag','reverse','both'].includes(clue)&&<><div className="comparison-grid">{[target,other].map(c=><figure key={c.id}><img src={'/flags/'+c.id+'.svg'} alt={c.name+' flag'}/><figcaption>{c.name} · {regionOf(c.id)}</figcaption></figure>)}</div>
-      <p>{pairNotes[target.id+'-'+other.id]??pairNotes[other.id+'-'+target.id]??'Look for differences in colours, stripe order, symbols and geographical region.'}</p></>}
+      <p>{pairNotes[target.id+'-'+other.id]??pairNotes[other.id+'-'+target.id]??'Look for differences in colours, stripe order, symbols and geographical region.'}</p>{onPair&&<button className="hint-button" onClick={()=>onPair(target.id,other.id)}>Practise this pair</button>}</>}
     </div>)}
   </details>;
 }
-export function ConfusionReview({entries,clue}){
+export function ConfusionReview({entries,clue,onPair}){
   const pairs=Object.entries(entries).filter(([id,e])=>byId.has(id)&&Object.keys(e.confusions??{}).length).sort(([,a],[,b])=>Object.values(b.confusions).reduce((n,x)=>n+x,0)-Object.values(a.confusions).reduce((n,x)=>n+x,0)).slice(0,8);
-  return pairs.length?<section><h3>Frequently confused countries</h3>{pairs.map(([id,e])=><ClueComparison clue={clue} key={id} target={byId.get(id)} otherIds={Object.keys(e.confusions)}/>)}</section>:null;
+  return pairs.length?<section><h3>Frequently confused countries</h3>{pairs.map(([id,e])=><ClueComparison clue={clue} key={id} target={byId.get(id)} otherIds={Object.keys(e.confusions)} onPair={onPair}/>)}</section>:null;
 }
-export function SessionReview({results,onReview,clue}){
+export function SessionReview({results,onReview,clue,onPair}){
   const known=results.filter(r=>typeof r.clean==='boolean');
   if(!results.length)return null;
   const clean=known.filter(r=>r.clean).length;
   const review=missedResults(results);
   return <div className="session-review">
     {known.length>0&&<p><strong>{Math.round(100*clean/known.length)}%</strong> unassisted accuracy · {clean}/{known.length} recorded rounds.</p>}
-    {review.length>0&&<><details><summary>{review.length} countries to revisit</summary><ul className="stats-list">{review.map(r=><li key={r.id}><span>{r.name}<small>{r.outcome==='correct'?'Answered with assistance':r.answer||r.outcome}</small>{byId.has(r.id)&&<ClueComparison clue={clue} target={byId.get(r.id)} otherIds={r.confusions}/>}</span></li>)}</ul></details><button className="hint-button" onClick={onReview}>Retry {review.length===1?'this country':'these '+review.length+' countries'}</button></>}
+    {review.length>0&&<><details><summary>{review.length} countries to revisit</summary><ul className="stats-list">{review.map(r=><li key={r.id}><span>{r.name}<small>{r.outcome==='correct'?'Answered with assistance':r.answer||r.outcome}</small>{byId.has(r.id)&&<ClueComparison clue={r.question?.clue??clue} target={byId.get(r.id)} otherIds={r.confusions} onPair={onPair}/>}</span></li>)}</ul></details><button className="hint-button" onClick={onReview}>Retry {review.length===1?'this country':'these '+review.length+' countries'}</button></>}
   </div>;
 }

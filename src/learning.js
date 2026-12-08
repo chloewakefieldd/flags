@@ -13,7 +13,7 @@ export const regions = {
 const regionById = Object.fromEntries(Object.entries(regions).flatMap(([region,ids])=>ids.split(' ').map(id=>[id,region])));
 export const regionOf = id=>regionById[id];
 export const defaultSettings = {clue:'both',region:'World',practice:'random',difficulty:'random',spelling:'exact',length:'all'};
-export const clueNames = {both:'Flag and map',flag:'Flag only',map:'Map only',outline:'Country outline',reverse:'Select the flag',locate:'Find it on the map'};
+export const clueNames = {both:'Flag and map',flag:'Flag only',map:'Map only',outline:'Country outline',reverse:'Select the flag',locate:'Find it on the map',mixed:'Mixed clues',study:'Study (no guessing)'};
 export const practiceNames = {random:'Random practice',adaptive:'Adaptive practice',complete:'All countries once',mistakes:'Review mistakes',exam:'Exam (one attempt)',confusions:'Confused countries'};
 const allowed = {clue:Object.keys(clueNames),region:['World',...Object.keys(regions)],practice:Object.keys(practiceNames),difficulty:['random','similar'],spelling:['exact','flexible'],length:['all','10','20','50']};
 export const storageKeys = {settings:'flags-learning-settings-v1',stats:'flags-learning-stats-v1',session:'flags-session-v1'};
@@ -22,17 +22,24 @@ export function readStored(key,fallback) {
 }
 export function saveStored(key,value) {try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
 export function loadSettings(saved=readStored(storageKeys.settings,{})) {
-  return Object.fromEntries(Object.entries(defaultSettings).map(([key,value])=>[key,allowed[key].includes(saved?.[key])?saved[key]:value]));
+  const settings=Object.fromEntries(Object.entries(defaultSettings).map(([key,value])=>[key,allowed[key].includes(saved?.[key])?saved[key]:value]));
+  if(settings.clue==='study'&&!['random','complete'].includes(settings.practice))settings.practice='random';
+  return settings;
 }
 export const forcedChoice = clue => clue === 'reverse' || clue === 'locate';
+export const mixedClues=['flag','outline','map'];
+export const activeClue=s=>s.settings.clue==='mixed'?(s.round?.clue??'flag'):s.settings.clue;
+export const quizClues=()=>Object.entries(clueNames).filter(([id])=>!['mixed','study'].includes(id));
+export const normaliseSearch=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('en').replace(/[’‘]/g,"'");
 export function validSpec(row, ids, clue) {
   return row && ids.has(row.target) && Array.isArray(row.choices) && row.choices.length === 4
     && new Set(row.choices).size === 4 && row.choices.includes(row.target)
     && row.choices.every(id => ids.has(id)) && ['choice','type'].includes(row.mode)
+    && (clue==='mixed'?mixedClues.includes(row.clue):row.clue===undefined||row.clue===clue)
     && (!forcedChoice(clue) || row.mode === 'choice');
 }
 
-export const skillKey=(settings,mode)=>settings.clue+'-'+(forcedChoice(settings.clue)?'choice':mode);
+export const skillKey=(settings,mode)=>(settings.clue==='mixed'?'flag':settings.clue==='study'?'both':settings.clue)+'-'+(forcedChoice(settings.clue)?'choice':mode);
 export const sessionLimit=(settings,pool)=>settings.length && settings.length!=='all'?Math.min(Number(settings.length),pool.length):pool.length;
 export const finiteSession=settings=>['complete','exam'].includes(settings.practice)||Boolean(settings.length&&settings.length!=='all');
 export const eligible=(countries,settings)=>countries.filter(c=>settings.region==='World'||regionOf(c.id)===settings.region);
@@ -54,7 +61,27 @@ function similarity(target,c){
   return (shared?1000:0)+(regionOf(target.id)===regionOf(c.id)?100:0)-Math.hypot(Math.min(lon,360-lon),target.point[1]-c.point[1])*.1;
 }
 function pick(list,random){return list[Math.floor(random()*list.length)];}
-export function nextPracticeRound(countries,settings,stats,mode,visited=[],previousId,random=Math.random,now=Date.now()){
+export function nextPracticeRound(countries,settings,stats,mode,visited=[],previousId,random=Math.random,now=Date.now(),previousClue,forcedTarget){
+  if(settings.clue==='mixed'){
+    const pool=eligible(countries,settings);
+    if(finiteSession(settings)&&visited.length>=sessionLimit(settings,pool))return null;
+    let candidates=finiteSession(settings)?pool.filter(c=>!visited.includes(c.id)):pool;
+    if(candidates.length>1)candidates=candidates.filter(c=>c.id!==previousId);
+    if(!candidates.length)return null;
+    const need=(c,clue)=>{
+      const entry=stats.skills[skillKey({...settings,clue},mode)]?.[c.id];
+      if(!entry)return 5;
+      return (isDue(entry,now)?6:0)+(entry.lastOutcome==='review'?9:0)+(5-retentionLevel(entry))*.5;
+    };
+    const weights=candidates.map(c=>Math.max(1,...mixedClues.map(clue=>need(c,clue))));
+    let threshold=random()*weights.reduce((a,b)=>a+b,0);
+    const target=candidates.find((_,i)=>(threshold-=weights[i])<0)??candidates.at(-1);
+    const start=previousClue&&mixedClues.includes(previousClue)?(mixedClues.indexOf(previousClue)+1)%3:visited.length%3;
+    const ordered=[...mixedClues.slice(start),...mixedClues.slice(0,start)];
+    const clue=ordered.reduce((best,c)=>need(target,c)>need(target,best)?c:best,ordered[0]);
+    const round=nextPracticeRound(countries,{...settings,clue},stats,mode,visited,previousId,random,now,undefined,target);
+    return round?{...round,clue}:null;
+  }
   const pool=eligible(countries,settings);
   const history=stats.skills[skillKey(settings,mode)]??{};
   let targets=pool;
@@ -73,9 +100,10 @@ export function nextPracticeRound(countries,settings,stats,mode,visited=[],previ
   if(!targets.length)return null;
   if(targets.length>1)targets=targets.filter(c=>c.id!==previousId);
   // Preserve the original seeded random algorithm for default settings.
-  if(!finiteSession(settings) && settings.practice==='random' && settings.region==='World' && settings.difficulty==='random')return createRound(countries,previousId,random);
+  if(!forcedTarget && !finiteSession(settings) && settings.practice==='random' && settings.region==='World' && settings.difficulty==='random')return createRound(countries,previousId,random);
   let target;
-  if(settings.practice==='adaptive'){
+  if(forcedTarget)target=forcedTarget;
+  else if(settings.practice==='adaptive'){
     // Due reviews take precedence over new countries; extra practice is only
     // offered when both queues are empty. Early successes cannot advance retention.
     const dueTargets=targets.filter(c=>isDue(history[c.id],now));
@@ -123,17 +151,18 @@ export function loadSession(countries,settings,mode,data=readStored(storageKeys.
   if(!data.attempts||!int(data.attempts.wrong)||!int(data.attempts.hints)||typeof data.attempts.switched!=='boolean'||(data.attempts.confusions!==undefined&&(!Array.isArray(data.attempts.confusions)||!data.attempts.confusions.every(id=>countries.some(c=>c.id===id)))))return null;
   if(!data.sessionResults||!['correct','skip','reveal','wrong'].every(k=>int(data.sessionResults[k]??0)))return null;
   if(!Array.isArray(data.examResults)||!data.examResults.every(r=>r&&byId.has(r.id)&&typeof r.name==='string'&&typeof r.answer==='string'&&['correct','wrong','skip','reveal'].includes(r.outcome)&&(r.clean===undefined||typeof r.clean==='boolean')&&(r.confusions===undefined||(Array.isArray(r.confusions)&&r.confusions.every(id=>countries.some(c=>c.id===id))))))return null;
-  if(data.kind!==undefined&&!['daily','challenge','retry'].includes(data.kind))return null;
-  if(data.kind==='retry'||data.kind==='challenge'){
+  if(settings.clue==='mixed'&&!mixedClues.includes(data.roundClue))return null;
+  if(data.kind!==undefined&&!['daily','challenge','retry','pair','focus'].includes(data.kind))return null;
+  if(['retry','challenge','pair','focus'].includes(data.kind)){
     const deck=data.deck;
     if(!Array.isArray(deck)||!deck.length||deck.length>pool.length||!deck.every(row=>validSpec(row,byId,settings.clue))
       ||new Set(deck.map(row=>row.target)).size!==deck.length||!deck[data.roundNumber-1]
-      ||deck[data.roundNumber-1].target!==data.target||deck[data.roundNumber-1].mode!==mode
+      ||deck[data.roundNumber-1].target!==data.target||deck[data.roundNumber-1].mode!==mode||(settings.clue==='mixed'&&deck[data.roundNumber-1].clue!==data.roundClue)
       ||!data.visited.every((id,i)=>deck[i]?.target===id))return null;
     if(data.kind==='challenge'&&(deck.length!==10||settings.practice!=='exam'))return null;
   }else if(data.deck!==undefined)return null;
   if(!data.examResults.every(row=>!row.question || (row.question.target===row.id&&validSpec(row.question,byId,settings.clue))))return null;
-  return {...data,round:{target:byId.get(data.target),choices:data.choices.map(id=>byId.get(id))}};
+  return {...data,round:{target:byId.get(data.target),choices:data.choices.map(id=>byId.get(id)),...(settings.clue==='mixed'?{clue:data.roundClue}:{})}};
 }
 
 export function progressBackup(stats){return {format:'flags-progress',version:1,stats};}
@@ -142,7 +171,7 @@ export function parseProgressBackup(data,countries){
   const source=data.stats, ids=new Set(countries.map(c=>c.id)), skills={};
   const int=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
   if(!source.skills||typeof source.skills!=='object'||Array.isArray(source.skills)||!int(source.streak)||!int(source.bestStreak)||source.streak>source.bestStreak)throw Error('Invalid progress totals.');
-  const validSkills=new Set(Object.keys(clueNames).flatMap(clue=>forcedChoice(clue)?[clue+'-choice']:[clue+'-type',clue+'-choice']));
+  const validSkills=new Set(quizClues().map(([clue])=>clue).flatMap(clue=>forcedChoice(clue)?[clue+'-choice']:[clue+'-type',clue+'-choice']));
   for(const [key,entries] of Object.entries(source.skills)){
     if(!validSkills.has(key)||!entries||typeof entries!=='object'||Array.isArray(entries))throw Error('Invalid skill.');
     skills[key]={};
