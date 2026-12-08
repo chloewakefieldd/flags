@@ -23,7 +23,7 @@ export function LetterHint({name, solved, onReveal, count}) {
 
 // Measure the actual slot, not container query height units (which can be
 // reported inconsistently by WebKit for a stretching grid item).
-export function Flag({country}) {
+export function Flag({country,alt="National flag of the country to identify"}) {
   const slot = useRef(null);
   const image = useRef(null);
   function fit() {
@@ -45,7 +45,7 @@ export function Flag({country}) {
   },[country.id]);
   return <div className="flag-picture" ref={slot}>
     <img ref={image} className={'flag'+(country.id==='np'?' flag-shaped':'')} src={'/flags/'+country.id+'.svg'}
-      onLoad={fit} alt="National flag of the country to identify" draggable="false"/>
+      onLoad={fit} alt={alt} draggable="false"/>
   </div>;
 }
 

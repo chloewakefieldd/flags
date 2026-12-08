@@ -67,4 +67,4 @@ After a correct answer, the feedback card shows the flag and a sourced education
 
 ## Games
 
-Games are optional independently saved challenges that leave the regular practice session and learning statistics unchanged. Spot the difference presents ten distinct pairs of similar flags with immediate visual comparison and explanations. Conquer the world is a 195-country flag recall challenge; correct answers colour the map and errors or skips return to the end of the queue. Both can be resumed after navigation or reload on the same device. Reset all data also clears game progress.
+Games are optional independently saved challenges that leave the regular practice session and learning statistics unchanged. Spot the difference presents ten distinct pairs of similar flags with immediate visual comparison and explanations. Around the world is a 195-country flag recall challenge with typed or multiple-choice answers; correct answers colour the map and errors or skips return to the end of the queue. Both can be resumed after navigation or reload on the same device. Reset all data also clears game progress.

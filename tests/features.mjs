@@ -220,10 +220,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.reload();
     await page.getByRole('button',{name:'Next pair',exact:true}).click();
     await page.getByRole('button',{name:'All games'}).click();
-    await page.getByRole('button',{name:/Conquer the world/}).click();
+    await page.getByRole('button',{name:/Around the world/}).click();
+    await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
+    await page.getByLabel('How to play',{exact:true}).click();
+    assert.ok(await page.getByText(/Incorrect or skipped countries return/).isVisible());
+    await page.getByLabel('How to play',{exact:true}).click();
     const countriesData=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../src/countries.json',import.meta.url),'utf8')).then(JSON.parse);
     const flagImage=page.locator('.conquest-question .game-flag img');
     await page.waitForFunction(()=>document.querySelector('.conquest-question .game-flag img')?.naturalWidth>0);
+    await page.waitForFunction(()=>document.querySelector('.conquest-question .game-flag img')?.dataset.fitted==='true');
     const flagSrc=await flagImage.getAttribute('src');
     const flagBounds=await flagImage.boundingBox();
     const entryBounds=await page.locator('.game-entry').boundingBox();
@@ -231,7 +236,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const targetId=flagSrc.split('/').at(-1).split('.')[0];
     await page.getByRole('textbox',{name:'Country name'}).fill(countriesData.find(c=>c.id===targetId).name);
     await page.getByRole('button',{name:'Check',exact:true}).click();
-    assert.ok(await page.getByText('Country conquered!',{exact:true}).isVisible());
+    assert.ok(await page.locator('.conquest-feedback').getByText('Correct!',{exact:true}).isVisible());
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),1);
     await page.reload();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
@@ -240,6 +245,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const choices=page.locator('.conquest-choices button');
     assert.equal(await choices.count(),4);
     const options=await choices.evaluateAll(nodes=>nodes.map(node=>node.dataset.choice));
+    assert.ok(await choices.evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node.children[1]).overflowWrap==='normal')),'country names wrap only at word boundaries');
     await page.getByRole('button',{name:'Type answer',exact:true}).click();
     await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
     assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(node=>node.dataset.choice)),options);
@@ -250,11 +256,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(node=>node.dataset.choice)),options);
     const target=currentFlag.split('/').at(-1).split('.')[0];
     await page.locator('.conquest-choices button[data-choice="'+target+'"]').click();
-    assert.ok(await page.getByText('Country conquered!',{exact:true}).isVisible());
+    assert.ok(await page.locator('.conquest-feedback').getByText('Correct!',{exact:true}).isVisible());
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),2);
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
-    assert.ok(await page.getByText('Not conquered yet.',{exact:true}).isVisible());
+    assert.ok(await page.locator('.conquest-feedback').getByText('Try again later.',{exact:true}).isVisible());
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),2);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     // Measure both panels in the same frame, after responsive styles settle.
@@ -270,6 +276,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.waitForFunction(()=>matchMedia('(min-width:760px)').matches);
     const wide=await layout();
     assert.ok(wide.map.left>=wide.quiz.right-1&&Math.abs(wide.map.top-wide.quiz.top)<2,'wide layout keeps the map next to the question: '+JSON.stringify(wide));
+    const ratio=(wide.quiz.right-wide.quiz.left)/(wide.map.right-wide.map.left+wide.quiz.right-wide.quiz.left);
+    assert.ok(Math.abs(ratio-.44)<.02,'balanced quiz/map widths: '+ratio);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.setViewportSize({width:390,height:844});
     await page.getByRole('button',{name:'Practice',exact:true}).click();
