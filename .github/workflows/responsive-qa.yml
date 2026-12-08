@@ -79,28 +79,31 @@ jobs:
         # account concurrency ceiling when no unrelated workflows are running.
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-24.04
-    # Keep the browser binaries and OS libraries in a reproducible environment.
-    # The image tag must match the Playwright npm package below.
-    container:
-      image: mcr.microsoft.com/playwright:v1.55.0-noble
-      options: --ipc=host --init
+    # Pull the same official image while the host prepares the QA artifact.
+    # Docker is available on the standard free Ubuntu runner.
     timeout-minutes: 8
     env:
+      QA_IMAGE: mcr.microsoft.com/playwright:v1.55.0-noble
       QA_BROWSER: ${{ matrix.browser }}
       QA_SHARD_INDEX: ${{ matrix.shard }}
       QA_SHARD_COUNT: 6
     steps:
+      - name: Start browser image pull concurrently
+        shell: bash
+        run: |
+          # Redirect all descriptors so the background pull cannot hold this step open.
+          # The status marker is written only after the bounded pull finishes.
+          nohup bash -c '
+            if timeout --kill-after=5s 100s docker pull "$QA_IMAGE"; then
+              echo 0 > "$RUNNER_TEMP/qa-image-status"
+            else
+              echo 1 > "$RUNNER_TEMP/qa-image-status"
+            fi
+          ' > "$RUNNER_TEMP/qa-image-pull.log" 2>&1 </dev/null &
+          echo "Browser image pull started"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check container Node version
-        id: node
-        shell: bash
-        run: echo "compatible=$(node -p 'process.versions.node.split(".")[0] === "22"')" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v7
-        if: steps.node.outputs.compatible != 'true'
-        with:
-          node-version: '22'
       - name: Wait for successful build
         timeout-minutes: 2
         env:
@@ -117,41 +120,24 @@ jobs:
           tar -xf qa-artifact/qa-runtime.tar
           rm -rf qa-artifact
           node -e 'for(const name of ["playwright","playwright-core"]){if(require(name+"/package.json").version!=="1.55.0")throw Error(name+" version mismatch")}'
+      - name: Join browser image preparation
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          for attempt in {1..220}; do
+            if [[ -s "$RUNNER_TEMP/qa-image-status" ]]; then break; fi
+            sleep 0.5
+          done
+          cat "$RUNNER_TEMP/qa-image-pull.log"
+          test "$(cat "$RUNNER_TEMP/qa-image-status" 2>/dev/null)" = 0
+          docker image inspect "$QA_IMAGE" >/dev/null
       - name: Run responsive and interaction tests
         timeout-minutes: 5
         shell: bash
         run: |
-          node scripts/serve-qa-build.mjs > /tmp/flags-qa-server.log 2>&1 &
-          server=$!
-          cleanup() {
-            kill "$server" 2>/dev/null || true
-            wait "$server" 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          for attempt in {1..100}; do
-            if curl --max-time 1 --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
-            if ! kill -0 "$server" 2>/dev/null; then break; fi
-            sleep 0.1
-          done
-          if ! curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then
-            cat /tmp/flags-qa-server.log
-            exit 1
-          fi
-          # Keep heavier feature scenarios off the layout runners.
-          # Six disjoint responsive shards still exercise every original case.
-          case "$QA_SHARD_INDEX" in
-            0|1|2|3|4) node tests/responsive.mjs ;;
-            5)
-              node tests/responsive.mjs & layout_pid=$!
-              node tests/offline.mjs & offline_pid=$!
-              result=0
-              wait "$layout_pid" || result=1
-              wait "$offline_pid" || result=1
-              if [[ "$result" != 0 ]]; then exit "$result"; fi
-              ;;
-            6) QA_FEATURE_SUITE=main node tests/features.mjs ;;
-            7) QA_FEATURE_SUITE=practice node tests/features.mjs ;;
-            8) QA_FEATURE_SUITE=safe node tests/features.mjs ;;
-            *) echo "Unknown QA shard: $QA_SHARD_INDEX" >&2; exit 1 ;;
-          esac
-          echo "All assertions and browser shutdown completed at $(date -u +%FT%TZ)"
+          # Do not pass the GitHub token or host credentials into the test container.
+          # The only mounted input is the checked-out source and tested artifact.
+          docker run --rm --init --ipc=host --pull=never \
+            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            -e QA_BROWSER -e QA_SHARD_INDEX -e QA_SHARD_COUNT \
+            "$QA_IMAGE" bash scripts/run-browser-qa.sh
