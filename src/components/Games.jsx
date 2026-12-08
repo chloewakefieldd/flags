@@ -5,7 +5,7 @@ import {Screen} from './Screen';
 import {preloadCountryOutline} from '../SatelliteMap';
 import {flexibleMatch,regionOf} from '../learning';
 import {readLedger} from '../storage/ledger';
-import {GAME_KEYS,newSpot,spotRound,spotScore,spotAnswer,spotNext,pairNote,newConquest,conquestAnswer,conquestNext,readGame,writeGame} from '../engine/games';
+import {GAME_KEYS,newSpot,spotRound,spotScore,spotAnswer,spotNext,pairNote,newConquest,conquestMode,conquestAnswer,conquestNext,readGame,writeGame} from '../engine/games';
 
 const byId=new Map(countries.map(c=>[c.id,c]));
 const make={spot:()=>newSpot(countries),conquer:()=>newConquest(countries)};
@@ -48,7 +48,8 @@ function Spot({epoch}){
  const [state,update,warning]=useGame('spot',epoch);
  const round=spotRound(state),review=state.review,picked=review?state.answers.at(-1):null,correct=picked===round?.target;
  return <div className="game-content">
-  <GameHeader onRestart={()=>update(()=>make.spot())} finished={!round}><span><strong>{spotScore(state)}</strong> correct</span><span>Round <strong>{Math.min(state.answers.length+(review?0:1),state.deck.length)}/{state.deck.length}</strong></span></GameHeader>
+  <GameHeader onRestart={()=>update(()=>make.spot())} finished={!round}><span className="conquest-count"><strong>{spotScore(state)}<small> / {state.deck.length}</small></strong><span>Correct answers</span></span><span className="conquest-metric"><strong>{Math.min(state.answers.length+(review?0:1),state.deck.length)} / {state.deck.length}</strong><span>Round</span></span></GameHeader>
+  <progress className="conquest-progress" aria-label="Rounds answered" value={state.answers.length} max={state.deck.length}/>
   <GameWarning warning={warning}/>
   {!round?<section className="game-panel game-complete" aria-live="polite"><Icon name="check" size={32}/><h2>Comparison complete!</h2><p>You identified {spotScore(state)} of {state.deck.length} flags correctly.</p><button className="submit" onClick={()=>update(()=>make.spot())}>Play again <Icon name="next" size={18}/></button></section>:<>
    <section className="game-panel">
@@ -65,8 +66,8 @@ function Spot({epoch}){
   </>}
  </div>;
 }
-const regions=[...new Set(countries.map(c=>regionOf(c.id)))];
-function ConquestMap({claimed}){
+const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
+function ConquestMap({claimed,latest}){
  const [paths,setPaths]=useState({});
  useEffect(()=>{
   let active=true;
@@ -77,19 +78,20 @@ function ConquestMap({claimed}){
   return ()=>{active=false;};
  },[]);
  const won=new Set(claimed);
- return <section className="game-panel conquest-map">
+ return <section className="game-panel conquest-map" aria-labelledby="conquest-map-heading">
+  <div className="conquest-map-heading"><h2 id="conquest-map-heading">Your world</h2><div className="game-legend"><span><i className="conquered-swatch"/>Conquered</span><span><i className="remaining-swatch"/>Remaining</span></div></div>
   <svg viewBox="0 0 360 180" role="img" aria-label={claimed.length+' of '+countries.length+' countries conquered on the world map'}>
    <rect width="360" height="180" fill="var(--raised)"/>
-   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'#438b60':'#8b9095'} stroke="var(--surface)" strokeWidth=".22" fillRule="evenodd">
+   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--conquest-won)':'var(--conquest-unwon)'} stroke={latest===c.id?'var(--conquest-latest)':'var(--conquest-border)'} strokeWidth={latest===c.id?'.55':'.23'} fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Conquered':'Remaining'}</title>
     {paths[c.id]&&[-360,0,360].map(x=><path key={x} d={paths[c.id]} transform={'translate('+x+' 0)'}/>)}
     {(!paths[c.id]||c.area<65000)&&<circle cx={c.point[0]} cy={c.point[1]} r={won.has(c.id)?1.55:1.05}/>}
    </g>)}
   </svg>
-  <div className="game-legend"><span><i style={{background:'#438b60'}}/>Conquered</span><span><i style={{background:'#8b9095'}}/>Remaining</span></div>
+  <div className="game-region-heading">Regional progress</div>
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
-   return <div key={region}><span>{region}</span><progress aria-label={region+' conquered'} value={count} max={pool.length}/><strong>{count}/{pool.length}</strong></div>;
+   return <div key={region}><span>{region}</span><strong>{count}<span> / {pool.length}</span></strong><progress aria-label={region+' conquered'} value={count} max={pool.length}/></div>;
   })}</div>
  </section>;
 }
@@ -97,31 +99,44 @@ function Conquer({epoch}){
  const [state,update,warning]=useGame('conquer',epoch);
  const [guess,setGuess]=useState('');
  const id=state.result?.id??state.queue[0],country=byId.get(id),finished=!state.queue.length&&!state.result;
+ const mode=state.mode??'type',percent=Math.floor(state.claimed.length/countries.length*100);
  useEffect(()=>setGuess(''),[id,state.result]);
- function answer(skip=false){
-  if(!country||state.result||(!skip&&!guess.trim()))return;
-  update(s=>conquestAnswer(s,id,!skip&&flexibleMatch(guess,country.name)));
+ function answer(skip=false,picked=null){
+  if(!country||state.result||(!skip&&!picked&&!guess.trim()))return;
+  update(s=>conquestAnswer(s,id,!skip&&(picked?picked===id:flexibleMatch(guess,country.name)),picked));
  }
- return <div className="game-content">
-  <GameHeader onRestart={()=>{setGuess('');update(()=>make.conquer());}} finished={finished}><span><strong>{state.claimed.length}/{countries.length}</strong> conquered</span><span><strong>{state.misses}</strong> mistakes</span></GameHeader>
+ function restart(){setGuess('');update(s=>conquestMode(make.conquer(),s.mode??'type',countries));}
+ function next(){update(s=>conquestNext(s,countries));}
+ return <div className="game-content conquest-content">
+  <GameHeader onRestart={restart} finished={finished}><span className="conquest-count"><strong>{state.claimed.length}<small> / {countries.length}</small></strong><span>Countries conquered</span></span><span className="conquest-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="conquest-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
   <GameWarning warning={warning}/>
   <progress className="conquest-progress" aria-label="World conquered" value={state.claimed.length} max={countries.length}/>
-  {finished?<section className="game-panel game-complete" role="status"><Icon name="globe" size={36}/><h2>World conquered!</h2><p>All {countries.length} countries with {state.misses} mistakes.</p><button className="submit" onClick={()=>update(()=>make.conquer())}>Play again</button></section>:country&&<section className="game-panel conquest-question">
-   <h2 className="game-question">Name the country</h2>
+  <div className="conquest-layout">
+  {finished?<section className="game-panel game-complete conquest-question" role="status"><Icon name="globe" size={36}/><h2>World conquered!</h2><p>All {countries.length} countries with {state.misses} mistakes.</p><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel conquest-question">
+   <h2 className="game-question">Name the country<span>.</span></h2>
    <GameFlag id={id} alt={state.result?'Flag of '+country.name:'National flag to identify'}/>
-   {state.result?<><div className="game-feedback" role="status"><strong className={state.result.correct?'game-positive':'game-negative'}>{state.result.correct?'Country conquered!':'Not conquered yet.'}</strong><p>{country.name}{state.result.correct?'':' will return later.'}</p></div><button className="submit" onClick={()=>update(conquestNext)}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button></>:<>
-    <form className="game-entry" onSubmit={e=>{e.preventDefault();if(!e.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={guess} onChange={e=>setGuess(e.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!guess.trim()}>Check</button></form>
-    <button className="hint-button" onClick={()=>answer(true)}>Skip country</button>
-   </>}
+   <div className="mode-switch" role="group" aria-label="Conquest answer mode">
+    <button aria-pressed={mode==='type'} disabled={!!state.result} onClick={()=>update(s=>conquestMode(s,'type',countries))}><Icon name="keyboard" size={18}/>Type answer</button>
+    <button aria-pressed={mode==='choice'} disabled={!!state.result} onClick={()=>update(s=>conquestMode(s,'choice',countries))}><Icon name="grid" size={18}/>Multiple choice</button>
+   </div>
+   <div className="conquest-answer">
+    {mode==='choice'&&<div className="conquest-choices" role="group" aria-label="Country choices">
+     {(state.options??[]).map((option,index)=><button key={option} data-choice={option} disabled={!!state.result} className={state.result?(option===id?'game-correct':option===state.result.picked?'game-incorrect':''):''} onClick={()=>answer(false,option)}><span className="conquest-letter">{'ABCD'[index]}</span><span>{byId.get(option).name}</span>{state.result&&(option===id||option===state.result.picked)&&<Icon name={option===id?'check':'close'} size={17}/>}</button>)}
+    </div>}
+    {mode==='type'&&!state.result&&<form className="game-entry" onSubmit={event=>{event.preventDefault();if(!event.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={guess} onChange={event=>setGuess(event.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!guess.trim()}>Check</button></form>}
+    {state.result?<div className="game-feedback conquest-feedback" role="status"><strong className={state.result.correct?'game-positive':'game-negative'}><Icon name={state.result.correct?'check':'close'} size={18}/>{state.result.correct?'Country conquered!':'Not conquered yet.'}</strong><p>{country.name}{state.result.correct?'':' will return later.'}</p></div>:null}
+   </div>
+   {state.result?<button className="submit conquest-next" onClick={next}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button>:<button className="hint-button" onClick={()=>answer(true)}>Skip country <Icon name="next" size={16}/></button>}
   </section>}
-  <ConquestMap claimed={state.claimed}/>
-  <p className="game-caption">Name every flag to colour in the world. Incorrect or skipped countries return at the end of the queue. Capitalisation and accents are flexible.</p>
+  <ConquestMap claimed={state.claimed} latest={state.claimed.at(-1)}/>
+  </div>
+  <p className="game-caption">Identify all 195 countries to colour in the world. Missed countries return to the end of the queue.</p>
  </div>;
 }
 export default function Games({kind,epoch,navigate,onClose}){
  const titles={spot:'Spot the difference',conquer:'Conquer the world'};
- return <Screen title={titles[kind]??'Games'} screen="games" navigate={navigate} onClose={onClose}>
-  {kind&&titles[kind]?<><button className="hint-button game-back" onClick={()=>navigate('games')}>← All games</button>{kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch}/>:<Conquer key={'conquer-'+epoch} epoch={epoch}/>}</>:<div className="game-menu">
+ return <Screen title={titles[kind]??'Games'} screen="games" wide={kind==='conquer'} navigate={navigate} onClose={onClose} headerAction={titles[kind]?<button className="hint-button game-back" onClick={()=>navigate('games')}>← All games</button>:undefined}>
+  {kind&&titles[kind]?<>{kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch}/>:<Conquer key={'conquer-'+epoch} epoch={epoch}/>}</>:<div className="game-menu">
    {[['spot','compare','Spot the difference','Ten pairs of similar flags. Learn the subtle differences.'],['conquer','globe','Conquer the world','Identify all 195 countries and fill a grey world map with colour.']].map(([id,icon,title,description])=><button className="game-menu-card" key={id} onClick={()=>navigate('games/'+id)}><Icon name={icon} size={34}/><span><strong>{title}</strong><small>{description}</small></span><Icon name="next" size={20}/></button>)}
   </div>}
  </Screen>;

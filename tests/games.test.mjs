@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {flagPairs,newSpot,spotRound,spotScore,spotAnswer,spotNext,newConquest,conquestAnswer,conquestNext,validGame,readGame,writeGame,clearGames} from '../src/engine/games.js';
+import {flagPairs,newSpot,spotRound,spotScore,spotAnswer,spotNext,newConquest,conquestMode,conquestOptions,conquestAnswer,conquestNext,validGame,readGame,writeGame,clearGames} from '../src/engine/games.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url)));
 test('spot has ten distinct valid pairs, one answer per round and a final score',()=>{
  const ids=new Set(countries.map(c=>c.id));
@@ -30,4 +30,30 @@ test('storage restores valid games only for the current reset epoch',()=>{
   writeGame(kind,'old',{},storage);assert.equal(readGame(kind,'old',countries,storage),null);
  }
  clearGames(storage);assert.equal(data.size,0);
+});
+
+test('conquest choice options are distinct and persist across mode switches and rounds',()=>{
+ let state=newConquest(countries,()=>.25);
+ const id=state.queue[0];
+ for(const country of countries){
+  const options=conquestOptions(country.id,countries,()=>.25);
+  assert.equal(new Set(options).size,4);
+  assert.ok(options.includes(country.id));
+ }
+ state=conquestMode(state,'choice',countries,()=>.25);
+ assert.equal(state.queue[0],id);
+ assert.ok(validGame('conquer',state,countries));
+ const options=state.options;
+ state=conquestMode(state,'type',countries);
+ state=conquestMode(state,'choice',countries);
+ assert.deepEqual(state.options,options);
+ state=conquestAnswer(state,id,true,id);
+ assert.ok(validGame('conquer',state,countries));
+ assert.equal(conquestMode(state,'type',countries),state);
+ state=conquestNext(state,countries,()=>.25);
+ assert.equal(state.claimed.length,1);
+ assert.ok(state.options.includes(state.queue[0]));
+ assert.ok(validGame('conquer',state,countries));
+ const old={queue:state.queue,claimed:state.claimed,misses:state.misses,result:null};
+ assert.ok(validGame('conquer',old,countries),'existing saved conquest remains compatible');
 });

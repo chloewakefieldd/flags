@@ -46,14 +46,29 @@ export function spotAnswer(s,index,id){
 export function spotNext(s){return s.review?{...s,review:false}:s;}
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
 export function newConquest(countries,random=Math.random){
- return {queue:shuffle(countries.map(c=>c.id),random),claimed:[],misses:0,result:null};
+ return {queue:shuffle(countries.map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null};
 }
-export function conquestAnswer(s,id,correct){
+// Prefer known similar flags, then fill with random distinct distractors.
+export function conquestOptions(id,countries,random=Math.random){
+ const ids=countries.map(c=>c.id);
+ if(!ids.includes(id))return [];
+ const similar=[...new Set(flagPairs.filter(pair=>pair.slice(0,2).includes(id)).map(pair=>pair[0]===id?pair[1]:pair[0]))].filter(other=>ids.includes(other));
+ const distractors=shuffle(similar,random).slice(0,3);
+ distractors.push(...shuffle(ids.filter(other=>other!==id&&!distractors.includes(other)),random).slice(0,3-distractors.length));
+ return shuffle([id,...distractors],random);
+}
+export function conquestMode(s,mode,countries,random=Math.random){
+ if(s.result||!s.queue.length||!['type','choice'].includes(mode))return s;
+ return {...s,mode,options:mode==='choice'?(s.options??conquestOptions(s.queue[0],countries,random)):s.options??null};
+}
+export function conquestAnswer(s,id,correct,picked=null){
  if(s.result||!s.queue.length||s.queue[0]!==id)return s;
  const rest=s.queue.slice(1);
- return {...s,queue:correct?rest:[...rest,id],claimed:correct?[...s.claimed,id]:s.claimed,misses:s.misses+(correct?0:1),result:{id,correct}};
+ return {...s,queue:correct?rest:[...rest,id],claimed:correct?[...s.claimed,id]:s.claimed,misses:s.misses+(correct?0:1),result:{id,correct,picked}};
 }
-export function conquestNext(s){return s.result?{...s,result:null}:s;}
+export function conquestNext(s,countries=[],random=Math.random){
+ return s.result?{...s,result:null,options:s.mode==='choice'&&s.queue.length?conquestOptions(s.queue[0],countries,random):null}:s;
+}
 export function validGame(kind,s,countries){
  if(!s||typeof s!=='object')return false;
  const ids=new Set(countries.map(c=>c.id));
@@ -69,6 +84,10 @@ export function validGame(kind,s,countries){
  if(kind!=='conquer'||!Array.isArray(s.queue)||!Array.isArray(s.claimed)||!Number.isSafeInteger(s.misses)||s.misses<0)return false;
  const all=[...s.queue,...s.claimed];
  if(all.length!==ids.size||new Set(all).size!==ids.size||!all.every(id=>ids.has(id)))return false;
+ if(s.mode!==undefined&&!['type','choice'].includes(s.mode))return false;
+ if(s.options!=null&&(!Array.isArray(s.options)||s.options.length!==4||new Set(s.options).size!==4||!s.options.every(id=>ids.has(id))||!s.options.includes(s.result?.id??s.queue[0])))return false;
+ if(s.mode==='choice'&&(s.result||s.queue.length)&&!s.options)return false;
+ if(s.result?.picked!=null&&(!s.options?.includes(s.result.picked)||s.result.correct!==(s.result.picked===s.result.id)))return false;
  return s.result===null||Boolean(s.result&&typeof s.result.correct==='boolean'&&(s.result.correct?s.claimed.at(-1)===s.result.id:s.queue.at(-1)===s.result.id));
 }
 export function readGame(kind,epoch,countries,storage){
