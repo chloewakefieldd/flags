@@ -1,4 +1,6 @@
 import {createRound} from './game.js';
+import {recordResult,retentionLevel,isDue,parseHistory} from './engine/history.js';
+export {recordResult,retentionLevel,isDue};
 
 export const regions = {
   "Africa": "dz ao bj bw bf bi cv cm cf td km cg cd ci dj eg gq er sz et ga gm gh gn gw ke ls lr ly mg mw ml mr mu ma mz na ne ng rw st sn sc sl so za ss sd tz tg tn ug zm zw",
@@ -31,28 +33,7 @@ export function loadStats(){
   const saved=readStored(storageKeys.stats,null);
   return saved && typeof saved==='object' && saved.skills && typeof saved.skills==='object' ? saved : emptyStats();
 }
-const day=86400000;
-const intervals=[0,1,3,7,14,30];
-export const retentionLevel=entry=>entry?.retentionLevel??0;
-export const isDue=(entry,now=Date.now())=>!!entry && (!Number.isInteger(entry.retentionLevel)||entry.due<=now);
 function mastery(entry){return retentionLevel(entry)>=4;}
-export function recordResult(stats,key,id,result,now=Date.now()){
-  const old=stats.skills[key]?.[id]??{rounds:0,first:0,wrong:0,hints:0,skipped:0,revealed:0,level:0,due:0};
-  const clean=result.outcome==='correct' && !result.wrong && !result.hints && !result.switched;
-  const level=clean?Math.min(5,old.level+1):Math.max(0,old.level-1);
-  const previousRetention=retentionLevel(old);
-  const dueReview=!Number.isInteger(old.retentionLevel)||old.due<=now;
-  const retained=clean?(dueReview?Math.min(5,previousRetention+1):previousRetention):Math.max(0,previousRetention-1);
-  const due=clean?(dueReview?now+intervals[retained]*day:old.due):now+10*60*1000;
-  const confusions={...old.confusions};
-  if(clean&&dueReview)for(const other of Object.keys(confusions)){
-    if(--confusions[other]<=0)delete confusions[other];
-  }
-  for(const wrongId of result.confusions??[])if(wrongId!==id)confusions[wrongId]=(confusions[wrongId]||0)+1;
-  const next={...old,confusions,rounds:old.rounds+1,first:old.first+Number(clean),wrong:old.wrong+result.wrong,hints:old.hints+result.hints,skipped:old.skipped+Number(result.outcome==='skip'),revealed:old.revealed+Number(result.outcome==='reveal'),level,retentionLevel:retained,due,lastOutcome:clean?'clean':'review'};
-  const streak=clean?(stats.streak||0)+1:0;
-  return {skills:{...stats.skills,[key]:{...stats.skills[key],[id]:next}},streak,bestStreak:Math.max(stats.bestStreak||0,streak)};
-}
 export function summary(stats,key,pool){
   const entries=pool.map(c=>stats.skills[key]?.[c.id]).filter(Boolean);
   const rounds=entries.reduce((n,e)=>n+e.rounds,0);
@@ -133,7 +114,7 @@ export function loadSession(countries,settings,mode,data=readStored(storageKeys.
   if(new Set(data.visited).size!==data.visited.length||typeof data.guess!=='string'||data.guess.length>1000||typeof data.completed!=='boolean'||![null,'correct','wrong','skip','reveal'].includes(data.outcome??null))return null;
   if(!data.attempts||!int(data.attempts.wrong)||!int(data.attempts.hints)||typeof data.attempts.switched!=='boolean'||(data.attempts.confusions!==undefined&&(!Array.isArray(data.attempts.confusions)||!data.attempts.confusions.every(id=>countries.some(c=>c.id===id)))))return null;
   if(!data.sessionResults||!['correct','skip','reveal','wrong'].every(k=>int(data.sessionResults[k]??0)))return null;
-  if(!Array.isArray(data.examResults)||!data.examResults.every(r=>r&&byId.has(r.id)&&typeof r.name==='string'&&typeof r.answer==='string'&&['correct','wrong','skip'].includes(r.outcome)))return null;
+  if(!Array.isArray(data.examResults)||!data.examResults.every(r=>r&&byId.has(r.id)&&typeof r.name==='string'&&typeof r.answer==='string'&&['correct','wrong','skip','reveal'].includes(r.outcome)&&(r.clean===undefined||typeof r.clean==='boolean')&&(r.confusions===undefined||(Array.isArray(r.confusions)&&r.confusions.every(id=>countries.some(c=>c.id===id))))))return null;
   return {...data,round:{target:byId.get(data.target),choices:data.choices.map(id=>byId.get(id))}};
 }
 
@@ -158,5 +139,6 @@ export function parseProgressBackup(data,countries){
       skills[key][id]={rounds:e.rounds,first:e.first,wrong:e.wrong,hints:e.hints,skipped:e.skipped,revealed:e.revealed,level:e.level,due:e.due,lastOutcome:e.lastOutcome,confusions,...(e.retentionLevel!==undefined?{retentionLevel:e.retentionLevel}:{})};
     }
   }
-  return {skills,streak:source.streak,bestStreak:source.bestStreak};
+  const history=parseHistory(source.history,validSkills);
+  return {skills,streak:source.streak,bestStreak:source.bestStreak,...(history!==undefined?{history}:{})};
 }

@@ -621,3 +621,26 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .secondary-screen .explorer-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); column-gap:16px; }
 .secondary-screen .explorer-detail .map-shell { max-width:700px; margin:auto; }
 .secondary-screen .explorer-flag { height:clamp(130px,25svh,240px); }
+
+/* Learning dashboard; no changes to the default practice layout. */
+.daily-practice,.learning-map,.learning-history,.session-review{display:grid;gap:10px;min-width:0;}
+.daily-practice{padding:14px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);}
+.daily-practice h3,.daily-practice p,.learning-history p,.session-review p{margin:0;}
+.daily-practice .submit{justify-self:start;}
+.learning-map svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);background:#233c46;}
+.learning-map svg g{cursor:pointer;}
+.learning-legend,.insight-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;}
+.learning-legend span{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;}
+.learning-legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:3px;}
+.history-row{display:grid;grid-template-columns:3.5rem minmax(0,1fr) 3rem;gap:6px 10px;align-items:center;}
+.history-row small{grid-column:2/-1;color:var(--muted);}
+.history-track{height:10px;background:var(--raised);border-radius:5px;overflow:hidden;}
+.history-track div{height:100%;background:var(--correct);border-radius:5px;}
+.flag-comparison{margin:8px 0;text-align:left;min-width:0;}
+.flag-comparison summary,.session-review summary{cursor:pointer;font-weight:700;}
+.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px;}
+.comparison-grid figure{margin:0;display:grid;gap:6px;text-align:center;min-width:0;}
+.comparison-grid img{width:100%;height:80px;object-fit:contain;}
+.comparison-grid figcaption{font-size:.85rem;overflow-wrap:anywhere;}
+.session-review{margin:12px 0;}
+.session-review .stats-list li>span{min-width:0;max-width:100%;}

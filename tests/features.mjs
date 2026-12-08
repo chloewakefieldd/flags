@@ -127,6 +127,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     }
     await page.getByRole('heading',{name:'Practice complete.'}).waitFor();
     assert.ok((await page.locator('.completion-card').innerText()).includes('10 of 10 countries attempted'));
+    await page.getByRole('button',{name:'Statistics',exact:true}).click();
+    await page.getByRole('heading',{name:'Practice history'}).waitFor();
+    await page.getByRole('button',{name:'Show mastery map'}).click();
+    await page.getByLabel('Inspect country').selectOption('au');
+    await page.getByRole('button',{name:'Explore country',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Start daily practice',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('.practice-context')?.textContent.includes('Adaptive practice')&&document.querySelector('.practice-context')?.textContent.includes('0/10 completed'));
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' feature flow');
     await context.close();

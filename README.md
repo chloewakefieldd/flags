@@ -40,3 +40,7 @@ Practice stays mounted while Explore and Progress use dedicated lazy-loaded scre
 The core session, geographic fit and storage modules use strict TypeScript; CI checks them using TypeScript 5.9.3. The remaining UI and learning scheduler are JavaScript. To run the same check locally: `npm exec --yes --package=typescript@5.9.3 -- tsc --project tsconfig.json`.
 
 Run `npm run report:assets` after a build to measure raw, gzip and Brotli asset sizes before making fidelity-sensitive image changes.
+
+## Learning insights
+
+Progress offers a ten-country adaptive daily practice shortcut for the selected skill, a regional interactive mastery map, recent daily accuracy and mastery history (UTC), and confused-flag comparisons. Finite practice sessions show recorded unassisted accuracy and missed/assisted countries. Existing backups remain compatible; historical data begins with new completed rounds and retains the most recent 366 active days per skill. The game primitives and retention/history accounting are also strictly typed; UI migration remains incremental.

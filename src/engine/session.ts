@@ -29,7 +29,8 @@ export function reduceSession(s:Session,a:Action):Session{
       const attempts={...s.attempts,wrong:s.attempts.wrong+Number(a.outcome==='wrong'),confusions:[...new Set([...s.attempts.confusions,...(a.confusedId?[a.confusedId]:[])])]};
       const stats=recordResult(s.stats,skillKey(s.settings,s.mode),s.round.target.id,{...attempts,outcome:a.outcome},a.now);
       const exam=s.settings.practice==='exam';
-      const examResults=exam?[...s.examResults,{id:s.round.target.id,name:s.round.target.name,answer:a.outcome==='skip'?'Skipped':a.value??'',outcome:a.outcome}]:s.examResults;
+      const clean=a.outcome==='correct'&&!attempts.wrong&&!attempts.hints&&!attempts.switched;
+      const examResults=finiteSession(s.settings)?[...s.examResults,{id:s.round.target.id,name:s.round.target.name,answer:a.outcome==='skip'?'Skipped':a.outcome==='reveal'?'Revealed':a.value??'',outcome:a.outcome,clean,confusions:attempts.confusions}]:s.examResults;
       return {...s,attempts,stats,outcome:a.outcome,sessionResults:{...s.sessionResults,[a.outcome]:s.sessionResults[a.outcome]+1},examResults,feedback:exam?null:a.outcome==='reveal'?'revealed':a.outcome==='correct'?'correct':null,picked:a.outcome==='reveal'?s.round.target.name:a.value??'',guess:a.outcome==='reveal'?s.round.target.name:s.guess};
     }
     default:return s;

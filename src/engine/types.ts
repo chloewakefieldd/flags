@@ -7,10 +7,10 @@ export interface Country {id:string; name:string; point:number[]; area:number}
 export interface Round {target:Country; choices:Country[]}
 export interface Settings {clue:Clue;region:string;practice:Practice;difficulty:'random'|'similar';spelling:'exact'|'flexible';length:'all'|'10'|'20'|'50'}
 export interface Entry {rounds:number;first:number;wrong:number;hints:number;skipped:number;revealed:number;level:number;due:number;lastOutcome:'clean'|'review';confusions?:Record<string,number>;retentionLevel?:number}
-export interface Stats {skills:Record<string,Record<string,Entry>>;streak:number;bestStreak:number}
+export interface Stats {skills:Record<string,Record<string,Entry>>;streak:number;bestStreak:number;history?:import('./history.ts').LearningHistory}
 export interface Attempts {wrong:number;hints:number;switched:boolean;confusions:string[]}
 export type Results=Record<Outcome,number>;
-export interface ExamResult {id:string;name:string;answer:string;outcome:Outcome}
+export interface ExamResult {id:string;name:string;answer:string;outcome:Outcome;clean?:boolean;confusions?:string[]}
 export interface StoredSession {settings:Settings;mode:AnswerMode;target:string;choices:string[];visited:string[];completed:boolean;sessionResults:Results;examResults:ExamResult[];roundNumber:number;roundToken:string;guess:string;attempts:Attempts;outcome:Outcome|null}
 export interface Session extends Omit<StoredSession,'target'|'choices'> {stats:Stats;round:Round;roundKey:number;feedback:Feedback;picked:string}
 export type Restored=Partial<StoredSession>&{round:Round};

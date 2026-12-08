@@ -12,6 +12,7 @@ const Statistics=lazy(()=>import('./components/Statistics'));
 const Explorer=lazy(()=>import('./components/Explorer'));
 import {Flag,CountryOutline,LetterHint} from './components/Clues';
 import {PracticeTools} from './components/PracticeTools';
+import {FlagComparison,SessionReview} from './components/LearningInsights';
 import {useMobileKeyboard} from './hooks/useMobileKeyboard';
 import {prepareRoundAssets} from './engine/assets';
 import {readSnapshot,writeSnapshot,readDraft,writeDraft} from './storage/snapshot';
@@ -118,10 +119,15 @@ function App() {
     if(s.mode===next||s.outcome||s.settings.practice==='exam'||s.settings.clue==='reverse')return;
     clearTimeout(timer.current);dispatch({type:'MODE',mode:next});
   }
-  function startSession(nextSettings=settings){
+  function startSession(nextSettings=settings,requestedMode=current.current.mode){
     clearTimeout(timer.current);nextRound.current=null;
-    const s=current.current,nextMode=nextSettings.clue==='reverse'?'choice':s.mode;
+    const s=current.current,nextMode=nextSettings.clue==='reverse'?'choice':requestedMode;
     dispatch({type:'START',settings:nextSettings,mode:nextMode,round:nextPracticeRound(countries,nextSettings,s.stats,nextMode),roundToken:token()});
+  }
+  function dailyPractice(skill){
+    const [clue,answerMode]=skill.split('-');
+    startSession({...current.current.settings,clue,practice:'adaptive',length:'10'},answerMode);
+    navigate('practice');
   }
   function applySettings(next){
     if(JSON.stringify(next)!==JSON.stringify(current.current.settings))startSession(next);
@@ -191,7 +197,7 @@ function App() {
         {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random'||finite)&&<p className="practice-context">{settings.region} · {settings.clue==='both'?'Flag + map':clueNames[settings.clue]}{settings.practice==='random'?'':' · '+practiceNames[settings.practice]}{finite?' · '+visited.length+'/'+sessionLimit(settings,pool)+' completed':''}{settings.practice==='adaptive'?' · '+dueCount+' due / '+newCount+' new':''}</p>}
       </section>
       {storageError&&<p role="alert" className="storage-warning">Progress could not be saved on this device. Export your progress before closing the app.</p>}
-      {completed?<section className="answer-card completion-card"><h2>{exam?'Exam results':'Session finished'}</h2><p>{visited.length} of {sessionLimit(settings,pool)} countries attempted. {sessionResults.correct} answered correctly, {sessionResults.skip} skipped{exam?', '+sessionResults.wrong+' incorrect':', '+sessionResults.reveal+' revealed'}.</p>{exam&&<><strong className="exam-score">{Math.round(100*sessionResults.correct/sessionLimit(settings,pool))}%</strong><ul className="stats-list">{examResults.map(r=><li key={r.id}><span>{r.name}<small>{r.answer}</small></span><span>{r.outcome==='correct'?'Correct':r.outcome==='skip'?'Skipped':'Incorrect'}</span></li>)}</ul></>}<button className="submit" onClick={()=>startSession()}>Start again</button></section>:<>
+      {completed?<section className="answer-card completion-card"><h2>{exam?'Exam results':'Session finished'}</h2><p>{visited.length} of {sessionLimit(settings,pool)} countries attempted. {sessionResults.correct} answered correctly, {sessionResults.skip} skipped{exam?', '+sessionResults.wrong+' incorrect':', '+sessionResults.reveal+' revealed'}.</p>{exam&&<><strong className="exam-score">{Math.round(100*sessionResults.correct/sessionLimit(settings,pool))}%</strong><ul className="stats-list">{examResults.map(r=><li key={r.id}><span>{r.name}<small>{r.answer}</small></span><span>{r.outcome==='correct'?'Correct':r.outcome==='skip'?'Skipped':'Incorrect'}</span></li>)}</ul></>}{!exam&&<SessionReview results={examResults} onReview={()=>startSession({...settings,practice:'mistakes'})}/>}<button className="submit" onClick={()=>startSession()}>Start again</button></section>:<>
       <div className={'clues clues-'+settings.clue} key={roundKey+'-'+round.target.id}>
         {['both','flag'].includes(settings.clue)&&<figure className="clue flag-clue">
           <Flag country={round.target}/>
@@ -234,13 +240,14 @@ function App() {
             {!exam&&<button className="hint-button" disabled={blocked} onClick={reveal}>Reveal answer</button>}
           </>}
         </div>
+        {feedback==='revealed'&&<FlagComparison target={round.target} otherIds={attempts.confusions}/>}
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
       </section></>}
     </main>
     <Help dialog={help}/>
     <Settings dialog={settingsDialog} settings={settings} onApply={applySettings}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
-      {screen==='progress'?<Statistics stats={stats} settings={settings} mode={mode} onImport={next=>dispatch({type:'IMPORT',stats:next})} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer stats={stats} settings={settings} mode={mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
+      {screen==='progress'?<Statistics onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>dispatch({type:'IMPORT',stats:next})} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer stats={stats} settings={settings} mode={mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
     </Suspense>}
   </>;
 }
