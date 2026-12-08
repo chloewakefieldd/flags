@@ -86,42 +86,44 @@ jobs:
         # account concurrency ceiling when no unrelated workflows are running.
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-24.04
-    # Native Chromium is verified on the Ubuntu host. WebKit needs additional
-    # libraries, so start its official Docker image pull before checkout.
+    # Both native engines passed the complete browser QA suite on this host.
+    # Pin the validated WebKit archive and retain the official Docker fallback.
     timeout-minutes: 8
     env:
       QA_IMAGE: mcr.microsoft.com/playwright:v1.55.0-noble
+      WEBKIT_ARCHIVE_URL: https://github.com/chloewakefieldd/flags/releases/download/ci-webkit-native-1.55.0-48116280236-1/webkit-native.tar.zst
+      WEBKIT_ARCHIVE_SHA256: 3edc1b0089f119bf8cf410d6237c5541717bccbd336b08c1de56ddd4f6c9d517
       QA_BROWSER: ${{ matrix.browser }}
       QA_SHARD_INDEX: ${{ matrix.shard }}
       QA_SHARD_COUNT: 6
     steps:
-      - name: Start WebKit image pull concurrently
+      - name: Start native WebKit archive download concurrently
         if: matrix.browser == 'webkit'
         shell: bash
         run: |
-          # WebKit native preparation failed on the standard runner. Avoid
-          # that known delay; overlap the existing Docker pull with checkout.
           nohup bash -c '
             started=$SECONDS
-            if timeout --kill-after=5s 100s docker pull "$QA_IMAGE"; then
-              echo "WebKit Docker ready in $((SECONDS-started))s"
-              mode=docker
+            if curl --fail --location --silent --show-error --max-time 20 "$WEBKIT_ARCHIVE_URL" -o "$RUNNER_TEMP/webkit-native.tar.zst" &&
+               printf "%s  %s\n" "$WEBKIT_ARCHIVE_SHA256" "$RUNNER_TEMP/webkit-native.tar.zst" | sha256sum -c - &&
+               mkdir -p "$RUNNER_TEMP/native-webkit" &&
+               timeout --kill-after=2s 15s tar --zstd -xf "$RUNNER_TEMP/webkit-native.tar.zst" -C "$RUNNER_TEMP/native-webkit"; then
+              echo "Verified WebKit archive ready in $((SECONDS-started))s"
+              mode=ready
             else
               mode=failed
             fi
-            printf "%s\n" "$mode" > "$RUNNER_TEMP/qa-browser-mode.tmp"
-            mv "$RUNNER_TEMP/qa-browser-mode.tmp" "$RUNNER_TEMP/qa-browser-mode"
-          ' > "$RUNNER_TEMP/qa-browser-preparation.log" 2>&1 </dev/null &
-          echo "WebKit image pull started"
+            printf "%s\n" "$mode" > "$RUNNER_TEMP/qa-webkit-download.tmp"
+            mv "$RUNNER_TEMP/qa-webkit-download.tmp" "$RUNNER_TEMP/qa-webkit-download"
+          ' > "$RUNNER_TEMP/qa-webkit-download.log" 2>&1 </dev/null &
+          echo "WebKit archive download started"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Start Chromium preparation concurrently
-        if: matrix.browser == 'chromium'
+      - name: Start browser preparation concurrently
         shell: bash
         run: |
           nohup bash scripts/prepare-browser-environment.sh > "$RUNNER_TEMP/qa-browser-preparation.log" 2>&1 </dev/null &
-          echo "Chromium preparation started"
+          echo "Browser preparation started"
       - name: Wait for validated QA artifact
         timeout-minutes: 2
         env:
@@ -149,11 +151,31 @@ jobs:
           cat "$RUNNER_TEMP/qa-browser-preparation.log"
           mode=$(cat "$RUNNER_TEMP/qa-browser-mode" 2>/dev/null)
           case "$mode" in
-            native) test -s "$RUNNER_TEMP/qa-node-bin" ;;
+            native|webkit-native-candidate) test -s "$RUNNER_TEMP/qa-node-bin" ;;
             docker) docker image inspect "$QA_IMAGE" >/dev/null ;;
             *) echo "No usable browser environment: $mode" >&2; exit 1 ;;
           esac
           echo "QA execution environment: $mode"
+      - name: Validate native WebKit before selecting execution environment
+        if: matrix.browser == 'webkit'
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          if [[ "$(cat "$RUNNER_TEMP/qa-browser-mode")" == webkit-native-candidate ]]; then
+            if (
+              set -euo pipefail
+              export PATH="$(cat "$RUNNER_TEMP/qa-node-bin"):$PATH"
+              source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
+              timeout --kill-after=2s 20s node ci/webkit/native/smoke.mjs
+            ); then
+              echo webkit-native > "$RUNNER_TEMP/qa-browser-mode"
+              echo "Native WebKit smoke test passed"
+            else
+              echo "::warning::Native WebKit setup smoke test failed; falling back before QA starts."
+              timeout --kill-after=5s 100s docker pull "$QA_IMAGE"
+              echo docker > "$RUNNER_TEMP/qa-browser-mode"
+            fi
+          fi
       - name: Run responsive and interaction tests
         timeout-minutes: 5
         shell: bash
@@ -164,6 +186,11 @@ jobs:
             native)
               export PATH="$(cat "$RUNNER_TEMP/qa-node-bin"):$PATH"
               export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/qa-browsers"
+              bash scripts/run-browser-qa.sh
+              ;;
+            webkit-native)
+              export PATH="$(cat "$RUNNER_TEMP/qa-node-bin"):$PATH"
+              source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
               bash scripts/run-browser-qa.sh
               ;;
             docker)
