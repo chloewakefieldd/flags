@@ -435,7 +435,7 @@ function App() {
       </section>}</>}
       {showFacts&&!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
     </main>
-    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={exam&&!completed} locked={blocked||(session.kind==='challenge'&&!completed)}/>
+    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={exam&&!completed} locked={session.kind==='challenge'&&!completed}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
       {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
     </Suspense>}

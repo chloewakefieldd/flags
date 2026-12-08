@@ -827,8 +827,21 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 5px;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;font-weight:750;text-align:center;line-height:1.2;border-radius:var(--radius-md);}
 .settings-nav[data-exam=true] {grid-template-columns:repeat(5,minmax(0,1fr));}
 .settings-nav button {position:relative;}
-.settings-help-content {padding:0;max-width:72ch;}
-.settings-help-content>p:first-child {margin-top:0;}
+.settings-help-content {display:grid;gap:16px;min-width:0;}
+.help-intro {margin:0;color:var(--muted);font-size:.92rem;line-height:1.5;}
+.help-topic-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.help-topic {display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);min-width:0;}
+.help-topic>svg {flex:none;color:var(--muted);margin-top:1px;}
+.help-topic h3,.help-resources h3 {font-size:.91rem;margin:0 0 4px;font-weight:750;line-height:1.3;}
+.help-topic p,.help-resources p {margin:0;color:var(--muted);font-size:.83rem;line-height:1.45;}
+.help-resources {display:grid;gap:8px;}
+.help-resources .offline-settings {margin:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);display:grid;gap:7px;justify-items:start;}
+.help-resources .offline-settings .hint-button {font-size:.84rem;}
+.help-reference {border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);padding:10px 12px;min-width:0;}
+.help-reference summary {cursor:pointer;font-size:.86rem;font-weight:700;min-height:24px;line-height:24px;}
+.help-reference[open]>p {margin-top:8px;}
+.help-reference a {color:var(--ink);}
+@media(max-width:600px){.help-topic-grid {grid-template-columns:minmax(0,1fr);}.help-topic {padding:10px;}.settings-help-content {gap:12px;}}
 .settings-nav button[aria-selected=true] {background:var(--selected);border-color:var(--selected-line);color:var(--ink);}
 .settings-nav button[data-pending=true]::after {content:'';position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--correct);}
 .settings-dialog[data-pointer-focus=true] .settings-nav button:focus {outline:none;}
@@ -855,7 +868,9 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .setting-option-copy small {font-size:.73rem;font-weight:500;color:var(--muted);}
 .setting-option input:checked+.setting-option-body,.theme-option[aria-pressed=true] {background:var(--correct-bg);border-color:var(--correct-line);box-shadow:inset 0 0 0 1px var(--correct-line);}
 .setting-option input:checked+.setting-option-body>svg,.theme-option[aria-pressed=true] svg {color:var(--correct);}
-.setting-option input:disabled+.setting-option-body {opacity:.5;cursor:default;}
+.setting-option input:disabled+.setting-option-body {opacity:.55;cursor:default;}
+.setting-option input:checked:disabled+.setting-option-body {opacity:.85;}
+.setting-option:has(input:disabled) {cursor:default;}
 .setting-option input:focus-visible+.setting-option-body,.settings-dialog button:focus-visible,.settings-facts-toggle input:focus-visible+.settings-switch {outline:2px solid var(--focus);outline-offset:2px;}
 .setting-description {margin:0;color:var(--muted);font-size:.85rem;line-height:1.4;font-weight:500;min-height:1.4em;}
 .setting-clue .setting-description {text-align:center;}

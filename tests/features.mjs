@@ -49,6 +49,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await capture();
     await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
     assert.ok(await page.locator('.revealed-answer').isVisible());
+    await settings.click();
+    await selectSetting(page,'Practice mode','random');
+    assert.ok(await dialog.getByRole('button',{name:'Apply settings'}).isEnabled(),'settings remain editable after reveal');
+    await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.ok(await page.locator('.revealed-answer').isVisible(),'cancel preserves the answered round');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     for(let i=1;i<14;i++){
       await page.waitForFunction(n=>document.querySelector('.round').textContent.includes(String(n).padStart(2,'0')),i+1);

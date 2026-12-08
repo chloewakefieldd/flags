@@ -30,7 +30,7 @@ export function Offline(){
     finally{setBusy(false);}
   }
   return <section className="offline-settings"><h3>Offline practice</h3>
-    <p>{supported?'Save the app and all 195 country assets for offline play. On iPhone, use Share → Add to Home Screen to install.':'Offline setup requires a secure HTTPS connection and service-worker support.'}</p>
+    <p>{supported?'Download all 195 countries for offline play. On iPhone, install via Share → Add to Home Screen.':'Offline setup requires a secure HTTPS connection and service-worker support.'}</p>
     {supported&&<button type="button" className="hint-button" disabled={busy} onClick={enable}>{busy?'Preparing…':ready?'Check offline installation':'Enable offline practice'}</button>}
     {message&&<p role="status">{message}</p>}
   </section>;

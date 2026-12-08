@@ -187,6 +187,9 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await settingsDialog.getByRole('tab',{name:'How to play',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('heading',{name:'Type answer',exact:true}).isVisible());
           assert.ok(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).isVisible());
+          assert.equal(await settingsDialog.locator('.help-topic').count(),6);
+          assert.equal(await settingsDialog.locator('.help-reference[open]').count(),0,'long reference material is collapsed');
+          assert.equal(await settingsDialog.locator('.settings-body').evaluate(body=>body.scrollWidth>body.clientWidth+1),false,'help fits horizontally');
           await settingsDialog.getByRole('tab',{name:'Question Style',exact:true}).click();
           const roundBeforeTheme=await page.locator('.round').innerText();
           assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled(),'reset available without changes');

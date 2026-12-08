@@ -125,6 +125,17 @@ export async function testSafeStudy(browser,name){
   await wrong.waitFor();await wrong.focus();await wrong.press('Enter');
   await page.getByText(/km between country reference points/).waitFor();
   await page.reload();await page.getByText(/km between country reference points/).waitFor();
+  // Applying new settings from a revealed round must neither be blocked
+  // nor record that already-committed answer twice.
+  await configure(page,{'Question type':'flag','Practice mode':'random'});
+  await btn(page,'Reveal answer').click();
+  await page.locator('.revealed-answer').waitFor();
+  const beforeChange=await rounds(page);
+  await configure(page,{'Question type':'study'});
+  await waitRound(page,1);
+  assert.equal((await tab(page)).session.settings.clue,'study');
+  assert.equal((await tab(page)).session.outcome,null);
+  assert.equal(await rounds(page),beforeChange);
   assert.deepEqual(errors,[]);
   console.log('PASS '+name+' cross-tab progress, interrupted resume, study, mixed clues, targeted pair and reset');
   await context.close();

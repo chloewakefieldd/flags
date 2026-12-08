@@ -4,24 +4,33 @@ import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {RegionIcon} from './RegionIcon';
 import {regions,clueNames,practiceNames,defaultSettings} from '../learning';
+const helpTopics=[
+  ['keyboard','Type answer','Enter the country name. Press Enter to check it. Reveal letter gives a spelling hint.'],
+  ['grid','Multiple choice','Choose one of four answers, or press A–D.'],
+  ['locate','Map controls','Select the named country, or zoom with the controls, pinch or Ctrl/⌘ + scroll.'],
+  ['next','Keep practising','Try again, skip or reveal the answer. Correct answers usually advance automatically.'],
+  ['target','Practice modes','Use Adaptive for reviews, Study to explore without scoring, or Exam for a single attempt per country.'],
+  ['game','Daily & challenges','Practise ten countries, pause and resume, or share a ten-country challenge.'],
+];
 function HelpContent() {
-  return <div className="help-body settings-help-content">
-      <p>Identify the country from the national flag, the amber highlight on the satellite map, or both depending on your practice settings. Use the map controls, pinch on a touchscreen, or hold Ctrl or Command while scrolling over the map to take a closer look.</p>
-      <h3>Type answer</h3><p>Enter the English country name and press Enter. By default, capitals, spaces, accents, hyphens and apostrophes all count. You can optionally relax case and accents in Practice settings.</p>
-      <h3>Multiple choice</h3><p>Pick one of four names, or press A, B, C or D on a keyboard. You can switch modes at any time during a round.</p>
-      <p>In Type answer mode, use <strong>Reveal letter</strong> for a spelling hint. Each press uncovers the next letter.</p>
-      <p>Mixed clues alternates flag, outline, map and select-the-flag questions and prioritises weaker skills. Progressive learning starts each country with supported recognition, advances through typed recall and independent clues, then regional and world map location. Due reviews remain a priority. Study shows the flag, map and country name without a guess or score. Country outline uses a simplified silhouette; Select the flag displays a country name with four flag alternatives. Confused countries prioritises countries you have mistaken for one another. Exam length lets you choose a fixed number of distinct countries. Other practice modes have no adjustable length.</p>
-      <p>A correct answer moves you to a new country. After a miss, keep trying, skip, or reveal the answer. Practice settings also offers regional, adaptive and all-countries-once sessions.</p>
-      <p>In Find it on the map, select the named country on the regional map. Find it on the world map removes the regional hint; incorrect answers show the approximate distance between country reference points. Small locations have markers. Zoom in and scroll the map for a closer view. Your selection and the correct country appear after each practice answer.</p>
-      <p>Daily practice saves your place when paused. At the end of a session you can retry just its missed or assisted countries. Challenge someone shares a ten-country quiz with one attempt per country. The invitation shows a score when ten completed questions are available.</p>
-      <h3>Practice modes</h3><p>Adaptive practice reviews due countries first, then new countries. Extra practice is available when both queues are empty. Review mistakes revisits missed or assisted answers, or uses random practice if there are none. All countries once visits every country in the selected region. Exam mode allows one attempt per country, hides hints and reveals results only at the end. Settings and progress are saved on this device.</p>
-      <details><summary>Accepted country names (195)</summary>
-        <p>The set covers the 193 UN members, Palestine and Vatican City. These are the exact spellings used in both modes.</p>
+  return <div className="settings-help-content">
+    <p className="help-intro">Recognise countries by their flags, shapes or locations. Choose your question style, region and practice mode in Settings.</p>
+    <div className="help-topic-grid">
+      {helpTopics.map(([icon,title,description])=><section className="help-topic" key={title}>
+        <Icon name={icon} size={23}/><div><h3>{title}</h3><p>{description}</p></div>
+      </section>)}
+    </div>
+    <div className="help-resources">
+      <Offline/>
+      <details className="help-reference"><summary>Accepted country names (195)</summary>
+        <p>193 UN members, Palestine and Vatican City. These are the exact spellings used by the app; spelling preferences are under Difficulty.</p>
         <ul className="country-list">{countries.map(c=><li key={c.id}>{c.name}</li>)}</ul>
       </details>
-      <Offline/>
-      <p className="credits">Satellite imagery from NASA Blue Marble. Country boundaries from Natural Earth. Flag artwork from Flagcdn. Country data from <a href="https://github.com/mledoze/countries" target="_blank" rel="noreferrer">Countries</a> (ODbL).</p>
-    </div>;
+      <details className="help-reference"><summary>Sources and credits</summary>
+        <p>Satellite imagery: NASA Blue Marble. Boundaries: Natural Earth. Flags: Flagcdn. Country data: <a href="https://github.com/mledoze/countries" target="_blank" rel="noreferrer">Countries</a> (ODbL).</p>
+      </details>
+    </div>
+  </div>;
 }
 const clueDetails={
   both:['flagMap','Recognise a flag and its location'],
@@ -159,7 +168,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           <button type="button" className="settings-confirm-reset" onClick={resetQuiz}>Confirm reset all data</button>
         </div></>:<>
         <button type="button" className="settings-reset" onClick={()=>setConfirmReset(true)}>Reset all data</button>
-        <p className="settings-note">{locked?'Quiz settings are locked for this round.':changed?'Applying starts a new session.':''}</p>
+        <p className="settings-note">{locked?'Leave the challenge to change quiz settings.':changed?'Applying starts a new session.':''}</p>
         <div className="settings-footer-actions">
           <button type="button" className="hint-button" onClick={close}>{changed&&!locked?'Cancel':'Close'}</button>
           <button type="submit" className="submit" disabled={locked||!changed}>Apply settings</button>
