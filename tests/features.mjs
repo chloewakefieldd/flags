@@ -115,6 +115,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.locator('.choice-flag').count(),4);
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
+    assert.equal(await page.getByRole('button',{name:'Overview',exact:true}).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.getByLabel('Import progress file').count(),0);
+    await page.getByRole('button',{name:'Data',exact:true}).click();
     const backup=await page.evaluate(()=>JSON.stringify({format:'flags-progress',version:1,stats:JSON.parse(localStorage.getItem('flags-app-v2')).stats}));
     await page.getByLabel('Import progress file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
     await page.getByText('Unrecognised progress file.').waitFor();
@@ -131,9 +134,17 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok((await page.locator('.completion-card').innerText()).includes('10 of 10 countries attempted'));
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Practice history'}).waitFor();
+    await page.getByRole('button',{name:'Countries',exact:true}).click();
+    await page.getByLabel('Status',{exact:true}).selectOption('all');
+    await page.getByLabel('Filter country progress').fill('Australia');
+    assert.equal(await page.locator('.progress-country-list li').count(),1);
+    assert.ok((await page.locator('.progress-country-list').innerText()).includes('Australia'));
     await page.getByRole('button',{name:'Show mastery map'}).click();
     await page.getByLabel('Inspect country').selectOption('au');
     await page.getByRole('button',{name:'Explore country',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Overview',exact:true}).click();
+    assert.equal(await page.getByLabel('Inspect country').count(),0);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.getByRole('button',{name:'Start daily practice',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.practice-context')?.textContent.includes('Adaptive practice')&&document.querySelector('.practice-context')?.textContent.includes('0/10 completed'));
     assert.deepEqual(errors,[]);

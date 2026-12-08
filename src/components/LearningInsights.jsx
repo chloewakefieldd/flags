@@ -39,8 +39,8 @@ export function MasteryMap({pool,entries,navigate}){
     <small>Countries due for review take priority over their mastery colour. Small countries use location markers.</small>
   </div>;
 }
-export function History({days}){
-  const rows=Object.entries(days??{}).sort(([a],[b])=>a.localeCompare(b)).slice(-14);
+export function History({days,limit=14}){
+  const rows=Object.entries(days??{}).sort(([a],[b])=>a.localeCompare(b)).slice(-limit);
   if(!rows.length)return <p>No dated practice yet. Earlier totals are preserved; new sessions will populate this history.</p>;
   return <div className="learning-history">
     <p>Last {rows.length} active UTC days · all regions for this skill.</p>
@@ -74,7 +74,7 @@ export function ClueComparison({target,otherIds=[],clue,onPair}){
 }
 export function ConfusionReview({entries,clue,onPair}){
   const pairs=Object.entries(entries).filter(([id,e])=>byId.has(id)&&Object.keys(e.confusions??{}).length).sort(([,a],[,b])=>Object.values(b.confusions).reduce((n,x)=>n+x,0)-Object.values(a.confusions).reduce((n,x)=>n+x,0)).slice(0,8);
-  return pairs.length?<section><h3>Frequently confused countries</h3>{pairs.map(([id,e])=><ClueComparison clue={clue} key={id} target={byId.get(id)} otherIds={Object.keys(e.confusions)} onPair={onPair}/>)}</section>:null;
+  return pairs.length?<section><h2>Frequently confused countries</h2>{pairs.map(([id,e])=><ClueComparison clue={clue} key={id} target={byId.get(id)} otherIds={Object.keys(e.confusions)} onPair={onPair}/>)}</section>:null;
 }
 export function SessionReview({results,onReview,clue,onPair}){
   const known=results.filter(r=>typeof r.clean==='boolean');

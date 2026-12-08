@@ -93,6 +93,7 @@ export async function testPracticeFlows(browser,name){
     await button(page,'Next country').click();
     await round(page,2);
     await button(page,'Statistics').click();
+    await button(page,'Review').click();
     await page.getByText('Compare with '+byId.get(wrong).name,{exact:true}).click();
     await page.getByRole('img',{name:'Locations of '+byId.get(target).name+' and '+byId.get(wrong).name}).waitFor();
     assert.deepEqual(errors,[]);

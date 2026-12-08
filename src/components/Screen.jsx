@@ -3,7 +3,7 @@ import {Icon} from '../Icons';
 export function Screen({title,onClose,navigate,screen,children}){
   const heading=useRef(null);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[screen]);
-  return <main className="secondary-screen help-body" aria-labelledby="screen-title">
+  return <main className={"secondary-screen help-body"+(screen==='progress'?' progress-screen':'')} aria-labelledby="screen-title">
     <nav className="screen-navigation" aria-label="Main navigation">
       <button className="hint-button" onClick={()=>navigate('practice')}><Icon name="flag" size={18}/>Practice</button>
       <button className="hint-button" aria-current={screen==='explore'?'page':undefined} onClick={()=>navigate('explore')}><Icon name="book" size={18}/>Explore</button>
