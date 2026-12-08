@@ -77,17 +77,18 @@ function Flag({country}) {
 function CountryOutline({country}){
   const [path,setPath]=useState('');
   const [view,setView]=useState(null);
+  const [unavailable,setUnavailable]=useState(false);
   const shape=useRef(null);
   useEffect(()=>{
     let active=true;
-    preloadCountryOutline(country.id).then(value=>{if(active)setPath(typeof value==='string'?value:'');});
+    preloadCountryOutline(country.id).then(value=>{if(active){const outline=typeof value==='string'?value:'';setPath(outline);setUnavailable(!outline);}});
     return ()=>{active=false};
   },[country.id]);
   const pieces=path.match(/M[^M]+/g)??[];
   useLayoutEffect(()=>{
     if(!pieces.length||!shape.current)return;
     const b=shape.current.getBBox();
-    if(b.width<=0||b.height<=0)return;
+    if(b.width<=0||b.height<=0){setUnavailable(true);return;}
     const pad=Math.max(b.width,b.height)*.09;
     setView([b.x-pad,b.y-pad,b.width+pad*2,b.height+pad*2].join(' '));
   },[path]);
@@ -99,7 +100,7 @@ function CountryOutline({country}){
         return <path key={index} d={piece} transform={'translate('+shift+' 0)'}/>;
       })}</g>
     </svg>
-    {!view&&<span role="status">Loading outline…</span>}
+    {!view&&<span role="status">{unavailable?'Outline unavailable. You can skip this country.':'Loading outline…'}</span>}
   </div>;
 }
 
@@ -132,7 +133,7 @@ function Settings({dialog,settings,onApply}){
   const [draft,setDraft]=useState(settings);
   useEffect(()=>setDraft(settings),[settings]);
   const field=(key,label,options)=> <label className="setting-field"><span id={"setting-label-"+key}>{label}</span>
-    <select aria-labelledby={"setting-label-"+key} value={draft[key]} onChange={event=>setDraft({...draft,[key]:event.target.value})}>
+    <select {...(key==='spelling'?{'aria-label':'Typed answer spelling'}:{'aria-labelledby':"setting-label-"+key})} value={draft[key]} onChange={event=>setDraft({...draft,[key]:event.target.value})}>
       {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
     </select>
   </label>;
@@ -142,8 +143,8 @@ function Settings({dialog,settings,onApply}){
       {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']))}
       {field('practice','Practice mode',Object.entries(practiceNames))}
       {field('difficulty','Multiple-choice alternatives',[['random','Random'],['similar','More challenging (similar or nearby)']])}
-      {field('length','Session length',[['all','Default / all countries'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
-      {field('spelling','Typed answer spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']])}
+      {field('length','Session length',[['all','Default / all'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
+      {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']])}
       <p className="settings-note">Changing settings starts a new session.</p>
       <button type="submit" className="submit">Apply settings</button>
     </form>

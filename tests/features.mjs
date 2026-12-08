@@ -101,6 +101,21 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     await page.locator('.flag-choices button').filter({has:page.locator('img[src="/flags/'+correctId+'.svg"]')}).click();
     await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
     assert.equal(await page.locator('.choice-flag').count(),4);
+    await page.getByRole('button',{name:'Statistics',exact:true}).click();
+    const backup=await page.evaluate(()=>JSON.stringify({format:'flags-progress',version:1,stats:JSON.parse(localStorage.getItem('flags-learning-stats-v1'))}));
+    await page.getByLabel('Import progress file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+    await page.getByText('Unrecognised progress file.').waitFor();
+    assert.equal(await page.getByRole('button',{name:'Replace progress',exact:true}).count(),0);
+    await page.getByLabel('Import progress file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(backup)});
+    await page.getByRole('button',{name:'Replace progress',exact:true}).click();
+    await page.getByText('Progress imported.').waitFor();
+    await page.getByRole('button',{name:'Close statistics'}).click();
+    for(let i=2;i<=10;i++){
+      await page.waitForFunction(n=>document.querySelector('.round').textContent.includes(String(n).padStart(2,'0')),i);
+      await page.getByRole('button',{name:'Skip',exact:true}).click();
+    }
+    await page.getByRole('heading',{name:'Practice complete.'}).waitFor();
+    assert.ok((await page.locator('.completion-card').innerText()).includes('10 of 10 countries attempted'));
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' feature flow');
     await context.close();

@@ -602,3 +602,6 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-dialog .setting-field:nth-child(-n+4),.settings-dialog .settings-note,.settings-dialog .submit { grid-column:1/-1; }
 .settings-dialog .setting-field select { min-width:0; }
 @media(max-width:360px){.settings-dialog .settings-form { grid-template-columns:minmax(0,1fr); gap:5px; }.settings-dialog .setting-field { grid-column:1/-1; }}
+
+.settings-dialog .setting-field { min-width:0; }
+.outline-picture > span { text-align:center; padding:12px; }

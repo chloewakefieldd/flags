@@ -94,6 +94,10 @@ export function nextPracticeRound(countries,settings,stats,mode,visited=[],previ
     alternatives.sort((a,b)=>rank(b)-rank(a));
   }
   const choices=[target];
+  if(challenging){
+    const known=alternatives.findIndex(c=>(history[target.id]?.confusions?.[c.id]||0)>0);
+    if(known>=0)choices.push(alternatives.splice(known,1)[0]);
+  }
   while(choices.length<4 && alternatives.length){
     const cap=challenging?Math.min(5,alternatives.length):alternatives.length;
     choices.push(alternatives.splice(Math.floor(random()*cap),1)[0]);
