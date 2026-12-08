@@ -70,6 +70,11 @@ function Spot({epoch}){
   </>}
  </div>;
 }
+// Overlay the full set of labels in an invisible sizing cell. The longest
+// wrapped label determines a stable row height at each actual container width.
+// Static elements are reused across rounds; none are exposed to assistive tech.
+const choiceSizingLabels=countries.map(c=><span key={c.id}>{c.name}</span>);
+const feedbackSizingLabels=countries.map(c=><span key={c.id}>Answer: {c.name}</span>);
 const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
 function ConquestMap({claimed,latest}){
  const [paths,setPaths]=useState({});
@@ -83,6 +88,7 @@ function ConquestMap({claimed,latest}){
  },[]);
  const won=new Set(claimed);
  return <section className="game-panel conquest-map" aria-label="World map and regional progress">
+  <div className="conquest-map-visual">
   <div className="conquest-map-frame">
   <svg className="conquest-world-svg" viewBox="0 0 360 156" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
    <rect width="360" height="156" fill="var(--raised)"/>
@@ -94,11 +100,14 @@ function ConquestMap({claimed,latest}){
   </svg>
   </div>
   <div className="game-legend" aria-label="Map legend"><span><i className="conquered-swatch" aria-hidden="true"/>Identified</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></div>
+  </div>
+  <div className="conquest-regional">
   <h2 className="game-region-heading">Regional progress</h2>
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
    return <div key={region}><span>{region}</span><strong>{count}<span> / {pool.length}</span></strong><progress aria-label={region+' identified'} value={count} max={pool.length}/></div>;
   })}</div>
+  </div>
  </section>;
 }
 function Conquer({epoch}){
@@ -119,19 +128,25 @@ function Conquer({epoch}){
   <progress className="conquest-progress" aria-label="World progress" value={state.claimed.length} max={countries.length}/>
   <div className="conquest-layout">
   {finished?<section className="game-panel game-complete conquest-question" role="status"><Icon name="globe" size={36}/><h2>Around the world complete!</h2><p>All {countries.length} countries with {state.misses} mistakes.</p><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel conquest-question" aria-label="Name the country">
-   <GameFlag id={id} alt={state.result?'Flag of '+country.name:'National flag to identify'}/>
+   <div className="conquest-flag-panel"><GameFlag id={id} alt={state.result?'Flag of '+country.name:'National flag to identify'}/></div>
+   <div className="conquest-controls">
    <div className="mode-switch" role="group" aria-label="Around the world answer mode">
     <button aria-pressed={mode==='type'} disabled={!!state.result} onClick={()=>update(s=>conquestMode(s,'type',countries))}><Icon name="keyboard" size={18}/>Type answer</button>
     <button aria-pressed={mode==='choice'} disabled={!!state.result} onClick={()=>update(s=>conquestMode(s,'choice',countries))}><Icon name="grid" size={18}/>Multiple choice</button>
    </div>
    <div className="conquest-answer" data-mode={mode}>
     {mode==='choice'&&<div className="conquest-choices" role="group" aria-label="Country choices">
+     <div className="conquest-choice-sizer" aria-hidden="true">{choiceSizingLabels}</div>
      {(state.options??[]).map((option,index)=><button key={option} data-choice={option} disabled={!!state.result} className={state.result?(option===id?'game-correct':option===state.result.picked?'game-incorrect':''):''} onClick={()=>answer(false,option)}><span className="conquest-letter">{'ABCD'[index]}</span><span>{byId.get(option).name}</span><span className="conquest-choice-result" aria-hidden="true">{state.result&&(option===id||option===state.result.picked)&&<Icon name={option===id?'check':'close'} size={17}/>}</span></button>)}
     </div>}
     {mode==='type'&&<form className="game-entry" onSubmit={event=>{event.preventDefault();if(!event.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={state.result?country.name:guess} readOnly={!!state.result} className={state.result?(state.result.correct?'game-correct':'game-incorrect'):''} onChange={event=>setGuess(event.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!!state.result||!guess.trim()}>Check</button></form>}
-    <div className="game-feedback conquest-feedback" role="status" aria-atomic="true">{state.result&&(state.result.correct?<strong className="game-positive">Correct!</strong>:<><strong className="game-negative">Answer: {country.name}</strong><small>Try again later.</small></>)}</div>
+    <div className="game-feedback conquest-feedback">
+     <div className="conquest-feedback-sizer" aria-hidden="true">{feedbackSizingLabels}</div>
+     <div className="conquest-feedback-message" role="status" aria-atomic="true">{state.result&&<strong className={state.result.correct?'game-positive':'game-negative'}>{state.result.correct?'Correct!':'Answer: '+country.name}</strong>}</div>
+    </div>
    </div>
    <div className="conquest-actions">{state.result?<button className="submit conquest-next" onClick={next}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button>:<button className="hint-button" onClick={()=>answer(true)}>Skip country <Icon name="next" size={16}/></button>}</div>
+   </div>
   </section>}
   <ConquestMap claimed={state.claimed} latest={state.claimed.at(-1)}/>
   </div>

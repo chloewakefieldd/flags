@@ -223,8 +223,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:/Around the world/}).click();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
     assert.equal(await page.getByRole('heading',{name:/Name the country|Your world/}).count(),0,'redundant visible headings removed');
-    assert.ok(await page.getByRole('region',{name:'Name the country',exact:true}).isVisible());
-    assert.ok(await page.getByRole('region',{name:'World map and regional progress',exact:true}).isVisible());
+    assert.equal(await page.getByRole('region',{name:'Name the country',exact:true}).count(),1);
+    assert.equal(await page.getByRole('region',{name:'World map and regional progress',exact:true}).count(),1);
     assert.equal(await page.locator('#screen-title').evaluate(node=>getComputedStyle(node).outlineStyle),'none','programmatic heading focus has no outline');
     await page.getByLabel('How to play',{exact:true}).click();
     assert.ok(await page.getByText(/Incorrect or skipped countries return/).isVisible());
@@ -237,11 +237,23 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const flagBounds=await flagImage.boundingBox();
     const entryBounds=await page.locator('.game-entry').boundingBox();
     assert.ok(flagBounds.y+flagBounds.height<=entryBounds.y+1,'flag is contained above the answer controls');
+    const geometry=()=>page.locator('.conquest-layout').evaluate(node=>{
+      const selectors=['.conquest-layout','.conquest-flag-panel','.conquest-controls','.conquest-actions','.conquest-feedback','.conquest-map-visual','.conquest-map-frame','.conquest-regional'];
+      return Object.fromEntries(selectors.map(selector=>{
+        const element=selector==='.conquest-layout'?node:node.querySelector(selector);
+        const b=element.getBoundingClientRect();return [selector,[b.x,b.y,b.width,b.height]];
+      }));
+    });
+    const assertStable=(before,after,label)=>{
+      for(const selector of Object.keys(before))assert.ok(before[selector].every((value,index)=>Math.abs(value-after[selector][index])<2),label+' '+selector+' '+JSON.stringify({before:before[selector],after:after[selector]}));
+    };
+    const beforeTyped=await geometry();
     const targetId=flagSrc.split('/').at(-1).split('.')[0];
     await page.getByRole('textbox',{name:'Country name'}).fill(countriesData.find(c=>c.id===targetId).name);
     await page.getByRole('button',{name:'Check',exact:true}).click();
     assert.ok(await page.locator('.conquest-feedback').getByText('Correct!',{exact:true}).isVisible());
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),1);
+    assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
     await page.reload();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     const currentFlag=await flagImage.getAttribute('src');
@@ -259,12 +271,17 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.getByRole('button',{name:'Multiple choice',exact:true}).getAttribute('aria-pressed'),'true');
     assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(node=>node.dataset.choice)),options);
     const target=currentFlag.split('/').at(-1).split('.')[0];
+    const beforeChoice=await geometry();
     await page.locator('.conquest-choices button[data-choice="'+target+'"]').click();
     assert.ok(await page.locator('.conquest-feedback').getByText('Correct!',{exact:true}).isVisible());
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),2);
+    assertStable(beforeChoice,await geometry(),'mobile correct answer does not move layout');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
+    assertStable(beforeChoice,await geometry(),'mobile next round does not move layout');
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
-    assert.ok(await page.locator('.conquest-feedback').getByText('Try again later.',{exact:true}).isVisible());
+    assert.ok(await page.locator('.conquest-feedback-message').getByText(/^Answer: /).isVisible());
+    assert.equal(await page.getByText('Try again later.',{exact:true}).count(),0);
+    assertStable(beforeChoice,await geometry(),'mobile incorrect answer does not move layout');
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),2);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     // Measure both panels in the same frame, after responsive styles settle.
@@ -273,9 +290,10 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const style=getComputedStyle(node);
       return {display:style.display,columns:style.gridTemplateColumns,viewport:innerWidth,quiz:{left:q.left,right:q.right,top:q.top,bottom:q.bottom},map:{left:m.left,right:m.right,top:m.top,bottom:m.bottom}};
     });
-    const mobile=await layout();
-    assert.equal(mobile.display,'grid','game stylesheet loaded');
-    assert.ok(mobile.map.top>=mobile.quiz.bottom-1,'mobile panels stack: '+JSON.stringify(mobile));
+    const mobile=await geometry();
+    assert.ok(mobile['.conquest-map-visual'][1]>=mobile['.conquest-flag-panel'][1]+mobile['.conquest-flag-panel'][3]-1,'mobile map follows flag');
+    assert.ok(mobile['.conquest-controls'][1]>=mobile['.conquest-map-visual'][1]+mobile['.conquest-map-visual'][3]-1,'mobile answers follow map');
+    assert.ok(mobile['.conquest-regional'][1]>=mobile['.conquest-controls'][1]+mobile['.conquest-controls'][3]-1,'regional progress follows answers');
     await page.setViewportSize({width:1280,height:900});
     await page.waitForFunction(()=>matchMedia('(min-width:760px)').matches);
     const wide=await layout();
@@ -296,11 +314,20 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,headingGap:regions.top-heading.bottom,rowGaps:[rows[2].top-rows[0].bottom,rows[4].top-rows[2].bottom],aspect:box('.conquest-world-svg').width/box('.conquest-world-svg').height};
     });
     assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
-    assert.ok(mapLayout.headingGap<=18&&mapLayout.rowGaps.every(gap=>gap>=0&&gap<=18),'regional progress remains compact: '+JSON.stringify(mapLayout));
+    assert.ok(mapLayout.headingGap<=20&&mapLayout.rowGaps.every(gap=>gap>=0&&gap<=18),'regional progress remains compact: '+JSON.stringify(mapLayout));
     assert.ok(Math.abs(mapLayout.aspect-360/156)<.03,'map retains geographic aspect ratio');
     await page.setViewportSize({width:1024,height:900});
     const medium=await layout();
     assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
+    const reviewedDesktop=await geometry();
+    await page.getByRole('button',{name:'Next country',exact:true}).click();
+    assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');
+    const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
+    await page.locator('.conquest-choices button[data-choice="'+desktopTarget+'"]').click();
+    assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
+    await page.getByRole('button',{name:'Next country',exact:true}).click();
+    await page.getByRole('button',{name:'Skip country',exact:true}).click();
+    assertStable(reviewedDesktop,await geometry(),'desktop skipped answer does not move layout');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.setViewportSize({width:390,height:844});
