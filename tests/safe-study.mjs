@@ -72,13 +72,15 @@ export async function testSafeStudy(browser,name){
     await btn(page,'Skip').click();
   }
   await waitRound(page,4);assert.equal(seen.size,3);
+  const reverse=(await tab(page)).session;
+  assert.equal(reverse.roundClue,'reverse');assert.equal(reverse.mode,'choice');assert.equal(reverse.preferredMode,'type');
   assert.equal(await rounds(page),7);
   await btn(page,'Country explorer').click();
   await page.getByRole('textbox',{name:'Search countries'}).fill('cote');
   await page.getByRole('button',{name:/Côte d.Ivoire/}).click();
   await page.getByRole('heading',{name:/Côte d.Ivoire/}).waitFor();
   await page.getByRole('button',{name:/Practise weakest skill/}).click();
-  const focus=(await tab(page)).session;assert.equal(focus.kind,'focus');assert.equal(focus.target,'ci');
+  const focus=(await tab(page)).session;assert.equal(focus.kind,'focus');assert.equal(focus.target,'ci');assert.equal(focus.mode,'type');
   // A typed confusion produces a pair drill with exactly the two countries.
   await page.locator('#country-name').fill('Ireland');await btn(page,'Check answer').click();
   await page.locator('#country-name').fill(byId.get('ci').name);await btn(page,'Check answer').click();
