@@ -194,11 +194,11 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             const clueBank=settingsDialog.getByRole('radiogroup',{name:'Question type',exact:true});
             assert.ok(await clueBank.isVisible(),'desktop clue choice bank');
             assert.ok(await clueBank.getByRole('radio',{name:'Flag and map',exact:true}).isChecked());
-            assert.equal(await clueBank.getByRole('radio').count(),4,'common question types initially visible');
-            await settingsDialog.getByRole('button',{name:/Show 6 more question types/}).click();
-            assert.equal(await clueBank.getByRole('radio').count(),10,'all question types available');
-            await settingsDialog.getByRole('button',{name:/Show 3 more practice modes/}).click();
+            assert.equal(await clueBank.getByRole('radio').count(),10,'all desktop question types available without expansion');
             assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).getByRole('radio').count(),6);
+            assert.ok(await settingsDialog.getByRole('radiogroup',{name:'Multiple-choice difficulty',exact:true}).isVisible());
+            assert.ok(await settingsDialog.locator('.settings-facts-toggle').isVisible(),'desktop appearance controls visible');
+            assert.equal(await settingsDialog.getByRole('button',{name:'Preferences',exact:true}).isVisible(),false,'desktop settings use one view');
             await clueBank.getByText('Flag only',{exact:true}).click();
             assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
             // Cancel the draft: appearance persists independently of quiz settings.
@@ -212,16 +212,18 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             assert.equal(modalFits.overlap,false,'settings groups do not overlap');
             assert.equal(modalFits.clues,10,'all clue options remain available');
             if(width>=1024&&height>=900){
-              const verticalFit=await settingsDialog.locator('.settings-body').evaluate(body=>({available:body.clientHeight,required:body.scrollHeight,sections:[...body.querySelectorAll('.settings-primary>section')].map(el=>({section:el.className,height:Math.round(el.getBoundingClientRect().height)}))}));
-              assert.ok(verticalFit.required<=verticalFit.available+2,'expanded desktop settings fit without scrolling: '+JSON.stringify(verticalFit));
+              const verticalFit=await settingsDialog.locator('.settings-body').evaluate(body=>({available:body.clientHeight,required:body.scrollHeight,sections:[...body.querySelectorAll('.settings-section')].map(el=>({section:el.className,height:Math.round(el.getBoundingClientRect().height)}))}));
+              assert.ok(verticalFit.required<=verticalFit.available+2,'all desktop settings fit without scrolling: '+JSON.stringify(verticalFit));
             }
             assert.ok(await settingsDialog.getByRole('combobox',{name:'Region',exact:true}).isVisible());
             assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled());
           }
-          await settingsDialog.getByRole('button',{name:'Preferences',exact:true}).click();
-          const modalAfter=await settingsDialog.boundingBox(),footerAfter=await settingsDialog.locator('.settings-footer').boundingBox();
-          for(const key of ['x','y','width','height'])assert.ok(close(modalBefore[key],modalAfter[key],1),'settings modal stays stationary '+key);
-          assert.ok(close(footerBefore.y,footerAfter.y,1),'settings footer stays stationary');
+          if(width<768||height<600){
+            await settingsDialog.getByRole('button',{name:'Preferences',exact:true}).click();
+            const modalAfter=await settingsDialog.boundingBox(),footerAfter=await settingsDialog.locator('.settings-footer').boundingBox();
+            for(const key of ['x','y','width','height'])assert.ok(close(modalBefore[key],modalAfter[key],1),'mobile settings modal stays stationary '+key);
+            assert.ok(close(footerBefore.y,footerAfter.y,1),'mobile settings footer stays stationary');
+          }
           await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
           assert.equal(await page.locator('html').getAttribute('data-theme'),theme==='dark'?'light':'dark');
           const factsToggle=settingsDialog.getByRole('checkbox',{name:/Flag facts/});

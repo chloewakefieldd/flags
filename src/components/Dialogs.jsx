@@ -58,12 +58,10 @@ const practiceDetails={
 export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,locked}){
   const [draft,setDraft]=useState(settings);
   const [view,setView]=useState('quiz');
-  const [expanded,setExpanded]=useState({});
   const [confirmReset,setConfirmReset]=useState(false);
   const [resetError,setResetError]=useState(false);
-  const [answerOptions,setAnswerOptions]=useState(false);
   useEffect(()=>setDraft(settings),[settings]);
-  function resetDialog(){setDraft(settings);setView('quiz');setExpanded({});setConfirmReset(false);setResetError(false);setAnswerOptions(false);}
+  function resetDialog(){setDraft(settings);setView('quiz');setConfirmReset(false);setResetError(false);}
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
   function resetQuiz(){
     if(onReset()){close();}else setResetError(true);
@@ -73,18 +71,14 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   const noGuess=draft.clue==='study';
   function field(key,label,options,{bank=true,descriptive=false,disabled=false}={}){
     const name=key==='spelling'?'Typed answer spelling':label;
-    const common=key==='clue'?['both','flag','map','outline']:key==='practice'?['random','adaptive','complete']:null;
-    const showAll=!common||expanded[key]||!common.includes(draft[key]);
-    const visibleOptions=showAll?options:options.filter(([value])=>common.includes(value));
     const detail=key==='clue'?clueDetails[draft[key]]?.[1]:key==='practice'?practiceDetails[draft[key]]:key==='difficulty'?(draft.difficulty==='similar'?'Alternatives have similar flags or nearby locations':'Alternatives are chosen from the region'):null;
-    const extraCount=common?options.filter(([value])=>!common.includes(value)).length:0;
     return <div className={'setting-field setting-'+key} data-disabled={disabled||locked}>
       <span id={'setting-label-'+key} className="setting-label">{label}</span>
       <select className={bank?'setting-compact':undefined} aria-label={name} disabled={locked||disabled} value={draft[key]} onChange={event=>change(key,event.target.value)}>
         {options.map(([value,text])=><option key={value} value={value}>{text}</option>)}
       </select>
-      {bank&&<div className={'setting-bank'+(descriptive?' descriptive-bank':' segment-bank')+(showAll?' is-expanded':'')} role="radiogroup" aria-labelledby={'setting-label-'+key}>
-        {visibleOptions.map(([value,text])=><label key={value} className="setting-option">
+      {bank&&<div className={'setting-bank'+(descriptive?' descriptive-bank':' segment-bank')} role="radiogroup" aria-labelledby={'setting-label-'+key}>
+        {options.map(([value,text])=><label key={value} className="setting-option">
           <input type="radio" name={'setting-'+key} value={value} aria-label={text} checked={draft[key]===value} disabled={locked||disabled} onChange={()=>change(key,value)}/>
           <span className="setting-option-body">
             {key==='clue'&&<Icon name={clueDetails[value][0]} size={18}/>}
@@ -94,60 +88,60 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         </label>)}
       </div>}
       {detail&&<p className="setting-description">{detail}.</p>}
-      {extraCount>0&&common.includes(draft[key])&&<button type="button" className="settings-more" aria-expanded={showAll} onClick={()=>setExpanded(previous=>({...previous,[key]:!showAll}))}>{showAll?'Show fewer':'Show '+extraCount+' more'} {key==='clue'?'question types':'practice modes'} <Icon name="chevronDown" size={16}/></button>}
     </div>;
   }
   function close(){dialog.current.close();}
-  return <dialog ref={dialog} className="settings-dialog" aria-label="Practice settings" onClose={resetDialog} onClick={event=>{if(event.target===dialog.current)close();}}>
+  return <dialog ref={dialog} className="settings-dialog" data-view={view} data-confirm={confirmReset} aria-label="Practice settings" onClose={resetDialog} onClick={event=>{if(event.target===dialog.current)close();}}>
     <form className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(!locked&&changed)onApply(draft);close();}}>
       <header className="settings-header">
-        <h2 id="settings-title">Settings</h2>
+        <div><h2 id="settings-title">Settings</h2><p>Choose how you learn and practise.</p></div>
         <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
       </header>
       <nav className="settings-nav" aria-label="Settings categories" hidden={confirmReset}>
         <button type="button" aria-pressed={view==='quiz'} onClick={()=>setView('quiz')}><Icon name="game" size={18}/>Quiz</button>
         <button type="button" aria-pressed={view==='preferences'} onClick={()=>setView('preferences')}><Icon name="sliders" size={18}/>Preferences</button>
       </nav>
-      <div className="settings-body" key={confirmReset?'reset':view}>
+      <div className="settings-body" key={confirmReset?'reset':'settings'}>
         {confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
           <h3 id="reset-title">Start from scratch?</h3>
           <p>This permanently clears all learning progress, scores, history, unfinished quizzes, daily practice, flag fact history and settings on this device. Other open tabs will also start fresh.</p>
           <p>Your appearance and feedback preferences will return to their defaults. This cannot be undone unless you have exported a progress backup.</p>
           {resetError&&<p role="alert">Could not reset saved data. Please try again.</p>}
-        </section>:view==='quiz'?<div className="settings-primary">
-          <section className="settings-section settings-questions" aria-label="Question settings">
-            {field('clue','Question type',Object.entries(clueNames),{descriptive:true})}
-          </section>
-          <section className="settings-section settings-practice" aria-label="Practice settings group">
-            {field('practice','Practice mode',Object.entries(practiceNames).filter(([id])=>!noGuess||['random','complete'].includes(id)),{descriptive:true})}
-          </section>
-          <section className="settings-pair settings-scope" aria-label="Session scope">
-            {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']),{bank:false})}
-            {field('length','Session length (countries)',[['all','All'],['10','10'],['20','20'],['50','50']])}
-          </section>
-          <section className="settings-section settings-answer-options" aria-label="Answer preferences">
-            <button className="settings-more" type="button" aria-expanded={answerOptions} onClick={()=>setAnswerOptions(value=>!value)}>Answer options <Icon name="chevronDown" size={16}/></button>
-            {answerOptions&&<div className="settings-pair">
-            {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
-            {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
-            </div>}
-          </section>
-        </div>:<>
-        <section className="settings-section settings-display" aria-label="Appearance and learning feedback">
-          <h3>Appearance &amp; feedback <small>Changes immediately</small></h3>
-          <div className="settings-pair">
-            <div className="setting-field setting-theme">
-              <span className="setting-label" id="setting-label-theme">Theme</span>
-              <div className="theme-bank" role="group" aria-labelledby="setting-label-theme">
-                {['light','dark','system'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':value==='dark'?'moon':'monitor'} size={18}/>{value==='light'?'Light':value==='dark'?'Dark':'Follow system'}</button>)}
+        </section>:<>
+          <div className="settings-primary">
+            <section className="settings-section settings-questions" aria-label="Question settings">
+              <h3>Question format</h3>
+              {field('clue','Question type',Object.entries(clueNames),{descriptive:true})}
+            </section>
+            <section className="settings-section settings-practice" aria-label="Practice settings group">
+              <h3>Session</h3>
+              {field('practice','Practice mode',Object.entries(practiceNames).filter(([id])=>!noGuess||['random','complete'].includes(id)),{descriptive:true})}
+              <div className="settings-scope">
+                {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']),{bank:false})}
+                {field('length','Session length (countries)',[['all','All'],['10','10'],['20','20'],['50','50']])}
               </div>
-            </div>
-            <div className="setting-field setting-facts">
-              <span className="setting-label">Flag facts</span>
-              <label className="settings-facts-toggle"><span>Show after correct answers</span><input type="checkbox" aria-label="Flag facts" checked={showFacts} onChange={event=>onShowFacts(event.target.checked)}/><span className="settings-switch" aria-hidden="true"/></label>
-            </div>
+            </section>
           </div>
-        </section>
+          <div className="settings-secondary">
+            <section className="settings-section settings-answer-options" aria-label="Answer preferences">
+              <h3>Answer options</h3>
+              {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
+              {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
+            </section>
+            <section className="settings-section settings-display" aria-label="Appearance and learning feedback">
+              <h3>Appearance <small>Applies immediately</small></h3>
+              <div className="setting-field setting-theme">
+                <span className="setting-label" id="setting-label-theme">Theme</span>
+                <div className="theme-bank" role="group" aria-labelledby="setting-label-theme">
+                  {['light','dark','system'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':value==='dark'?'moon':'monitor'} size={18}/>{value==='light'?'Light':value==='dark'?'Dark':'Follow system'}</button>)}
+                </div>
+              </div>
+              <div className="setting-field setting-facts">
+                <span className="setting-label">Flag facts</span>
+                <label className="settings-facts-toggle"><span>Show after correct answers</span><input type="checkbox" aria-label="Flag facts" checked={showFacts} onChange={event=>onShowFacts(event.target.checked)}/><span className="settings-switch" aria-hidden="true"/></label>
+              </div>
+            </section>
+          </div>
         </>}
       </div>
       <footer className="settings-footer">
@@ -156,7 +150,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           <button type="button" className="settings-confirm-reset" onClick={resetQuiz}>Confirm reset all data</button>
         </div></>:<>
         <button type="button" className="settings-reset" onClick={()=>setConfirmReset(true)}>Reset all data</button>
-        <p className="settings-note">{locked?'Quiz settings are locked for this round.':changed?'Applying starts a new session.':''}</p>
+        <p className="settings-note">{locked?'Quiz settings are locked for this round.':changed?'Applying starts a new session.':'Quiz changes require Apply.'}</p>
         <div className="settings-footer-actions">
           <button type="button" className="hint-button" onClick={close}>{changed&&!locked?'Cancel':'Close'}</button>
           <button type="submit" className="submit" disabled={locked||!changed}>Apply settings</button>

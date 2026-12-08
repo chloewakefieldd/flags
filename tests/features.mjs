@@ -25,7 +25,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('combobox',{name:'Question type',exact:true}).selectOption('flag');
     await page.getByRole('combobox',{name:'Region',exact:true}).selectOption('Oceania');
     await page.getByRole('combobox',{name:'Practice mode',exact:true}).selectOption('complete');
-    await dialog.getByRole('button',{name:'Answer options',exact:true}).click();
+    await dialog.getByRole('button',{name:'Preferences',exact:true}).click();
     await page.getByRole('combobox',{name:'Multiple-choice difficulty',exact:true}).selectOption('similar');
     await page.getByRole('combobox',{name:'Typed answer spelling',exact:true}).selectOption('flexible');
     await page.getByRole('button',{name:'Apply settings'}).click();
