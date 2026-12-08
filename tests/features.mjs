@@ -391,6 +391,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         return {viewport:[innerWidth,innerHeight],layoutViewport:[document.documentElement.clientWidth,document.documentElement.clientHeight],visualViewport:[visualViewport?.width,visualViewport?.height],density:getComputedStyle(document.querySelector('.games-screen')).getPropertyValue('--phone-density').trim(),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
       });
       assert.ok(bounds.scroll[0]<=bounds.viewport[0]+1&&bounds.scroll[1]<=bounds.viewport[1]+1&&bounds.bottom<=bounds.viewport[1]+1&&bounds.cards.every(card=>card.bottom<=bounds.viewport[1]+1),label+' fits without scrolling: '+JSON.stringify(bounds));
+      if(bounds.viewport[0]===416&&bounds.viewport[1]===715){
+        assert.ok(bounds.bottom<=bounds.viewport[1]-8,'real-phone approximation retains at least 8px of bottom clearance: '+JSON.stringify(bounds));
+      }
     };
     const settlePhone=async viewport=>{
       const density=viewport.width<=330||viewport.height<=600?'short':viewport.width<=375||viewport.height<=700?'compact':'regular';
