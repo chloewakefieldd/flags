@@ -245,7 +245,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       }));
     });
     const assertStable=(before,after,label)=>{
-      for(const selector of Object.keys(before))assert.ok(before[selector].every((value,index)=>Math.abs(value-after[selector][index])<2),label+' '+selector+' '+JSON.stringify({before:before[selector],after:after[selector]}));
+      const changes=Object.keys(before).filter(selector=>before[selector].some((value,index)=>Math.abs(value-after[selector][index])>=2)).map(selector=>({selector,before:before[selector],after:after[selector]}));
+      assert.deepEqual(changes,[],label+' '+JSON.stringify(changes));
     };
     const beforeTyped=await geometry();
     const targetId=flagSrc.split('/').at(-1).split('.')[0];
@@ -319,6 +320,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.setViewportSize({width:1024,height:900});
     const medium=await layout();
     assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
+    await page.evaluate(()=>document.fonts.ready);
     const reviewedDesktop=await geometry();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');

@@ -70,11 +70,6 @@ function Spot({epoch}){
   </>}
  </div>;
 }
-// Overlay the full set of labels in an invisible sizing cell. The longest
-// wrapped label determines a stable row height at each actual container width.
-// Static elements are reused across rounds; none are exposed to assistive tech.
-const choiceSizingLabels=countries.map(c=><span key={c.id}>{c.name}</span>);
-const feedbackSizingLabels=countries.map(c=><span key={c.id}>Answer: {c.name}</span>);
 const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
 function ConquestMap({claimed,latest}){
  const [paths,setPaths]=useState({});
@@ -136,12 +131,10 @@ function Conquer({epoch}){
    </div>
    <div className="conquest-answer" data-mode={mode}>
     {mode==='choice'&&<div className="conquest-choices" role="group" aria-label="Country choices">
-     <div className="conquest-choice-sizer" aria-hidden="true">{choiceSizingLabels}</div>
      {(state.options??[]).map((option,index)=><button key={option} data-choice={option} disabled={!!state.result} className={state.result?(option===id?'game-correct':option===state.result.picked?'game-incorrect':''):''} onClick={()=>answer(false,option)}><span className="conquest-letter">{'ABCD'[index]}</span><span>{byId.get(option).name}</span><span className="conquest-choice-result" aria-hidden="true">{state.result&&(option===id||option===state.result.picked)&&<Icon name={option===id?'check':'close'} size={17}/>}</span></button>)}
     </div>}
     {mode==='type'&&<form className="game-entry" onSubmit={event=>{event.preventDefault();if(!event.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={state.result?country.name:guess} readOnly={!!state.result} className={state.result?(state.result.correct?'game-correct':'game-incorrect'):''} onChange={event=>setGuess(event.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!!state.result||!guess.trim()}>Check</button></form>}
     <div className="game-feedback conquest-feedback">
-     <div className="conquest-feedback-sizer" aria-hidden="true">{feedbackSizingLabels}</div>
      <div className="conquest-feedback-message" role="status" aria-atomic="true">{state.result&&<strong className={state.result.correct?'game-positive':'game-negative'}>{state.result.correct?'Correct!':'Answer: '+country.name}</strong>}</div>
     </div>
    </div>
