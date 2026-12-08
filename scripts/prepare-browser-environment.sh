@@ -87,18 +87,24 @@ case "$QA_BROWSER" in
     done
     cat "$RUNNER_TEMP/qa-webkit-download.log" || true
     elapsed 'Wait for verified archive'
-    registered=false
+    archive_ready=false
+    local_loader=false
     stage=$(date +%s%3N)
-    if [[ "$(cat "$RUNNER_TEMP/qa-webkit-download" 2>/dev/null || true)" == ready ]] &&
-       QA_WEBKIT_DIAGNOSTICS=0 timeout --kill-after=2s 20s bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"; then
-      registered=true
+    if [[ "$(cat "$RUNNER_TEMP/qa-webkit-download" 2>/dev/null || true)" == ready ]]; then
+      archive_ready=true
+      if python3 ci/webkit/native/local-loader.py "$RUNNER_TEMP/native-webkit" prepare; then
+        local_loader=true
+      else
+        python3 ci/webkit/native/local-loader.py "$RUNNER_TEMP/native-webkit" restore || true
+      fi
     fi
-    elapsed 'Register libraries'
+    elapsed 'Local loader preparation'
     client_ready=false
     if wait "$client_pid"; then client_ready=true; fi
     cat "$RUNNER_TEMP/qa-webkit-client.log"
-    if [[ "$registered" == true && "$client_ready" == true ]]; then
+    start_preflight() {
       stage=$(date +%s%3N)
+      rm -f "$RUNNER_TEMP/qa-webkit-endpoint" "$RUNNER_TEMP/qa-webkit-finished" "$RUNNER_TEMP/qa-webkit-stop"
       (
         set -euo pipefail
         source ci/webkit/native/environment.sh "$RUNNER_TEMP/native-webkit"
@@ -117,10 +123,7 @@ case "$QA_BROWSER" in
       if [[ -s "$RUNNER_TEMP/qa-webkit-endpoint" ]] &&
          [[ ! -s "$RUNNER_TEMP/qa-webkit-finished" ]] &&
          kill -0 "$preflight_pid" 2>/dev/null; then
-        printf '%s\n' "$node_bin" > "$RUNNER_TEMP/qa-node-bin"
-        echo "Native WebKit environment and smoke test ready in $((SECONDS-started))s"
-        write_mode webkit-native
-        exit 0
+        return 0
       fi
       touch "$RUNNER_TEMP/qa-webkit-stop"
       if kill -0 "$preflight_pid" 2>/dev/null; then
@@ -132,6 +135,30 @@ case "$QA_BROWSER" in
         kill -KILL "$preflight_pid" 2>/dev/null || true
       fi
       wait "$preflight_pid" || true
+      return 1
+    }
+    select_native() {
+      printf '%s\n' "$node_bin" > "$RUNNER_TEMP/qa-node-bin"
+      echo "Native WebKit environment and smoke test ready in $((SECONDS-started))s ($1)"
+      write_mode webkit-native
+    }
+    if [[ "$archive_ready" == true && "$client_ready" == true ]]; then
+      if [[ "$local_loader" == true ]] && start_preflight; then
+        select_native local-loader
+        exit 0
+      fi
+      # Retry only setup, not QA. Restore original verified wrappers before
+      # using the proven registration path and repeating all smoke checks.
+      if python3 ci/webkit/native/local-loader.py "$RUNNER_TEMP/native-webkit" restore; then
+        stage=$(date +%s%3N)
+        if QA_WEBKIT_DIAGNOSTICS=0 timeout --kill-after=2s 20s bash ci/webkit/native/register-libraries.sh "$RUNNER_TEMP/native-webkit"; then
+          elapsed 'Register libraries'
+          if start_preflight; then
+            select_native registered-loader
+            exit 0
+          fi
+        fi
+      fi
     fi
     docker_fallback
     ;;

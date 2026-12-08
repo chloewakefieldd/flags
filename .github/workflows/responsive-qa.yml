@@ -28,6 +28,28 @@ jobs:
     outputs:
       pages_artifact: ${{ steps.pages-name.outputs.name }}
     steps:
+      - name: Prefetch pinned build tools concurrently
+        shell: bash
+        run: |
+          nohup bash -c '
+            set -euo pipefail
+            node_bin=""
+            for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
+              [[ -x "$candidate/node" ]] && node_bin="$candidate"
+            done
+            if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
+            [[ "$("$node_bin/node" -p "process.versions.node.split(\".\")[0]")" == 22 ]]
+            export PATH="$node_bin:$PATH"
+            printf "%s\n" "$node_bin" > "$RUNNER_TEMP/build-node.tmp"
+            mv "$RUNNER_TEMP/build-node.tmp" "$RUNNER_TEMP/build-node"
+            if PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 timeout --kill-after=2s 20s npm install --prefix "$RUNNER_TEMP/build-prefetch" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --prefer-offline playwright@1.55.0 typescript@5.9.3; then
+              printf "ready\n" > "$RUNNER_TEMP/build-prefetch-mode.tmp"
+            else
+              printf "failed\n" > "$RUNNER_TEMP/build-prefetch-mode.tmp"
+            fi
+            mv "$RUNNER_TEMP/build-prefetch-mode.tmp" "$RUNNER_TEMP/build-prefetch-mode"
+          ' > "$RUNNER_TEMP/build-prefetch.log" 2>&1 </dev/null &
+          echo "Build tool prefetch started"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -38,18 +60,20 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: |
-          if [[ "$(node -p 'process.versions.node.split(".")[0]')" != 22 ]]; then
-            node_home=$(find "$RUNNER_TOOL_CACHE/node" -mindepth 1 -maxdepth 1 -type d -name '22.*' 2>/dev/null | sort -V | tail -1 || true)
-            if [[ -z "$node_home" || ! -x "$node_home/x64/bin/node" ]]; then
-              echo "available=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            export PATH="$node_home/x64/bin:$PATH"
+          node_bin=""
+          if [[ -s "$RUNNER_TEMP/build-node" ]]; then
+            node_bin=$(cat "$RUNNER_TEMP/build-node")
+          else
+            for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
+              [[ -x "$candidate/node" ]] && node_bin="$candidate"
+            done
           fi
-          if [[ "$(node -p 'process.versions.node.split(".")[0]')" != 22 ]]; then
+          if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
+          if [[ ! -x "$node_bin/node" ]] || [[ "$("$node_bin/node" -p 'process.versions.node.split(".")[0]')" != 22 ]]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          export PATH="$node_bin:$PATH"
           echo "available=true" >> "$GITHUB_OUTPUT"
           npm ci --no-audit --no-fund --prefer-offline
           bash scripts/prepare-qa-build.sh
