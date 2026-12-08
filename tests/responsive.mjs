@@ -212,12 +212,19 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
                 return {label:el.textContent,above:icon.top-tile.top,below:tile.bottom-label.bottom};
               });
               const unbalanced=margins.filter(({above,below})=>Math.abs(above-below)>2);
-              return {overflow:body.scrollWidth>body.clientWidth+1,overlap,stacked,unbalanced,required:body.scrollHeight,available:body.clientHeight};
+              const descriptionMargins=[...body.querySelectorAll('.setting-description')].map(el=>{
+                const range=document.createRange();range.selectNodeContents(el);
+                const text=range.getBoundingClientRect(),block=el.getBoundingClientRect();
+                return {label:el.textContent,above:text.top-block.top,below:block.bottom-text.bottom};
+              });
+              const offCentreDescriptions=descriptionMargins.filter(({above,below})=>Math.abs(above-below)>4);
+              return {overflow:body.scrollWidth>body.clientWidth+1,overlap,stacked,unbalanced,offCentreDescriptions,required:body.scrollHeight,available:body.clientHeight};
             });
             assert.equal(fit.overflow,false,'settings fit horizontally');
             assert.equal(fit.overlap,false,'settings tiles do not overlap');
             assert.equal(fit.stacked,true,'settings icons above labels');
             assert.deepEqual(fit.unbalanced,[],'icon and label pairs have balanced vertical margins');
+            assert.deepEqual(fit.offCentreDescriptions,[],'descriptions are vertically centred within their reserved area');
             if(width>=1024&&height>=900)assert.ok(fit.required<=fit.available+2,'desktop settings fit without scrolling: '+JSON.stringify(fit));
           }
           const settingsTop=(await settingsDialog.boundingBox()).y;
@@ -248,6 +255,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const regionBank=settingsDialog.getByRole('radiogroup',{name:'Region',exact:true});
           assert.equal(await regionBank.getByRole('radio').count(),7);
           assert.equal(await regionBank.locator('svg.region-icon').count(),7);
+          assert.equal(await regionBank.locator('[data-value="World"] svg').getAttribute('viewBox'),'0 4 80 46','world map uses a tighter undistorted frame');
           const regionLayout=await regionBank.evaluate(node=>{
             const tiles=[...node.querySelectorAll('.setting-option')].map(el=>el.getBoundingClientRect());
             return {worldSpans:Math.abs(tiles[0].width-node.clientWidth)<=2,rows:tiles.slice(1).map(rect=>Math.round(rect.top))};
@@ -283,6 +291,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await settingsDialog.getByRole('tab',{name:'Preferences',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).isVisible());
           assert.ok(await settingsDialog.getByRole('heading',{name:'Data and progress',exact:true}).isVisible());
+          assert.equal(await settingsDialog.getByText('Preferences take effect immediately.',{exact:true}).count(),0,'no redundant preferences notice');
           assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled());
           const dataButtons=await settingsDialog.locator('.preferences-data button').evaluateAll(buttons=>buttons.map(button=>({button:button.getBoundingClientRect().width,card:button.closest('section').clientWidth-parseFloat(getComputedStyle(button.closest('section')).paddingLeft)-parseFloat(getComputedStyle(button.closest('section')).paddingRight)})));
           assert.ok(dataButtons.every(({button,card})=>Math.abs(button-card)<=2),'data actions fill their cards');

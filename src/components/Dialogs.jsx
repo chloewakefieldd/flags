@@ -14,7 +14,7 @@ const helpTopics=[
 ];
 function HelpContent() {
   return <div className="settings-help-content">
-    <p className="help-intro">Recognise countries by their flags, shapes or locations. Choose your question style, region and practice mode in Settings.</p>
+    <p className="help-intro">Identify countries by their flags, outlines or locations.</p>
     <div className="help-topic-grid">
       {helpTopics.map(([icon,title,description])=><section className="help-topic" key={title}>
         <Icon name={icon} size={23}/><div><h3>{title}</h3><p>{description}</p></div>
@@ -188,7 +188,6 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
               <span className="setting-label">Flag facts</span>
               <label className="settings-facts-toggle"><Icon name="book" size={25}/><span>Show after correct answers</span><input type="checkbox" aria-label="Flag facts" checked={showFacts} onChange={event=>onShowFacts(event.target.checked)}/><span className="settings-switch" aria-hidden="true"/></label>
             </div>
-            <p className="setting-description">Preferences take effect immediately.</p>
             <div className="preferences-data">
               <Offline/>
               <section className="preferences-reset">

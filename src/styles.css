@@ -882,8 +882,10 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-dialog[data-pointer-focus=true] .settings-nav button:focus-visible {outline:none;}
 .settings-dialog[data-pointer-focus=false] .settings-nav button:focus-visible {outline:2px solid var(--focus);outline-offset:2px;}
 .setting-description {margin:0;color:var(--muted);font-size:.85rem;line-height:1.4;font-weight:500;min-height:1.4em;}
-.setting-clue .setting-description,.setting-practice .setting-description {text-align:center;min-height:2.8em;}
-.settings-answers .setting-description {text-align:center;min-height:2.8em;}
+/* Match the gap before the description with the space after it. Reserve
+   two lines, centring the actual text within that space. */
+.setting-clue .setting-description,.setting-practice .setting-description,.settings-answers .setting-description {display:grid;align-content:center;text-align:center;min-height:2.8em;}
+.settings-dialog:is([data-view="question"],[data-view="session"],[data-view="answers"])[data-confirm=false] .settings-body {padding-bottom:8px;}
 .setting-region .setting-option-body {grid-template-rows:44px minmax(2.8em,auto);min-height:104px;gap:4px;padding:7px 4px;}
 .setting-region .region-icon {width:68px;height:44px;max-width:100%;}
 .setting-region .setting-option[data-value="World"] {grid-column:1/-1;}
@@ -894,7 +896,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .setting-length .setting-option-copy {font-size:.76rem;}
 .setting-number {font-size:1.45rem;font-weight:800;color:var(--muted);line-height:1;}
 .setting-option input:checked+.setting-option-body .setting-number {color:var(--correct);}
-.settings-session {gap:20px;}
+.settings-session {gap:8px;}
 .settings-region .setting-region .region-icon {width:106px;height:64px;}
 .settings-region .setting-region .setting-option-body {grid-template-rows:64px minmax(2.8em,auto);min-height:128px;}
 .settings-region .setting-region .setting-option[data-value="World"] .setting-option-body {grid-template-rows:78px auto;min-height:128px;}
@@ -954,7 +956,9 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .settings-nav button>span {min-height:2.4em;display:grid;place-items:center;}
   .settings-nav button svg {width:19px;height:19px;}
   .settings-body {padding:14px;gap:12px;}
+  .settings-dialog:is([data-view="question"],[data-view="session"],[data-view="answers"])[data-confirm=false] .settings-body {padding-bottom:6px;}
   .settings-panel {gap:14px;}
+  .settings-session {gap:6px;}
   .settings-session,.settings-answers {grid-template-columns:minmax(0,1fr);}
   .setting-bank,.theme-bank {gap:6px;}
   .settings-dialog .setting-field {gap:6px;}
