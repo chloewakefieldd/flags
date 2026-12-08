@@ -3,6 +3,7 @@ import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {Screen} from './Screen';
 import {Flag} from './Clues';
+import {RegionIcon} from './RegionIcon';
 import './Games.css';
 import {preloadCountryOutline} from '../SatelliteMap';
 import {flexibleMatch,regionOf} from '../learning';
@@ -85,7 +86,7 @@ function ConquestMap({claimed,latest}){
  return <section className="game-panel conquest-map" aria-label="World map and regional progress">
   <div className="conquest-map-visual" role="group" aria-label="World map">
   <div className="conquest-map-frame">
-  <svg className="conquest-world-svg" viewBox="0 0 360 156" width="360" height="176" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
+  <svg className="conquest-world-svg" viewBox="0 0 360 156" width="360" height="192" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
    <rect width="360" height="156" fill="var(--raised)"/>
    {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--conquest-won)':'var(--conquest-unwon)'} stroke={latest===c.id?'var(--conquest-latest)':'var(--conquest-border)'} strokeWidth={latest===c.id?'.55':'.23'} fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
@@ -100,7 +101,12 @@ function ConquestMap({claimed,latest}){
   <h2 className="game-region-heading" id="game-regional-heading">Regional progress</h2>
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
-   return <div key={region}><span>{region}</span><strong>{count}<span> / {pool.length}</span></strong><progress aria-label={region+' identified'} value={count} max={pool.length}/></div>;
+   return <div className="conquest-region-card setting-option-body" key={region} data-complete={count===pool.length}>
+    <RegionIcon region={region}/>
+    <span className="conquest-region-name">{region}</span>
+    <strong className="conquest-region-count">{count}<span> / {pool.length}</span></strong>
+    <progress aria-label={region+' identified'} value={count} max={pool.length}/>
+   </div>;
   })}</div>
   </div>
  </section>;

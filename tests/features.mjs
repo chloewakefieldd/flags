@@ -317,14 +317,31 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     });
     assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.headingGap<=20&&mapLayout.rowGaps.every(gap=>gap>=0&&gap<=18),'regional progress remains compact: '+JSON.stringify(mapLayout));
-    assert.ok(Math.abs(mapLayout.aspect-360/176)<.03,'map uses the intended 12.8% taller overview aspect ratio');
+    assert.ok(Math.abs(mapLayout.aspect-360/192)<.03,'map uses the intended taller overview aspect ratio');
     assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
     const visuals=await geometry();
-    assert.ok(visuals['.conquest-flag-panel'][3]>=Math.min(290,1280*.20)-1,'larger stable flag slot');
+    assert.ok(Math.abs(visuals['.conquest-flag-panel'][2]-visuals['.conquest-controls'][2])<2,'flag and answer slots have equal widths');
+    assert.ok(visuals['.conquest-flag-panel'][3]>=visuals['.conquest-flag-panel'][2]/1.3-2,'flag slot allows full width for common flag proportions');
+    await page.waitForFunction(()=>{
+      const img=document.querySelector('.conquest-question .game-flag img'),slot=img?.parentElement;
+      if(!img?.naturalWidth||!slot)return false;
+      const b=slot.getBoundingClientRect(),r=img.getBoundingClientRect();
+      return Math.abs(r.width-Math.min(b.width,b.height*img.naturalWidth/img.naturalHeight))<2;
+    });
+    const regionCards=page.locator('.conquest-region-card');
+    assert.equal(await regionCards.count(),6);
+    assert.ok(await regionCards.evaluateAll(cards=>cards.every(card=>{
+      const b=card.getBoundingClientRect(),bar=card.querySelector('progress').getBoundingClientRect();
+      return card.querySelector('.region-icon')&&Math.abs(b.bottom-bar.bottom)<=2&&Math.abs(b.width-bar.width)<=2;
+    })),'settings-style region cards have full-width bottom progress bars');
+    assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').value,0)),2);
+    assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').max,0)),195);
     await page.setViewportSize({width:1024,height:900});
     const medium=await layout();
     assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
     await page.evaluate(()=>document.fonts.ready);
+    const metricsGeometry=()=>page.locator('.conquest-content .game-metrics>span').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return [b.x,b.width];}));
+    const originalMetrics=await metricsGeometry();
     const reviewedDesktop=await geometry();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');
@@ -334,6 +351,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop skipped answer does not move layout');
+    assert.deepEqual(await metricsGeometry(),originalMetrics,'metric positions remain fixed as progress changes');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.setViewportSize({width:390,height:844});
