@@ -189,7 +189,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const roundBeforeTheme=await page.locator('.round').innerText();
           const modalBefore=await settingsDialog.boundingBox();
           const footerBefore=await settingsDialog.locator('.settings-footer').boundingBox();
-          assert.ok(await settingsDialog.getByRole('button',{name:'Reset quiz settings',exact:true}).isEnabled(),'reset is available even without draft changes');
+          assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled(),'reset is available even without draft changes');
           if(width>=768&&height>=600){
             const clueBank=settingsDialog.getByRole('radiogroup',{name:'Question type',exact:true});
             assert.ok(await clueBank.isVisible(),'desktop clue choice bank');
@@ -211,6 +211,9 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             assert.equal(modalFits.overflow,false,'settings fit horizontally');
             assert.equal(modalFits.overlap,false,'settings groups do not overlap');
             assert.equal(modalFits.clues,10,'all clue options remain available');
+            if(width>=1024&&height>=900){
+              assert.ok(await settingsDialog.locator('.settings-body').evaluate(body=>body.scrollHeight<=body.clientHeight+2),'expanded desktop settings fit without scrolling');
+            }
             assert.ok(await settingsDialog.getByRole('combobox',{name:'Region',exact:true}).isVisible());
             assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled());
           }

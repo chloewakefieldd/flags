@@ -35,14 +35,14 @@ function Modal({dialog,title,children,onClose,className}){
   </dialog>;
 }
 const clueDetails={
-  both:['flag','Recognise a flag and its location'],
+  both:['flagMap','Recognise a flag and its location'],
   flag:['flag','Recognise the national flag'],
-  map:['globe','Identify the highlighted country'],
-  outline:['layers','Recognise the country’s shape'],
+  map:['map','Identify the highlighted country'],
+  outline:['outline','Recognise the country’s shape'],
   reverse:['grid','Choose the matching flag'],
   locate:['locate','Find a country within its region'],
   worldlocate:['globe','Find a country without a regional hint'],
-  mixed:['grid','Alternate between different clues'],
+  mixed:['shuffle','Alternate between different clues'],
   progressive:['stats','Build skills in stages'],
   study:['book','Explore without answering'],
 };
@@ -55,19 +55,18 @@ const practiceDetails={
   confusions:'Practise countries you mix up',
 };
 
-export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,locked}){
+export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,locked}){
   const [draft,setDraft]=useState(settings);
   const [view,setView]=useState('quiz');
   const [expanded,setExpanded]=useState({});
+  const [confirmReset,setConfirmReset]=useState(false);
+  const [resetError,setResetError]=useState(false);
+  const [answerOptions,setAnswerOptions]=useState(false);
   useEffect(()=>setDraft(settings),[settings]);
-  function resetDialog(){setDraft(settings);setView('quiz');setExpanded({});}
+  function resetDialog(){setDraft(settings);setView('quiz');setExpanded({});setConfirmReset(false);setResetError(false);setAnswerOptions(false);}
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
   function resetQuiz(){
-    if(locked)return;
-    const defaults={...defaultSettings};
-    setDraft(defaults);
-    onApply(defaults);
-    close();
+    if(onReset()){close();}else setResetError(true);
   }
   const change=(key,value)=>setDraft(previous=>({...previous,[key]:value,...(key==='clue'&&value==='study'&&!['random','complete'].includes(previous.practice)?{practice:'random'}:{})}));
   const mapLocation=['locate','worldlocate'].includes(draft.clue);
@@ -84,7 +83,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
       <select className={bank?'setting-compact':undefined} aria-label={name} disabled={locked||disabled} value={draft[key]} onChange={event=>change(key,event.target.value)}>
         {options.map(([value,text])=><option key={value} value={value}>{text}</option>)}
       </select>
-      {bank&&<div className={'setting-bank'+(descriptive?' descriptive-bank':' segment-bank')} role="radiogroup" aria-labelledby={'setting-label-'+key}>
+      {bank&&<div className={'setting-bank'+(descriptive?' descriptive-bank':' segment-bank')+(showAll?' is-expanded':'')} role="radiogroup" aria-labelledby={'setting-label-'+key}>
         {visibleOptions.map(([value,text])=><label key={value} className="setting-option">
           <input type="radio" name={'setting-'+key} value={value} aria-label={text} checked={draft[key]===value} disabled={locked||disabled} onChange={()=>change(key,value)}/>
           <span className="setting-option-body">
@@ -100,17 +99,22 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   }
   function close(){dialog.current.close();}
   return <dialog ref={dialog} className="settings-dialog" aria-label="Practice settings" onClose={resetDialog} onClick={event=>{if(event.target===dialog.current)close();}}>
-    <form className="settings-form" onSubmit={event=>{event.preventDefault();if(!locked&&changed)onApply(draft);close();}}>
+    <form className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(!locked&&changed)onApply(draft);close();}}>
       <header className="settings-header">
         <h2 id="settings-title">Settings</h2>
         <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
       </header>
-      <nav className="settings-nav" aria-label="Settings categories">
-        <button type="button" aria-pressed={view==='quiz'} onClick={()=>setView('quiz')}>Quiz</button>
-        <button type="button" aria-pressed={view==='preferences'} onClick={()=>setView('preferences')}>Preferences</button>
+      <nav className="settings-nav" aria-label="Settings categories" hidden={confirmReset}>
+        <button type="button" aria-pressed={view==='quiz'} onClick={()=>setView('quiz')}><Icon name="game" size={18}/>Quiz</button>
+        <button type="button" aria-pressed={view==='preferences'} onClick={()=>setView('preferences')}><Icon name="sliders" size={18}/>Preferences</button>
       </nav>
-      <div className="settings-body" key={view}>
-        {view==='quiz'?<div className="settings-primary">
+      <div className="settings-body" key={confirmReset?'reset':view}>
+        {confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
+          <h3 id="reset-title">Start from scratch?</h3>
+          <p>This permanently clears all learning progress, scores, history, unfinished quizzes, daily practice, flag fact history and settings on this device. Other open tabs will also start fresh.</p>
+          <p>Your appearance and feedback preferences will return to their defaults. This cannot be undone unless you have exported a progress backup.</p>
+          {resetError&&<p role="alert">Could not reset saved data. Please try again.</p>}
+        </section>:view==='quiz'?<div className="settings-primary">
           <section className="settings-section settings-questions" aria-label="Question settings">
             {field('clue','Question type',Object.entries(clueNames),{descriptive:true})}
           </section>
@@ -121,14 +125,14 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
             {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']),{bank:false})}
             {field('length','Session length (countries)',[['all','All'],['10','10'],['20','20'],['50','50']])}
           </section>
-        </div>:<>
-        <section className="settings-section settings-preferences" aria-label="Answer preferences">
-          <h3>Answer preferences <small>Applying changes starts a new quiz</small></h3>
-          <div className="settings-pair">
+          <section className="settings-section settings-answer-options" aria-label="Answer preferences">
+            <button className="settings-more" type="button" aria-expanded={answerOptions} onClick={()=>setAnswerOptions(value=>!value)}>Answer options <Icon name="chevronDown" size={16}/></button>
+            {answerOptions&&<div className="settings-pair">
             {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
             {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
-          </div>
-        </section>
+            </div>}
+          </section>
+        </div>:<>
         <section className="settings-section settings-display" aria-label="Appearance and learning feedback">
           <h3>Appearance &amp; feedback <small>Changes immediately</small></h3>
           <div className="settings-pair">
@@ -147,12 +151,16 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         </>}
       </div>
       <footer className="settings-footer">
-        <button type="button" className="settings-reset" disabled={locked} onClick={resetQuiz} title="Restore default quiz settings now; keep learning progress">Reset quiz settings</button>
-        <p className="settings-note">{locked?'Quiz settings are locked for this round.':changed?'Applying starts a new session.':'Reset restores quiz defaults, not progress.'}</p>
+        {confirmReset?<><p className="settings-note">This removes all saved app data.</p><div className="settings-footer-actions">
+          <button type="button" className="hint-button" onClick={()=>{setConfirmReset(false);setResetError(false);}}>Cancel reset</button>
+          <button type="button" className="settings-confirm-reset" onClick={resetQuiz}>Confirm reset all data</button>
+        </div></>:<>
+        <button type="button" className="settings-reset" onClick={()=>setConfirmReset(true)}>Reset all data</button>
+        <p className="settings-note">{locked?'Quiz settings are locked for this round.':changed?'Applying starts a new session.':''}</p>
         <div className="settings-footer-actions">
           <button type="button" className="hint-button" onClick={close}>{changed&&!locked?'Cancel':'Close'}</button>
           <button type="submit" className="submit" disabled={locked||!changed}>Apply settings</button>
-        </div>
+        </div></>}
       </footer>
     </form>
   </dialog>;
