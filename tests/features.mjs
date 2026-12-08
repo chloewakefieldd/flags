@@ -262,7 +262,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         return el?.dataset.highlighted==='true'&&getComputedStyle(el).fill==='rgb(255, 202, 40)';
       },id,{timeout:2000});
       assert.equal(await node.getAttribute('data-claimed'),'true');
-      assert.equal(await node.evaluate(el=>getComputedStyle(el).stroke),'rgb(255, 232, 154)','hit uses a lighter gold outline');
+      assert.equal(await node.evaluate(el=>getComputedStyle(el).stroke),'rgb(255, 255, 255)','hit retains a bright white outline');
     };
     await assertGoldHit(targetId);
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
