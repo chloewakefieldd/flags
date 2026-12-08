@@ -327,7 +327,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     });
     assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.columns===3&&mapLayout.rowGap>=0&&mapLayout.rowGap<=12,'three-column regional progress remains compact: '+JSON.stringify(mapLayout));
-    assert.ok(mapLayout.aspect<=360/210+.06&&mapLayout.aspect>=1.35,'map retains its taller overview proportions with bounded stretch: '+JSON.stringify(mapLayout));
+    assert.ok(Math.abs(mapLayout.aspect-360/210)<.035,'map retains its taller overview proportions without panel-driven stretch: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
     const visuals=await geometry();
     assert.ok(Math.abs(visuals['.conquest-flag-panel'][2]-visuals['.conquest-controls'][2])<2,'flag and answer slots have equal widths');
@@ -383,14 +383,29 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       return {width,viewport:innerWidth,offenders};
     });
     assert.ok(desktopOverflow.width<=desktopOverflow.viewport,'desktop has no horizontal overflow: '+JSON.stringify(desktopOverflow));
+    // The original wide checks did not exercise the awkward 760–900px
+    // two-panel range. Test the actual SVG, not the surrounding panel.
+    for(const width of [960,800,760]){
+      await page.setViewportSize({width,height:900});
+      await waitDesktopLayout();
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const measured=await page.locator('.conquest-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return {aspect:b.width/b.height,width:b.width,height:b.height,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth};});
+      assert.ok(Math.abs(measured.aspect-360/210)<.035&&measured.scrollWidth<=measured.viewport+1,'desktop map proportions and width at '+width+': '+JSON.stringify(measured));
+      const panels=await layout();
+      assert.ok(Math.abs(panels.quiz.bottom-panels.map.bottom)<2,'desktop panels remain aligned at '+width);
+      await assertCardBars();
+    }
     const assertPhoneFits=async(label)=>{
       const bounds=await page.evaluate(()=>{
         const layout=document.querySelector('.conquest-layout'),r=layout.getBoundingClientRect();
         const cards=[...document.querySelectorAll('.conquest-region-card')];
+        const flag=layout.querySelector('.conquest-question .flag-picture').getBoundingClientRect(),map=layout.querySelector('.conquest-map-frame').getBoundingClientRect(),svg=layout.querySelector('.conquest-world-svg').getBoundingClientRect();
+        const clues={centreDelta:Math.abs((flag.top+flag.bottom-map.top-map.bottom)/2),aspect:svg.width/svg.height};
         const sections=Object.fromEntries(['.screen-navigation','.help-title','.game-header','.conquest-progress','.conquest-map-visual','.conquest-controls','.conquest-regional','.conquest-feedback','.conquest-choices','.conquest-actions'].map(selector=>{const node=document.querySelector(selector);const b=node?.getBoundingClientRect();return [selector,b?[b.top+scrollY,b.height]:null];}));
-        return {viewport:[innerWidth,innerHeight],layoutViewport:[document.documentElement.clientWidth,document.documentElement.clientHeight],visualViewport:[visualViewport?.width,visualViewport?.height],density:getComputedStyle(document.querySelector('.games-screen')).getPropertyValue('--phone-density').trim(),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
+        return {viewport:[innerWidth,innerHeight],layoutViewport:[document.documentElement.clientWidth,document.documentElement.clientHeight],visualViewport:[visualViewport?.width,visualViewport?.height],density:getComputedStyle(document.querySelector('.games-screen')).getPropertyValue('--phone-density').trim(),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,clues,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
       });
       assert.ok(bounds.scroll[0]<=bounds.viewport[0]+1&&bounds.scroll[1]<=bounds.viewport[1]+1&&bounds.bottom<=bounds.viewport[1]+1&&bounds.cards.every(card=>card.bottom<=bounds.viewport[1]+1),label+' fits without scrolling: '+JSON.stringify(bounds));
+      assert.ok(bounds.clues.centreDelta<2&&Math.abs(bounds.clues.aspect-360/200)<.035,'flag and world map align without distorting geography: '+JSON.stringify(bounds.clues));
       if(bounds.viewport[0]===416&&bounds.viewport[1]===715){
         assert.ok(bounds.bottom<=bounds.viewport[1]-8,'real-phone approximation retains at least 8px of bottom clearance: '+JSON.stringify(bounds));
       }
