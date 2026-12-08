@@ -428,6 +428,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       },viewport);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await assertCardBars();
+      if(viewport.width<=560||viewport.height<=790){
+        const header=await page.locator('.conquest-content .game-header').evaluate(node=>{
+          const a=node.querySelector('.game-metrics').getBoundingClientRect(),b=node.querySelector('.game-header-actions').getBoundingClientRect();
+          return {metricsRight:a.right,actionsLeft:b.left,overlapY:Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),height:node.getBoundingClientRect().height};
+        });
+        assert.ok(header.actionsLeft>=header.metricsRight-1&&header.overlapY>0&&header.height<=65,'compact narrow header remains on one row: '+JSON.stringify(header));
+      }
       await assertPhoneFits('narrow window '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
       await page.getByRole('button',{name:'Next country',exact:true}).click();
