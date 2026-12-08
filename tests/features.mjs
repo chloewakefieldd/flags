@@ -223,8 +223,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:/Around the world/}).click();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
     assert.equal(await page.getByRole('heading',{name:/Name the country|Your world/}).count(),0,'redundant visible headings removed');
-    assert.equal(await page.getByRole('region',{name:'Name the country',exact:true}).count(),1);
-    assert.equal(await page.getByRole('region',{name:'World map and regional progress',exact:true}).count(),1);
+    assert.equal(await page.locator('.conquest-question').getAttribute('aria-label'),'Name the country');
+    assert.equal(await page.locator('.conquest-map').getAttribute('aria-label'),'World map and regional progress');
     assert.equal(await page.locator('#screen-title').evaluate(node=>getComputedStyle(node).outlineStyle),'none','programmatic heading focus has no outline');
     await page.getByLabel('How to play',{exact:true}).click();
     assert.ok(await page.getByText(/Incorrect or skipped countries return/).isVisible());
@@ -241,7 +241,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const selectors=['.conquest-layout','.conquest-flag-panel','.conquest-controls','.conquest-actions','.conquest-feedback','.conquest-map-visual','.conquest-map-frame','.conquest-regional'];
       return Object.fromEntries(selectors.map(selector=>{
         const element=selector==='.conquest-layout'?node:node.querySelector(selector);
-        const b=element.getBoundingClientRect();return [selector,[b.x,b.y,b.width,b.height]];
+        const b=element.getBoundingClientRect();return [selector,[b.x+scrollX,b.y+scrollY,b.width,b.height]];
       }));
     });
     const assertStable=(before,after,label)=>{

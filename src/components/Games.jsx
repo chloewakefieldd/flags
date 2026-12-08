@@ -88,7 +88,7 @@ function ConquestMap({claimed,latest}){
  },[]);
  const won=new Set(claimed);
  return <section className="game-panel conquest-map" aria-label="World map and regional progress">
-  <div className="conquest-map-visual">
+  <div className="conquest-map-visual" role="group" aria-label="World map">
   <div className="conquest-map-frame">
   <svg className="conquest-world-svg" viewBox="0 0 360 156" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
    <rect width="360" height="156" fill="var(--raised)"/>
@@ -101,8 +101,8 @@ function ConquestMap({claimed,latest}){
   </div>
   <div className="game-legend" aria-label="Map legend"><span><i className="conquered-swatch" aria-hidden="true"/>Identified</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></div>
   </div>
-  <div className="conquest-regional">
-  <h2 className="game-region-heading">Regional progress</h2>
+  <div className="conquest-regional" role="group" aria-labelledby="game-regional-heading">
+  <h2 className="game-region-heading" id="game-regional-heading">Regional progress</h2>
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
    return <div key={region}><span>{region}</span><strong>{count}<span> / {pool.length}</span></strong><progress aria-label={region+' identified'} value={count} max={pool.length}/></div>;
@@ -129,7 +129,7 @@ function Conquer({epoch}){
   <div className="conquest-layout">
   {finished?<section className="game-panel game-complete conquest-question" role="status"><Icon name="globe" size={36}/><h2>Around the world complete!</h2><p>All {countries.length} countries with {state.misses} mistakes.</p><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel conquest-question" aria-label="Name the country">
    <div className="conquest-flag-panel"><GameFlag id={id} alt={state.result?'Flag of '+country.name:'National flag to identify'}/></div>
-   <div className="conquest-controls">
+   <div className="conquest-controls" role="group" aria-label="Answer controls">
    <div className="mode-switch" role="group" aria-label="Around the world answer mode">
     <button aria-pressed={mode==='type'} disabled={!!state.result} onClick={()=>update(s=>conquestMode(s,'type',countries))}><Icon name="keyboard" size={18}/>Type answer</button>
     <button aria-pressed={mode==='choice'} disabled={!!state.result} onClick={()=>update(s=>conquestMode(s,'choice',countries))}><Icon name="grid" size={18}/>Multiple choice</button>
