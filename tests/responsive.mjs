@@ -196,9 +196,28 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             await clueBank.getByText('Flag only',{exact:true}).click();
             assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
             // Cancel the draft: appearance persists independently of quiz settings.
-            const modalFits=await settingsDialog.evaluate(node=>node.scrollWidth<=node.clientWidth+1);
-            assert.ok(modalFits,'settings fit horizontally');
+            const modalFits=await settingsDialog.evaluate(node=>{
+              const body=node.querySelector('.settings-body'),fields=[...body.querySelectorAll('.setting-field,.settings-facts-toggle')];
+              const rects=fields.map(el=>el.getBoundingClientRect());
+              const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1));
+              return {overflow:body.scrollWidth>body.clientWidth+1,overlap,clues:node.querySelectorAll('.setting-clue input[type=radio]').length};
+            });
+            assert.equal(modalFits.overflow,false,'settings fit horizontally');
+            assert.equal(modalFits.overlap,false,'settings groups do not overlap');
+            assert.equal(modalFits.clues,10,'all clue options remain available');
+            assert.ok(await settingsDialog.getByRole('combobox',{name:'Region',exact:true}).isVisible());
+            assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled());
           }
+          const factsToggle=settingsDialog.getByRole('checkbox',{name:/Flag facts/});
+          await settingsDialog.locator('.settings-facts-toggle').click();
+          assert.equal(await factsToggle.isChecked(),false);
+          assert.equal(await page.locator('.flag-facts').count(),0,'facts can be hidden without restarting');
+          await settingsDialog.locator('.settings-facts-toggle').click();
+          assert.equal(await factsToggle.isChecked(),true);
+          assert.ok(await page.locator('.flag-facts').isVisible());
+          await settingsDialog.getByRole('button',{name:'System',exact:true}).click();
+          assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+          await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
           await settingsDialog.getByRole('button',{name:'Close practice settings'}).click();
           assert.equal(await page.locator('.round').innerText(),roundBeforeTheme,'theme changes do not restart quiz');
           assert.deepEqual(errors,[]);

@@ -39,12 +39,24 @@ function waitsForNext(s){
     (s.outcome==='correct'&&s.attempts.confusions.length>0));
 }
 function App() {
-  const [theme,setTheme] = useState(()=>document.documentElement.dataset.theme);
+  const [theme,setTheme] = useState(()=>{
+    try{const saved=localStorage.getItem('flags-theme');if(['light','dark','system'].includes(saved))return saved;}catch{}
+    return document.documentElement.dataset.theme;
+  });
+  const [showFacts,setShowFacts]=useState(()=>{try{return localStorage.getItem('flags-show-facts')!=='false';}catch{return true;}});
   useEffect(()=>{
-    document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme==='dark'?'#101112':'#f7f8f2';
-    try { localStorage.setItem('flags-theme',theme); } catch {}
+    const media=matchMedia('(prefers-color-scheme: dark)');
+    function apply(){
+      const resolved=theme==='system'?(media.matches?'dark':'light'):theme;
+      document.documentElement.dataset.theme=resolved;
+      document.querySelector('meta[name="theme-color"]').content=resolved==='dark'?'#101112':'#f7f8f2';
+    }
+    apply();
+    if(theme==='system')media.addEventListener('change',apply);
+    try{localStorage.setItem('flags-theme',theme);}catch{}
+    return ()=>media.removeEventListener('change',apply);
   },[theme]);
+  useEffect(()=>{try{localStorage.setItem('flags-show-facts',String(showFacts));}catch{}},[showFacts]);
 
   const token=()=>globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random();
   const dailySlots=useRef({});
@@ -419,10 +431,10 @@ function App() {
         {comparisonReady&&<ClueComparison clue={clue} target={round.target} otherIds={attempts.confusions} onPair={(a,b,c)=>practicePair(a,b,c,mode)}/>}
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
       </section>}</>}
-      {!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
+      {showFacts&&!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
     </main>
     <Help dialog={help}/>
-    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings} theme={theme} onTheme={setTheme} locked={blocked||(session.kind==='challenge'&&!completed)}/>
+    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} locked={blocked||(session.kind==='challenge'&&!completed)}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
       {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
     </Suspense>}

@@ -19,8 +19,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const settings=page.getByRole('button',{name:'Practice settings',exact:true});
     await settings.click();
     const dialog=page.getByRole('dialog',{name:'Practice settings'});
-    const fits=await dialog.evaluate(node=>node.scrollHeight<=node.clientHeight+1);
+    const fits=await dialog.evaluate(node=>{const body=node.querySelector('.settings-body');return body.scrollHeight<=body.clientHeight+1;});
     assert.ok(fits,'settings fit without scrolling on mobile');
+    assert.ok(await dialog.getByRole('button',{name:'Apply settings'}).isDisabled(),'unchanged quiz settings cannot restart the session');
     await page.getByRole('combobox',{name:'Clues',exact:true}).selectOption('flag');
     await page.getByRole('combobox',{name:'Region',exact:true}).selectOption('Oceania');
     await page.getByRole('combobox',{name:'Practice mode',exact:true}).selectOption('complete');

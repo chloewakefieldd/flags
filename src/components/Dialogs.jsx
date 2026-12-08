@@ -2,7 +2,7 @@ import React, {useEffect,useState} from 'react';
 import {Offline} from './Offline';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
-import {regions,clueNames,practiceNames} from '../learning';
+import {regions,clueNames,practiceNames,defaultSettings} from '../learning';
 export function Help({dialog}) {
   return <dialog ref={dialog} aria-labelledby="help-title" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
     <div className="help-body">
@@ -34,43 +34,104 @@ function Modal({dialog,title,children,onClose,className}){
     </div>
   </dialog>;
 }
-export function Settings({dialog,settings,onApply,theme,onTheme,locked}){
+const clueDetails={
+  both:['flag','Recognise a flag and its location'],
+  flag:['flag','Recognise the national flag'],
+  map:['globe','Identify the highlighted country'],
+  outline:['layers','Recognise the country’s shape'],
+  reverse:['grid','Choose the matching flag'],
+  locate:['locate','Find a country within its region'],
+  worldlocate:['globe','Find a country without a regional hint'],
+  mixed:['grid','Alternate between different clues'],
+  progressive:['stats','Build skills in stages'],
+  study:['book','Explore without answering'],
+};
+const practiceDetails={
+  random:'A varied selection from your region',
+  adaptive:'Due reviews and new countries first',
+  complete:'Visit each country once',
+  mistakes:'Revisit missed or assisted answers',
+  exam:'One attempt; results at the end',
+  confusions:'Practise countries you mix up',
+};
+
+export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,locked}){
   const [draft,setDraft]=useState(settings);
   useEffect(()=>setDraft(settings),[settings]);
+  const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
   const change=(key,value)=>setDraft(previous=>({...previous,[key]:value,...(key==='clue'&&value==='study'&&!['random','complete'].includes(previous.practice)?{practice:'random'}:{})}));
-  // Native radio controls preserve keyboard navigation and expose selection
-  // to assistive technology. Small screens keep the more compact selects.
-  const field=(key,label,options,bank=true)=>{
+  const mapLocation=['locate','worldlocate'].includes(draft.clue);
+  const noGuess=draft.clue==='study';
+  function field(key,label,options,{bank=true,descriptive=false,disabled=false}={}){
     const name=key==='spelling'?'Typed answer spelling':label;
-    return <div className={'setting-field setting-'+key}>
-      <span id={'setting-label-'+key}>{label}</span>
-      <select className={bank?'setting-compact':undefined} aria-label={name} disabled={locked} value={draft[key]} onChange={event=>change(key,event.target.value)}>
+    return <div className={'setting-field setting-'+key} data-disabled={disabled||locked}>
+      <span id={'setting-label-'+key} className="setting-label">{label}</span>
+      <select className={bank?'setting-compact':undefined} aria-label={name} disabled={locked||disabled} value={draft[key]} onChange={event=>change(key,event.target.value)}>
         {options.map(([value,text])=><option key={value} value={value}>{text}</option>)}
       </select>
-      {bank&&<div className="setting-bank" role="radiogroup" aria-labelledby={'setting-label-'+key}>
-        {options.map(([value,text])=><label key={value} className="setting-option">
-          <input type="radio" name={'setting-'+key} value={value} checked={draft[key]===value} disabled={locked} onChange={()=>change(key,value)}/>
-          <span>{text}</span>
-        </label>)}
+      {bank&&<div className={'setting-bank'+(descriptive?' descriptive-bank':' segment-bank')} role="radiogroup" aria-labelledby={'setting-label-'+key}>
+        {options.map(([value,text])=>{
+          const detail=key==='clue'?clueDetails[value]?.[1]:key==='practice'?practiceDetails[value]:null;
+          return <label key={value} className="setting-option">
+            <input type="radio" name={'setting-'+key} value={value} aria-label={text} checked={draft[key]===value} disabled={locked||disabled} onChange={()=>change(key,value)}/>
+            <span className="setting-option-body">
+              {descriptive&&key==='clue'&&<Icon name={clueDetails[value][0]} size={20}/>}
+              <span className="setting-option-copy"><strong>{text}</strong>{descriptive&&detail&&<small>{detail}</small>}</span>
+              <span className="setting-option-check"><Icon name="check" size={16}/></span>
+            </span>
+          </label>;
+        })}
       </div>}
     </div>;
-  };
-  return <Modal dialog={dialog} className="settings-dialog" title="Practice settings" onClose={()=>setDraft(settings)}>
-    <form className="settings-form" onSubmit={event=>{event.preventDefault();if(!locked)onApply(draft);dialog.current.close();}}>
-      {field('clue','Clues',Object.entries(clueNames))}
-      {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']),false)}
-      {field('practice','Practice mode',Object.entries(practiceNames).filter(([id])=>draft.clue!=='study'||['random','complete'].includes(id)))}
-      {field('difficulty','Multiple-choice alternatives',[['random','Random'],['similar','More challenging (similar or nearby)']])}
-      {field('length','Session length',[['all','Default / all'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
-      {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']])}
-      <div className="setting-field setting-theme">
-        <span id="setting-label-theme">Appearance</span>
-        <div className="setting-bank theme-bank" role="group" aria-labelledby="setting-label-theme">
-          {['light','dark'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':'moon'} size={18}/>{value==='light'?'Light':'Dark'}</button>)}
+  }
+  function close(){dialog.current.close();}
+  return <dialog ref={dialog} className="settings-dialog" aria-labelledby="settings-title" onClose={()=>setDraft(settings)} onClick={event=>{if(event.target===dialog.current)close();}}>
+    <form className="settings-form" onSubmit={event=>{event.preventDefault();if(!locked&&changed)onApply(draft);close();}}>
+      <header className="settings-header">
+        <div><h2 id="settings-title">Practice settings</h2><p>Choose what to learn and how to practise.</p></div>
+        <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
+      </header>
+      <div className="settings-body">
+        <div className="settings-primary">
+          <section className="settings-section settings-questions" aria-label="Question settings">
+            <h3>What to learn</h3>
+            {field('clue','Clues',Object.entries(clueNames),{descriptive:true})}
+            {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']),{bank:false})}
+          </section>
+          <section className="settings-section settings-practice" aria-label="Practice settings group">
+            <h3>How to practise</h3>
+            {field('practice','Practice mode',Object.entries(practiceNames).filter(([id])=>!noGuess||['random','complete'].includes(id)),{descriptive:true})}
+            {field('length','Session length',[['all','Default / all'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
+          </section>
         </div>
+        <section className="settings-section settings-preferences" aria-label="Answer preferences">
+          <h3>Answer preferences</h3>
+          <div className="settings-pair">
+            {field('difficulty','Multiple-choice alternatives',[['random','Random'],['similar','More challenging (similar or nearby)']],{disabled:noGuess||mapLocation})}
+            {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
+          </div>
+        </section>
+        <section className="settings-section settings-display" aria-label="Appearance and learning feedback">
+          <h3>Appearance &amp; feedback <small>Applies immediately</small></h3>
+          <div className="settings-pair">
+            <div className="setting-field setting-theme">
+              <span className="setting-label" id="setting-label-theme">Appearance</span>
+              <div className="theme-bank" role="group" aria-labelledby="setting-label-theme">
+                {['light','dark','system'].map(value=><button type="button" key={value} className="theme-option" aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon name={value==='light'?'sun':value==='dark'?'moon':'layers'} size={18}/>{value==='light'?'Light':value==='dark'?'Dark':'System'}</button>)}
+              </div>
+            </div>
+            <label className="settings-facts-toggle"><span><strong>Flag facts</strong><small>Show educational feedback after correct answers</small></span><input type="checkbox" checked={showFacts} onChange={event=>onShowFacts(event.target.checked)}/><span className="settings-switch" aria-hidden="true"/></label>
+          </div>
+        </section>
       </div>
-      <p className="settings-note">{locked?'Quiz settings are locked for this round. You can still change appearance.':'Changing quiz settings starts a new session. Appearance changes immediately without affecting progress.'}</p>
-      <button type="submit" className="submit">{locked?'Done':'Apply settings'}</button>
+      <footer className="settings-footer">
+        <button type="button" className="hint-button settings-reset" disabled={locked||Object.keys(defaultSettings).every(key=>draft[key]===defaultSettings[key])} onClick={()=>setDraft({...defaultSettings})}>Reset quiz settings</button>
+        <p className="settings-note">{locked?'Quiz settings are locked for this round.':changed?'Applying starts a new session.':'Your current quiz will continue unchanged.'}</p>
+        <div className="settings-footer-actions">
+          <button type="button" className="hint-button" onClick={close}>{changed&&!locked?'Cancel':'Close'}</button>
+          <button type="submit" className="submit" disabled={locked||!changed}>Apply settings</button>
+        </div>
+      </footer>
     </form>
-  </Modal>;
+  </dialog>;
 }

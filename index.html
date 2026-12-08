@@ -12,7 +12,7 @@
     <script>
       try {
         const theme = localStorage.getItem('flags-theme') ?? localStorage.getItem('field-atlas-theme');
-        if (theme === 'light') {
+        if (theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
           document.documentElement.dataset.theme = 'light';
         }
       } catch {}
