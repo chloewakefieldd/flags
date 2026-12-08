@@ -23,7 +23,7 @@ test('history remains bounded without deleting cumulative totals',()=>{
   assert.equal(stats.skills['flag-type'].fr.rounds,370);
 });
 test('finite non-exam session records assisted and revealed outcomes once and restores them',()=>{
-  const settings={...defaultSettings,practice:'adaptive',length:'10'};
+  const settings={...defaultSettings,practice:'complete'};
   const round=nextPracticeRound(countries,settings,emptyStats(),'type');
   let s=initialSession({settings,mode:'type',stats:emptyStats(),round,roundToken:'one'});
   s=reduceSession(s,{type:'HINT'});
@@ -32,4 +32,8 @@ test('finite non-exam session records assisted and revealed outcomes once and re
   assert.equal(s.examResults[0].outcome,'reveal');
   assert.equal(reduceSession(s,{type:'FINISH',outcome:'reveal',now:1}),s);
   assert.deepEqual(loadSession(countries,settings,'type',serializeSession(s)).examResults,s.examResults);
+  // Daily practice remains a bounded non-exam session with its own limit.
+  const dailySettings={...defaultSettings,practice:'adaptive',length:'10'};
+  const daily={...s,settings:dailySettings,kind:'daily'};
+  assert.deepEqual(loadSession(countries,dailySettings,'type',serializeSession(daily)).examResults,daily.examResults);
 });

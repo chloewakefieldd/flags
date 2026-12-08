@@ -181,14 +181,16 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             await page.waitForFunction(()=>document.querySelector('.map-picture').classList.contains('zoomed'));
             await page.getByRole('button',{name:'Show whole world',exact:true}).click();
           }
-          await page.getByRole('button',{name:'How to play',exact:true}).click();
-          assert.ok(await page.getByRole('dialog').isVisible());
-          await page.getByRole('button',{name:'Close help'}).click();
+          assert.equal(await page.getByRole('button',{name:'How to play',exact:true}).count(),0,'help is no longer in the toolbar');
           await page.getByRole('button',{name:'Practice settings',exact:true}).click();
           const settingsDialog=page.getByRole('dialog',{name:'Practice settings'});
+          await settingsDialog.getByRole('tab',{name:'How to play',exact:true}).click();
+          assert.ok(await settingsDialog.getByRole('heading',{name:'Type answer',exact:true}).isVisible());
+          assert.ok(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).isVisible());
+          await settingsDialog.getByRole('tab',{name:'Question Style',exact:true}).click();
           const roundBeforeTheme=await page.locator('.round').innerText();
           assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled(),'reset available without changes');
-          assert.equal(await settingsDialog.getByRole('tab').count(),5);
+          assert.equal(await settingsDialog.getByRole('tab').count(),6);
           async function checkSettingsPanel(){
             const fit=await settingsDialog.evaluate(node=>{
               const body=node.querySelector('.settings-body'),tiles=[...body.querySelectorAll('.setting-option-body,.theme-option')];

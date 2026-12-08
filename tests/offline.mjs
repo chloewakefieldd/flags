@@ -26,7 +26,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     const context=await browser.newContext();
     const page=await context.newPage();
     await page.goto(base);
-    await page.getByRole('button',{name:'How to play',exact:true}).click();
+    await page.getByRole('button',{name:'Practice settings',exact:true}).click();
+    await page.getByRole('tab',{name:'How to play',exact:true}).click();
     await page.getByRole('button',{name:'Enable offline practice',exact:true}).click();
     await page.getByText(/Offline collection is ready/).waitFor({timeout:120000});
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
@@ -36,7 +37,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
       return {flags:paths.filter(p=>/^\/flags\/.*\.svg$/.test(p)).length,outlines:paths.filter(p=>/^\/geography\/.*\.json$/.test(p)).length,html:paths.includes('/index.html')};
     });
     assert.deepEqual(inventory,{flags:195,outlines:195,html:true});
-    await page.getByRole('button',{name:'Close help'}).click();
+    await page.getByRole('button',{name:'Close practice settings'}).click();
     await stop();
     await assert.rejects(fetch(base,{signal:AbortSignal.timeout(3000)}));
     const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-app-v2')).session.target);

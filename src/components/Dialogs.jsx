@@ -4,10 +4,8 @@ import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {RegionIcon} from './RegionIcon';
 import {regions,clueNames,practiceNames,defaultSettings} from '../learning';
-export function Help({dialog}) {
-  return <dialog ref={dialog} aria-labelledby="help-title" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
-    <div className="help-body">
-      <div className="help-title"><h2 id="help-title">How to play</h2><button className="icon-button" aria-label="Close help" onClick={()=>dialog.current.close()}><Icon name="close"/></button></div>
+function HelpContent() {
+  return <div className="help-body settings-help-content">
       <p>Identify the country from the national flag, the amber highlight on the satellite map, or both depending on your practice settings. Use the map controls, pinch on a touchscreen, or hold Ctrl or Command while scrolling over the map to take a closer look.</p>
       <h3>Type answer</h3><p>Enter the English country name and press Enter. By default, capitals, spaces, accents, hyphens and apostrophes all count. You can optionally relax case and accents in Practice settings.</p>
       <h3>Multiple choice</h3><p>Pick one of four names, or press A, B, C or D on a keyboard. You can switch modes at any time during a round.</p>
@@ -23,17 +21,7 @@ export function Help({dialog}) {
       </details>
       <Offline/>
       <p className="credits">Satellite imagery from NASA Blue Marble. Country boundaries from Natural Earth. Flag artwork from Flagcdn. Country data from <a href="https://github.com/mledoze/countries" target="_blank" rel="noreferrer">Countries</a> (ODbL).</p>
-    </div>
-  </dialog>;
-}
-
-function Modal({dialog,title,children,onClose,className}){
-  return <dialog ref={dialog} className={className} aria-label={title} onClose={onClose} onClick={event=>{if(event.target===dialog.current)dialog.current.close();}}>
-    <div className="help-body">
-      <div className="help-title"><h2>{title}</h2><button className="icon-button" aria-label={'Close '+title.toLowerCase()} onClick={()=>dialog.current.close()}><Icon name="close"/></button></div>
-      {children}
-    </div>
-  </dialog>;
+    </div>;
 }
 const clueDetails={
   both:['flagMap','Recognise a flag and its location'],
@@ -62,6 +50,7 @@ const settingsTabs=[
   ['session','Practice mode','game'],
   ['answers','Difficulty','sliders'],
   ['appearance','Appearance','sun'],
+  ['help','How to play','help'],
 ];
 // Short settings labels are contextual; retain the full names in the quiz,
  // help, progress summaries and shared challenge descriptions.
@@ -70,13 +59,15 @@ const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Each country
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
-export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,locked}){
+export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,locked,examActive}){
+  const tabs=examActive?settingsTabs.filter(([id])=>id!=='help'):settingsTabs;
   const [draft,setDraft]=useState(settings);
   const [view,setView]=useState('question');
   const [confirmReset,setConfirmReset]=useState(false);
   const [resetError,setResetError]=useState(false);
   const [pointerFocus,setPointerFocus]=useState(false);
   useEffect(()=>setDraft(settings),[settings]);
+  useEffect(()=>{if(examActive&&view==='help')setView('question');},[examActive,view]);
   function resetDialog(){setDraft(settings);setView('question');setConfirmReset(false);setResetError(false);setPointerFocus(false);}
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
   const pending={question:draft.clue!==settings.clue,region:draft.region!==settings.region,session:['practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
@@ -113,11 +104,11 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   }
   function close(){dialog.current.close();}
   function navigateTabs(event,index){
-    const moves={ArrowLeft:-1,ArrowRight:1,Home:-index,End:settingsTabs.length-1-index};
+    const moves={ArrowLeft:-1,ArrowRight:1,Home:-index,End:tabs.length-1-index};
     if(!(event.key in moves))return;
     event.preventDefault();
-    const next=(index+moves[event.key]+settingsTabs.length)%settingsTabs.length;
-    setView(settingsTabs[next][0]);
+    const next=(index+moves[event.key]+tabs.length)%tabs.length;
+    setView(tabs[next][0]);
     event.currentTarget.parentElement.children[next].focus();
   }
   return <dialog ref={dialog} className="settings-dialog" data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={()=>setPointerFocus(false)} aria-label="Practice settings" onClose={resetDialog} onClick={event=>{if(event.target===dialog.current)close();}}>
@@ -126,8 +117,8 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         <h2 id="settings-title" tabIndex={-1} autoFocus>Settings</h2>
         <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
       </header>
-      <nav className="settings-nav" role="tablist" aria-label="Settings categories" hidden={confirmReset}>
-        {settingsTabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={()=>setView(id)}><Icon name={icon} size={21}/><span>{label}</span></button>)}
+      <nav className="settings-nav" data-exam={examActive} role="tablist" aria-label="Settings categories" hidden={confirmReset}>
+        {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={()=>setView(id)}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
       <div className="settings-body" key={confirmReset?'reset':view}>
         {confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
@@ -146,6 +137,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
             {field('spelling','Spelling',[['exact','Exact'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
             {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
           </>}
+          {view==='help'&&!examActive&&<HelpContent/>}
           {view==='appearance'&&<>
             <div className="setting-field setting-theme">
               <span className="setting-label" id="setting-label-theme">Theme</span>

@@ -7,7 +7,7 @@ import {SatelliteMap} from './SatelliteMap';
 import {defaultSettings,emptyStats,activeClue,dynamicClue,forcedChoice,clueNames,practiceNames,loadSettings,loadStats,loadSession,eligible,skillKey,isDue,nextPracticeRound,flexibleMatch,finiteSession,sessionLimit,progressBackup,parseProgressBackup} from './learning';
 import './styles.css';
 
-import {Help,Settings} from './components/Dialogs';
+import {Settings} from './components/Dialogs';
 const Statistics=lazy(()=>import('./components/Statistics'));
 const Explorer=lazy(()=>import('./components/Explorer'));
 import {Flag,CountryOutline,LetterHint} from './components/Clues';
@@ -207,9 +207,8 @@ function App() {
   const input=useRef(null);
   useMobileKeyboard(input,mode,completed,screen==='practice'&&!study);
   const firstChoice=useRef(null);
-  const help=useRef(null);
   const settingsDialog=useRef(null);
-  const modalOpen=()=>routeRef.current!=='practice'||help.current?.open||settingsDialog.current?.open;
+  const modalOpen=()=>routeRef.current!=='practice'||settingsDialog.current?.open;
   const shouldFocus=useRef(false);
   function selectNext(s){
     if(s.deck)return materialise(s.deck[s.visited.length+1],countries);
@@ -372,7 +371,7 @@ function App() {
       <section className="intro" aria-labelledby="prompt">
         <div className="round-bar">
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
-          <PracticeTools count={pool.length} exam={exam&&!completed} onExplorer={()=>navigate('explore')} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>navigate('progress')}/>
+          <PracticeTools count={pool.length} exam={exam&&!completed} onExplorer={()=>navigate('explore')} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>navigate('progress')}/>
         </div>
         <div className="practice-heading"><h1 id="prompt">{completed?'Practice complete':study?round.target.name:locate?'Find it on the map':reverse?'Select the flag':'Name the country'}<span>.</span></h1>
           {!completed&&<div className="quick-practice">
@@ -436,8 +435,7 @@ function App() {
       </section>}</>}
       {showFacts&&!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
     </main>
-    <Help dialog={help}/>
-    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} locked={blocked||(session.kind==='challenge'&&!completed)}/>
+    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={exam&&!completed} locked={blocked||(session.kind==='challenge'&&!completed)}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
       {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
     </Suspense>}

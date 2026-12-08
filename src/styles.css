@@ -809,7 +809,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .choices:not(.flag-choices) {grid-template-columns:repeat(4,minmax(0,1fr));}
 }
 
-/* Settings: five focused tabs and icon tiles on every screen. */
+/* Settings: focused tabs and icon tiles on every screen. */
 .settings-dialog {
   --settings-top:max(16px,calc((100dvh - 650px) / 2));
   position:fixed;inset-block:var(--settings-top) auto;margin-block:0;
@@ -823,9 +823,12 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-header h2 {font-size:1.65rem;line-height:1.2;}
 .settings-header h2:focus {outline:none;}
 .settings-header .icon-button {background:transparent;border-color:transparent;min-width:44px;min-height:44px;border-radius:var(--radius-md);}
-.settings-nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 24px 10px;border-bottom:1px solid var(--line);flex:none;}
+.settings-nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0 24px 10px;border-bottom:1px solid var(--line);flex:none;}
 .settings-nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 5px;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;font-weight:750;text-align:center;line-height:1.2;border-radius:var(--radius-md);}
+.settings-nav[data-exam=true] {grid-template-columns:repeat(5,minmax(0,1fr));}
 .settings-nav button {position:relative;}
+.settings-help-content {padding:0;max-width:72ch;}
+.settings-help-content>p:first-child {margin-top:0;}
 .settings-nav button[aria-selected=true] {background:var(--selected);border-color:var(--selected-line);color:var(--ink);}
 .settings-nav button[data-pending=true]::after {content:'';position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--correct);}
 .settings-dialog[data-pointer-focus=true] .settings-nav button:focus {outline:none;}
@@ -939,4 +942,10 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .settings-nav button {font-size:.68rem;overflow-wrap:anywhere;}
   .settings-footer-actions {flex:1 0 100%;}
   .settings-footer-actions>* {flex:1;}
+}
+
+@media(max-width:480px){
+  .settings-nav,.settings-nav[data-exam=true] {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .settings-nav button {min-height:48px;}
+  .settings-nav button>span {min-height:1.2em;}
 }
