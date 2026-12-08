@@ -84,15 +84,15 @@ function ConquestMap({claimed,latest}){
  const won=new Set(claimed);
  return <section className="game-panel conquest-map" aria-labelledby="conquest-map-heading">
   <div className="conquest-map-heading"><h2 id="conquest-map-heading">Your world</h2><div className="game-legend"><span><i className="conquered-swatch"/>Identified</span><span><i className="remaining-swatch"/>Remaining</span></div></div>
-  <svg viewBox="0 0 360 180" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
-   <rect width="360" height="180" fill="var(--raised)"/>
+  <svg className="conquest-world-svg" viewBox="0 0 360 156" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
+   <rect width="360" height="156" fill="var(--raised)"/>
    {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--conquest-won)':'var(--conquest-unwon)'} stroke={latest===c.id?'var(--conquest-latest)':'var(--conquest-border)'} strokeWidth={latest===c.id?'.55':'.23'} fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
     {paths[c.id]&&[-360,0,360].map(x=><path key={x} d={paths[c.id]} transform={'translate('+x+' 0)'}/>)}
     {(!paths[c.id]||c.area<65000)&&<circle cx={c.point[0]} cy={c.point[1]} r={won.has(c.id)?1.55:1.05}/>}
    </g>)}
   </svg>
-  <div className="game-region-heading">Regional progress</div>
+  <h2 className="game-region-heading">Regional progress</h2>
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
    return <div key={region}><span>{region}</span><strong>{count}<span> / {pool.length}</span></strong><progress aria-label={region+' identified'} value={count} max={pool.length}/></div>;

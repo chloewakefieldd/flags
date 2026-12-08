@@ -57,3 +57,13 @@ test('conquest choice options are distinct and persist across mode switches and 
  const old={queue:state.queue,claimed:state.claimed,misses:state.misses,result:null};
  assert.ok(validGame('conquer',old,countries),'existing saved conquest remains compatible');
 });
+
+test('compact world view keeps every shipped country outline and representative point vertically visible',async()=>{
+ for(const country of countries){
+  const path=JSON.parse(await readFile(new URL('../public/geography/'+country.id+'.json',import.meta.url),'utf8'));
+  for(const match of path.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)){
+   const y=Number(match[2]);assert.ok(y>=0&&y<=156,country.name+' outline y='+y);
+  }
+  assert.ok(country.point[1]>=0&&country.point[1]<=156,country.name+' representative point');
+ }
+});

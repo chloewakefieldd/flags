@@ -276,6 +276,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.waitForFunction(()=>matchMedia('(min-width:760px)').matches);
     const wide=await layout();
     assert.ok(wide.map.left>=wide.quiz.right-1&&Math.abs(wide.map.top-wide.quiz.top)<2,'wide layout keeps the map next to the question: '+JSON.stringify(wide));
+    assert.ok(Math.abs(wide.quiz.bottom-wide.map.bottom)<2,'desktop panels have equal height: '+JSON.stringify(wide));
+    assert.equal(await page.locator('.conquest-world-svg').getAttribute('viewBox'),'0 0 360 156');
+    assert.equal(await page.locator('.conquest-choices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length),1,'desktop choices remain in a single column');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await page.locator('.conquest-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).transitionDuration),'0s','map respects reduced motion');
+    await page.emulateMedia({reducedMotion:'no-preference'});
     const ratio=(wide.quiz.right-wide.quiz.left)/(wide.map.right-wide.map.left+wide.quiz.right-wide.quiz.left);
     assert.ok(Math.abs(ratio-.44)<.02,'balanced quiz/map widths: '+ratio);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
