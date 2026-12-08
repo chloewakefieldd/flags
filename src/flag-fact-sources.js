@@ -1,9 +1,10 @@
-// Original concise educational summaries of the archived CIA World Factbook.
-// The source is US government public-domain information. Some symbolism is
-// traditional rather than an official legal definition. Flag variants matter.
-export const factbookSource={label:'CIA World Factbook — archived flag descriptions',url:'https://www.thefactbook.org/fields/flag'};
+// Source identifiers belong to individual facts, not just countries.
+// The archive reproduces US government Factbook descriptions. Chronology
+// entries are original summaries of factual dates and design changes.
 export const flagFactSources={
-  af:{label:'CIA World Factbook — Afghanistan flag history',url:'https://www.thefactbook.org/afghanistan/flag'},
-  sy:{label:'CIA World Factbook — 2025 flag descriptions',url:'https://www.thefactbook.org/fields/flag'},
+  factbook:{label:'CIA World Factbook — archived flag descriptions',url:'https://www.thefactbook.org/fields/flag'},
+  chronology:{label:'National flag adoption chronology (with references)',url:'https://en.wikipedia.org/wiki/List_of_sovereign_states_by_date_of_current_flag_adoption'},
+  'jamaica-government':{label:'Jamaica Information Service — National Flag',url:'https://jis.gov.jm/symbols/jamaica-national-flag/'},
+  'jamaica-library':{label:'National Library of Jamaica — Story of the National Flag',url:'https://nlj.gov.jm/story-jamaican-national-flag/'},
 };
-export function flagFactSource(id){return flagFactSources[id]??factbookSource;}
+export function flagFactSource(source){return flagFactSources[source];}

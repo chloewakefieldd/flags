@@ -763,14 +763,34 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 
 /* Read at your own pace without changing the answer controls or auto-advance. */
 .flag-facts {
-  display:grid;gap:10px;min-width:0;
+  display:grid;grid-template-columns:minmax(0, .38fr) minmax(0, 1fr);
+  align-items:center;gap:clamp(16px,3vw,32px);min-width:0;
   border:1px solid var(--line);border-radius:var(--radius-lg);
-  background:var(--surface);padding:clamp(12px,2vw,20px);
+  background:var(--surface);padding:clamp(14px,2.4vw,28px);
   color:var(--ink);overflow-wrap:anywhere;
 }
-.flag-facts-heading {display:flex;align-items:center;gap:12px;}
-.flag-facts-heading img {width:48px;height:32px;object-fit:contain;flex:none;}
-.flag-facts-label {font-size:.75rem;font-weight:750;color:var(--correct);}
-.flag-facts h2 {font-size:1.15rem;line-height:1.25;}
-.flag-facts p {font-size:.95rem;line-height:1.55;max-width:75ch;}
-.flag-facts a {font-size:.8rem;color:var(--muted);justify-self:start;text-underline-offset:3px;}
+.flag-facts-art {
+  display:grid;place-items:center;min-width:0;min-height:100%;
+  border-radius:var(--radius-md);padding:4px;
+}
+.flag-facts-art img {
+  display:block;width:100%;height:auto;max-height:clamp(120px,18vw,210px);
+  object-fit:contain;filter:drop-shadow(0 2px 4px rgb(0 0 0 / .12));
+}
+.flag-facts-content {display:grid;gap:12px;min-width:0;}
+.flag-facts-heading {display:grid;gap:4px;}
+.flag-facts-label {font-size:.74rem;font-weight:800;color:var(--correct);letter-spacing:.035em;}
+.flag-facts h2 {font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.2;}
+.flag-facts-topic {font-size:.78rem;font-weight:700;color:var(--muted);}
+.flag-facts p {font-size:.96rem;line-height:1.55;max-width:75ch;}
+.flag-facts-footer {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;}
+.flag-facts a {font-size:.78rem;color:var(--muted);text-underline-offset:3px;}
+.flag-facts-next {min-height:44px;white-space:nowrap;font-size:.84rem;}
+@media(max-width:600px){
+  .flag-facts {grid-template-columns:minmax(0, .36fr) minmax(0, 1fr);gap:12px;padding:12px;align-items:start;}
+  .flag-facts-art {min-height:0;padding:0;margin-top:4px;}
+  .flag-facts-art img {max-height:125px;}
+  .flag-facts-content {gap:8px;}
+  .flag-facts p {font-size:.88rem;}
+  .flag-facts-footer {align-items:flex-start;flex-direction:column;}
+}

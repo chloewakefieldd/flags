@@ -108,6 +108,7 @@ export async function testSafeStudy(browser,name){
   assert.deepEqual((await tab(page)).daily,{});
   assert.deepEqual((await tab(page)).returnStack,[]);
   assert.equal(await page.locator('.flag-facts').count(),0,'reset clears last correct facts');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('flags-fact-rotation-v1')),null,'reset clears fact rotation');
   await configure(page,{Clues:'progressive',Region:'Oceania','Session length':'10'});
   const progressive=(await tab(page)).session;
   assert.equal(progressive.roundClue,'both');assert.equal(progressive.mode,'choice');

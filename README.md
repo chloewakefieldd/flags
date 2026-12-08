@@ -60,3 +60,7 @@ Australia's outline uses the Natural Earth 1:50m admin-0 country feature selecte
 ### Progressive learning and world location
 
 Choose Progressive learning in Clues to progress independently for each country from flag/map recognition to typed recall, single clues and regional/world map selection. One unassisted retained success per prerequisite unlocks the next stage; spaced due reviews still take precedence and errors can return a country to an earlier stage. Mixed clues also includes reverse flag recognition. World map guessing is a separate skill from regional guessing. Distance feedback uses the dataset's representative country points, not distances between borders. New mixed/progressive challenge links use format 3 and older links remain readable. Pair drills use the confused skill and include the other country among the choices.
+
+### Flag facts
+
+After a correct answer, the feedback card shows the flag and a sourced educational entry. Each of the 195 countries has three entries: symbolism, historical context and design details. The next correct answer for that country advances its own local rotation; Another fact allows reading the remaining entries immediately. The rotation is local to the device, works offline, and is cleared with Reset all data. Source links are assigned per entry. Exam mode does not display facts until completion. The content references the archived CIA World Factbook, a referenced flag-adoption chronology, and additional national sources where applicable.

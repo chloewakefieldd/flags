@@ -123,6 +123,18 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
     assert.equal(await page.locator('.choice-flag').count(),4);
     assert.ok(await facts.isVisible(),'facts remain readable after auto-advance');
+    const firstFact=await facts.locator('p').innerText();
+    const firstIndex=await facts.getAttribute('data-fact-index');
+    await facts.getByRole('button',{name:'Another fact'}).click();
+    assert.notEqual(await facts.getAttribute('data-fact-index'),firstIndex);
+    assert.notEqual(await facts.locator('p').innerText(),firstFact);
+    const flagArt=await facts.locator('.flag-facts-art img').boundingBox();
+    assert.ok(flagArt.width>65,'flag has a substantial visual column on mobile');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    await facts.getByRole('button',{name:'Another fact'}).click();
+    assert.notEqual(await facts.locator('p').innerText(),firstFact);
+    await facts.getByRole('button',{name:'Another fact'}).click();
+    assert.equal(await facts.locator('p').innerText(),firstFact);
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'Overview',exact:true}).getAttribute('aria-pressed'),'true');

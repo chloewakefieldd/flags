@@ -1,197 +1,3317 @@
 {
-  "af": "The black, red and green tricolour shown here was the flag of the former Islamic Republic of Afghanistan. Its white emblem includes a mosque and the year 1298 in the Solar Hijri calendar, corresponding to independence in 1919. Since 2021 the Taliban authorities have used a different, white flag.",
-  "al": "The double-headed black eagle is associated with Skanderbeg, the 15th-century leader who resisted Ottoman rule. The red field makes the eagle particularly distinctive.",
-  "dz": "Green is associated with Islam and white with peace and purity. The red crescent and star are Islamic symbols, with red also representing liberty.",
-  "ad": "The blue, yellow and red combine colours associated with France and Spain, reflecting Andorra's historic ties to both. The coat of arms includes emblems of Urgell, Foix, Béarn and Catalonia.",
-  "ao": "The black band represents Africa, while red recalls the struggle for freedom. The gold cogwheel and machete represent industrial and agricultural workers.",
-  "ag": "The rising sun represents the beginning of a new era. The black recalls African heritage, and the V-shaped design signifies victory.",
-  "ar": "The golden face is the Sun of May, linked to the revolution of May 1810. The sun also recalls Inti, the Inca sun deity.",
-  "am": "The red, blue and orange are commonly linked to Armenia's struggle for freedom, its sky and its hardworking people. Orange also evokes the country's land.",
-  "au": "The large Commonwealth Star has seven points: six for the original states and one for the territories. The smaller stars on the right form the Southern Cross constellation.",
-  "at": "Austria's red-white-red design is centuries old. A traditional legend connects it to Duke Leopold V's bloodstained tunic, which remained white beneath his belt.",
-  "az": "Blue recalls Turkic heritage, red signifies progress and green is associated with Islam. The crescent and eight-pointed star occupy the central red stripe.",
-  "bs": "Aquamarine evokes the surrounding sea and gold the beaches. The black triangle represents the strength and determination of the Bahamian people.",
-  "bh": "The five white points are associated with the five pillars of Islam. The red and white design is a distinguishing feature of Bahrain's flag.",
-  "bd": "The red disc represents the rising sun and the sacrifices made for independence. The green background evokes the country's lush landscape.",
-  "bb": "The broken trident signifies independence and a break with colonial rule. The blue and gold stripes evoke the sea, sky and sandy beaches.",
-  "by": "The green stripe represents hope and the country's forests. The pattern near the flagpole is derived from traditional Belarusian ornamentation.",
-  "be": "The black, yellow and red come from the arms of the Duchy of Brabant. Its vertical stripes follow the form of the French tricolour.",
-  "bz": "The mahogany tree and woodworking tools in the coat of arms recall the timber trade. Two workers stand beside the shield beneath the national motto.",
-  "bj": "Green, yellow and red are Pan-African colours. Green is associated with hope, yellow with prosperity and red with courage.",
-  "bt": "The white creature is the Druk, or Thunder Dragon, Bhutan's national emblem. Yellow represents royal authority and orange Buddhist spiritual tradition.",
-  "bo": "Red, yellow and green are associated with sacrifice, mineral wealth and fertile land. Bolivia's state flag also carries its coat of arms.",
-  "ba": "The yellow triangle recalls Bosnia and Herzegovina's approximate outline. Its three points are associated with the country's three constituent peoples, and the stars evoke Europe.",
-  "bw": "The blue field represents water, particularly rain, a precious resource in Botswana. The black stripe edged in white symbolises racial harmony.",
-  "br": "The blue globe contains stars representing Brazil's states and federal district. The motto Ordem e Progresso means order and progress.",
-  "bn": "Yellow is the royal colour of Brunei's sultanate. The diagonal white and black bands represent chief ministers, while the crescent in the emblem recalls Islam.",
-  "bg": "Bulgaria uses a white, green and red horizontal tricolour. The design is related to the Russian tricolour, with green replacing blue.",
-  "bf": "The two bands use Pan-African colours, with red recalling revolution and green the land's agricultural wealth. The yellow star represents the guiding light of the revolution.",
-  "bi": "The three stars correspond to Burundi's national motto of unity, work and progress. They also represent the Hutu, Tutsi and Twa communities.",
-  "cv": "The ten stars stand for the main islands of Cabo Verde. The blue bands evoke the sea and sky, while white and red represent peace and effort.",
-  "kh": "The white temple is Angkor Wat, Cambodia's famous historic monument. It makes the flag unusual among national flags because it depicts a real building.",
-  "cm": "The central star is known as the star of unity. Green evokes the southern forests and yellow the northern savannah and sunshine.",
-  "ca": "The maple leaf is a longstanding Canadian emblem. Its eleven points are a stylised design rather than a count of provinces or territories.",
-  "cf": "The flag combines colours associated with France and Pan-Africanism. The vertical red stripe crosses every horizontal band, recalling the shared sacrifices made for independence.",
-  "td": "Blue is associated with the sky and the wetter south, while yellow recalls the desert and sun. Red represents progress, unity and sacrifice.",
-  "cl": "The white star is associated with progress and honour. Blue recalls the sky, white the snow of the Andes and red the sacrifices of independence.",
-  "cn": "The large star represents the Communist Party of China. The four smaller stars symbolise groups of the population united under its leadership.",
-  "co": "The yellow stripe is twice as wide as either of the others. The three colours come from the flag of Gran Colombia, and one common interpretation links them to gold, seas and independence.",
-  "km": "The four stars and stripes represent the islands of the Comoros archipelago, including Mayotte, which Comoros claims and France administers. The crescent and green are associated with Islam.",
-  "cr": "The central red band was added in 1848 to the earlier Central American blue-and-white design. White is associated with peace and blue with opportunity and the sky.",
-  "hr": "The red-and-white chequered shield is Croatia's historic emblem. The five smaller shields above it represent historic Croatian regions and arms.",
-  "cu": "The three blue stripes recall the island's former administrative divisions. The white lone star and red triangle are linked to the struggle for independence.",
-  "cy": "The flag shows the island's outline in a copper colour, recalling Cyprus's copper resources. Two olive branches symbolise peace between its communities.",
-  "cz": "The white and red were traditional Bohemian colours. The blue triangle distinguishes the Czech flag from the red-and-white flag of Poland.",
-  "ci": "Orange recalls the northern savannah and green the southern forests. The white stripe represents peace and unity; the colour order is the reverse of Ireland's.",
-  "cd": "Blue represents peace and the gold star recalls unity and hope for the future. The red diagonal stripe is associated with those who died for the country.",
-  "dk": "Denmark's Dannebrog is among the oldest national flag designs in continued use. Its off-centre cross inspired the other Nordic cross flags.",
-  "dj": "The light blue and green bands are associated with the sea and land as well as the country's principal communities. The red star represents unity.",
-  "dm": "The central bird is the imperial amazon, or Sisserou parrot, native to Dominica. The ten stars surrounding it represent the island's ten parishes.",
-  "do": "The white cross separates the red and blue quarters, with the coat of arms at its centre. The shield contains an open Bible and the national motto.",
-  "ec": "The yellow, blue and red colours are inherited from Gran Colombia. The coat of arms depicts the Andean condor above a shield showing the country's landscape.",
-  "eg": "The golden bird is the Eagle of Saladin, a symbol of Arab nationalism. The red, white and black stripes derive from the Arab Liberation flag.",
-  "sv": "The blue bands evoke the Pacific and Atlantic oceans and the white band peace. The central coat of arms includes five volcanoes recalling the former Central American federation.",
-  "gq": "The central emblem features a silk-cotton tree and six stars representing the mainland and principal islands. The blue triangle recalls the sea.",
-  "er": "The olive wreath and branch recall the United Nations' role in Eritrea's history. The green and blue triangles evoke agriculture and the Red Sea.",
-  "ee": "Blue recalls the sky and waters, black the soil and historical hardship, and white snow and aspirations for a better future. These are traditional interpretations of the Estonian tricolour.",
-  "sz": "The shield and spears are traditional symbols of protection. Blue represents peace, yellow natural resources and red historical struggles.",
-  "et": "The green, yellow and red inspired the Pan-African colours used by many other nations. The central star on the blue disc represents unity and equality among Ethiopia's peoples.",
-  "fj": "Light blue evokes the Pacific Ocean and the Union Flag reflects Fiji's historic connection to Britain. The shield includes sugar cane, a palm, bananas and a dove.",
-  "fi": "The blue cross represents Finland's many lakes, and the white field recalls winter snow. Its offset cross follows the Nordic flag tradition.",
-  "fr": "The tricolour dates to the French Revolution. It combines blue and red, associated with Paris, with white, historically associated with France.",
-  "ga": "Green represents forests, yellow the equator and sunshine, and blue the Atlantic Ocean. Gabon straddles the equator.",
-  "gm": "The blue stripe represents the Gambia River. Red recalls the sun and savannah, green agriculture, and the narrow white stripes peace.",
-  "ge": "Georgia's five-cross design has medieval roots and became the official national flag in 2004. The large cross is surrounded by four smaller red crosses.",
-  "de": "Black, red and gold are associated with Germany's 19th-century movement for unity and freedom. The same colours are used by the modern federal republic.",
-  "gh": "Red recalls sacrifice in the struggle for independence, gold the country's minerals and green its forests and agricultural wealth. The black star represents African freedom.",
-  "gr": "The white cross represents Greek Orthodox Christianity. The nine stripes are traditionally associated with the independence motto Freedom or Death.",
-  "gd": "The nutmeg on the left represents one of Grenada's famous crops. The six outer stars and central star represent its administrative divisions and capital.",
-  "gt": "The resplendent quetzal is Guatemala's national bird and a symbol of liberty. The scroll records the date of independence from Spain, 15 September 1821.",
-  "gn": "Guinea uses the Pan-African colours red, yellow and green. Red recalls sacrifice, yellow mineral resources and sunshine, and green the country's vegetation.",
-  "gw": "The black star represents African unity. The red, yellow and green recall independence, sunshine and hope.",
-  "gy": "Guyana's flag is known as the Golden Arrowhead. Green represents its forests and agriculture, gold its mineral resources and blue is absent from the design.",
-  "ht": "The blue and red are historically associated with the Haitian Revolution. The state emblem includes a palm tree and the motto meaning unity makes strength.",
-  "hn": "The five stars recall the five members of the former Central American federation. The blue bands evoke the seas on either side of Central America.",
-  "hu": "The red, white and green come from historic Hungarian heraldry. A traditional interpretation associates them with strength, faithfulness and hope.",
-  "is": "Blue represents the Atlantic Ocean, white snow and ice, and red the island's volcanic activity. The cross follows the Nordic design tradition.",
-  "in": "The navy-blue Ashoka Chakra has 24 spokes. Saffron is associated with courage and sacrifice, white with truth and green with fertility.",
-  "id": "Indonesia's red and white are historic colours associated with the Majapahit era. Red is commonly associated with courage and white with purity.",
-  "ir": "The red emblem is a stylised representation of the word Allah. The phrase Allahu Akbar is repeated 22 times along the edges of the white band.",
-  "iq": "The red, white and black are drawn from Arab nationalist flag colours. The green Arabic inscription reads Allahu Akbar, meaning God is greatest.",
-  "ie": "Green is traditionally associated with Irish nationalism and orange with the Protestant tradition. White between them represents the hope of lasting peace.",
-  "il": "The central six-pointed star is the Star of David. The blue stripes on white recall the design of a Jewish prayer shawl, or tallit.",
-  "it": "The tricolour draws on the influence of revolutionary France. The red and white were colours of Milan and green was associated with its civic guard.",
-  "jm": "The gold saltire divides the green and black fields. Green evokes vegetation and hope, black the strength of the people and gold sunshine and natural wealth.",
-  "jp": "The red disc represents the sun. The flag is commonly called Hinomaru, meaning sun disc.",
-  "jo": "The seven-pointed star refers to the seven verses of the opening chapter of the Quran. The black, white, green and red derive from the Arab Revolt flag.",
-  "kz": "The golden steppe eagle represents freedom and power. The sun's rays resemble grains, and the ornamental band near the pole recalls Kazakh decorative traditions.",
-  "ke": "The Maasai shield and crossed spears symbolise defence of freedom. Black represents the people, red the independence struggle, green the land and white peace.",
-  "ki": "The frigatebird above the rising sun represents freedom and authority. The three white waves stand for the Gilbert, Phoenix and Line island groups.",
-  "kw": "Kuwait's flag combines the four Pan-Arab colours. The black trapezoid and green, white and red stripes are associated with Arab history and unity.",
-  "kg": "The sun has 40 rays, recalling the traditional forty Kyrgyz tribes. The central pattern depicts the roof opening of a yurt, a traditional dwelling.",
-  "la": "The white disc represents the full moon and unity. The blue band recalls the Mekong River and red the sacrifices made for independence.",
-  "lv": "The dark red and white design is associated with a medieval legend about a wounded leader carried on a white cloth. The central white stripe is narrower than the red ones.",
-  "lb": "The green cedar is a historic symbol of Lebanon. The white stripe represents peace and snow, while red recalls sacrifice.",
-  "ls": "The central black shape is a mokorotlo, a traditional Basotho hat. Blue, white and green correspond to rain, peace and prosperity.",
-  "lr": "The eleven stripes commemorate the eleven signatories of Liberia's declaration of independence. The lone star distinguishes it from the United States flag that influenced its design.",
-  "ly": "The crescent and star appear in the central black stripe. This tricolour was the flag of independent Libya in 1951 and was restored in 2011.",
-  "li": "The crown distinguishes Liechtenstein's blue-and-red flag from Haiti's similar bicolour. It was added in 1937 after the similarity became apparent.",
-  "lt": "Yellow represents the sun and prosperity, green the forests and hope, and red courage and sacrifice. The tricolour dates to the independence era of 1918.",
-  "lu": "The red, white and light blue come from Luxembourg's historic coat of arms. The light blue helps distinguish it from the otherwise similar Dutch flag.",
-  "mg": "Red and white are associated with the former Merina kingdom. Green is linked to the country's coastal peoples and independence movement.",
-  "mw": "The rising red sun represents the dawn of hope and freedom for Africa. Black represents the people, red sacrifice and green the land.",
-  "my": "The fourteen stripes and fourteen-pointed star represent the thirteen states and federal government. The yellow crescent is associated with Islam and yellow with Malay royalty.",
-  "mv": "The white crescent represents Islam. Green symbolises peace and prosperity, while red recalls sacrifice in defence of the country.",
-  "ml": "Mali uses the Pan-African colours green, yellow and red. The vertical tricolour resembles Guinea's flag with the colours reversed.",
-  "mt": "The George Cross was awarded to Malta in 1942 for the island's bravery during the Second World War. It appears in the upper corner of the white half.",
-  "mh": "The orange and white diagonal stripes represent the Ralik and Ratak island chains, associated with sunset and sunrise. The 24 rays of the star represent electoral districts.",
-  "mr": "The golden crescent and star on green are associated with Islam. Red bands were added in 2017 to commemorate sacrifices in the struggle for independence.",
-  "mu": "The four bands are associated with independence, the surrounding ocean, the light of a new era and agriculture. Mauritius uses red, blue, yellow and green in that order.",
-  "mx": "The eagle on a cactus with a snake recalls the Aztec founding legend of Tenochtitlan, now Mexico City. The coat of arms distinguishes the flag from Italy's tricolour.",
-  "fm": "The four stars represent Chuuk, Kosrae, Pohnpei and Yap, the four states of the federation. The light blue field evokes the Pacific Ocean.",
-  "md": "The colours reflect Moldova's historical and cultural ties with Romania. Its eagle carries a shield featuring an aurochs head.",
-  "mc": "The red and white are the heraldic colours of the Grimaldi family. The design resembles Indonesia's flag, but Monaco's proportions are different.",
-  "mn": "The yellow emblem is the Soyombo, which includes symbols for fire, sun, moon and balance. Blue represents the sky and red progress and prosperity.",
-  "me": "The crowned double-headed eagle recalls Montenegro's historical coat of arms. The lion on its shield is associated with historic ecclesiastical authority.",
-  "ma": "The green five-pointed star is known as Solomon's seal. It is associated with the five pillars of Islam, set against Morocco's traditional red field.",
-  "mz": "The open book represents education and the hoe agriculture. The other crossed emblem represents defence, while the star and colours recall independence and solidarity.",
-  "mm": "The yellow, green and red tricolour with a central white star was adopted in 2010. The colours are associated with solidarity, peace and courage.",
-  "na": "The golden sun represents life and energy, while blue recalls water and the sky. Green represents vegetation and red the determination of Namibia's people.",
-  "nr": "The yellow stripe represents the equator and the white star Nauru's position just south of it. The star's twelve points recall the island's original tribes.",
-  "np": "Nepal is unique among sovereign states for its non-quadrilateral national flag, formed from two pennants. The sun and moon evoke the country's hoped-for endurance.",
-  "nl": "The Dutch red-white-blue tricolour developed from the earlier orange-white-blue Prince's Flag. It influenced several later national tricolours.",
-  "nz": "The four red stars represent the Southern Cross constellation. The Union Flag in the corner reflects New Zealand's historic ties to Britain.",
-  "ni": "The blue stripes and white field reflect the heritage of the former Central American federation. The coat of arms depicts five volcanoes and a rainbow.",
-  "ne": "The orange band recalls the Sahara, green the more fertile south and white purity. The orange disc represents the sun.",
-  "ng": "The green bands represent Nigeria's agriculture and natural wealth. The central white band represents peace and unity.",
-  "kp": "The broad red stripe represents revolutionary traditions and the star socialism. The blue bands are associated with sovereignty and peace.",
-  "mk": "The eight rays extend from a central yellow sun to the edges of the flag. The sun recalls the new sun of liberty mentioned in the national anthem.",
-  "no": "Norway's offset cross follows the Danish design. Red and white recall historic ties with Denmark and blue its former union with Sweden.",
-  "om": "The emblem combines a traditional khanjar dagger and crossed swords. White represents peace, green fertility and the Green Mountains, and red historical struggles.",
-  "pk": "The green field and crescent recall Islam, while white represents religious minorities. The star and crescent are associated with light and progress.",
-  "pw": "The yellow disc represents the full moon, traditionally associated with favourable times for island life. Blue evokes the ocean.",
-  "ps": "The black, white, green and red are Pan-Arab colours. The design is related to the flag of the Arab Revolt of 1916.",
-  "pa": "Red and blue historically represent the Liberal and Conservative parties, with white denoting peace between them. The stars are associated with civic honesty and law.",
-  "pg": "The yellow bird is a bird-of-paradise, associated with Papua New Guinea's national identity. The white stars form the Southern Cross.",
-  "py": "Paraguay's flag has different emblems on its two faces. The front carries the national coat of arms and the reverse the treasury seal.",
-  "pe": "Red and white are Peru's national colours, traditionally linked to sacrifice and peace. The state flag includes a shield featuring a vicuña, a cinchona tree and a cornucopia.",
-  "ph": "The eight sun rays recall the first eight provinces associated with the revolution against Spain. Three stars represent Luzon, the Visayas and Mindanao.",
-  "pl": "White and red derive from Poland's historic white eagle on a red shield. The white stripe is placed above the red.",
-  "pt": "The golden armillary sphere recalls Portugal's maritime exploration. The shield preserves historic Portuguese heraldry.",
-  "qa": "The nine points of the white serrated edge are linked to Qatar's historical position among the reconciled emirates. White represents peace and maroon recalls sacrifice.",
-  "cg": "The diagonal yellow stripe separates green and red, the Pan-African colours. Green represents forests and agriculture and yellow friendship and nobility.",
-  "ro": "Romania's tricolour combines colours associated with Wallachia and Moldavia. It is similar to Chad's flag, whose blue is generally darker.",
-  "ru": "The white-blue-red tricolour has roots in Russian maritime flags associated with Peter the Great. It was restored following the end of the Soviet Union.",
-  "rw": "The sun represents enlightenment and a new era. Blue is associated with peace, yellow development and green hope and prosperity.",
-  "kn": "The two stars represent hope and liberty. Green recalls fertile land, red the freedom struggle, yellow sunshine and black African heritage.",
-  "lc": "The twin triangular shapes recall Gros Piton and Petit Piton, Saint Lucia's distinctive volcanic peaks. Blue evokes the sea and sky, and gold sunshine.",
-  "vc": "The three green diamonds form a V for Vincent. They recall the islands' nickname, the Gems of the Antilles.",
-  "ws": "The white stars depict the Southern Cross constellation. Red represents courage, blue freedom and white purity.",
-  "sm": "The coat of arms displays three towers on Mount Titano. The scroll reads Libertas, meaning liberty, a central theme of San Marino's history.",
-  "sa": "The Arabic inscription is the Shahada, the Islamic declaration of faith. The design is arranged so that the inscription is readable correctly on both sides of the flag.",
-  "sn": "The central green star represents unity and hope. The three stripes use Pan-African colours and recall progress, wealth and sacrifice.",
-  "rs": "The red, blue and white are Pan-Slavic colours. The crowned shield features the historic Serbian double-headed eagle.",
-  "sc": "The five oblique bands spread outwards from the lower corner, representing a dynamic new nation. Blue evokes the sea and sky, yellow the sun and green the land.",
-  "sl": "Green represents agriculture and mountains, white unity and justice, and blue the Atlantic Ocean and Freetown's harbour. The flag has three equal horizontal bands.",
-  "sg": "The crescent represents a young nation. The five stars stand for democracy, peace, progress, justice and equality.",
-  "sk": "The shield shows a double cross on three hills, a traditional Slovak emblem. The white-blue-red stripes are Pan-Slavic colours.",
-  "si": "The coat of arms depicts Mount Triglav, Slovenia's highest peak, and wavy lines representing waters. The three stars come from the historic arms of the Counts of Celje.",
-  "sb": "The five stars recall the original five main island groups. The yellow diagonal stripe represents sunshine, blue the ocean and green the land.",
-  "so": "The five points of the white star represent the five regions historically inhabited by Somali people. The light blue field was influenced by the United Nations flag.",
-  "za": "The central Y-shaped band represents different elements of society coming together and proceeding in unity. The individual colours have no officially assigned meanings.",
-  "kr": "The central Taegeuk represents the balance of opposing forces. Four black trigrams symbolise heaven, earth, water and fire.",
-  "ss": "The golden star represents unity and hope. Black recalls the people, red sacrifice, green the land and blue the Nile.",
-  "es": "The coat of arms represents historic kingdoms of Spain and includes the Pillars of Hercules. The wide yellow band helps distinguish Spain's flag at a distance.",
-  "lk": "The lion holding a sword represents the Sinhalese people and sovereignty. The four sacred fig leaves are associated with Buddhist virtues, and orange and green represent Tamil and Muslim communities.",
-  "sd": "Sudan uses the four Pan-Arab colours. The green triangle is associated with Islam and prosperity, and the red stripe with the independence struggle.",
-  "sr": "The central gold star represents unity among Suriname's people. Green evokes fertility and hope, and red progress and love.",
-  "se": "The yellow Nordic cross on blue reflects colours found in historic Swedish heraldry. Its off-centre design follows the Scandinavian cross tradition.",
-  "ch": "The white cross is a historic Swiss emblem. Switzerland's national flag is square, an unusual format shared with Vatican City.",
-  "sy": "The green-white-black tricolour with three red stars is the independence-era design used by the Syrian opposition from 2011. It became the national flag in 2025, replacing the two-star design.",
-  "st": "The two black stars represent São Tomé and Príncipe, the two main islands. Yellow recalls cocoa, green vegetation and red the independence struggle.",
-  "tj": "The central crown and seven stars reflect Tajikistan's national identity. Red, white and green are associated with unity, cotton and agriculture.",
-  "tz": "The green and blue reflect the union of Tanganyika and Zanzibar. Black represents the people and yellow the country's mineral wealth.",
-  "th": "Thailand's flag is called the Trairong, or tricolour. Red represents the nation, white religion and blue the monarchy.",
-  "tl": "The yellow triangle represents traces of colonialism and black challenges to be overcome. The white star symbolises peace, and red the struggle for liberation.",
-  "tg": "The five stripes recall the country's regions, and the white star represents hope. Green and yellow evoke agriculture and mineral wealth, while red recalls independence.",
-  "to": "The red cross represents Christianity. The white canton symbolises purity and the red field is associated with the sacrifice of Christ.",
-  "tt": "Red evokes vitality and sunshine, white the sea and equality, and black strength and unity. The diagonal design sets it apart from neighbouring island flags.",
-  "tn": "The white disc contains a crescent and star, traditional symbols of Islam. The red-and-white design reflects Tunisia's historic links with the Ottoman world.",
-  "tm": "The five carpet motifs near the flagpole represent traditional Turkmen tribal designs. The crescent is associated with Islam and the five stars with the country's regions.",
-  "tv": "The nine yellow stars are arranged to suggest the locations of Tuvalu's nine islands. The Union Flag recalls the country's historical connection to Britain.",
-  "tr": "The white crescent and star are traditional symbols associated with Türkiye and Islam. The design descends from flags of the Ottoman Empire.",
-  "ug": "The grey crowned crane is Uganda's national symbol. The black, yellow and red stripes represent the people, sunshine and African brotherhood.",
-  "ua": "The blue and yellow are commonly interpreted as a blue sky above golden grain fields. This combination is a longstanding Ukrainian national symbol.",
-  "ae": "The flag uses the four Pan-Arab colours. The red vertical band evokes the union of the emirates, with green, white and black forming the horizontal stripes.",
-  "gb": "The Union Flag combines the crosses associated with England's Saint George, Scotland's Saint Andrew and Ireland's Saint Patrick. Wales is not represented by a separate cross.",
-  "us": "The 50 stars stand for the 50 states and the 13 stripes for the original colonies. The flag is often called the Stars and Stripes.",
-  "uy": "The nine stripes represent Uruguay's nine original departments. The golden Sun of May recalls the independence movements of the Río de la Plata region.",
-  "uz": "Blue evokes the sky and Turkic heritage, while green represents nature and white peace. The crescent and twelve stars recall Islamic and calendrical traditions.",
-  "vu": "The yellow Y follows the general arrangement of Vanuatu's islands. The boar's tusk represents prosperity and the crossed fern fronds peace.",
-  "va": "The yellow and white flag depicts the crossed keys of Saint Peter and a papal tiara. Vatican City has one of the few square national flags.",
-  "ve": "The yellow, blue and red are inherited from Gran Colombia. The eight stars recall the provinces associated with independence, including Guayana.",
-  "vn": "The golden five-pointed star represents the unity of social groups under the revolutionary state. The red background recalls the struggle for revolution and independence.",
-  "ye": "The red, white and black stripes are Pan-Arab colours. The plain tricolour was adopted at the unification of North and South Yemen in 1990.",
-  "zm": "The orange eagle represents the people's ability to rise above challenges. Green represents natural resources, red the struggle for freedom, black the people and orange mineral wealth.",
-  "zw": "The golden Zimbabwe Bird is based on historic stone sculptures from Great Zimbabwe. The red star recalls the independence struggle, with the other colours representing the land and its resources."
+  "af": [
+    {
+      "topic": "Symbolism",
+      "text": "The black, red and green tricolour shown here was the flag of the former Islamic Republic of Afghanistan. Its white emblem includes a mosque and the year 1298 in the Solar Hijri calendar, corresponding to independence in 1919. Since 2021 the Taliban authorities have used a different, white flag.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The black-red-green tricolour with its emblem was specified by Afghanistan's 2004 constitution. Afghanistan changed its flag repeatedly during the twentieth century; this is the former republic's design.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Design details",
+      "text": "In the former republic's design, the white emblem straddles the red centre band and includes a mosque framed by wheat. This is not the white flag used by Taliban authorities since 2021.",
+      "source": "factbook"
+    }
+  ],
+  "al": [
+    {
+      "topic": "Symbolism",
+      "text": "The double-headed black eagle is associated with Skanderbeg, the 15th-century leader who resisted Ottoman rule. The red field makes the eagle particularly distinctive.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The eagle flag was raised when Albanian independence was proclaimed in Vlorë on 28 November 1912.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Both eagle heads face outwards and share one body, a common heraldic motif also found on the flags of Serbia and Montenegro.",
+      "source": "factbook"
+    }
+  ],
+  "dz": [
+    {
+      "topic": "Symbolism",
+      "text": "Green is associated with Islam and white with peace and purity. The red crescent and star are Islamic symbols, with red also representing liberty.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The design has roots in the independence movement of the 1930s. It became the national flag at independence in 1962.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The crescent and star cross the boundary between green and white; unlike Tunisia's flag, they sit directly on the two-colour field.",
+      "source": "factbook"
+    }
+  ],
+  "ad": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue, yellow and red combine colours associated with France and Spain, reflecting Andorra's historic ties to both. The coat of arms includes emblems of Urgell, Foix, Béarn and Catalonia.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The tricolour dates to the nineteenth century, with the coat of arms modified in 1993.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The motto on the shield is Virtus Unita Fortior, a Latin expression meaning united strength is stronger.",
+      "source": "factbook"
+    }
+  ],
+  "ao": [
+    {
+      "topic": "Symbolism",
+      "text": "The black band represents Africa, while red recalls the struggle for freedom. The gold cogwheel and machete represent industrial and agricultural workers.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Angola adopted its flag in 1975 as Portuguese colonial rule ended.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central emblem also contains a five-pointed star. Its yellow colour contrasts with the red and black, giving the flag a distinctive three-colour palette.",
+      "source": "factbook"
+    }
+  ],
+  "ag": [
+    {
+      "topic": "Symbolism",
+      "text": "The rising sun represents the beginning of a new era. The black recalls African heritage, and the V-shaped design signifies victory.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The flag design dates from 1967, when Antigua became an associated state of the United Kingdom.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Unlike a conventional horizontal tricolour, the bands at the centre are framed by large red triangles, so the sun appears to rise from the black field.",
+      "source": "factbook"
+    }
+  ],
+  "ar": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden face is the Sun of May, linked to the revolution of May 1810. The sun also recalls Inti, the Inca sun deity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Manuel Belgrano raised the blue-and-white flag in 1812 during the struggle for independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The Sun of May has a human face, unlike the plain sun discs of Japan and Bangladesh. Uruguay also displays a faced golden sun.",
+      "source": "factbook"
+    }
+  ],
+  "am": [
+    {
+      "topic": "Symbolism",
+      "text": "The red, blue and orange are commonly linked to Armenia's struggle for freedom, its sky and its hardworking people. Orange also evokes the country's land.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The tricolour was used by the first Armenian republic in 1918 and was restored in 1990 as Soviet rule drew to an end.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The bottom stripe is orange, not the yellow found on the similar red-blue-yellow colours of some other flags. There is no emblem in the national design.",
+      "source": "factbook"
+    }
+  ],
+  "au": [
+    {
+      "topic": "Symbolism",
+      "text": "The large Commonwealth Star has seven points: six for the original states and one for the territories. The smaller stars on the right form the Southern Cross constellation.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The federal flag design dates to 1901, the year the Australian colonies federated. Its dimensions were officially published in 1958.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Australia's Southern Cross has five stars, whereas New Zealand's has four. Australia also has the large separate Commonwealth Star beneath the Union Flag.",
+      "source": "factbook"
+    }
+  ],
+  "at": [
+    {
+      "topic": "Symbolism",
+      "text": "Austria's red-white-red design is centuries old. A traditional legend connects it to Duke Leopold V's bloodstained tunic, which remained white beneath his belt.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The medieval red-white-red banner was revived as the republic's flag in 1918.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The two red bands are equal in width and separated by an equally wide white stripe. It can be turned upside down without changing the pattern.",
+      "source": "factbook"
+    }
+  ],
+  "az": [
+    {
+      "topic": "Symbolism",
+      "text": "Blue recalls Turkic heritage, red signifies progress and green is associated with Islam. The crescent and eight-pointed star occupy the central red stripe.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Azerbaijan first adopted the tricolour in 1918 and restored it in 1991.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The star has eight points rather than the five seen on many crescent-and-star flags. Both symbols are white and sit entirely on the red middle stripe.",
+      "source": "factbook"
+    }
+  ],
+  "bs": [
+    {
+      "topic": "Symbolism",
+      "text": "Aquamarine evokes the surrounding sea and gold the beaches. The black triangle represents the strength and determination of the Bahamian people.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The flag was adopted when the Bahamas became independent on 10 July 1973.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The gold stripe is sandwiched between two aquamarine ones. The black triangle points away from the flagpole, into the centre.",
+      "source": "factbook"
+    }
+  ],
+  "bh": [
+    {
+      "topic": "Symbolism",
+      "text": "The five white points are associated with the five pillars of Islam. The red and white design is a distinguishing feature of Bahrain's flag.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Bahrain reduced the number of white teeth on its flag to five in 2002.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Bahrain can be distinguished from Qatar by its bright red field and five points; Qatar has a darker maroon field and nine points.",
+      "source": "factbook"
+    }
+  ],
+  "bd": [
+    {
+      "topic": "Symbolism",
+      "text": "The red disc represents the rising sun and the sacrifices made for independence. The green background evokes the country's lush landscape.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "An early independence flag included a yellow map of Bangladesh inside the red disc. The map was removed in 1972.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The disc is deliberately offset towards the flagpole rather than exactly centred, so the design looks balanced when flying.",
+      "source": "factbook"
+    }
+  ],
+  "bb": [
+    {
+      "topic": "Symbolism",
+      "text": "The broken trident signifies independence and a break with colonial rule. The blue and gold stripes evoke the sea, sky and sandy beaches.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The trident flag was adopted at independence on 30 November 1966.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The trident head has three points but no long handle. It is placed on the central gold stripe, between two blue stripes.",
+      "source": "factbook"
+    }
+  ],
+  "by": [
+    {
+      "topic": "Symbolism",
+      "text": "The green stripe represents hope and the country's forests. The pattern near the flagpole is derived from traditional Belarusian ornamentation.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The current red-and-green design was adopted in 1995 and its colours were standardized in 2012.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The decorative vertical band by the flagpole is unusual: rather than a coat of arms, it features a red-and-white textile-style pattern.",
+      "source": "factbook"
+    }
+  ],
+  "be": [
+    {
+      "topic": "Symbolism",
+      "text": "The black, yellow and red come from the arms of the Duchy of Brabant. Its vertical stripes follow the form of the French tricolour.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Belgium's vertical tricolour was adopted in 1831 following its independence from the Netherlands.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Belgium and Germany share black, red and yellow or gold, but Belgium's bands are vertical and the red is on the outer edge.",
+      "source": "factbook"
+    }
+  ],
+  "bz": [
+    {
+      "topic": "Symbolism",
+      "text": "The mahogany tree and woodworking tools in the coat of arms recall the timber trade. Two workers stand beside the shield beneath the national motto.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Belize adopted its flag in 1981 at independence. The national design was standardized in 2019.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central shield is surrounded by a circular wreath of leaves. The detailed human figures make this flag especially unusual among national flags.",
+      "source": "factbook"
+    }
+  ],
+  "bj": [
+    {
+      "topic": "Symbolism",
+      "text": "Green, yellow and red are Pan-African colours. Green is associated with hope, yellow with prosperity and red with courage.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Benin restored the pre-communist flag in 1990, having used a different design during the People's Republic period.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Its green band is vertical while yellow and red are horizontal. This arrangement distinguishes it from the vertical Pan-African tricolours of Mali and Guinea.",
+      "source": "factbook"
+    }
+  ],
+  "bt": [
+    {
+      "topic": "Symbolism",
+      "text": "The white creature is the Druk, or Thunder Dragon, Bhutan's national emblem. Yellow represents royal authority and orange Buddhist spiritual tradition.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The lower half of an earlier dragon flag was red; the orange version dates to 1969.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The dragon holds jewels in its claws. It lies along the diagonal boundary between the two colours rather than sitting upright in the middle.",
+      "source": "factbook"
+    }
+  ],
+  "bo": [
+    {
+      "topic": "Symbolism",
+      "text": "Red, yellow and green are associated with sacrifice, mineral wealth and fertile land. Bolivia's state flag also carries its coat of arms.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Bolivia adopted its red-yellow-green tricolour in 1851.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central coat of arms on the state version shows a landscape and a mountain, while the plain civil flag has only the three coloured bands.",
+      "source": "factbook"
+    }
+  ],
+  "ba": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow triangle recalls Bosnia and Herzegovina's approximate outline. Its three points are associated with the country's three constituent peoples, and the stars evoke Europe.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The present flag was introduced in 1998 after the Bosnian War.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The diagonal line of white stars continues beyond the top and bottom of the design, with partial stars at both edges suggesting a continuous pattern.",
+      "source": "factbook"
+    }
+  ],
+  "bw": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue field represents water, particularly rain, a precious resource in Botswana. The black stripe edged in white symbolises racial harmony.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Botswana adopted the blue, black and white flag on 30 September 1966, the day of independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The narrow white borders make the central black stripe stand out. The light blue field is unlike the Pan-African red-yellow-green palette used by many neighbours.",
+      "source": "factbook"
+    }
+  ],
+  "br": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue globe contains stars representing Brazil's states and federal district. The motto Ordem e Progresso means order and progress.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The basic republican flag dates to 1889; four additional stars were added in 1992 to reflect changes in Brazil's states.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The stars are arranged to resemble constellations rather than a regular grid. The white motto band curves across the blue globe.",
+      "source": "factbook"
+    }
+  ],
+  "bn": [
+    {
+      "topic": "Symbolism",
+      "text": "Yellow is the royal colour of Brunei's sultanate. The diagonal white and black bands represent chief ministers, while the crescent in the emblem recalls Islam.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Brunei's yellow flag dates to 1906; the red national crest was added in 1959.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The crest includes a royal parasol above a crescent, with two upraised hands on either side. It is superimposed on two diagonal bands.",
+      "source": "factbook"
+    }
+  ],
+  "bg": [
+    {
+      "topic": "Symbolism",
+      "text": "Bulgaria uses a white, green and red horizontal tricolour. The design is related to the Russian tricolour, with green replacing blue.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Bulgaria's tricolour dates to 1879. The emblem used in the communist era was removed in 1990–91.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "White, green and red appear in equal horizontal bands. Unlike Hungary's flag, which uses the same colours, Bulgaria places white at the top.",
+      "source": "factbook"
+    }
+  ],
+  "bf": [
+    {
+      "topic": "Symbolism",
+      "text": "The two bands use Pan-African colours, with red recalling revolution and green the land's agricultural wealth. The yellow star represents the guiding light of the revolution.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The present flag replaced Upper Volta's black-white-red tricolour in August 1984, when the country's name changed.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The golden star is centred across the boundary of the red and green halves. Ghana also has a central star, but it is black.",
+      "source": "factbook"
+    }
+  ],
+  "bi": [
+    {
+      "topic": "Symbolism",
+      "text": "The three stars correspond to Burundi's national motto of unity, work and progress. They also represent the Hutu, Tutsi and Twa communities.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Burundi's current layout dates to 1967, with the flag's proportions adjusted in 1982.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central stars are six-pointed and edged in green. A white diagonal cross divides the red and green fields.",
+      "source": "factbook"
+    }
+  ],
+  "cv": [
+    {
+      "topic": "Symbolism",
+      "text": "The ten stars stand for the main islands of Cabo Verde. The blue bands evoke the sea and sky, while white and red represent peace and effort.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Cabo Verde adopted the present blue flag in 1992, replacing the earlier Pan-African-coloured design.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The circle of ten stars is offset towards the flagpole. It overlaps a thin red stripe edged in white, well below the flag's midpoint.",
+      "source": "factbook"
+    }
+  ],
+  "kh": [
+    {
+      "topic": "Symbolism",
+      "text": "The white temple is Angkor Wat, Cambodia's famous historic monument. It makes the flag unusual among national flags because it depicts a real building.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Angkor Wat flag was restored in 1993 when the monarchy was re-established.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central red band is twice as tall as either blue band. The temple is shown in white, including its characteristic three visible towers.",
+      "source": "factbook"
+    }
+  ],
+  "cm": [
+    {
+      "topic": "Symbolism",
+      "text": "The central star is known as the star of unity. Green evokes the southern forests and yellow the northern savannah and sunshine.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Cameroon's present single-star design dates to 1975, following an earlier version with two stars.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The gold star is on the central red band of a vertical green-red-yellow tricolour. Senegal and Mali also use these three colours vertically, but place yellow in the centre.",
+      "source": "factbook"
+    }
+  ],
+  "ca": [
+    {
+      "topic": "Symbolism",
+      "text": "The maple leaf is a longstanding Canadian emblem. Its eleven points are a stylised design rather than a count of provinces or territories.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Maple Leaf flag was inaugurated on 15 February 1965, replacing the earlier Canadian Red Ensign for national use.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white central square occupies half the flag's total width. The red panels on either side are each one quarter of its width.",
+      "source": "factbook"
+    }
+  ],
+  "cf": [
+    {
+      "topic": "Symbolism",
+      "text": "The flag combines colours associated with France and Pan-Africanism. The vertical red stripe crosses every horizontal band, recalling the shared sacrifices made for independence.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Central African Republic's flag dates to December 1958, before full independence from France.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A single yellow star appears in the upper left. The vertical red band makes this one of the uncommon national flags with intersecting horizontal and vertical bands.",
+      "source": "factbook"
+    }
+  ],
+  "td": [
+    {
+      "topic": "Symbolism",
+      "text": "Blue is associated with the sky and the wetter south, while yellow recalls the desert and sun. Red represents progress, unity and sacrifice.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Chad adopted its blue-yellow-red tricolour in 1959.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Chad and Romania have virtually identical layouts. Their principal visual distinction is the shade of blue, with Chad generally using a darker tone.",
+      "source": "factbook"
+    }
+  ],
+  "cl": [
+    {
+      "topic": "Symbolism",
+      "text": "The white star is associated with progress and honour. Blue recalls the sky, white the snow of the Andes and red the sacrifices of independence.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Chile adopted its lone-star design in 1817 during the independence struggle.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The single star is contained in a blue square at the top left. Unlike the United States flag, the lower half is an uninterrupted red band.",
+      "source": "factbook"
+    }
+  ],
+  "cn": [
+    {
+      "topic": "Symbolism",
+      "text": "The large star represents the Communist Party of China. The four smaller stars symbolise groups of the population united under its leadership.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The five-star red flag was raised when the People's Republic was proclaimed on 1 October 1949.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Each small star has a point directed towards the large star. The arrangement makes the four small stars appear to arc around it.",
+      "source": "factbook"
+    }
+  ],
+  "co": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow stripe is twice as wide as either of the others. The three colours come from the flag of Gran Colombia, and one common interpretation links them to gold, seas and independence.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The current horizontal tricolour was adopted in November 1861, following earlier use of the colours in Gran Colombia.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Colombia's civil flag has no central emblem or stars, unlike Ecuador's state flag and Venezuela's flag, which use the same broad colour family.",
+      "source": "factbook"
+    }
+  ],
+  "km": [
+    {
+      "topic": "Symbolism",
+      "text": "The four stars and stripes represent the islands of the Comoros archipelago, including Mayotte, which Comoros claims and France administers. The crescent and green are associated with Islam.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The four-stripe flag dates to 2001, replacing earlier green crescent designs.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The crescent opens towards the four stars arranged vertically inside the green triangle. The triangle cuts across four differently coloured horizontal bands.",
+      "source": "factbook"
+    }
+  ],
+  "cr": [
+    {
+      "topic": "Symbolism",
+      "text": "The central red band was added in 1848 to the earlier Central American blue-and-white design. White is associated with peace and blue with opportunity and the sky.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The five-band design was formally adopted in 1906, building on the red stripe introduced in 1848.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Costa Rica's wide red central stripe distinguishes it from the blue-white-blue flags of several Central American neighbours. Its state version carries a coat of arms.",
+      "source": "factbook"
+    }
+  ],
+  "hr": [
+    {
+      "topic": "Symbolism",
+      "text": "The red-and-white chequered shield is Croatia's historic emblem. The five smaller shields above it represent historic Croatian regions and arms.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The modern flag dates to 1990, with the coat of arms redesigned that December.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The chequerboard is topped by a crown of five smaller shields, not a monarch's crown. The checks are red and white rather than black and white.",
+      "source": "factbook"
+    }
+  ],
+  "cu": [
+    {
+      "topic": "Symbolism",
+      "text": "The three blue stripes recall the island's former administrative divisions. The white lone star and red triangle are linked to the struggle for independence.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Cuba adopted the lone-star flag at independence in 1902.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Cuba and Puerto Rico have related designs with their red and blue colours interchanged. Cuba has a red triangle and three blue stripes.",
+      "source": "factbook"
+    }
+  ],
+  "cy": [
+    {
+      "topic": "Symbolism",
+      "text": "The flag shows the island's outline in a copper colour, recalling Cyprus's copper resources. Two olive branches symbolise peace between its communities.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The map-and-olive-branches design was adopted at independence in 1960 and modified in 2006.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Cyprus is one of the few national flags that show a map of the country. The island's long northeastern peninsula is visible in the silhouette.",
+      "source": "factbook"
+    }
+  ],
+  "cz": [
+    {
+      "topic": "Symbolism",
+      "text": "The white and red were traditional Bohemian colours. The blue triangle distinguishes the Czech flag from the red-and-white flag of Poland.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Czech Republic retained the Czechoslovak flag when the two states separated in 1993. That design had been adopted in 1920.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The blue triangle extends halfway across the flag. Above and below it are equal white and red fields, which makes the flag easy to distinguish from Poland.",
+      "source": "factbook"
+    }
+  ],
+  "ci": [
+    {
+      "topic": "Symbolism",
+      "text": "Orange recalls the northern savannah and green the southern forests. The white stripe represents peace and unity; the colour order is the reverse of Ireland's.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The orange-white-green tricolour was adopted in December 1959 before independence in 1960.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Côte d'Ivoire and Ireland have the same three colours in reverse order. Remember that Côte d'Ivoire's orange is nearest the flagpole.",
+      "source": "factbook"
+    }
+  ],
+  "cd": [
+    {
+      "topic": "Symbolism",
+      "text": "Blue represents peace and the gold star recalls unity and hope for the future. The red diagonal stripe is associated with those who died for the country.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The blue flag with a diagonal red stripe was restored in 2006, in a lighter blue than an earlier version.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A yellow-edged diagonal red band rises from the lower left to the upper right. The single gold star occupies the otherwise clear upper-left corner.",
+      "source": "factbook"
+    }
+  ],
+  "dk": [
+    {
+      "topic": "Symbolism",
+      "text": "Denmark's Dannebrog is among the oldest national flag designs in continued use. Its off-centre cross inspired the other Nordic cross flags.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Dannebrog's history is traditionally associated with 1219, and its proportions were formalized in 1893.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The vertical arm of the white cross is closer to the flagpole, the feature shared by all the Nordic cross designs.",
+      "source": "factbook"
+    }
+  ],
+  "dj": [
+    {
+      "topic": "Symbolism",
+      "text": "The light blue and green bands are associated with the sea and land as well as the country's principal communities. The red star represents unity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Djibouti adopted its national flag at independence on 27 June 1977.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A white triangle interrupts the two horizontal bands. Its red star is the only red element in the design.",
+      "source": "factbook"
+    }
+  ],
+  "dm": [
+    {
+      "topic": "Symbolism",
+      "text": "The central bird is the imperial amazon, or Sisserou parrot, native to Dominica. The ten stars surrounding it represent the island's ten parishes.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Dominica introduced its parrot flag at independence in 1978 and revised details of the stars in 1990.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The parrot's plumage includes purple, an uncommon colour on national flags. Three narrow stripes form each arm of the cross.",
+      "source": "factbook"
+    }
+  ],
+  "do": [
+    {
+      "topic": "Symbolism",
+      "text": "The white cross separates the red and blue quarters, with the coat of arms at its centre. The shield contains an open Bible and the national motto.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The cross flag first appeared during independence in 1844; the current basic design dates to 1863.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The blue and red quarters alternate diagonally across the white cross. Haiti uses the same two main colours in a simpler horizontal bicolour.",
+      "source": "factbook"
+    }
+  ],
+  "ec": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow, blue and red colours are inherited from Gran Colombia. The coat of arms depicts the Andean condor above a shield showing the country's landscape.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Ecuador restored the Gran Colombian colours in 1860 and formally established its flag design in 1900.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The coat of arms includes a steamboat on a river beneath the snow-covered Chimborazo volcano. A condor spreads its wings above the shield.",
+      "source": "factbook"
+    }
+  ],
+  "eg": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden bird is the Eagle of Saladin, a symbol of Arab nationalism. The red, white and black stripes derive from the Arab Liberation flag.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Egypt adopted the present eagle-emblem version in 1984, building on the red-white-black liberation colours of 1952.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The Eagle of Saladin has a shield on its chest and a scroll beneath it. The red-white-black layout is shared by several other Arab national flags.",
+      "source": "factbook"
+    }
+  ],
+  "sv": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue bands evoke the Pacific and Atlantic oceans and the white band peace. The central coat of arms includes five volcanoes recalling the former Central American federation.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "El Salvador adopted its present basic flag design in 1912, reviving Central American federation colours.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The triangular coat of arms contains a Phrygian cap, a rainbow and a row of volcanoes. It is surrounded by five small flags.",
+      "source": "factbook"
+    }
+  ],
+  "gq": [
+    {
+      "topic": "Symbolism",
+      "text": "The central emblem features a silk-cotton tree and six stars representing the mainland and principal islands. The blue triangle recalls the sea.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The tree emblem was restored to Equatorial Guinea's flag in 1979 after a period with a different emblem.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Beneath the tree in the shield is a scroll with the national motto Unidad, Paz, Justicia: unity, peace and justice.",
+      "source": "factbook"
+    }
+  ],
+  "er": [
+    {
+      "topic": "Symbolism",
+      "text": "The olive wreath and branch recall the United Nations' role in Eritrea's history. The green and blue triangles evoke agriculture and the Red Sea.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Eritrea adopted its flag in 1993 at independence, with proportions adjusted in 1995.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The red triangle extends from the full height at the flagpole to a point at the opposite edge. The yellow olive branch sits inside the red area.",
+      "source": "factbook"
+    }
+  ],
+  "ee": [
+    {
+      "topic": "Symbolism",
+      "text": "Blue recalls the sky and waters, black the soil and historical hardship, and white snow and aspirations for a better future. These are traditional interpretations of the Estonian tricolour.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Estonia's blue-black-white flag was adopted in 1918, after having been used by students since 1884. It was restored in 1990.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The three stripes are equal and the flag has no emblem. The black middle band is particularly distinctive among European tricolours.",
+      "source": "factbook"
+    }
+  ],
+  "sz": [
+    {
+      "topic": "Symbolism",
+      "text": "The shield and spears are traditional symbols of protection. Blue represents peace, yellow natural resources and red historical struggles.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The national flag was adopted in 1968 as Swaziland became independent, decades before the country's name changed to Eswatini.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central shield is black and white with two spears above it. Narrow yellow stripes separate the central red band from the blue ones.",
+      "source": "factbook"
+    }
+  ],
+  "et": [
+    {
+      "topic": "Symbolism",
+      "text": "The green, yellow and red inspired the Pan-African colours used by many other nations. The central star on the blue disc represents unity and equality among Ethiopia's peoples.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Ethiopia introduced the blue-disc emblem in 1996 and enlarged it in 2009.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The yellow star inside the disc is made of intersecting lines rather than being a solid shape. Five straight rays extend between its points.",
+      "source": "factbook"
+    }
+  ],
+  "fj": [
+    {
+      "topic": "Symbolism",
+      "text": "Light blue evokes the Pacific Ocean and the Union Flag reflects Fiji's historic connection to Britain. The shield includes sugar cane, a palm, bananas and a dove.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Fiji adopted the current light-blue flag at independence on 10 October 1970.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The shield is divided by a red cross, with a lion across the top. The Union Flag occupies the upper-left corner of the light-blue field.",
+      "source": "factbook"
+    }
+  ],
+  "fi": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue cross represents Finland's many lakes, and the white field recalls winter snow. Its offset cross follows the Nordic flag tradition.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Finland adopted its blue-cross flag on 28 May 1918, shortly after independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Finland's cross is blue on white, while Sweden's is yellow on blue. Both use the off-centre Nordic cross layout.",
+      "source": "factbook"
+    }
+  ],
+  "fr": [
+    {
+      "topic": "Symbolism",
+      "text": "The tricolour dates to the French Revolution. It combines blue and red, associated with Paris, with white, historically associated with France.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The blue-white-red arrangement was used in 1794 and restored in 1830 after the Bourbon monarchy period.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The flag's three equal vertical bands are arranged blue nearest the pole, white in the centre and red at the outer edge.",
+      "source": "factbook"
+    }
+  ],
+  "ga": [
+    {
+      "topic": "Symbolism",
+      "text": "Green represents forests, yellow the equator and sunshine, and blue the Atlantic Ocean. Gabon straddles the equator.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Gabon adopted its current tricolour in August 1960, shortly before independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The flag has equal green, gold and blue horizontal bands and no central star. This distinguishes it from several nearby flags using Pan-African colours.",
+      "source": "factbook"
+    }
+  ],
+  "gm": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue stripe represents the Gambia River. Red recalls the sun and savannah, green agriculture, and the narrow white stripes peace.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Gambia adopted its flag on its independence day, 18 February 1965.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Two thin white lines frame the blue river stripe. The red and green bands above and below it represent the surrounding landscape.",
+      "source": "factbook"
+    }
+  ],
+  "ge": [
+    {
+      "topic": "Symbolism",
+      "text": "Georgia's five-cross design has medieval roots and became the official national flag in 2004. The large cross is surrounded by four smaller red crosses.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Georgia restored the five-cross design as its national flag in January 2004.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central red cross reaches all four edges, while a smaller cross sits in each of the white quarters.",
+      "source": "factbook"
+    }
+  ],
+  "de": [
+    {
+      "topic": "Symbolism",
+      "text": "Black, red and gold are associated with Germany's 19th-century movement for unity and freedom. The same colours are used by the modern federal republic.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The black-red-gold flag was used by the Weimar Republic from 1919 and revived by the Federal Republic in 1949.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The bottom stripe is officially gold, not orange. The three bands are horizontal, with black above red.",
+      "source": "factbook"
+    }
+  ],
+  "gh": [
+    {
+      "topic": "Symbolism",
+      "text": "Red recalls sacrifice in the struggle for independence, gold the country's minerals and green its forests and agricultural wealth. The black star represents African freedom.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Ghana used the red-gold-green flag at independence in 1957 and restored it in 1966 after briefly replacing gold with white.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The solid black five-pointed star is centred on the golden band. It contrasts with the golden stars used by Cameroon and Burkina Faso.",
+      "source": "factbook"
+    }
+  ],
+  "gr": [
+    {
+      "topic": "Symbolism",
+      "text": "The white cross represents Greek Orthodox Christianity. The nine stripes are traditionally associated with the independence motto Freedom or Death.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Greece's striped flag was used as a naval ensign in 1822 and became the sole national flag in 1978.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Nine alternating blue and white stripes surround a blue canton containing a white cross. The cross is not centred on the entire flag.",
+      "source": "factbook"
+    }
+  ],
+  "gd": [
+    {
+      "topic": "Symbolism",
+      "text": "The nutmeg on the left represents one of Grenada's famous crops. The six outer stars recall its six parishes, while the central star represents the capital.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Grenada adopted its flag on 7 February 1974, the day it gained independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The small nutmeg illustration is inside the green triangle nearest the pole. Three gold stars appear along each red border, and one in the centre.",
+      "source": "factbook"
+    }
+  ],
+  "gt": [
+    {
+      "topic": "Symbolism",
+      "text": "The resplendent quetzal is Guatemala's national bird and a symbol of liberty. The scroll records the date of independence from Spain, 15 September 1821.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Guatemala adopted the blue-white-blue arrangement in 1871.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Crossed rifles and swords appear behind the scroll, with a laurel wreath around them. The green quetzal perches on top of the scroll.",
+      "source": "factbook"
+    }
+  ],
+  "gn": [
+    {
+      "topic": "Symbolism",
+      "text": "Guinea uses the Pan-African colours red, yellow and green. Red recalls sacrifice, yellow mineral resources and sunshine, and green the country's vegetation.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Guinea adopted the vertical tricolour in November 1958, soon after independence from France.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Its red band is nearest the pole, followed by yellow and green. Mali uses precisely the reverse order.",
+      "source": "factbook"
+    }
+  ],
+  "gw": [
+    {
+      "topic": "Symbolism",
+      "text": "The black star represents African unity. The red, yellow and green recall independence, sunshine and hope.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Guinea-Bissau adopted its flag in September 1973 when independence was declared.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The black star sits in the vertical red band, while the yellow and green stripes run horizontally to its right.",
+      "source": "factbook"
+    }
+  ],
+  "gy": [
+    {
+      "topic": "Symbolism",
+      "text": "Guyana's flag is known as the Golden Arrowhead. Green evokes the country's forests and agriculture, gold its mineral resources, white its rivers, red its determination and black its endurance.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Guyana adopted the Golden Arrowhead on 26 May 1966 at independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Two nested pointed shapes stretch from the flagpole towards the fly edge. Thin white and black borders separate the gold and red from the surrounding green.",
+      "source": "factbook"
+    }
+  ],
+  "ht": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue and red are historically associated with the Haitian Revolution. The state emblem includes a palm tree and the motto meaning unity makes strength.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Haiti restored the blue-and-red bicolour in February 1986 after the end of the Duvalier regime.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white panel of the state version shows a trophy of arms and a palm tree topped by a liberty cap. The plain civil design omits the panel.",
+      "source": "factbook"
+    }
+  ],
+  "hn": [
+    {
+      "topic": "Symbolism",
+      "text": "The five stars recall the five members of the former Central American federation. The blue bands evoke the seas on either side of Central America.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The five-star design dates to 1866 and reflects the earlier federation of Central American states.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Four stars form the corners of a small rectangle and the fifth is at its centre, forming a quincunx rather than a single row.",
+      "source": "factbook"
+    }
+  ],
+  "hu": [
+    {
+      "topic": "Symbolism",
+      "text": "The red, white and green come from historic Hungarian heraldry. A traditional interpretation associates them with strength, faithfulness and hope.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The plain Hungarian tricolour was restored in 1990, removing the socialist-era emblem.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Hungary uses red above white above green. Bulgaria uses the same three colours but starts with white and ends with red.",
+      "source": "factbook"
+    }
+  ],
+  "is": [
+    {
+      "topic": "Symbolism",
+      "text": "Blue represents the Atlantic Ocean, white snow and ice, and red the island's volcanic activity. The cross follows the Nordic design tradition.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Iceland's modern flag was adopted when the republic was founded in 1944, building on a design in use since 1918.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A narrow red cross sits inside a wider white cross. Both are offset towards the pole on the blue field.",
+      "source": "factbook"
+    }
+  ],
+  "in": [
+    {
+      "topic": "Symbolism",
+      "text": "The navy-blue Ashoka Chakra has 24 spokes. Saffron is associated with courage and sacrifice, white with truth and green with fertility.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "India adopted its national flag in July 1947, shortly before independence. The spinning wheel of an earlier design was replaced by the Ashoka Chakra.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The wheel is derived from the Lion Capital of Ashoka, and its 24 spokes are evenly arranged. The white middle band makes the dark blue wheel stand out.",
+      "source": "factbook"
+    }
+  ],
+  "id": [
+    {
+      "topic": "Symbolism",
+      "text": "Indonesia's red and white are historic colours associated with the Majapahit era. Red is commonly associated with courage and white with purity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The red-and-white flag was raised at the proclamation of Indonesian independence in August 1945.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Indonesia's red-white bicolour resembles Monaco's, but Indonesia uses a wider shape. Poland reverses the two bands.",
+      "source": "factbook"
+    }
+  ],
+  "ir": [
+    {
+      "topic": "Symbolism",
+      "text": "The red emblem is a stylised representation of the word Allah. The phrase Allahu Akbar is repeated 22 times along the edges of the white band.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The modern emblem and border inscriptions were introduced in 1980 after the Islamic Revolution.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white lettering along the green and red stripes is highly geometric, in a form of Kufic script. It frames the central white band.",
+      "source": "factbook"
+    }
+  ],
+  "iq": [
+    {
+      "topic": "Symbolism",
+      "text": "The red, white and black are drawn from Arab nationalist flag colours. The green Arabic inscription reads Allahu Akbar, meaning God is greatest.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Iraq's flag was changed in 2008, when the three green stars of the earlier version were removed.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The remaining green inscription is written across the white stripe in stylised Arabic lettering. There are no stars on the present version.",
+      "source": "factbook"
+    }
+  ],
+  "ie": [
+    {
+      "topic": "Symbolism",
+      "text": "Green is traditionally associated with Irish nationalism and orange with the Protestant tradition. White between them represents the hope of lasting peace.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Irish tricolour dates to 1848, well before the establishment of the modern Irish state.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Its green stripe is nearest the pole. The flag has no emblem and is distinguished from Côte d'Ivoire's by its reversed colour order.",
+      "source": "factbook"
+    }
+  ],
+  "il": [
+    {
+      "topic": "Symbolism",
+      "text": "The central six-pointed star is the Star of David. The blue stripes on white recall the design of a Jewish prayer shawl, or tallit.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Israel adopted the blue-and-white flag in October 1948, building on an earlier Zionist movement design.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The two blue stripes are set in from the top and bottom rather than meeting the outer edges. The Star of David lies between them.",
+      "source": "factbook"
+    }
+  ],
+  "it": [
+    {
+      "topic": "Symbolism",
+      "text": "The tricolour draws on the influence of revolutionary France. The red and white were colours of Milan and green was associated with its civic guard.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The modern republic removed the royal shield from the tricolour in 1946. The basic design has roots in the late eighteenth century.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Italy's equal vertical green-white-red stripes resemble Mexico's, but Mexico has a central coat of arms.",
+      "source": "factbook"
+    }
+  ],
+  "jm": [
+    {
+      "topic": "Symbolism",
+      "text": "The gold saltire divides the green and black fields. Green evokes vegetation and hope, black the strength of the people and gold sunshine and natural wealth.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Jamaica's flag first flew at independence on 6 August 1962. A parliamentary committee developed the design after a public competition did not produce a winner.",
+      "source": "jamaica-government"
+    },
+    {
+      "topic": "Design details",
+      "text": "An early proposed design used horizontal bands, but the final design used diagonal gold bands to avoid confusion with Tanganyika's flag.",
+      "source": "jamaica-library"
+    }
+  ],
+  "jp": [
+    {
+      "topic": "Symbolism",
+      "text": "The red disc represents the sun. The flag is commonly called Hinomaru, meaning sun disc.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The modern flag's precise proportions and centred disc were established by law in 1999.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Japan's red disc is centred on white. Bangladesh and Palau also use a single disc, but place it slightly towards the flagpole.",
+      "source": "factbook"
+    }
+  ],
+  "jo": [
+    {
+      "topic": "Symbolism",
+      "text": "The seven-pointed star refers to the seven verses of the opening chapter of the Quran. The black, white, green and red derive from the Arab Revolt flag.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Jordan's flag dates to 1928, adapting the earlier Arab Revolt design by adding a star.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white star is set inside a red triangle, which meets horizontal black, white and green bands. It distinguishes Jordan's design from Palestine's.",
+      "source": "factbook"
+    }
+  ],
+  "kz": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden steppe eagle represents freedom and power. The sun's rays resemble grains, and the ornamental band near the pole recalls Kazakh decorative traditions.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Kazakhstan adopted its blue-and-gold flag in June 1992 following independence from the Soviet Union.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The gold ornament beside the pole forms a narrow vertical band. The eagle flies beneath a sun with rays shaped like grains.",
+      "source": "factbook"
+    }
+  ],
+  "ke": [
+    {
+      "topic": "Symbolism",
+      "text": "The Maasai shield and crossed spears symbolise defence of freedom. Black represents the people, red the independence struggle, green the land and white peace.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Kenya adopted its flag on 12 December 1963 at independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white stripes outline the central red band. The shield and crossed spears are superimposed over all three main horizontal colours.",
+      "source": "factbook"
+    }
+  ],
+  "ki": [
+    {
+      "topic": "Symbolism",
+      "text": "The frigatebird above the rising sun represents freedom and authority. The three white waves stand for the Gilbert, Phoenix and Line island groups.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Kiribati adopted its current flag on independence day in July 1979.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The sun rises from a series of blue and white waves, while the bird flies above it. It is one of the few flags with a full-width wavy lower field.",
+      "source": "factbook"
+    }
+  ],
+  "kw": [
+    {
+      "topic": "Symbolism",
+      "text": "Kuwait's flag combines the four Pan-Arab colours. The black trapezoid and green, white and red stripes are associated with Arab history and unity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Kuwait adopted its present flag in September 1961 after independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The black shape is a trapezoid rather than a triangle. The red-white-green stripes are horizontal and the green stripe is at the top.",
+      "source": "factbook"
+    }
+  ],
+  "kg": [
+    {
+      "topic": "Symbolism",
+      "text": "The sun has 40 rays, recalling the traditional forty Kyrgyz tribes. The central pattern depicts the roof opening of a yurt, a traditional dwelling.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The sun-and-yurt flag was first adopted in 1992. Kyrgyzstan revised the shape of the sun's rays in 2023.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central lattice represents the tunduk, the circular opening at the top of a yurt. The emblem is placed entirely inside the golden sun.",
+      "source": "factbook"
+    }
+  ],
+  "la": [
+    {
+      "topic": "Symbolism",
+      "text": "The white disc represents the full moon and unity. The blue band recalls the Mekong River and red the sacrifices made for independence.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Laos restored this design in December 1975; it had been used by the Lao Issara movement in 1945.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The blue middle stripe is twice as wide as either red stripe. A large white circle is centred on the blue band.",
+      "source": "factbook"
+    }
+  ],
+  "lv": [
+    {
+      "topic": "Symbolism",
+      "text": "The dark red and white design is associated with a medieval legend about a wounded leader carried on a white cloth. The central white stripe is narrower than the red ones.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Latvia's flag became official in 1921 and was restored in 1990 before the country regained independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The unusually dark carmine red and narrow white stripe distinguish it from Austria's brighter and equally spaced red-white-red bands.",
+      "source": "factbook"
+    }
+  ],
+  "lb": [
+    {
+      "topic": "Symbolism",
+      "text": "The green cedar is a historic symbol of Lebanon. The white stripe represents peace and snow, while red recalls sacrifice.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Lebanon adopted its cedar flag in 1943 in the independence era.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white middle band is twice as wide as either red band. The cedar reaches from one red band to the other.",
+      "source": "factbook"
+    }
+  ],
+  "ls": [
+    {
+      "topic": "Symbolism",
+      "text": "The central black shape is a mokorotlo, a traditional Basotho hat. Blue, white and green correspond to rain, peace and prosperity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Lesotho introduced the present hat-emblem flag in October 2006, replacing its earlier flag.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The black hat is set in a wide white central stripe. Blue and green bands border it above and below.",
+      "source": "factbook"
+    }
+  ],
+  "lr": [
+    {
+      "topic": "Symbolism",
+      "text": "The eleven stripes commemorate the eleven signatories of Liberia's declaration of independence. The lone star distinguishes it from the United States flag that influenced its design.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Liberia adopted its lone-star flag in August 1847, the year it declared independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The flag's blue square holds just one white star, rather than the many stars on the US flag. The stripes alternate red and white.",
+      "source": "factbook"
+    }
+  ],
+  "ly": [
+    {
+      "topic": "Symbolism",
+      "text": "The crescent and star appear in the central black stripe. This tricolour was the flag of independent Libya in 1951 and was restored in 2011.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Libya's independence-era tricolour was restored in 2011, replacing the plain green flag used under Muammar Gaddafi.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The black middle band is twice as tall as either the red or green band. The white crescent and star sit entirely within it.",
+      "source": "factbook"
+    }
+  ],
+  "li": [
+    {
+      "topic": "Symbolism",
+      "text": "The crown distinguishes Liechtenstein's blue-and-red flag from Haiti's similar bicolour. It was added in 1937 after the similarity became apparent.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Liechtenstein added its crown in June 1937, after noticing the similarity of its flag to Haiti's.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The golden crown is positioned close to the pole in the upper blue half rather than in the centre of the whole flag.",
+      "source": "factbook"
+    }
+  ],
+  "lt": [
+    {
+      "topic": "Symbolism",
+      "text": "Yellow represents the sun and prosperity, green the forests and hope, and red courage and sacrifice. The tricolour dates to the independence era of 1918.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The yellow-green-red tricolour dates to 1918 and was restored in November 1988, shortly before independence was regained.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Lithuania has yellow above green above red, whereas Bolivia uses red above yellow above green. Neither plain flag has a central emblem.",
+      "source": "factbook"
+    }
+  ],
+  "lu": [
+    {
+      "topic": "Symbolism",
+      "text": "The red, white and light blue come from Luxembourg's historic coat of arms. The light blue helps distinguish it from the otherwise similar Dutch flag.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Luxembourg's tricolour was in use by the mid-nineteenth century.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The red and white bands sit above a lighter sky-blue band than that used in the Netherlands. This is the main clue for distinguishing the two flags.",
+      "source": "factbook"
+    }
+  ],
+  "mg": [
+    {
+      "topic": "Symbolism",
+      "text": "Red and white are associated with the former Merina kingdom. Green is linked to the country's coastal peoples and independence movement.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Madagascar adopted its present flag in October 1958, before independence in 1960.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A white vertical band occupies the pole side, while two horizontal red and green bands occupy the rest. The layout resembles Benin's with different colours.",
+      "source": "factbook"
+    }
+  ],
+  "mw": [
+    {
+      "topic": "Symbolism",
+      "text": "The rising red sun represents the dawn of hope and freedom for Africa. Black represents the people, red sacrifice and green the land.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Malawi returned to its independence-era rising-sun design in 2012 after briefly using a flag with a full white sun.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The sun is a semicircle rising from the red stripe into the black band, with numerous narrow rays above it.",
+      "source": "factbook"
+    }
+  ],
+  "my": [
+    {
+      "topic": "Symbolism",
+      "text": "The fourteen stripes and fourteen-pointed star represent the thirteen states and federal government. The yellow crescent is associated with Islam and yellow with Malay royalty.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Malayan flag was adapted in September 1963 for the new Malaysian federation, increasing the number of stripes and star points to fourteen.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The crescent and star are gold on a dark blue canton. The red and white stripes are reminiscent of Liberia and the United States.",
+      "source": "factbook"
+    }
+  ],
+  "mv": [
+    {
+      "topic": "Symbolism",
+      "text": "The white crescent represents Islam. Green symbolises peace and prosperity, while red recalls sacrifice in defence of the country.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Maldives removed a striped section beside the flagpole in 1965, following independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The design is made of a green rectangle inside a red border. The white crescent sits in the green area rather than directly on red.",
+      "source": "factbook"
+    }
+  ],
+  "ml": [
+    {
+      "topic": "Symbolism",
+      "text": "Mali uses the Pan-African colours green, yellow and red. The vertical tricolour resembles Guinea's flag with the colours reversed.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Mali removed a black human figure from the centre of its earlier flag in 1961.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Mali's simple green-yellow-red tricolour is the reverse of Guinea's. Senegal has the same colour order as Mali but includes a green star.",
+      "source": "factbook"
+    }
+  ],
+  "mt": [
+    {
+      "topic": "Symbolism",
+      "text": "The George Cross was awarded to Malta in 1942 for the island's bravery during the Second World War. It appears in the upper corner of the white half.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Malta retained the George Cross on its flag at independence in 1964, changing the background behind the medal.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The small cross is in the upper-left corner of the white half and is outlined in red. Poland has the same main colours, but in horizontal bands.",
+      "source": "factbook"
+    }
+  ],
+  "mh": [
+    {
+      "topic": "Symbolism",
+      "text": "The orange and white diagonal stripes represent the Ralik and Ratak island chains, associated with sunset and sunrise. The 24 rays of the star represent electoral districts.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Marshall Islands adopted the current flag in May 1979.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The star's four longest rays point in the cardinal directions. The orange and white diagonal bands widen towards the upper-right corner.",
+      "source": "factbook"
+    }
+  ],
+  "mr": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden crescent and star on green are associated with Islam. Red bands were added in 2017 to commemorate sacrifices in the struggle for independence.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Mauritania added red stripes to the previous green-and-gold flag in 2017.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Unlike the crescent on Türkiye's flag, Mauritania's crescent opens upwards towards the star. The upper and lower red bands frame the green field.",
+      "source": "factbook"
+    }
+  ],
+  "mu": [
+    {
+      "topic": "Symbolism",
+      "text": "The four bands are associated with independence, the surrounding ocean, the light of a new era and agriculture. Mauritius uses red, blue, yellow and green in that order.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Mauritius adopted its four-colour flag on 12 March 1968 at independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "All four horizontal stripes have equal width. It is one of the few national flags made of four plain, differently coloured horizontal bands.",
+      "source": "factbook"
+    }
+  ],
+  "mx": [
+    {
+      "topic": "Symbolism",
+      "text": "The eagle on a cactus with a snake recalls the Aztec founding legend of Tenochtitlan, now Mexico City. The coat of arms distinguishes the flag from Italy's tricolour.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The present version of Mexico's coat of arms was adopted in 1968; the tricolour tradition dates to independence in 1821.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The cactus grows from a rock in a lake, and oak and laurel branches frame the scene. These details distinguish Mexico's flag from Italy's.",
+      "source": "factbook"
+    }
+  ],
+  "fm": [
+    {
+      "topic": "Symbolism",
+      "text": "The four stars represent Chuuk, Kosrae, Pohnpei and Yap, the four states of the federation. The light blue field evokes the Pacific Ocean.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The modern Micronesian flag dates to 1978–79, adapted from a six-star flag of the former trust territory.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The four white stars form a diamond, with one star near each of the four sides of the central field.",
+      "source": "factbook"
+    }
+  ],
+  "md": [
+    {
+      "topic": "Symbolism",
+      "text": "The colours reflect Moldova's historical and cultural ties with Romania. Its eagle carries a shield featuring an aurochs head.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Moldova adopted its eagle-emblem tricolour in November 1990 and standardized the emblem on both sides in 2010.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The eagle holds a cross in its beak, an olive branch and a sceptre in its talons. The aurochs shield sits on its breast.",
+      "source": "factbook"
+    }
+  ],
+  "mc": [
+    {
+      "topic": "Symbolism",
+      "text": "The red and white are the heraldic colours of the Grimaldi family. The design resembles Indonesia's flag, but Monaco's proportions are different.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Monaco adopted its red-and-white flag in April 1881.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The flag has no coat of arms. Its relatively short proportions distinguish it from Indonesia's longer red-white flag.",
+      "source": "factbook"
+    }
+  ],
+  "mn": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow emblem is the Soyombo, which includes symbols for fire, sun, moon and balance. Blue represents the sky and red progress and prosperity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Mongolia adopted the post-socialist flag in 1992, removing a star above the Soyombo emblem.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The Soyombo is positioned entirely within the red band nearest the pole. Its vertical stack of geometric figures includes two interlocking shapes.",
+      "source": "factbook"
+    }
+  ],
+  "me": [
+    {
+      "topic": "Symbolism",
+      "text": "The crowned double-headed eagle recalls Montenegro's historical coat of arms. The lion on its shield is associated with historic ecclesiastical authority.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Montenegro adopted the red flag with golden border and eagle in July 2004.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A continuous gold border frames all four sides. The eagle holds a sceptre and orb, and bears a small shield on its chest.",
+      "source": "factbook"
+    }
+  ],
+  "ma": [
+    {
+      "topic": "Symbolism",
+      "text": "The green five-pointed star is known as Solomon's seal. It is associated with the five pillars of Islam, set against Morocco's traditional red field.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The modern green pentagram was added to Morocco's red flag in 1915.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The green star is formed by interlacing lines, not a solid five-pointed shape. It is the only emblem on the red field.",
+      "source": "factbook"
+    }
+  ],
+  "mz": [
+    {
+      "topic": "Symbolism",
+      "text": "The open book represents education and the hoe agriculture. The other crossed emblem represents defence, while the star and colours recall independence and solidarity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Mozambique adopted the present version of its national emblem in May 1983.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Two narrow white lines border the black central stripe. The complex emblem is confined to the red triangle at the hoist.",
+      "source": "factbook"
+    }
+  ],
+  "mm": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow, green and red tricolour with a central white star was adopted in 2010. The colours are associated with solidarity, peace and courage.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Myanmar adopted the current tricolour in October 2010, replacing a red flag with a blue canton.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A large white five-pointed star crosses the boundaries of all three horizontal bands, unlike Ghana's smaller star confined to one band.",
+      "source": "factbook"
+    }
+  ],
+  "na": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden sun represents life and energy, while blue recalls water and the sky. Green represents vegetation and red the determination of Namibia's people.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Namibia adopted its flag at independence in March 1990.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The red diagonal stripe is bordered by narrow white lines and divides a blue triangle from a green one. The golden sun has twelve rays.",
+      "source": "factbook"
+    }
+  ],
+  "nr": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow stripe represents the equator and the white star Nauru's position just south of it. The star's twelve points recall the island's original tribes.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Nauru adopted its flag on independence day, 31 January 1968.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white star lies below the thin yellow line and nearer the pole than the centre. This layout acts as a simplified geographical diagram.",
+      "source": "factbook"
+    }
+  ],
+  "np": [
+    {
+      "topic": "Symbolism",
+      "text": "Nepal is unique among sovereign states for its non-quadrilateral national flag, formed from two pennants. The sun and moon evoke the country's hoped-for endurance.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Nepal standardized its distinctive flag in December 1962; the earlier sun and moon symbols had human faces.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The two triangular pennants are outlined in blue and joined vertically. Their outer points are at different heights.",
+      "source": "factbook"
+    }
+  ],
+  "nl": [
+    {
+      "topic": "Symbolism",
+      "text": "The Dutch red-white-blue tricolour developed from the earlier orange-white-blue Prince's Flag. It influenced several later national tricolours.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The red-white-blue version of the Dutch flag came into use in the seventeenth century and its colours were later standardized.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The simple horizontal tricolour is similar to Luxembourg's, but uses a darker blue. Russia puts white at the top rather than red.",
+      "source": "factbook"
+    }
+  ],
+  "nz": [
+    {
+      "topic": "Symbolism",
+      "text": "The four red stars represent the Southern Cross constellation. The Union Flag in the corner reflects New Zealand's historic ties to Britain.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "New Zealand adopted its present flag in 1902, using a design already in use in the nineteenth century.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Its four stars are red with white edges, unlike Australia's white stars. New Zealand has no large Commonwealth Star below the Union Flag.",
+      "source": "factbook"
+    }
+  ],
+  "ni": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue stripes and white field reflect the heritage of the former Central American federation. The coat of arms depicts five volcanoes and a rainbow.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Nicaragua formally adopted its current basic design in 1908; the coat of arms was modified in 1971.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A triangular emblem contains a rainbow, five volcanoes and a liberty cap. The blue-white-blue pattern is shared with El Salvador.",
+      "source": "factbook"
+    }
+  ],
+  "ne": [
+    {
+      "topic": "Symbolism",
+      "text": "The orange band recalls the Sahara, green the more fertile south and white purity. The orange disc represents the sun.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Niger adopted its flag in November 1959, before independence from France.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The orange disc sits centrally on the white stripe, matching the orange upper stripe. India instead uses a blue wheel in its white stripe.",
+      "source": "factbook"
+    }
+  ],
+  "ng": [
+    {
+      "topic": "Symbolism",
+      "text": "The green bands represent Nigeria's agriculture and natural wealth. The central white band represents peace and unity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Nigeria's flag was raised on independence day, 1 October 1960.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The design consists of three equal vertical stripes with green on both sides. It is symmetric, so the arrangement looks the same from either side.",
+      "source": "factbook"
+    }
+  ],
+  "kp": [
+    {
+      "topic": "Symbolism",
+      "text": "The broad red stripe represents revolutionary traditions and the star socialism. The blue bands are associated with sovereignty and peace.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "North Korea adopted the basic red-star design in 1948.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white disc containing a red star is shifted towards the pole. Thin white stripes separate the wide red centre from the blue outer stripes.",
+      "source": "factbook"
+    }
+  ],
+  "mk": [
+    {
+      "topic": "Symbolism",
+      "text": "The eight rays extend from a central yellow sun to the edges of the flag. The sun recalls the new sun of liberty mentioned in the national anthem.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "North Macedonia adopted its eight-rayed sun flag in October 1995, replacing the earlier sixteen-rayed design.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The sun's rays widen as they reach the edges of the rectangle. It differs from Japan's flag, which shows a sun disc without rays.",
+      "source": "factbook"
+    }
+  ],
+  "no": [
+    {
+      "topic": "Symbolism",
+      "text": "Norway's offset cross follows the Danish design. Red and white recall historic ties with Denmark and blue its former union with Sweden.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Norway removed the Swedish-Norwegian union mark from its flag in 1899, retaining the red field and blue-white cross.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The dark blue cross is edged in white. Iceland uses the same three colours but swaps the main red and blue areas.",
+      "source": "factbook"
+    }
+  ],
+  "om": [
+    {
+      "topic": "Symbolism",
+      "text": "The emblem combines a traditional khanjar dagger and crossed swords. White represents peace, green fertility and the Green Mountains, and red historical struggles.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The current Omani flag layout dates to 1995, building on a design introduced in 1970.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The national emblem is white on the upper part of a red vertical band. A red stripe also runs across the middle of the flag.",
+      "source": "factbook"
+    }
+  ],
+  "pk": [
+    {
+      "topic": "Symbolism",
+      "text": "The green field and crescent recall Islam, while white represents religious minorities. The star and crescent are associated with light and progress.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Pakistan's crescent-and-star flag was adopted in August 1947 around the time of independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white vertical stripe at the pole sets Pakistan's flag apart from other green crescent designs. The crescent tilts upwards towards the white star.",
+      "source": "factbook"
+    }
+  ],
+  "pw": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow disc represents the full moon, traditionally associated with favourable times for island life. Blue evokes the ocean.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Palau adopted its blue-and-yellow flag in January 1981.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The yellow moon is slightly closer to the flagpole than the centre. The disc design resembles Japan's flag but the two flags have entirely different colours.",
+      "source": "factbook"
+    }
+  ],
+  "ps": [
+    {
+      "topic": "Symbolism",
+      "text": "The black, white, green and red are Pan-Arab colours. The design is related to the flag of the Arab Revolt of 1916.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Palestinian flag was used by the Palestine Liberation Organization in the 1960s and by the declared State of Palestine in 1988.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The red triangle has no star. That is the easiest visual distinction from Jordan's closely related black-white-green flag.",
+      "source": "factbook"
+    }
+  ],
+  "pa": [
+    {
+      "topic": "Symbolism",
+      "text": "Red and blue historically represent the Liberal and Conservative parties, with white denoting peace between them. The stars are associated with civic honesty and law.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Panama first used the flag in 1903 following separation from Colombia; it was formally adopted in 1925.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Two plain coloured quarters alternate with two white quarters, each bearing a star. The blue and red stars mirror the colours of the plain quarters.",
+      "source": "factbook"
+    }
+  ],
+  "pg": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow bird is a bird-of-paradise, associated with Papua New Guinea's national identity. The white stars form the Southern Cross.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Papua New Guinea's design was introduced in 1971 and used at independence in 1975.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The flag is split diagonally into a black triangle with five white stars and a red triangle with a golden bird-of-paradise.",
+      "source": "factbook"
+    }
+  ],
+  "py": [
+    {
+      "topic": "Symbolism",
+      "text": "Paraguay's flag has different emblems on its two faces. The front carries the national coat of arms and the reverse the treasury seal.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Paraguay's national flag dates to 1842, with the emblems revised in 2013.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The reverse emblem shows a lion and a liberty cap with a motto. The obverse shows a star surrounded by a wreath instead.",
+      "source": "factbook"
+    }
+  ],
+  "pe": [
+    {
+      "topic": "Symbolism",
+      "text": "Red and white are Peru's national colours, traditionally linked to sacrifice and peace. The state flag includes a shield featuring a vicuña, a cinchona tree and a cornucopia.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Peru adopted the present basic vertical arrangement in 1825, with changes to the state and civil flags in 1950.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white stripe is flanked by two red ones. The state version's coat of arms is positioned in the centre of the white band.",
+      "source": "factbook"
+    }
+  ],
+  "ph": [
+    {
+      "topic": "Symbolism",
+      "text": "The eight sun rays recall the first eight provinces associated with the revolution against Spain. Three stars represent Luzon, the Visayas and Mindanao.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The flag was first raised in the independence era of 1898; its modern colour specifications were established in 1998.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The Philippines reverses the blue and red stripes when officially flown in wartime. The white triangle remains beside the pole.",
+      "source": "factbook"
+    }
+  ],
+  "pl": [
+    {
+      "topic": "Symbolism",
+      "text": "White and red derive from Poland's historic white eagle on a red shield. The white stripe is placed above the red.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Poland established its modern white-red flag in 1919 following restored independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white band is on top of the red. This makes the design the reverse of the national flags of Indonesia and Monaco.",
+      "source": "factbook"
+    }
+  ],
+  "pt": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden armillary sphere recalls Portugal's maritime exploration. The shield preserves historic Portuguese heraldry.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Portugal adopted the republican flag in 1911 after the monarchy was overthrown the previous year.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The green section is narrower than the red, and the coat of arms is centred on their junction rather than the centre of the whole flag.",
+      "source": "factbook"
+    }
+  ],
+  "qa": [
+    {
+      "topic": "Symbolism",
+      "text": "The nine points of the white serrated edge are linked to Qatar's historical position among the reconciled emirates. White represents peace and maroon recalls sacrifice.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Qatar standardized the flag's proportions in July 1971, the year it became independent.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The maroon flag is noticeably long and narrow. Nine serrations divide it from the white band, compared with Bahrain's five.",
+      "source": "factbook"
+    }
+  ],
+  "cg": [
+    {
+      "topic": "Symbolism",
+      "text": "The diagonal yellow stripe separates green and red, the Pan-African colours. Green represents forests and agriculture and yellow friendship and nobility.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Republic of the Congo restored its pre-communist flag in June 1991.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The yellow stripe rises diagonally from bottom left to top right, separating two large green and red triangular fields.",
+      "source": "factbook"
+    }
+  ],
+  "ro": [
+    {
+      "topic": "Symbolism",
+      "text": "Romania's tricolour combines colours associated with Wallachia and Moldavia. It is similar to Chad's flag, whose blue is generally darker.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Romania restored the plain blue-yellow-red tricolour in December 1989, removing the communist coat of arms.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The three stripes are vertical and equal in width. It is notoriously similar to Chad's, which generally uses darker blue.",
+      "source": "factbook"
+    }
+  ],
+  "ru": [
+    {
+      "topic": "Symbolism",
+      "text": "The white-blue-red tricolour has roots in Russian maritime flags associated with Peter the Great. It was restored following the end of the Soviet Union.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Russia restored the white-blue-red tricolour in 1991 and updated its proportions and colours in 1993.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The horizontal bands place white on top and red on the bottom, unlike Serbia, whose red band is on top.",
+      "source": "factbook"
+    }
+  ],
+  "rw": [
+    {
+      "topic": "Symbolism",
+      "text": "The sun represents enlightenment and a new era. Blue is associated with peace, yellow development and green hope and prosperity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Rwanda adopted its modern sun flag in December 2001, replacing a red-yellow-green flag with a large letter R.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The blue upper band is twice as wide as each of the lower bands, with the golden sun near the upper-right corner.",
+      "source": "factbook"
+    }
+  ],
+  "kn": [
+    {
+      "topic": "Symbolism",
+      "text": "The two stars represent hope and liberty. Green recalls fertile land, red the freedom struggle, yellow sunshine and black African heritage.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Saint Kitts and Nevis adopted its national flag on independence day, 19 September 1983.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The two white stars lie along the black diagonal band. Thin yellow edges separate it from the green upper and red lower triangles.",
+      "source": "factbook"
+    }
+  ],
+  "lc": [
+    {
+      "topic": "Symbolism",
+      "text": "The twin triangular shapes recall Gros Piton and Petit Piton, Saint Lucia's distinctive volcanic peaks. Blue evokes the sea and sky, and gold sunshine.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Saint Lucia first adopted the Pitons design in 1967 and retained it when independent in 1979. Its details were revised in 2002.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A golden triangle overlays a taller black triangle edged in white, both centred against a light-blue field.",
+      "source": "factbook"
+    }
+  ],
+  "vc": [
+    {
+      "topic": "Symbolism",
+      "text": "The three green diamonds form a V for Vincent. They recall the islands' nickname, the Gems of the Antilles.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Saint Vincent and the Grenadines adopted its current three-diamond flag in October 1985.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central golden band is twice as wide as each outer band. The three green diamonds are arranged in a V rather than in a straight row.",
+      "source": "factbook"
+    }
+  ],
+  "ws": [
+    {
+      "topic": "Symbolism",
+      "text": "The white stars depict the Southern Cross constellation. Red represents courage, blue freedom and white purity.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Samoa's modern five-star design dates to 1949.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white Southern Cross stars occupy a blue canton in the upper-left corner of a red field. There is no Union Flag.",
+      "source": "factbook"
+    }
+  ],
+  "sm": [
+    {
+      "topic": "Symbolism",
+      "text": "The coat of arms displays three towers on Mount Titano. The scroll reads Libertas, meaning liberty, a central theme of San Marino's history.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "San Marino's white-and-blue flag dates to the nineteenth century; its proportions were standardized in 2011.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The coat of arms features three towers each topped by a feather. A crown and green branches surround the shield.",
+      "source": "factbook"
+    }
+  ],
+  "sa": [
+    {
+      "topic": "Symbolism",
+      "text": "The Arabic inscription is the Shahada, the Islamic declaration of faith. The design is arranged so that the inscription is readable correctly on both sides of the flag.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Saudi Arabia adopted the current basic flag in 1973, with a small revision to the sword in 1984.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The sword lies horizontally beneath the Shahada. The inscription is never intended to appear backwards on the reverse side.",
+      "source": "factbook"
+    }
+  ],
+  "sn": [
+    {
+      "topic": "Symbolism",
+      "text": "The central green star represents unity and hope. The three stripes use Pan-African colours and recall progress, wealth and sacrifice.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Senegal adopted its green-yellow-red flag in August 1960 after the breakup of the Mali Federation.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central star is green, matching the stripe closest to the pole. Mali's otherwise similar tricolour has no star.",
+      "source": "factbook"
+    }
+  ],
+  "rs": [
+    {
+      "topic": "Symbolism",
+      "text": "The red, blue and white are Pan-Slavic colours. The crowned shield features the historic Serbian double-headed eagle.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Serbia adopted the modern flag design in 2004, with the coat of arms revised in 2010.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The state flag's eagle and crown sit slightly left of centre. A smaller shield on the eagle contains a cross with four firesteels.",
+      "source": "factbook"
+    }
+  ],
+  "sc": [
+    {
+      "topic": "Symbolism",
+      "text": "The five oblique bands spread outwards from the lower corner, representing a dynamic new nation. Blue evokes the sea and sky, yellow the sun and green the land.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Seychelles adopted its five-colour design in January 1996, replacing the earlier flag.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "All five bands appear to radiate from the lower-left corner, creating a fan-like pattern rather than ordinary parallel stripes.",
+      "source": "factbook"
+    }
+  ],
+  "sl": [
+    {
+      "topic": "Symbolism",
+      "text": "Green represents agriculture and mountains, white unity and justice, and blue the Atlantic Ocean and Freetown's harbour. The flag has three equal horizontal bands.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Sierra Leone adopted its tricolour on independence day, 27 April 1961.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The green stripe is above white, with blue at the bottom. The flag has no emblem or lettering.",
+      "source": "factbook"
+    }
+  ],
+  "sg": [
+    {
+      "topic": "Symbolism",
+      "text": "The crescent represents a young nation. The five stars stand for democracy, peace, progress, justice and equality.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Singapore introduced its crescent-and-stars design in 1959 during self-government, and retained it at independence in 1965.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The crescent opens towards five stars arranged in a circle. The emblem sits in the upper-left corner, unlike Indonesia's plain red-white bicolour.",
+      "source": "factbook"
+    }
+  ],
+  "sk": [
+    {
+      "topic": "Symbolism",
+      "text": "The shield shows a double cross on three hills, a traditional Slovak emblem. The white-blue-red stripes are Pan-Slavic colours.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Slovakia adopted its flag in September 1992 before the dissolution of Czechoslovakia.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The shield is offset towards the flagpole and outlined in white. The double cross stands on three blue hills.",
+      "source": "factbook"
+    }
+  ],
+  "si": [
+    {
+      "topic": "Symbolism",
+      "text": "The coat of arms depicts Mount Triglav, Slovenia's highest peak, and wavy lines representing waters. The three stars come from the historic arms of the Counts of Celje.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Slovenia adopted its current flag in June 1991, replacing a socialist-era red star with its coat of arms.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The shield sits where the top white and middle blue stripes meet. This distinguishes Slovenia from Slovakia, whose shield sits lower.",
+      "source": "factbook"
+    }
+  ],
+  "sb": [
+    {
+      "topic": "Symbolism",
+      "text": "The five stars recall the original five main island groups. The yellow diagonal stripe represents sunshine, blue the ocean and green the land.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Solomon Islands adopted their flag in November 1977, before independence in 1978.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The five white stars occupy the blue triangle in the upper left. A thin yellow diagonal stripe divides it from the green triangle.",
+      "source": "factbook"
+    }
+  ],
+  "so": [
+    {
+      "topic": "Symbolism",
+      "text": "The five points of the white star represent the five regions historically inhabited by Somali people. The light blue field was influenced by the United Nations flag.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Somalia's star flag originated in 1954 and became the national flag at independence in 1960.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A single large five-pointed star is centred on the light-blue field. Unlike Micronesia's blue flag, there are no additional stars.",
+      "source": "factbook"
+    }
+  ],
+  "za": [
+    {
+      "topic": "Symbolism",
+      "text": "The central Y-shaped band represents different elements of society coming together and proceeding in unity. The individual colours have no officially assigned meanings.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "South Africa adopted the new flag on 27 April 1994, during the country's first fully democratic elections.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The Y is horizontal, with its two branches meeting at the flagpole side. Six different colours appear in the design.",
+      "source": "factbook"
+    }
+  ],
+  "kr": [
+    {
+      "topic": "Symbolism",
+      "text": "The central Taegeuk represents the balance of opposing forces. Four black trigrams symbolise heaven, earth, water and fire.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Taegeukgi was adopted in the nineteenth century and readopted by South Korea in 1948; the trigrams took their present positions in 1949.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Each of the four trigrams has three solid or broken bars. They are arranged diagonally around the red-and-blue circle.",
+      "source": "factbook"
+    }
+  ],
+  "ss": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden star represents unity and hope. Black recalls the people, red sacrifice, green the land and blue the Nile.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The flag was used by the Sudan People's Liberation movement before becoming the national flag at independence in July 2011.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The blue triangle contains a single yellow star, while two narrow white stripes separate the three main horizontal bands.",
+      "source": "factbook"
+    }
+  ],
+  "es": [
+    {
+      "topic": "Symbolism",
+      "text": "The coat of arms represents historic kingdoms of Spain and includes the Pillars of Hercules. The wide yellow band helps distinguish Spain's flag at a distance.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The red-yellow-red naval design dates to 1785. The present coat of arms was introduced in 1981.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The yellow band is twice as wide as either red band. The coat of arms is placed nearer the flagpole than the outer edge.",
+      "source": "factbook"
+    }
+  ],
+  "lk": [
+    {
+      "topic": "Symbolism",
+      "text": "The lion holding a sword represents the Sinhalese people and sovereignty. The four sacred fig leaves are associated with Buddhist virtues, and orange and green represent Tamil and Muslim communities.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Sri Lanka adopted the present four-leaf design in 1972; it evolved from the lion banner used at independence in 1948.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The lion panel is separated from the orange and green vertical bands by a gold frame. A leaf sits in each of its four corners.",
+      "source": "factbook"
+    }
+  ],
+  "sd": [
+    {
+      "topic": "Symbolism",
+      "text": "Sudan uses the four Pan-Arab colours. The green triangle is associated with Islam and prosperity, and the red stripe with the independence struggle.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Sudan adopted the red-white-black flag with a green triangle in May 1970, replacing a blue-yellow-green tricolour.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The green triangle is the distinctive feature compared with the plain red-white-black flag of Yemen.",
+      "source": "factbook"
+    }
+  ],
+  "sr": [
+    {
+      "topic": "Symbolism",
+      "text": "The central gold star represents unity among Suriname's people. Green evokes fertility and hope, and red progress and love.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Suriname adopted its flag when it became independent in November 1975.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central red band is wider than the green outer bands and the white separators. A single golden star is centred on the red.",
+      "source": "factbook"
+    }
+  ],
+  "se": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow Nordic cross on blue reflects colours found in historic Swedish heraldry. Its off-centre design follows the Scandinavian cross tradition.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Sweden's modern cross design was standardized in 1906 after the end of the union with Norway.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The golden cross on blue is shifted towards the hoist, like the crosses of Denmark, Finland, Iceland and Norway.",
+      "source": "factbook"
+    }
+  ],
+  "ch": [
+    {
+      "topic": "Symbolism",
+      "text": "The white cross is a historic Swiss emblem. Switzerland's national flag is square, an unusual format shared with Vatican City.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The Swiss flag's modern federal form dates to the nineteenth century.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Its cross does not reach the edges, unlike the Nordic flags. The maritime ensign is rectangular, but the ordinary national flag is square.",
+      "source": "factbook"
+    }
+  ],
+  "sy": [
+    {
+      "topic": "Symbolism",
+      "text": "The green-white-black tricolour with three red stars is the independence-era design used by the Syrian opposition from 2011. It became the national flag in 2025, replacing the two-star design.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The green-white-black independence flag has roots in the 1930s. The three-star version was restored following the fall of the Assad government and formalized in 2025.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The three red stars are aligned horizontally on the white stripe. This distinguishes it from the former flag's two green stars.",
+      "source": "factbook"
+    }
+  ],
+  "st": [
+    {
+      "topic": "Symbolism",
+      "text": "The two black stars represent São Tomé and Príncipe, the two main islands. Yellow recalls cocoa, green vegetation and red the independence struggle.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The two-star flag was adopted in July 1975 when São Tomé and Príncipe became independent.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The wide yellow band is flanked by green bands. A red triangle joins the three stripes at the flagpole.",
+      "source": "factbook"
+    }
+  ],
+  "tj": [
+    {
+      "topic": "Symbolism",
+      "text": "The central crown and seven stars reflect Tajikistan's national identity. Red, white and green are associated with unity, cotton and agriculture.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Tajikistan adopted the crown-and-stars tricolour in November 1992 after the Soviet Union dissolved.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The seven gold stars form an arc over the crown. The white middle band is wider than the red and green bands.",
+      "source": "factbook"
+    }
+  ],
+  "tz": [
+    {
+      "topic": "Symbolism",
+      "text": "The green and blue reflect the union of Tanganyika and Zanzibar. Black represents the people and yellow the country's mineral wealth.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Tanzania's flag dates to 1964, combining the flag traditions of Tanganyika and Zanzibar after their union.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A broad black diagonal band edged in yellow separates the green and blue triangles. The band rises from the lower-left corner.",
+      "source": "factbook"
+    }
+  ],
+  "th": [
+    {
+      "topic": "Symbolism",
+      "text": "Thailand's flag is called the Trairong, or tricolour. Red represents the nation, white religion and blue the monarchy.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Thailand adopted its five-stripe flag in September 1917, and colour specifications were standardized in 2017.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The central blue stripe is twice the width of any other stripe. Red and white bands repeat symmetrically on either side.",
+      "source": "factbook"
+    }
+  ],
+  "tl": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow triangle represents traces of colonialism and black challenges to be overcome. The white star symbolises peace, and red the struggle for liberation.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Timor-Leste's flag was first used in 1975 and restored when independence was achieved in May 2002.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A black triangle overlays a larger yellow triangle, both pointing into the red field. The white star is inside the black triangle.",
+      "source": "factbook"
+    }
+  ],
+  "tg": [
+    {
+      "topic": "Symbolism",
+      "text": "The five stripes recall the country's regions, and the white star represents hope. Green and yellow evoke agriculture and mineral wealth, while red recalls independence.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Togo adopted its flag on independence day, 27 April 1960.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Five alternating green and yellow stripes surround a red square with a white star. The canton is much smaller than the striped field.",
+      "source": "factbook"
+    }
+  ],
+  "to": [
+    {
+      "topic": "Symbolism",
+      "text": "The red cross represents Christianity. The white canton symbolises purity and the red field is associated with the sacrifice of Christ.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Tonga's constitution established its flag design in 1875.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A white canton at the upper left contains a red cross. Unlike Switzerland's design, the cross sits in a separate white panel.",
+      "source": "factbook"
+    }
+  ],
+  "tt": [
+    {
+      "topic": "Symbolism",
+      "text": "Red evokes vitality and sunshine, white the sea and equality, and black strength and unity. The diagonal design sets it apart from neighbouring island flags.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Trinidad and Tobago adopted its flag at independence on 31 August 1962.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The black diagonal band runs from upper left to lower right, with thin white borders. This direction is opposite to Tanzania's diagonal.",
+      "source": "factbook"
+    }
+  ],
+  "tn": [
+    {
+      "topic": "Symbolism",
+      "text": "The white disc contains a crescent and star, traditional symbols of Islam. The red-and-white design reflects Tunisia's historic links with the Ottoman world.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Tunisia's crescent-and-star flag dates to the nineteenth century, and its proportions were formalized in 1999.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Both the crescent and star are red inside a white circle. Türkiye instead places white symbols directly on a red background.",
+      "source": "factbook"
+    }
+  ],
+  "tm": [
+    {
+      "topic": "Symbolism",
+      "text": "The five carpet motifs near the flagpole represent traditional Turkmen tribal designs. The crescent is associated with Islam and the five stars with the country's regions.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Turkmenistan adopted its national flag in February 1992, with later changes to its proportions.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Five intricately patterned carpet guls run down a red band close to the pole. Olive branches appear beneath them.",
+      "source": "factbook"
+    }
+  ],
+  "tv": [
+    {
+      "topic": "Symbolism",
+      "text": "The nine yellow stars are arranged to suggest the locations of Tuvalu's nine islands. The Union Flag recalls the country's historical connection to Britain.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Tuvalu restored its 1978 flag in April 1997 after briefly using another design.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The nine stars appear in the fly half, on a light-blue background. Their arrangement represents the islands rather than forming a constellation.",
+      "source": "factbook"
+    }
+  ],
+  "tr": [
+    {
+      "topic": "Symbolism",
+      "text": "The white crescent and star are traditional symbols associated with Türkiye and Islam. The design descends from flags of the Ottoman Empire.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The modern crescent-and-star design dates to the Ottoman period; its proportions were standardized in 1936.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The crescent opens to the right towards a five-pointed white star. Neither is enclosed in a separate disc.",
+      "source": "factbook"
+    }
+  ],
+  "ug": [
+    {
+      "topic": "Symbolism",
+      "text": "The grey crowned crane is Uganda's national symbol. The black, yellow and red stripes represent the people, sunshine and African brotherhood.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Uganda adopted its flag when it became independent on 9 October 1962.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The six stripes repeat the same black-yellow-red sequence twice. The crane stands on one leg inside the central white disc.",
+      "source": "factbook"
+    }
+  ],
+  "ua": [
+    {
+      "topic": "Symbolism",
+      "text": "The blue and yellow are commonly interpreted as a blue sky above golden grain fields. This combination is a longstanding Ukrainian national symbol.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Ukraine formally adopted the blue-and-yellow bicolour in January 1992, reviving an earlier national design.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The two horizontal bands are equal in size, with blue above yellow. No coat of arms appears on the plain national flag.",
+      "source": "factbook"
+    }
+  ],
+  "ae": [
+    {
+      "topic": "Symbolism",
+      "text": "The flag uses the four Pan-Arab colours. The red vertical band evokes the union of the emirates, with green, white and black forming the horizontal stripes.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The United Arab Emirates adopted its flag at the establishment of the federation on 2 December 1971.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The red vertical band is at the pole, with green, white and black stripes extending to its right. This is distinct from Kuwait's trapezoid.",
+      "source": "factbook"
+    }
+  ],
+  "gb": [
+    {
+      "topic": "Symbolism",
+      "text": "The Union Flag combines the crosses associated with England's Saint George, Scotland's Saint Andrew and Ireland's Saint Patrick. Wales is not represented by a separate cross.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The current Union Flag dates to 1 January 1801, when the union with Ireland took effect.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The diagonal red stripes are offset relative to the white diagonals. The flag is therefore not identical when flown upside down.",
+      "source": "factbook"
+    }
+  ],
+  "us": [
+    {
+      "topic": "Symbolism",
+      "text": "The 50 stars stand for the 50 states and the 13 stripes for the original colonies. The flag is often called the Stars and Stripes.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "The current fifty-star version became official on 4 July 1960, after Hawaii became a state.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The stars alternate between rows of six and rows of five. The thirteen stripes begin and end with red.",
+      "source": "factbook"
+    }
+  ],
+  "uy": [
+    {
+      "topic": "Symbolism",
+      "text": "The nine stripes represent Uruguay's nine original departments. The golden Sun of May recalls the independence movements of the Río de la Plata region.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Uruguay adopted its first flag in 1828 and reduced the number of stripes in 1830.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The Sun of May sits in a white canton in the upper-left corner, while Argentina places its sun in the centre of the flag.",
+      "source": "factbook"
+    }
+  ],
+  "uz": [
+    {
+      "topic": "Symbolism",
+      "text": "Blue evokes the sky and Turkic heritage, while green represents nature and white peace. The crescent and twelve stars recall Islamic and calendrical traditions.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Uzbekistan adopted its blue-white-green flag in November 1991 after independence.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Two narrow red lines separate the three main bands. The twelve white stars are arranged in rows of three, four and five.",
+      "source": "factbook"
+    }
+  ],
+  "vu": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow Y follows the general arrangement of Vanuatu's islands. The boar's tusk represents prosperity and the crossed fern fronds peace.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Vanuatu adopted its national flag at independence in July 1980.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The black triangle contains a curved golden tusk surrounding two crossed fern fronds. The golden Y is edged in black.",
+      "source": "factbook"
+    }
+  ],
+  "va": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow and white flag depicts the crossed keys of Saint Peter and a papal tiara. Vatican City has one of the few square national flags.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Vatican City's flag dates to the creation of the state in June 1929; details of its official depiction were updated in 2023.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The two keys are crossed, one gold and one silver, and tied by a cord beneath the tiara. The emblems appear in the white half.",
+      "source": "factbook"
+    }
+  ],
+  "ve": [
+    {
+      "topic": "Symbolism",
+      "text": "The yellow, blue and red are inherited from Gran Colombia. The eight stars recall the provinces associated with independence, including Guayana.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Venezuela added the eighth star in 2006, modifying the earlier seven-star design.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "The white stars form an upward arch across the blue central band. Colombia has no stars and Ecuador's state flag has a coat of arms instead.",
+      "source": "factbook"
+    }
+  ],
+  "vn": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden five-pointed star represents the unity of social groups under the revolutionary state. The red background recalls the struggle for revolution and independence.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Vietnam's red-star flag was adopted in 1945 and later used by the unified country from 1976.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "A single solid yellow five-pointed star sits in the centre of the red field. China has a large star and four smaller ones near the pole instead.",
+      "source": "factbook"
+    }
+  ],
+  "ye": [
+    {
+      "topic": "Symbolism",
+      "text": "The red, white and black stripes are Pan-Arab colours. The plain tricolour was adopted at the unification of North and South Yemen in 1990.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Yemen adopted the plain tricolour when North and South Yemen united in May 1990.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "There are no stars, crescents or coats of arms on the present flag. Egypt and Iraq use the same three stripe colours but add emblems.",
+      "source": "factbook"
+    }
+  ],
+  "zm": [
+    {
+      "topic": "Symbolism",
+      "text": "The orange eagle represents the people's ability to rise above challenges. Green represents natural resources, red the struggle for freedom, black the people and orange mineral wealth.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Zambia adopted its flag at independence in October 1964 and lightened the green field in 1996.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Unlike most flags with a small emblem, Zambia places its eagle and three vertical stripes near the outer edge, far from the pole.",
+      "source": "factbook"
+    }
+  ],
+  "zw": [
+    {
+      "topic": "Symbolism",
+      "text": "The golden Zimbabwe Bird is based on historic stone sculptures from Great Zimbabwe. The red star recalls the independence struggle, with the other colours representing the land and its resources.",
+      "source": "factbook"
+    },
+    {
+      "topic": "Flag history",
+      "text": "Zimbabwe adopted its current flag at independence in April 1980.",
+      "source": "chronology"
+    },
+    {
+      "topic": "Design details",
+      "text": "Seven horizontal bands are arranged symmetrically around the black middle stripe. A white triangle contains the red star and golden bird.",
+      "source": "factbook"
+    }
+  ]
 }
