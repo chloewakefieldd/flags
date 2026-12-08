@@ -37,6 +37,28 @@ export async function testPracticeFlows(browser,name){
     await button(page,'Challenge someone').click();
     const link=await page.getByLabel('Challenge link').inputValue();
     assert.ok((await page.locator('.challenge-score').innerText()).includes('7/10'));
+    // The exported challenge is self-contained. Its replay uses an independent
+    // browser context, so it can run alongside the original player's retry/map flow.
+    const replay=async()=>{
+      const friend=await browser.newContext({viewport:{width:1280,height:800}});
+      try{
+        const other=await friend.newPage();
+        other.on('pageerror',e=>errors.push(e.message));
+        await other.goto(link);
+        await button(other,'Play challenge').click();
+        for(let i=0;i<10;i++){
+          if(i===2)await other.reload();
+          const s=await round(other,i+1);
+          assert.deepEqual([s.target,s.choices],played[i]);
+          await button(other,'Skip').click();
+        }
+        await other.getByRole('heading',{name:'Challenge results'}).waitFor();
+        await other.getByText(/Your challenger scored 7\\/10/).waitFor();
+        await button(other,'Challenge someone').click();
+        assert.equal(await other.locator('.challenge-score strong').innerText(),'0/10');
+      }finally{await friend.close();}
+    };
+    const original=async()=>{
     await button(page,'Back to practice').click();
     await button(page,'Retry these 3 countries').click();
     for(let i=0;i<3;i++){
@@ -47,23 +69,6 @@ export async function testPracticeFlows(browser,name){
     }
     await page.getByRole('heading',{name:'Retry results'}).waitFor();
     assert.ok((await page.locator('.completion-card').innerText()).includes('3 of 3'));
-    const friend=await browser.newContext({viewport:{width:1280,height:800}});
-    const other=await friend.newPage();
-    other.on('pageerror',e=>errors.push(e.message));
-    await other.goto(link);
-    await button(other,'Play challenge').click();
-    for(let i=0;i<10;i++){
-      if(i===2)await other.reload();
-      const s=await round(other,i+1);
-      assert.deepEqual([s.target,s.choices],played[i]);
-      await button(other,'Skip').click();
-    }
-    await other.getByRole('heading',{name:'Challenge results'}).waitFor();
-    await other.getByText(/Your challenger scored 7\/10/).waitFor();
-    await button(other,'Challenge someone').click();
-    assert.equal(await other.locator('.challenge-score strong').innerText(),'0/10');
-    await friend.close();
-
     await button(page,'Practice settings').click();
     await page.getByLabel('Clues',{exact:true}).selectOption('locate');
     await page.getByLabel('Region',{exact:true}).selectOption('Europe');
@@ -96,6 +101,9 @@ export async function testPracticeFlows(browser,name){
     await button(page,'Review').click();
     await page.getByText('Compare with '+byId.get(wrong).name,{exact:true}).click();
     await page.getByRole('img',{name:'Locations of '+byId.get(target).name+' and '+byId.get(wrong).name}).waitFor();
+    };
+    const results=await Promise.allSettled([original(),replay()]);
+    for(const result of results)if(result.status==='rejected')throw result.reason;
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' daily resume, exact retries, scored challenge replay and regional map interaction');
     await context.close();

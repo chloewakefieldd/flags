@@ -44,10 +44,12 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
   try {
     async function checkLayouts(){
     const started=Date.now();
+    const cases=[];
     for(let i=0;i<sizes.length;i++){
       const [width,height]=sizes[i];
       for(const theme of ['dark','light']){
         if(!owns(i*2+(theme==='light'?1:0)))continue;
+        cases.push(async()=>{
         layoutChecks++;
         const label=browserName+' '+width+'x'+height+' '+theme;
         const context=await browser.newContext({viewport:{width,height},isMobile:width<768 || height<=480,hasTouch:width<768 || height<=480,reducedMotion:'reduce'});
@@ -151,8 +153,17 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           console.log('PASS '+label);
         }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
         finally{await context.close();}
+        });
       }
     }
+    // Each task creates and closes its own context. Limit to two concurrent
+    // viewport checks to avoid overwhelming the browser while flag QA runs.
+    let next=0;
+    const workers=Array.from({length:Math.min(2,cases.length)},async()=>{
+      while(next<cases.length){const index=next++;await cases[index]();}
+    });
+    const layoutResults=await Promise.allSettled(workers);
+    for(const result of layoutResults)if(result.status==='rejected')throw result.reason;
     if(shardIndex===0){
     const label=browserName+' simulated mobile keyboard';
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});

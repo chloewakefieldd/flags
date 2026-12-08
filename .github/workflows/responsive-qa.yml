@@ -29,18 +29,36 @@ jobs:
       pages_artifact: ${{ steps.pages-name.outputs.name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Use preinstalled Node 22 if available
+        id: node
+        shell: bash
+        run: |
+          if [[ "$(node -p 'process.versions.node.split(".")[0]')" == 22 ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            node_home=$(find "$RUNNER_TOOL_CACHE/node" -mindepth 1 -maxdepth 1 -type d -name '22.*' 2>/dev/null | sort -V | tail -1 || true)
+            if [[ -n "$node_home" && -x "$node_home/x64/bin/node" ]] && [[ "$("$node_home/x64/bin/node" -p 'process.versions.node.split(".")[0]')" == 22 ]]; then
+              echo "$node_home/x64/bin" >> "$GITHUB_PATH"
+              echo "available=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "available=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
       - uses: actions/setup-node@v7
+        if: steps.node.outputs.available != 'true'
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund --prefer-offline
       - name: Build, validate and prepare browser runtime concurrently
         timeout-minutes: 2
         shell: bash
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: bash scripts/prepare-qa-build.sh
-      - uses: actions/upload-artifact@v4
+      - name: Upload validated QA build
+        uses: actions/upload-artifact@v4
         with:
           name: tested-build-${{ github.run_id }}
           path: qa-artifact/
@@ -93,11 +111,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Wait for successful build
+      - name: Wait for validated QA artifact
         timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/wait-for-qa-build.mjs
+        run: node scripts/wait-for-qa-build.mjs --artifact-ready
       - uses: actions/download-artifact@v4
         with:
           name: tested-build-${{ github.run_id }}
@@ -130,3 +148,8 @@ jobs:
             -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
             -e QA_BROWSER -e QA_SHARD_INDEX -e QA_SHARD_COUNT \
             "$QA_IMAGE" bash scripts/run-browser-qa.sh
+      - name: Confirm build completed successfully
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/wait-for-qa-build.mjs
