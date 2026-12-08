@@ -266,13 +266,10 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     };
     await assertGoldHit(targetId);
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
-    // Load the old bookmark as a fresh document, rather than just changing
-    // the fragment of the current document with its live gold animation.
-    await page.goto('about:blank');
-    await page.goto(new URL('/#games/conquer',base).href);
+    await page.reload();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('#games/aroundtheworld'),'legacy bookmark redirects to canonical hash');
-    assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1,'redirect preserves existing game progress');
+    assert.ok(page.url().endsWith('#games/aroundtheworld'),'canonical game route survives reload');
+    assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1,'saved game progress survives reload');
     assert.equal(await page.locator('.around-the-world-world-svg g[data-highlighted="true"]').count(),0,'saved progress does not replay a gold flash');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     const currentFlag=await flagImage.getAttribute('src');
@@ -471,12 +468,10 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         const density=width<=560||height<=790?'compact':'regular';
         return innerWidth===width&&innerHeight===height&&screen&&getComputedStyle(screen).getPropertyValue('--narrow-density').trim()===density;
       },viewport);
-      // WebKit's width media query can settle a frame later than the
-      // height-driven density marker. Wait for the actual action styles.
-      await page.waitForFunction(({width,height})=>{
+      await page.waitForFunction(()=>{
         const restart=document.querySelector('.around-the-world-content .game-restart span'),help=document.querySelector('.around-the-world-content .game-help summary span');
-        return restart&&help&&(getComputedStyle(restart).display==='none')===(width<=700||height<=790)&&(getComputedStyle(help).display==='none')===(width<=700||height<=790);
-      },viewport);
+        return restart&&help&&getComputedStyle(restart).display==='none'&&getComputedStyle(help).display==='none';
+      });
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await assertCardBars();
       const header=await page.locator('.around-the-world-content .game-header').evaluate(node=>{
@@ -486,7 +481,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         return {metricsRight:a.right,metricsEnd,actionsLeft:b.left,overlapY:Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),height:node.getBoundingClientRect().height,iconsOnly:getComputedStyle(restart).display==='none'&&getComputedStyle(help).display==='none'};
       });
       assert.ok(header.actionsLeft>=Math.max(header.metricsRight,header.metricsEnd)-1&&header.overlapY>0&&header.height<=65,'narrow header remains on one row: '+JSON.stringify({viewport,header}));
-      assert.equal(header.iconsOnly,viewport.width<=700||viewport.height<=790,'header switches to compact actions before wrapping');
+      assert.equal(header.iconsOnly,true,'narrow layouts use compact header actions');
       await assertPhoneFits('narrow window '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
       await page.getByRole('button',{name:'Next country',exact:true}).click();

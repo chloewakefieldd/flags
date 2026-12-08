@@ -172,7 +172,9 @@
  .around-the-world-layout:not(:has(.game-complete)) .around-the-world-regional{grid-row:4;gap:10px;}
  .around-the-world-content .game-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;}
  .around-the-world-content .game-metrics{display:grid;grid-template-columns:8rem 5.5rem 5.5rem;gap:0;min-width:0;}
- .around-the-world-content .game-header-actions{flex-wrap:nowrap;}
+ .around-the-world-content .game-header-actions{flex-wrap:nowrap;gap:4px;}
+ .around-the-world-content .game-help summary,.around-the-world-content .game-restart{min-width:40px;min-height:40px;padding:5px;justify-content:center;}
+ .around-the-world-content .game-help summary span,.around-the-world-content .game-restart span{display:none;}
  .around-the-world-content .game-metrics>span+span{padding-left:8px;}
  .around-the-world-answer{gap:5px;}
  @container(min-width:440px){
@@ -409,14 +411,4 @@
  .around-the-world-map .around-the-world-world-svg{width:min(100%,calc(clamp(100px,20svh - 45px,155px) * 360 / 200));}
  .games-screen .game-regions>.around-the-world-region-card{min-height:clamp(74px,12svh - 22px,102px);grid-template-rows:clamp(30px,8svh - 34px,42px) auto auto;}
  .games-screen .around-the-world-region-card>.region-icon{height:clamp(30px,8svh - 34px,42px);width:clamp(56px,14svh - 57px,76px);}
-}
-
-/* Header density depends on width, independently of the height-driven
-   clue/card density. Switch to icons before the full labels can wrap the
-   header at tall, intermediate-width windows. Phone rules are unchanged. */
-@media(min-width:481px) and (max-width:700px){
- .around-the-world-content .game-header{gap:6px;}
- .around-the-world-content .game-help summary,.around-the-world-content .game-restart{min-width:40px;min-height:40px;padding:5px;justify-content:center;}
- .around-the-world-content .game-header-actions{gap:4px;}
- .around-the-world-content .game-help summary span,.around-the-world-content .game-restart span{display:none;}
 }

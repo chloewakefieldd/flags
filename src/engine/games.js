@@ -26,7 +26,6 @@ export const flagPairs=[
  ['hr','py','Croatia has a red-and-white chequered shield; Paraguay has a circular emblem on its white stripe.']
 ];
 export const GAME_KEYS={spot:'flags-game-spot-v1',aroundtheworld:'flags-game-aroundtheworld-v1'};
-const LEGACY_AROUND_THE_WORLD_KEY='flags-game-conquer-v1';
 export function shuffle(items,random=Math.random){
  const out=[...items];
  for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
@@ -92,28 +91,11 @@ export function validGame(kind,s,countries){
  return s.result===null||Boolean(s.result&&typeof s.result.correct==='boolean'&&(s.result.correct?s.claimed.at(-1)===s.result.id:s.queue.at(-1)===s.result.id));
 }
 export function readGame(kind,epoch,countries,storage){
- try{
-  const store=storage??globalThis.localStorage,key=GAME_KEYS[kind];
-  const raw=store.getItem(key);
-  const legacy=raw===null&&kind==='aroundtheworld'?store.getItem(LEGACY_AROUND_THE_WORLD_KEY):null;
-  const data=JSON.parse(raw??legacy??'null');
-  if(data?.epoch!==epoch||!validGame(kind,data.state,countries))return null;
-  if(legacy!==null){
-   // Only delete the old save after the renamed key has been written.
-   // A quota or storage failure must not prevent the existing game loading.
-   try{store.setItem(key,legacy);store.removeItem(LEGACY_AROUND_THE_WORLD_KEY);}catch{}
-  }
-  return data.state;
- }catch{return null;}
+ try{const data=JSON.parse((storage??globalThis.localStorage).getItem(GAME_KEYS[kind])??'null');return data?.epoch===epoch&&validGame(kind,data.state,countries)?data.state:null;}catch{return null;}
 }
 export function writeGame(kind,epoch,state,storage){
- try{
-  const store=storage??globalThis.localStorage;
-  store.setItem(GAME_KEYS[kind],JSON.stringify({epoch,state}));
-  if(kind==='aroundtheworld'){try{store.removeItem(LEGACY_AROUND_THE_WORLD_KEY);}catch{}}
-  return true;
- }catch{return false;}
+ try{(storage??globalThis.localStorage).setItem(GAME_KEYS[kind],JSON.stringify({epoch,state}));return true;}catch{return false;}
 }
 export function clearGames(storage){
- try{for(const key of [...Object.values(GAME_KEYS),LEGACY_AROUND_THE_WORLD_KEY])(storage??globalThis.localStorage).removeItem(key);}catch{}
+ try{for(const key of Object.values(GAME_KEYS))(storage??globalThis.localStorage).removeItem(key);}catch{}
 }

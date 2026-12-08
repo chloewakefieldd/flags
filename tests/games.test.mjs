@@ -67,25 +67,3 @@ test('compact world view keeps every shipped country outline and representative 
   assert.ok(country.point[1]>=0&&country.point[1]<=156,country.name+' representative point');
  }
 });
-
-
-test('renamed game migrates legacy saves without losing queue, options or results',()=>{
- const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
- const oldKey='flags-game-conquer-v1',key='flags-game-aroundtheworld-v1';
- let state=aroundTheWorldMode(newAroundTheWorld(countries,()=>.25),'choice',countries,()=>.25);
- state=aroundTheWorldAnswer(state,state.queue[0],true,state.queue[0]);
- data.set(oldKey,JSON.stringify({epoch:'current',state}));
- assert.deepEqual(readGame('aroundtheworld','current',countries,storage),state);
- assert.equal(data.has(oldKey),false);
- assert.deepEqual(JSON.parse(data.get(key)).state,state);
- // A current save wins over an old tab's legacy copy.
- data.set(oldKey,JSON.stringify({epoch:'current',state:newAroundTheWorld(countries)}));
- assert.deepEqual(readGame('aroundtheworld','current',countries,storage),state);
- clearGames(storage);assert.equal(data.size,0);
- data.set(oldKey,JSON.stringify({epoch:'old',state}));
- assert.equal(readGame('aroundtheworld','current',countries,storage),null);
- assert.equal(data.has(key),false);
- const blocked={...storage,setItem:()=>{throw Error('quota');}};
- assert.deepEqual(readGame('aroundtheworld','old',countries,blocked),state);
- assert.equal(data.has(oldKey),true,'failed migration retains original data');
-});
