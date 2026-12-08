@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - name: Strict TypeScript core
+        run: npm exec --yes --package=typescript@5.9.3 -- tsc --project tsconfig.json
       - uses: actions/upload-artifact@v4
         with:
           name: tested-build-${{ github.run_id }}

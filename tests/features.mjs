@@ -51,6 +51,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(visited.size,14);
     assert.ok((await page.locator('.completion-card').innerText()).includes('13 skipped'));
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
+    await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     assert.ok((await page.locator('.stats-grid').innerText()).includes('14/14'));
     await page.getByRole('button',{name:'Close statistics'}).click();
     await page.getByRole('button',{name:'Start again'}).click();
@@ -63,6 +64,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.reload();
     await page.locator('.clues-map .world').waitFor();
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
+    await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     await page.getByLabel('Skill',{exact:true}).selectOption('flag-type');
     assert.ok((await page.locator('.stats-grid').innerText()).includes('14/14'));
     await page.getByRole('button',{name:'Close statistics'}).click();
@@ -110,6 +112,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
     assert.equal(await page.locator('.choice-flag').count(),4);
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
+    await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     const backup=await page.evaluate(()=>JSON.stringify({format:'flags-progress',version:1,stats:JSON.parse(localStorage.getItem('flags-app-v2')).stats}));
     await page.getByLabel('Import progress file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
     await page.getByText('Unrecognised progress file.').waitFor();
