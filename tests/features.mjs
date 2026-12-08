@@ -377,8 +377,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop skipped answer does not move layout');
     assert.deepEqual(await metricsGeometry(),originalMetrics,'metric positions remain fixed as progress changes');
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    const desktopOverflow=await page.evaluate(()=>{
+      const width=document.documentElement.scrollWidth;
+      const offenders=[...document.querySelectorAll('.games-screen *')].filter(el=>el instanceof HTMLElement||el instanceof SVGSVGElement).map(el=>{const b=el.getBoundingClientRect();return {tag:el.tagName,class:el.getAttribute('class'),left:b.left+scrollX,right:b.right+scrollX,width:b.width};}).filter(b=>b.right>innerWidth+1||b.left< -1).slice(0,20);
+      return {width,viewport:innerWidth,offenders};
+    });
+    assert.ok(desktopOverflow.width<=desktopOverflow.viewport,'desktop has no horizontal overflow: '+JSON.stringify(desktopOverflow));
     const assertPhoneFits=async(label)=>{
       const bounds=await page.evaluate(()=>{
         const layout=document.querySelector('.conquest-layout'),r=layout.getBoundingClientRect();
@@ -394,6 +398,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       await assertCardBars();
       await assertPhoneFits('reviewed '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
+      if(viewport.height<=600){
+        assert.ok(Math.abs(reviewed['.conquest-feedback'][1]-reviewed['.conquest-actions'][1])<1,'shortest phones share one feedback/action row');
+      }
       await page.getByRole('button',{name:'Next country',exact:true}).click();
       assertStable(reviewed,await geometry(),'phone next round stays stable');
       await assertPhoneFits('unanswered '+viewport.width+'x'+viewport.height);
