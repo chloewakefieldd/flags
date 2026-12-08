@@ -10,6 +10,8 @@ import './styles.css';
 import {Settings} from './components/Dialogs';
 const Statistics=lazy(()=>import('./components/Statistics'));
 const Explorer=lazy(()=>import('./components/Explorer'));
+const Games=lazy(()=>import('./components/Games'));
+import {clearGames} from './engine/games';
 import {Flag,CountryOutline,LetterHint} from './components/Clues';
 import {FlagFacts} from './components/FlagFacts';
 import flagFacts from './flag-facts.json';
@@ -30,7 +32,7 @@ import {initialSession,reduceSession,serializeSession} from './engine/session';
 function readRoute(){
   const value=window.location.hash.slice(1);
   if(value.startsWith('challenge/'))return value;
-  if(value==='progress'||value==='explore'||/^explore\/[a-z]{2}$/.test(value))return value;
+  if(value==='progress'||value==='explore'||value==='games'||/^games\/(spot|conquer)$/.test(value)||/^explore\/[a-z]{2}$/.test(value))return value;
   return 'practice';
 }
 function waitsForNext(s){
@@ -162,7 +164,7 @@ function App() {
     clearObsoleteEvents(ledger.epoch);
     if(reset){
       transitionGeneration.current++;clearTimeout(timer.current);nextRound.current=null;advancing.current=null;
-      dailySlots.current={};returnStack.current=[];factRotation.current.clear();setLastCorrect(null);
+      dailySlots.current={};returnStack.current=[];factRotation.current.clear();clearGames();setLastCorrect(null);
       setTheme('dark');setShowFacts(true);
       try{localStorage.setItem('flags-theme','dark');localStorage.setItem('flags-show-facts','true');localStorage.removeItem('field-atlas-theme');}catch{}
       try{for(const key of ['flags-learning-settings-v1','flags-learning-stats-v1','flags-session-v1','flags-draft-v2','flags-answer-mode'])localStorage.removeItem(key);sessionStorage.removeItem('flags-draft-v2');}catch{}
@@ -377,6 +379,7 @@ function App() {
           {!completed&&<div className="quick-practice">
             {!study&&!exam&&session.kind!=='daily'&&<button onClick={()=>dailyPractice(activeSkill,homeDaily)}>{savedCount===null?'Daily practice · 10 countries':'Continue daily practice · '+savedCount+'/10'}</button>}
             {!study&&!exam&&!['pair','focus'].includes(session.kind)&&<button onClick={shareChallenge}>Challenge someone</button>}
+            {!exam&&<button onClick={()=>navigate('games')}>Games</button>}
             {session.kind&&<button onClick={leaveSession}>{session.kind==='daily'?'Pause daily practice':'Leave '+session.kind}</button>}
           </div>}
         </div>
@@ -437,7 +440,7 @@ function App() {
     </main>
     <Settings dialog={settingsDialog} settings={settings} onApply={applySettings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={exam&&!completed} locked={session.kind==='challenge'&&!completed}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
-      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
+      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:screen==='games'?<Games kind={route.split('/')[1]} epoch={ledgerRef.current.epoch} navigate={navigate} onClose={()=>navigate('practice')}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
     </Suspense>}
   </>;
 }

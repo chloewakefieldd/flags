@@ -991,3 +991,49 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .settings-nav button {min-height:48px;}
   .settings-nav button>span {min-height:1.2em;}
 }
+
+/* Optional games, using the same theme and controls as practice. */
+.screen-navigation{grid-template-columns:repeat(4,minmax(0,1fr));}
+.game-menu,.game-content{display:grid;gap:14px;min-width:0;}
+.game-menu-card{display:flex;align-items:center;gap:16px;text-align:left;padding:18px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink);min-width:0;}
+.game-menu-card>svg{flex:none;color:var(--muted);}
+.game-menu-card>span{display:grid;gap:5px;flex:1;min-width:0;}
+.game-menu-card strong{font-size:1.15rem;}
+.game-menu-card small{color:var(--muted);line-height:1.45;}
+.game-menu-card:hover{border-color:var(--selected-line);background:var(--raised);}
+.game-back{margin-bottom:12px;}
+.game-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.game-metrics{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.9rem;}
+.game-metrics strong{color:var(--ink);font-variant-numeric:tabular-nums;}
+.game-panel{display:grid;gap:14px;padding:clamp(12px,3vw,20px);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);min-width:0;}
+.game-question{text-align:center;font-size:clamp(1.1rem,3vw,1.5rem);}
+.game-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.game-option{display:grid;gap:10px;min-width:0;padding:10px;border:1px solid var(--field-line);border-radius:var(--radius-md);background:var(--field);color:var(--ink);font-weight:750;}
+.game-option>span{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;overflow-wrap:anywhere;}
+.game-option:hover:not(:disabled){background:var(--selected);border-color:var(--selected-line);}
+.game-option.game-correct{background:var(--correct-bg);border-color:var(--correct-line);color:var(--correct);}
+.game-option.game-incorrect{background:var(--incorrect-bg);border-color:var(--incorrect-line);color:var(--incorrect);}
+.game-flag{height:clamp(100px,23vw,205px);display:grid;place-items:center;min-width:0;}
+.game-flag img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1px #777);}
+.game-feedback{text-align:center;}
+.game-feedback p,.help-body .game-caption,.game-complete p{margin:4px 0 0;}
+.game-positive{color:var(--correct);}
+.game-negative{color:var(--incorrect);}
+.game-panel>.submit{justify-self:center;min-width:min(200px,100%);}
+.game-complete{justify-items:center;text-align:center;}
+.game-complete>svg{color:var(--correct);}
+.conquest-map svg{display:block;width:100%;height:auto;border-radius:var(--radius-md);}
+.game-legend{display:flex;justify-content:center;gap:20px;font-size:.8rem;color:var(--muted);}
+.game-legend span{display:flex;align-items:center;gap:5px;}
+.game-legend i{width:11px;height:11px;border-radius:3px;}
+.game-regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;}
+.game-regions>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:.78rem;}
+.game-regions progress{grid-column:1/-1;grid-row:2;width:100%;height:7px;}
+.game-regions strong{font-variant-numeric:tabular-nums;}
+.conquest-progress{width:100%;height:12px;}
+.game-content progress{accent-color:var(--correct);}
+.conquest-question .game-flag{height:clamp(110px,22vw,160px);}
+.game-entry{display:flex;gap:8px;min-width:0;}
+.game-entry input{min-width:0;flex:1;padding:10px;border:1px solid var(--field-line);border-radius:var(--radius-md);background:var(--field);color:var(--ink);}
+.conquest-question>.hint-button{justify-self:center;}
+@media(max-width:480px){.screen-navigation button{font-size:.73rem;gap:3px;padding:4px 2px;}.screen-navigation button svg{width:15px;height:15px;}.game-menu-card{padding:12px;gap:10px;}.game-menu-card>svg:first-child{width:28px;}.game-flag{height:clamp(82px,24vw,125px);}}

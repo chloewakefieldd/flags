@@ -64,3 +64,7 @@ Choose Progressive learning in Clues to progress independently for each country 
 ### Flag facts
 
 After a correct answer, the feedback card shows the flag and a sourced educational entry. Each of the 195 countries has six entries: symbolism, historical context, design details, capital, area and geography. The additional country entries use the Countries reference dataset (ODbL), with contextual wording for geographic and capital edge cases. The next correct answer for that country advances its own local rotation; Another fact allows reading the remaining entries immediately. The rotation is local to the device, works offline, and is cleared with Reset all data. Source links are assigned per entry. Exam mode does not display facts until completion. The content references the archived CIA World Factbook, a referenced flag-adoption chronology, and additional national sources where applicable.
+
+## Games
+
+Games are optional independently saved challenges that leave the regular practice session and learning statistics unchanged. Spot the difference presents ten distinct pairs of similar flags with immediate visual comparison and explanations. Conquer the world is a 195-country flag recall challenge; correct answers colour the map and errors or skips return to the end of the queue. Both can be resumed after navigation or reload on the same device. Reset all data also clears game progress.
