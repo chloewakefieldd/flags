@@ -400,7 +400,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       },{viewport,density});
       await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.scrollTo(0,0);});
     };
-    for(const viewport of [{width:390,height:844},{width:360,height:640},{width:320,height:568}]){
+    for(const viewport of [{width:440,height:740},{width:390,height:844},{width:360,height:640},{width:320,height:568}]){
       await page.setViewportSize(viewport);
       await settlePhone(viewport);
       await assertCardBars();
@@ -415,6 +415,19 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       await page.getByRole('button',{name:'Skip country',exact:true}).click();
       assertStable(reviewed,await geometry(),'phone skip stays stable');
       await assertPhoneFits('skipped '+viewport.width+'x'+viewport.height);
+    }
+    for(const viewport of [{width:680,height:850},{width:520,height:760}]){
+      await page.setViewportSize(viewport);
+      await page.waitForFunction(({width,height})=>innerWidth===width&&innerHeight===height&&matchMedia('(min-width:481px) and (max-width:759px)').matches,viewport);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await assertCardBars();
+      await assertPhoneFits('narrow window '+viewport.width+'x'+viewport.height);
+      const reviewed=await geometry();
+      await page.getByRole('button',{name:'Next country',exact:true}).click();
+      assertStable(reviewed,await geometry(),'narrow window next round stays stable');
+      await page.getByRole('button',{name:'Skip country',exact:true}).click();
+      assertStable(reviewed,await geometry(),'narrow window skip stays stable');
+      await assertPhoneFits('narrow window reviewed '+viewport.width+'x'+viewport.height);
     }
     await page.setViewportSize({width:390,height:844});
     await settlePhone({width:390,height:844});

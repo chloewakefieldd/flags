@@ -110,7 +110,7 @@ function ConquestMap({claimed,latest}){
   <div className="conquest-regional" role="group" aria-label="Regional progress">
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
-   return <div className="conquest-region-card setting-option-body" key={region} data-complete={count===pool.length}>
+   return <div className="conquest-region-card setting-option-body" key={region} data-region={region} data-complete={count===pool.length}>
     <RegionIcon region={region}/>
     <span className="conquest-region-name">{region}</span>
     <strong className="conquest-region-count">{count}<span> / {pool.length} countries</span></strong>
