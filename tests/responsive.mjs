@@ -187,12 +187,15 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await page.getByRole('button',{name:'Practice settings',exact:true}).click();
           const settingsDialog=page.getByRole('dialog',{name:'Practice settings'});
           const roundBeforeTheme=await page.locator('.round').innerText();
-          await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
-          assert.equal(await page.locator('html').getAttribute('data-theme'),theme==='dark'?'light':'dark');
           if(width>=768&&height>=600){
             const clueBank=settingsDialog.getByRole('radiogroup',{name:'Clues',exact:true});
             assert.ok(await clueBank.isVisible(),'desktop clue choice bank');
             assert.ok(await clueBank.getByRole('radio',{name:'Flag and map',exact:true}).isChecked());
+            assert.equal(await clueBank.getByRole('radio').count(),4,'common question types initially visible');
+            await settingsDialog.getByRole('button',{name:'More question types',exact:false}).click();
+            assert.equal(await clueBank.getByRole('radio').count(),10,'all question types available');
+            await settingsDialog.getByRole('button',{name:'More practice modes',exact:false}).click();
+            assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).getByRole('radio').count(),6);
             await clueBank.getByText('Flag only',{exact:true}).click();
             assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
             // Cancel the draft: appearance persists independently of quiz settings.
@@ -208,6 +211,9 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             assert.ok(await settingsDialog.getByRole('combobox',{name:'Region',exact:true}).isVisible());
             assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled());
           }
+          await settingsDialog.getByRole('button',{name:'Preferences',exact:true}).click();
+          await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
+          assert.equal(await page.locator('html').getAttribute('data-theme'),theme==='dark'?'light':'dark');
           const factsToggle=settingsDialog.getByRole('checkbox',{name:/Flag facts/});
           await settingsDialog.locator('.settings-facts-toggle').click();
           assert.equal(await factsToggle.isChecked(),false);
