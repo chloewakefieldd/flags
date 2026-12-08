@@ -214,7 +214,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.equal(await regionBank.getByRole('radio').count(),7);
           assert.equal(await regionBank.locator('svg.region-icon').count(),7);
           assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).getByRole('radio').count(),6);
-          await regionBank.getByText('Europe',{exact:true}).click();
+          await regionBank.getByRole('radio',{name:'Europe',exact:true}).locator('..').click();
           assert.ok(await regionBank.getByRole('radio',{name:'Europe',exact:true}).isChecked());
           await checkSettingsPanel();
           await settingsDialog.getByRole('tab',{name:'Answer options',exact:true}).click();
