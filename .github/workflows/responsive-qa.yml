@@ -74,13 +74,16 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        shard: [0, 1, 2, 3, 4, 5]
+        # Six full-app layout/flag shards, plus three dedicated feature suites.
+        # Eighteen browser jobs plus the build fit within the standard free
+        # account concurrency ceiling when no unrelated workflows are running.
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-24.04
     # Keep the browser binaries and OS libraries in a reproducible environment.
     # The image tag must match the Playwright npm package below.
     container:
       image: mcr.microsoft.com/playwright:v1.55.0-noble
-      options: --ipc=host
+      options: --ipc=host --init
     timeout-minutes: 8
     env:
       QA_BROWSER: ${{ matrix.browser }}
@@ -88,6 +91,8 @@ jobs:
       QA_SHARD_COUNT: 6
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Check container Node version
         id: node
         shell: bash
@@ -118,7 +123,11 @@ jobs:
         run: |
           node scripts/serve-qa-build.mjs > /tmp/flags-qa-server.log 2>&1 &
           server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
+          cleanup() {
+            kill "$server" 2>/dev/null || true
+            wait "$server" 2>/dev/null || true
+          }
+          trap cleanup EXIT
           for attempt in {1..100}; do
             if curl --max-time 1 --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
             if ! kill -0 "$server" 2>/dev/null; then break; fi
@@ -128,18 +137,21 @@ jobs:
             cat /tmp/flags-qa-server.log
             exit 1
           fi
-          # Each shard has an isolated runner and browser context. All jobs must pass.
-          # Responsive/flag subsets are disjoint and cover the full original matrix.
-          node tests/responsive.mjs &
-          layout_pid=$!
-          extra_pid=
+          # Keep heavier feature scenarios off the layout runners.
+          # Six disjoint responsive shards still exercise every original case.
           case "$QA_SHARD_INDEX" in
-            0) QA_FEATURE_SUITE=main node tests/features.mjs & extra_pid=$! ;;
-            1) QA_FEATURE_SUITE=practice node tests/features.mjs & extra_pid=$! ;;
-            2) QA_FEATURE_SUITE=safe node tests/features.mjs & extra_pid=$! ;;
-            3) node tests/offline.mjs & extra_pid=$! ;;
+            0|1|2|3|4) node tests/responsive.mjs ;;
+            5)
+              node tests/responsive.mjs & layout_pid=$!
+              node tests/offline.mjs & offline_pid=$!
+              result=0
+              wait "$layout_pid" || result=1
+              wait "$offline_pid" || result=1
+              if [[ "$result" != 0 ]]; then exit "$result"; fi
+              ;;
+            6) QA_FEATURE_SUITE=main node tests/features.mjs ;;
+            7) QA_FEATURE_SUITE=practice node tests/features.mjs ;;
+            8) QA_FEATURE_SUITE=safe node tests/features.mjs ;;
+            *) echo "Unknown QA shard: $QA_SHARD_INDEX" >&2; exit 1 ;;
           esac
-          result=0
-          wait "$layout_pid" || result=1
-          if [[ -n "$extra_pid" ]]; then wait "$extra_pid" || result=1; fi
-          exit "$result"
+          echo "All assertions and browser shutdown completed at $(date -u +%FT%TZ)"

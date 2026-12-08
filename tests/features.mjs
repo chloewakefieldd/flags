@@ -156,5 +156,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     }
     if(suite==='all'||suite==='practice')await testPracticeFlows(browser,name);
     if(suite==='all'||suite==='safe')await testSafeStudy(browser,name);
-  }finally{await browser.close();}
+  }finally{
+    const started=Date.now();
+    await browser.close();
+    console.log(name+' '+suite+' browser closed in '+(Date.now()-started)+'ms');
+  }
 }

@@ -217,7 +217,11 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
       }
       console.log(browserName+' shard '+(shardIndex+1)+'/'+shardCount+' completed flag checks');
     }finally{await flagContext.close();}
-  }finally{await browser.close();}
+  }finally{
+    const started=Date.now();
+    await browser.close();
+    console.log(browserName+' layout browser closed in '+(Date.now()-started)+'ms');
+  }
 }
 if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
 else console.log('PASS shard '+(shardIndex+1)+'/'+shardCount+': '+layoutChecks+' viewport/theme cases, '+flagChecks+' full-app flag checks'+(shardIndex===0?', mobile keyboard':'')+'.');
