@@ -610,3 +610,14 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 
 .offline-settings { margin-top:16px; }
 .offline-settings .hint-button { min-height:44px; }
+
+.practice[hidden] { display:none; }
+.secondary-screen { max-width:850px; width:100%; margin:0 auto; padding:max(14px,env(safe-area-inset-top)) var(--page-gutter) max(20px,env(safe-area-inset-bottom)); }
+.secondary-screen h1 { font-size:clamp(1.55rem,4vw,2.1rem); }
+.screen-navigation { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:16px; }
+.screen-navigation button { min-height:44px; justify-content:center; }
+.screen-navigation [aria-current=page] { color:var(--ink); background:var(--raised); border-color:var(--selected-line); }
+.secondary-screen .setting-field { margin-top:12px; }
+.secondary-screen .explorer-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); column-gap:16px; }
+.secondary-screen .explorer-detail .map-shell { max-width:700px; margin:auto; }
+.secondary-screen .explorer-flag { height:clamp(130px,25svh,240px); }

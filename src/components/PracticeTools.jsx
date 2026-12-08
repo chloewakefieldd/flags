@@ -1,9 +1,5 @@
-import React, {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import countries from '../countries.json';
+import React from 'react';
 import {Icon} from '../Icons';
-import {SatelliteMap,preloadCountryOutline} from '../SatelliteMap';
-import {letterHint} from '../game';
-import {regions,regionOf,clueNames,practiceNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
 export function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, onSettings, onStats, onExplorer, count, locked, exam}) {
   return <div className="practice-tools">
     <span className="country-count"><Icon name="globe" size={18}/>{count} countries</span>

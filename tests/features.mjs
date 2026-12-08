@@ -73,7 +73,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Country explorer',exact:true}).click();
     await page.getByRole('textbox',{name:'Search countries'}).fill('Ghana');
     await page.getByRole('button',{name:/Ghana/}).click();
-    assert.ok(await page.getByRole('heading',{name:'Ghana'}).isVisible());
+    await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
+    assert.ok(page.url().endsWith('#explore/gh'));
+    await page.reload();
+    await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Progress',exact:true}).click();
+    await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
+    assert.ok(page.url().endsWith('#progress'));
+    await page.goBack();
+    await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
     await page.getByRole('button',{name:'Close country explorer'}).click();
     await settings.click();
     await page.getByLabel('Practice mode',{exact:true}).selectOption('exam');

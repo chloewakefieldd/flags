@@ -1,0 +1,49 @@
+import React,{useEffect,useMemo,useState} from 'react';
+import countries from '../countries.json';
+import {Icon} from '../Icons';
+import {SatelliteMap} from '../SatelliteMap';
+import {regions,regionOf,clueNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
+import {Screen} from './Screen';
+export default function Statistics({stats,settings,mode,onImport,onClose,navigate}){
+  const [skill,setSkill]=useState(skillKey(settings,mode));
+  const [filter,setFilter]=useState('');
+  const [backupMessage,setBackupMessage]=useState('');
+  const [pendingBackup,setPendingBackup]=useState(null);
+  const pool=eligible(countries,settings), values=summary(stats,skill,pool);
+  const rows=pool.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase()) && stats.skills[skill]?.[c.id])
+    .sort((a,b)=>retentionLevel(stats.skills[skill][a.id])-retentionLevel(stats.skills[skill][b.id])||a.name.localeCompare(b.name));
+  useEffect(()=>setSkill(skillKey(settings,mode)),[settings,mode]);
+  return <Screen title="Statistics" onClose={onClose} navigate={navigate} screen="progress">
+    <p>Progress for {settings.region==='World'?'all countries':settings.region}. Each clue and answer method has its own learning history.</p>
+    <label className="setting-field"><span id="statistics-skill-label">Skill</span>
+      <select aria-labelledby="statistics-skill-label" value={skill} onChange={event=>setSkill(event.target.value)}>
+        {Object.entries(clueNames).flatMap(([id,label])=>(id==='reverse'?['choice']:['type','choice']).map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {method==='type'?'Typed':'Multiple choice'}</option>))}
+      </select>
+    </label>
+    <div className="stats-grid">
+      {[['Encountered',values.seen+'/'+pool.length],['Mastered',values.mastered+'/'+pool.length],['Unassisted accuracy',values.rounds?Math.round(values.first/values.rounds*100)+'%':'—'],['Due for review',values.due],['Needs review',values.review],['Rounds completed',values.rounds],['Best streak (all skills)',stats.bestStreak||0]].map(([label,value])=><div className="stat-tile" key={label}><span>{label}</span><strong>{value}</strong></div>)}
+    </div>
+    <p>Mastery requires four successful unassisted reviews spaced over at least 11 days. Early repeat answers improve familiarity, not retention. Existing practice counts are preserved; older mastery needs confirmation through spaced reviews.</p>
+    <h3>Progress backup</h3>
+    <div className="backup-actions">
+      <button className="hint-button" onClick={()=>{
+        const url=URL.createObjectURL(new Blob([JSON.stringify(progressBackup(stats),null,2)],{type:'application/json'}));
+        const a=document.createElement('a');a.href=url;a.download='flags-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      }}>Export progress</button>
+      <label className="backup-import">Import progress<input type="file" accept=".json,application/json" aria-label="Import progress file" onChange={async event=>{
+        const file=event.target.files?.[0];event.target.value='';setPendingBackup(null);
+        if(!file)return;
+        try{
+          if(file.size>2000000)throw Error('Progress file is too large.');
+          setPendingBackup(parseProgressBackup(JSON.parse(await file.text()),countries));setBackupMessage('Valid backup. Replace current learning history?');
+        }catch(error){setBackupMessage(error.message||'Unable to read progress file.');}
+      }}/></label>
+    </div>
+    {backupMessage&&<p role="status">{backupMessage}</p>}
+    {pendingBackup&&<div className="backup-actions"><button className="hint-button" onClick={()=>{onImport(pendingBackup);setPendingBackup(null);setBackupMessage('Progress imported.')}}>Replace progress</button><button className="hint-button" onClick={()=>{setPendingBackup(null);setBackupMessage('Import cancelled.')}}>Cancel</button></div>}
+    <h3>Country progress</h3>
+    <input className="stats-search" aria-label="Filter country progress" placeholder="Filter countries…" value={filter} onChange={event=>setFilter(event.target.value)}/>
+    {rows.length?<ul className="stats-list">{rows.map(c=>{const entry=stats.skills[skill][c.id];return <li key={c.id}><span>{c.name}<small>{regionOf(c.id)} · {entry.rounds} rounds</small></span><span>{retentionLevel(entry)>=4?'Mastered':entry.lastOutcome==='review'?'Review':'Learning'}<small>Retention {retentionLevel(entry)}/5 · Familiarity {entry.level}/5</small></span></li>})}</ul>:<p>No matching completed rounds yet.</p>}
+  </Screen>;
+}
+

@@ -30,3 +30,7 @@ Legacy practice counts and familiarity are preserved. Retention levels advance o
 ## Credits
 
 NASA Blue Marble satellite imagery, Natural Earth boundaries, Flagcdn artwork, [Countries](https://github.com/mledoze/countries) data (ODbL), Nunito font and React; licences are in the repository.
+
+## Navigation
+
+Practice stays mounted while Explore and Progress use dedicated lazy-loaded screens. Country links use hashes (for example `#explore/gh`) so GitHub Pages can serve them without rewrites.

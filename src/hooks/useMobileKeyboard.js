@@ -1,8 +1,8 @@
 import {useEffect} from 'react';
 // Follow the keyboard with a compositor-friendly transform rather than scrollBy.
-export function useMobileKeyboard(input, mode, completed) {
+export function useMobileKeyboard(input, mode, completed, active=true) {
   useEffect(()=>{
-    if(mode !== 'type' || !input.current) return;
+    if(!active || mode !== 'type' || !input.current) return;
     const field = input.current;
     const row = field.closest('.entry-row');
     const practice = field.closest('.practice');
@@ -114,6 +114,6 @@ export function useMobileKeyboard(input, mode, completed) {
       cancelAnimationFrame(frame);
       practice.style.removeProperty('--keyboard-transform');
     };
-  },[input,mode,completed]);
+  },[input,mode,completed,active]);
 }
 

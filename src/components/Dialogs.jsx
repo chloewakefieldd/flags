@@ -1,10 +1,8 @@
-import React, {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React, {useEffect,useState} from 'react';
 import {Offline} from './Offline';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
-import {SatelliteMap,preloadCountryOutline} from '../SatelliteMap';
-import {letterHint} from '../game';
-import {regions,regionOf,clueNames,practiceNames,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel} from '../learning';
+import {regions,clueNames,practiceNames} from '../learning';
 export function Help({dialog}) {
   return <dialog ref={dialog} aria-labelledby="help-title" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
     <div className="help-body">
@@ -55,67 +53,3 @@ export function Settings({dialog,settings,onApply}){
     </form>
   </Modal>;
 }
-export function Statistics({dialog,stats,settings,mode,onImport}){
-  const [skill,setSkill]=useState(skillKey(settings,mode));
-  const [filter,setFilter]=useState('');
-  const [backupMessage,setBackupMessage]=useState('');
-  const [pendingBackup,setPendingBackup]=useState(null);
-  const pool=eligible(countries,settings), values=summary(stats,skill,pool);
-  const rows=pool.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase()) && stats.skills[skill]?.[c.id])
-    .sort((a,b)=>retentionLevel(stats.skills[skill][a.id])-retentionLevel(stats.skills[skill][b.id])||a.name.localeCompare(b.name));
-  useEffect(()=>setSkill(skillKey(settings,mode)),[settings,mode]);
-  return <Modal dialog={dialog} title="Statistics">
-    <p>Progress for {settings.region==='World'?'all countries':settings.region}. Each clue and answer method has its own learning history.</p>
-    <label className="setting-field"><span id="statistics-skill-label">Skill</span>
-      <select aria-labelledby="statistics-skill-label" value={skill} onChange={event=>setSkill(event.target.value)}>
-        {Object.entries(clueNames).flatMap(([id,label])=>(id==='reverse'?['choice']:['type','choice']).map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {method==='type'?'Typed':'Multiple choice'}</option>))}
-      </select>
-    </label>
-    <div className="stats-grid">
-      {[['Encountered',values.seen+'/'+pool.length],['Mastered',values.mastered+'/'+pool.length],['Unassisted accuracy',values.rounds?Math.round(values.first/values.rounds*100)+'%':'—'],['Due for review',values.due],['Needs review',values.review],['Rounds completed',values.rounds],['Best streak (all skills)',stats.bestStreak||0]].map(([label,value])=><div className="stat-tile" key={label}><span>{label}</span><strong>{value}</strong></div>)}
-    </div>
-    <p>Mastery requires four successful unassisted reviews spaced over at least 11 days. Early repeat answers improve familiarity, not retention. Existing practice counts are preserved; older mastery needs confirmation through spaced reviews.</p>
-    <h3>Progress backup</h3>
-    <div className="backup-actions">
-      <button className="hint-button" onClick={()=>{
-        const url=URL.createObjectURL(new Blob([JSON.stringify(progressBackup(stats),null,2)],{type:'application/json'}));
-        const a=document.createElement('a');a.href=url;a.download='flags-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      }}>Export progress</button>
-      <label className="backup-import">Import progress<input type="file" accept=".json,application/json" aria-label="Import progress file" onChange={async event=>{
-        const file=event.target.files?.[0];event.target.value='';setPendingBackup(null);
-        if(!file)return;
-        try{
-          if(file.size>2000000)throw Error('Progress file is too large.');
-          setPendingBackup(parseProgressBackup(JSON.parse(await file.text()),countries));setBackupMessage('Valid backup. Replace current learning history?');
-        }catch(error){setBackupMessage(error.message||'Unable to read progress file.');}
-      }}/></label>
-    </div>
-    {backupMessage&&<p role="status">{backupMessage}</p>}
-    {pendingBackup&&<div className="backup-actions"><button className="hint-button" onClick={()=>{onImport(pendingBackup);setPendingBackup(null);setBackupMessage('Progress imported.')}}>Replace progress</button><button className="hint-button" onClick={()=>{setPendingBackup(null);setBackupMessage('Import cancelled.')}}>Cancel</button></div>}
-    <h3>Country progress</h3>
-    <input className="stats-search" aria-label="Filter country progress" placeholder="Filter countries…" value={filter} onChange={event=>setFilter(event.target.value)}/>
-    {rows.length?<ul className="stats-list">{rows.map(c=>{const entry=stats.skills[skill][c.id];return <li key={c.id}><span>{c.name}<small>{regionOf(c.id)} · {entry.rounds} rounds</small></span><span>{retentionLevel(entry)>=4?'Mastered':entry.lastOutcome==='review'?'Review':'Learning'}<small>Retention {retentionLevel(entry)}/5 · Familiarity {entry.level}/5</small></span></li>})}</ul>:<p>No matching completed rounds yet.</p>}
-  </Modal>;
-}
-
-export function Explorer({dialog,stats,settings,mode,open,onClose}){
-  const [query,setQuery]=useState('');
-  const [region,setRegion]=useState('World');
-  const [selected,setSelected]=useState(null);
-  const list=countries.filter(c=>(region==='World'||regionOf(c.id)===region)&&c.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
-  return <Modal dialog={dialog} title="Country explorer" className="explorer-dialog" onClose={onClose}>
-    {open&&<>{selected?<div className="explorer-detail">
-      <button className="hint-button" onClick={()=>setSelected(null)}>Back to countries</button>
-      <h3>{selected.name}</h3><p>{regionOf(selected.id)} · {selected.area.toLocaleString('en-GB')} km²</p>
-      <div className="explorer-flag"><img src={'/flags/'+selected.id+'.svg'} alt={selected.name+' flag'}/></div>
-      <SatelliteMap key={selected.id} country={selected}/>
-      <p>Current skill retention: {retentionLevel(stats.skills[skillKey(settings,mode)]?.[selected.id])}/5</p>
-    </div>:<>
-      <label className="setting-field">Search countries<input aria-label="Search countries" placeholder="Search countries…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-      <label className="setting-field">Region<select aria-label="Explorer region" value={region} onChange={e=>setRegion(e.target.value)}>{['World',...Object.keys(regions)].map(r=><option key={r}>{r}</option>)}</select></label>
-      <p>{list.length} countries</p>
-      <ul className="explorer-list">{list.map(c=><li key={c.id}><button onClick={()=>setSelected(c)}><img loading="lazy" src={'/flags/'+c.id+'.svg'} alt=""/><span>{c.name}<small>{regionOf(c.id)}</small></span><Icon name="next" size={16}/></button></li>)}</ul>
-    </>}</>}
-  </Modal>;
-}
-

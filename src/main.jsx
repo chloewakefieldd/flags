@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {lazy,Suspense,useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import countries from './countries.json';
 import {matchesName} from './game';
@@ -7,7 +7,9 @@ import {SatelliteMap} from './SatelliteMap';
 import {clueNames,practiceNames,loadSettings,loadStats,loadSession,eligible,skillKey,isDue,nextPracticeRound,flexibleMatch,finiteSession,sessionLimit,progressBackup,parseProgressBackup} from './learning';
 import './styles.css';
 
-import {Help,Settings,Statistics,Explorer} from './components/Dialogs';
+import {Help,Settings} from './components/Dialogs';
+const Statistics=lazy(()=>import('./components/Statistics'));
+const Explorer=lazy(()=>import('./components/Explorer'));
 import {Flag,CountryOutline,LetterHint} from './components/Clues';
 import {PracticeTools} from './components/PracticeTools';
 import {useMobileKeyboard} from './hooks/useMobileKeyboard';
@@ -15,6 +17,11 @@ import {prepareRoundAssets} from './engine/assets';
 import {readSnapshot,writeSnapshot,readDraft,writeDraft} from './storage/snapshot';
 import {initialSession,reduceSession,serializeSession} from './engine/session';
 
+function readRoute(){
+  const value=window.location.hash.slice(1);
+  if(value==='progress'||value==='explore'||/^explore\/[a-z]{2}$/.test(value))return value;
+  return 'practice';
+}
 function App() {
   const [theme,setTheme] = useState(()=>document.documentElement.dataset.theme);
   useEffect(()=>{
@@ -61,6 +68,17 @@ function App() {
   const exam=settings.practice==='exam';
   const finite=finiteSession(settings);
   const reverse=settings.clue==='reverse';
+  const [route,setRoute]=useState(readRoute);
+  const screen=exam&&!completed?'practice':route.split('/')[0];
+  const routeRef=useRef(screen);routeRef.current=screen;
+  function navigate(next){
+    if(current.current.settings.practice==='exam'&&!current.current.completed&&next!=='practice')return;
+    const hash=next==='practice'?'':'#'+next;
+    if(location.hash!==hash)window.history.pushState(null,'',location.pathname+location.search+hash);
+    setRoute(next);window.scrollTo(0,0);
+  }
+  useEffect(()=>{const sync=()=>setRoute(readRoute());window.addEventListener('popstate',sync);window.addEventListener('hashchange',sync);return ()=>{window.removeEventListener('popstate',sync);window.removeEventListener('hashchange',sync);};},[]);
+  useEffect(()=>{if(exam&&!completed&&route!=='practice')navigate('practice');},[exam,completed,route]);
   const pool=eligible(countries,settings);
   const history=stats.skills[skillKey(settings,mode)]??{};
   const dueCount=settings.practice==='adaptive'?pool.filter(c=>isDue(history[c.id])).length:0;
@@ -69,14 +87,11 @@ function App() {
   const timer=useRef();
   const advancing=useRef(null);
   const input=useRef(null);
-  useMobileKeyboard(input,mode,completed);
+  useMobileKeyboard(input,mode,completed,screen==='practice');
   const firstChoice=useRef(null);
   const help=useRef(null);
   const settingsDialog=useRef(null);
-  const statsDialog=useRef(null);
-  const explorerDialog=useRef(null);
-  const [explorerOpen,setExplorerOpen]=useState(false);
-  const modalOpen=()=>help.current?.open||settingsDialog.current?.open||statsDialog.current?.open||explorerDialog.current?.open;
+  const modalOpen=()=>routeRef.current!=='practice'||help.current?.open||settingsDialog.current?.open;
   const shouldFocus=useRef(false);
   function selectNext(s){
     return nextPracticeRound(countries,s.settings,s.stats,s.mode,[...s.visited,s.round.target.id],s.round.target.id);
@@ -166,11 +181,11 @@ function App() {
   const msg = feedback==='correct'?'Correct!':feedback==='incorrect'?'Incorrect. Try again.':feedback==='empty'?'Enter a country name.':feedback==='revealed'?'The answer is '+round.target.name+'.':'';
   const blocked=!!outcome&&!completed;
   return <>
-    <main className="practice">
+    <main className="practice" hidden={screen!=='practice'}>
       <section className="intro" aria-labelledby="prompt">
         <div className="round-bar">
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
-          <PracticeTools theme={theme} themeLabel={themeLabel} count={pool.length} locked={blocked} exam={exam&&!completed} onExplorer={()=>{setExplorerOpen(true);explorerDialog.current.showModal();}} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>statsDialog.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
+          <PracticeTools theme={theme} themeLabel={themeLabel} count={pool.length} locked={blocked} exam={exam&&!completed} onExplorer={()=>navigate('explore')} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>navigate('progress')} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
         </div>
         <h1 id="prompt">{completed?'Practice complete':reverse?'Select the flag':'Name the country'}<span>.</span></h1>
         {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random'||finite)&&<p className="practice-context">{settings.region} · {settings.clue==='both'?'Flag + map':clueNames[settings.clue]}{settings.practice==='random'?'':' · '+practiceNames[settings.practice]}{finite?' · '+visited.length+'/'+sessionLimit(settings,pool)+' completed':''}{settings.practice==='adaptive'?' · '+dueCount+' due / '+newCount+' new':''}</p>}
@@ -224,8 +239,9 @@ function App() {
     </main>
     <Help dialog={help}/>
     <Settings dialog={settingsDialog} settings={settings} onApply={applySettings}/>
-    <Statistics dialog={statsDialog} stats={stats} settings={settings} mode={mode} onImport={next=>dispatch({type:'IMPORT',stats:next})}/>
-    <Explorer dialog={explorerDialog} stats={stats} settings={settings} mode={mode} open={explorerOpen} onClose={()=>setExplorerOpen(false)}/>
+    {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
+      {screen==='progress'?<Statistics stats={stats} settings={settings} mode={mode} onImport={next=>dispatch({type:'IMPORT',stats:next})} onClose={()=>navigate('practice')} navigate={navigate}/>:<Explorer stats={stats} settings={settings} mode={mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
+    </Suspense>}
   </>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
