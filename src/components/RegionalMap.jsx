@@ -3,6 +3,7 @@ import countries from '../countries.json';
 import {preloadCountryOutline} from '../SatelliteMap';
 import {regionOf} from '../learning';
 import {Icon} from '../Icons';
+import {countryDistanceKm} from '../engine/progression';
 
 const wrap = (x, centre) => x + 360 * Math.round((centre - x) / 360);
 
@@ -72,13 +73,13 @@ function groupNearby(items){
   return groups;
 }
 
-export function RegionalMap({target, other, selectedId, reveal=false, onPick, locked=false}) {
+export function RegionalMap({target, other, selectedId, reveal=false, onPick, locked=false, world=false}) {
   const compare=Boolean(other);
-  const region=regionOf(target.id);
-  const pool=useMemo(()=>compare?[target,other]:countries.filter(c=>regionOf(c.id)===region),[compare,other,compare?target:null,region]);
+  const region=world?'World':regionOf(target.id);
+  const pool=useMemo(()=>compare?[target,other]:countries.filter(c=>world||regionOf(c.id)===region),[compare,other,compare?target:null,region]);
   const paths=usePaths(pool);
   const pair=reveal&&selectedId&&selectedId!==target.id;
-  const frame=useMemo(()=>frameFor(pool.filter(c=>!pair||c.id===target.id||c.id===selectedId).map(c=>c.point)),[pool,pair,selectedId,target.id]);
+  const frame=useMemo(()=>world&&!pair?{x:180,y:90,w:360,h:180}:frameFor(pool.filter(c=>!pair||c.id===target.id||c.id===selectedId).map(c=>c.point)),[pool,pair,selectedId,target.id,world]);
   const viewport=useRef(null),anchor=useRef(null);
   const [width,setWidth]=useState(600);
   const [zoom,setZoom]=useState(1);
@@ -175,7 +176,7 @@ export function RegionalMap({target, other, selectedId, reveal=false, onPick, lo
         <button aria-label="Zoom into region" disabled={zoom===16} onClick={()=>changeZoom(zoom*2)}><Icon name="plus" size={18}/></button>
       </div></div>
       {!reveal&&groups.some(g=>g.members.length>1)&&<small className="map-instruction">Tap a numbered group to zoom into nearby countries.</small>}
-      {reveal&&<div className="map-key" role="status"><span>Correct location · {target.name}</span>{selectedId&&selectedId!==target.id&&<span>Your selection · {countries.find(c=>c.id===selectedId)?.name}</span>}</div>}
+      {reveal&&<div className="map-key" role="status"><span>Correct location · {target.name}</span>{selectedId&&selectedId!==target.id&&<><span>Your selection · {countries.find(c=>c.id===selectedId)?.name}</span><span>Approx. {Math.round(countryDistanceKm(target,countries.find(c=>c.id===selectedId))).toLocaleString('en-GB')} km between country reference points</span></>}</div>}
     </>}
   </div>;
 }

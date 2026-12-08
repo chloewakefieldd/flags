@@ -100,6 +100,17 @@ export async function testSafeStudy(browser,name){
   await second.reload();await waitTotal(second,0);
   assert.deepEqual((await tab(page)).daily,{});
   assert.deepEqual((await tab(page)).returnStack,[]);
+  await configure(page,{Clues:'progressive',Region:'Oceania','Session length':'10'});
+  const progressive=(await tab(page)).session;
+  assert.equal(progressive.roundClue,'both');assert.equal(progressive.mode,'choice');
+  await page.reload();await waitRound(page,1);
+  assert.equal((await tab(page)).session.roundClue,'both');
+  assert.equal((await tab(page)).session.mode,'choice');
+  await btn(page,'Skip').click();await waitRound(page,2);
+  await configure(page,{Clues:'worldlocate',Region:'Oceania','Session length':'10'});
+  await page.locator('.map-loading').waitFor({state:'hidden',timeout:30000});
+  await page.getByRole('group',{name:'Unlabelled map of World'}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors,[]);
   console.log('PASS '+name+' cross-tab progress, interrupted resume, study, mixed clues, targeted pair and reset');
   await context.close();

@@ -4,7 +4,7 @@ import countries from './countries.json';
 import {matchesName} from './game';
 import {Icon} from './Icons';
 import {SatelliteMap} from './SatelliteMap';
-import {defaultSettings,emptyStats,activeClue,forcedChoice,clueNames,practiceNames,loadSettings,loadStats,loadSession,eligible,skillKey,isDue,nextPracticeRound,flexibleMatch,finiteSession,sessionLimit,progressBackup,parseProgressBackup} from './learning';
+import {defaultSettings,emptyStats,activeClue,dynamicClue,forcedChoice,clueNames,practiceNames,loadSettings,loadStats,loadSession,eligible,skillKey,isDue,nextPracticeRound,flexibleMatch,finiteSession,sessionLimit,progressBackup,parseProgressBackup} from './learning';
 import './styles.css';
 
 import {Help,Settings} from './components/Dialogs';
@@ -16,6 +16,7 @@ import {ClueComparison} from './components/LearningInsights';
 import {Completion} from './components/Completion';
 import {Challenge} from './components/Challenge';
 import {RegionalMap} from './components/RegionalMap';
+import {progressionStage} from './engine/progression';
 import {materialise,retryDeck,buildChallenge,encodeChallenge,decodeChallenge,targetedDeck} from './engine/decks';
 import {useMobileKeyboard} from './hooks/useMobileKeyboard';
 import {prepareRoundAssets} from './engine/assets';
@@ -31,7 +32,7 @@ function readRoute(){
 }
 function waitsForNext(s){
   return s.settings.practice!=='exam'&&(s.outcome==='reveal'||
-    (s.settings.clue==='locate'&&['correct','wrong'].includes(s.outcome))||
+    (['locate','worldlocate'].includes(activeClue(s))&&['correct','wrong'].includes(s.outcome))||
     (s.outcome==='correct'&&s.attempts.confusions.length>0));
 }
 function App() {
@@ -145,7 +146,7 @@ function App() {
   const finite=Boolean(session.deck)||finiteSession(settings);
   const clue=activeClue(session);
   const study=settings.clue==='study';
-  const locate=clue==='locate';
+  const locate=clue==='locate'||clue==='worldlocate';
   const reverse=clue==='reverse';
   const [route,setRoute]=useState(readRoute);
   const screen=exam&&!completed&&!route.startsWith('challenge/')?'practice':route.split('/')[0];
@@ -177,7 +178,7 @@ function App() {
   const shouldFocus=useRef(false);
   function selectNext(s){
     if(s.deck)return materialise(s.deck[s.visited.length+1],countries);
-    return nextPracticeRound(countries,s.settings,s.stats,s.mode,[...s.visited,s.round.target.id],s.round.target.id,Math.random,Date.now(),activeClue(s));
+    return nextPracticeRound(countries,s.settings,s.stats,s.preferredMode??s.mode,[...s.visited,s.round.target.id],s.round.target.id,Math.random,Date.now(),activeClue(s));
   }
   function prepare(s){
     if(s.completed)return;
@@ -185,7 +186,7 @@ function App() {
     nextRound.current={token:s.roundToken,round:next,ready:prepareRoundAssets(next,next?.clue??s.settings.clue)};
   }
   useEffect(()=>{
-    if(!session.completed&&!session.outcome&&settings.clue!=='mixed'&&!['adaptive','mistakes','confusions'].includes(settings.practice)&&settings.difficulty!=='similar')prepare(session);
+    if(!session.completed&&!session.outcome&&!dynamicClue(settings.clue)&&!['adaptive','mistakes','confusions'].includes(settings.practice)&&settings.difficulty!=='similar')prepare(session);
   },[roundKey,mode,settings,completed]);
   useEffect(()=>{
     persist(current.current);
@@ -199,10 +200,10 @@ function App() {
   },[roundKey,mode,completed]);
   function setAnswerMode(next){
     const s=current.current;
-    if(s.mode===next||s.outcome||s.settings.clue==='study'||s.settings.practice==='exam'||forcedChoice(s.settings.clue)||s.deck||s.kind==='daily')return;
+    if(s.mode===next||s.outcome||s.settings.clue==='study'||s.settings.practice==='exam'||forcedChoice(activeClue(s))||s.settings.clue==='progressive'||s.deck||s.kind==='daily')return;
     clearTimeout(timer.current);dispatch({type:'MODE',mode:next});
   }
-  function startSession(nextSettings=settings,requestedMode=current.current.mode,plan={},restored=null,interrupt=false){
+  function startSession(nextSettings=settings,requestedMode=current.current.preferredMode??current.current.mode,plan={},restored=null,interrupt=false){
     nextSettings=loadSettings(nextSettings);
     transitionGeneration.current++;clearTimeout(timer.current);nextRound.current=null;advancing.current=null;
     const s=current.current;
@@ -237,7 +238,7 @@ function App() {
     navigate('practice');
     startSession({...current.current.settings,clue,region:'World',practice:kind==='pair'?'exam':'random',length:'all'},answerMode,{kind,deck},null,true);
   }
-  function practicePair(a,b){practiceTarget([a,b],'flag','type','pair');}
+  function practicePair(a,b,clue='flag',answerMode=current.current.mode){practiceTarget([a,b],clue,forcedChoice(clue)?'choice':answerMode,'pair');}
   function practiceFocus(id,clue,mode){practiceTarget([id],clue,mode,'focus');}
   function shareChallenge(){
     const code=encodeChallenge(buildChallenge(current.current,countries));
@@ -258,7 +259,7 @@ function App() {
     else startSession({...current.current.settings,practice:'random',length:'all'});
   }
   function restart(){
-    startSession(settings,mode,{kind:session.kind,deck:session.deck,opponentScore:session.opponentScore});
+    startSession(settings,session.preferredMode??mode,{kind:session.kind,deck:session.deck,opponentScore:session.opponentScore});
   }
   function applySettings(next){
     if(JSON.stringify(next)!==JSON.stringify(current.current.settings)){returnStack.current=[];startSession(next);}
@@ -288,7 +289,7 @@ function App() {
     clearTimeout(timer.current);
     const next=dispatch({type:'FINISH',outcome:result,value,confusedId,now:Date.now()});
     // Select once, using the just-committed outcome, and preload that exact round.
-    if(next.settings.clue==='mixed'||['adaptive','mistakes','confusions'].includes(next.settings.practice)||next.settings.difficulty==='similar')prepare(next);
+    if(dynamicClue(next.settings.clue)||['adaptive','mistakes','confusions'].includes(next.settings.practice)||next.settings.difficulty==='similar')prepare(next);
     if(waitsForNext(next))return;
     if(result==='correct'&&next.settings.practice!=='exam')timer.current=setTimeout(()=>advance(next),1000);
     else advance(next);
@@ -345,7 +346,7 @@ function App() {
             {session.kind&&<button onClick={leaveSession}>{session.kind==='daily'?'Pause daily practice':'Leave '+session.kind}</button>}
           </div>}
         </div>
-        {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random'||finite)&&<p className="practice-context">{session.kind==='retry'?'Exact retry · ':session.kind==='challenge'?'Challenge · ':session.kind==='daily'?'Daily · ':''}{settings.region} · {settings.clue==='both'?'Flag + map':settings.clue==='mixed'?'Mixed · '+clueNames[clue]:clueNames[settings.clue]}{settings.practice==='random'?'':' · '+practiceNames[settings.practice]}{finite?' · '+visited.length+'/'+limit+' completed':''}{settings.practice==='adaptive'?' · '+dueCount+' due / '+newCount+' new':''}</p>}
+        {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random'||finite)&&<p className="practice-context">{session.kind==='retry'?'Exact retry · ':session.kind==='challenge'?'Challenge · ':session.kind==='daily'?'Daily · ':''}{settings.region} · {settings.clue==='both'?'Flag + map':dynamicClue(settings.clue)?(settings.clue==='progressive'?'Progressive · Stage '+progressionStage(stats,round.target.id)+'/5':'Mixed')+' · '+clueNames[clue]:clueNames[settings.clue]}{settings.practice==='random'?'':' · '+practiceNames[settings.practice]}{finite?' · '+visited.length+'/'+limit+' completed':''}{settings.practice==='adaptive'?' · '+dueCount+' due / '+newCount+' new':''}</p>}
       </section>
       {storageError&&<p role="alert" className="storage-warning">Progress could not be saved on this device. Export your progress before closing the app.</p>}
       {completed?<Completion session={session} limit={limit} onRetry={retry} onShare={shareChallenge} onRestart={restart} onLeave={leaveSession} onPair={practicePair}/>:<>
@@ -358,7 +359,7 @@ function App() {
         </figure>}
         {clue==='outline'&&<CountryOutline country={round.target}/>}
         {locate&&<div className="locate-clue"><h2>{round.target.name}</h2>
-          <RegionalMap target={round.target} selectedId={attempts.confusions.at(-1)} reveal={mapFeedback} locked={blocked}
+          <RegionalMap target={round.target} world={clue==='worldlocate'} selectedId={attempts.confusions.at(-1)} reveal={mapFeedback} locked={blocked}
             onPick={c=>finish(c.id===round.target.id?'correct':'wrong',c.name,c.id===round.target.id?undefined:c.id)}/>
         </div>}
         {reverse&&<div className="reverse-prompt">{round.target.name}</div>}
@@ -366,7 +367,7 @@ function App() {
       {study?<section className="study-actions"><button className="submit" onClick={studyNext}>Next country <Icon name="next" size={18}/></button></section>:<section className="answer-card" aria-label="Answer">
         <div className="answer-layout" hidden={locate}>
         <div className="answer-top">
-          <div className="mode-switch" role="group" aria-label="Answer mode" hidden={reverse||session.kind==='challenge'}>
+          <div className="mode-switch" role="group" aria-label="Answer mode" hidden={reverse||settings.clue==='progressive'||session.kind==='challenge'}>
             <button aria-pressed={mode==='type'} onClick={()=>setAnswerMode('type')} aria-disabled={blocked||exam||!!session.deck||session.kind==='daily'}><Icon name="keyboard" size={18}/>Type answer</button>
             <button aria-pressed={mode==='choice'} onClick={()=>setAnswerMode('choice')} aria-disabled={blocked||exam||!!session.deck||session.kind==='daily'}><Icon name="grid" size={18}/>Multiple choice</button>
           </div>
@@ -395,7 +396,7 @@ function App() {
             {!exam&&<button className="hint-button" disabled={blocked} onClick={reveal}>Reveal answer</button>}
           </>}
         </div>
-        {comparisonReady&&<ClueComparison clue={clue} target={round.target} otherIds={attempts.confusions} onPair={practicePair}/>}
+        {comparisonReady&&<ClueComparison clue={clue} target={round.target} otherIds={attempts.confusions} onPair={(a,b,c)=>practicePair(a,b,c,mode)}/>}
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
       </section>}</>}
     </main>

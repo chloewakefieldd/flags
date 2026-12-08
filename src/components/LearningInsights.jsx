@@ -64,10 +64,11 @@ export function ClueComparison({target,otherIds=[],clue,onPair}){
   if(!others.length)return null;
   return <details className="flag-comparison" onToggle={e=>setOpen(e.currentTarget.open)}><summary>Compare with {others.length===1?others[0].name:'confused countries'}</summary>
     {open&&others.map(other=><div key={other.id}>
-      {(clue==='map'||clue==='locate'||clue==='both')&&<RegionalMap target={target} other={other}/>}
+      {(clue==='map'||clue==='locate'||clue==='worldlocate'||clue==='both')&&<RegionalMap target={target} other={other}/>}
       {clue==='outline'&&<div className="comparison-grid">{[target,other].map(c=><figure key={c.id}><CountryOutline country={c}/><figcaption>{c.name}</figcaption></figure>)}</div>}
       {['flag','reverse','both'].includes(clue)&&<><div className="comparison-grid">{[target,other].map(c=><figure key={c.id}><img src={'/flags/'+c.id+'.svg'} alt={c.name+' flag'}/><figcaption>{c.name} · {regionOf(c.id)}</figcaption></figure>)}</div>
-      <p>{pairNotes[target.id+'-'+other.id]??pairNotes[other.id+'-'+target.id]??'Look for differences in colours, stripe order, symbols and geographical region.'}</p>{onPair&&<button className="hint-button" onClick={()=>onPair(target.id,other.id)}>Practise this pair</button>}</>}
+      <p>{pairNotes[target.id+'-'+other.id]??pairNotes[other.id+'-'+target.id]??'Look for differences in colours, stripe order, symbols and geographical region.'}</p></>}
+      {onPair&&<button className="hint-button" onClick={()=>onPair(target.id,other.id,clue)}>Practise this pair</button>}
     </div>)}
   </details>;
 }
@@ -82,6 +83,6 @@ export function SessionReview({results,onReview,clue,onPair}){
   const review=missedResults(results);
   return <div className="session-review">
     {known.length>0&&<p><strong>{Math.round(100*clean/known.length)}%</strong> unassisted accuracy · {clean}/{known.length} recorded rounds.</p>}
-    {review.length>0&&<><details><summary>{review.length} countries to revisit</summary><ul className="stats-list">{review.map(r=><li key={r.id}><span>{r.name}<small>{r.outcome==='correct'?'Answered with assistance':r.answer||r.outcome}</small>{byId.has(r.id)&&<ClueComparison clue={r.question?.clue??clue} target={byId.get(r.id)} otherIds={r.confusions} onPair={onPair}/>}</span></li>)}</ul></details><button className="hint-button" onClick={onReview}>Retry {review.length===1?'this country':'these '+review.length+' countries'}</button></>}
+    {review.length>0&&<><details><summary>{review.length} countries to revisit</summary><ul className="stats-list">{review.map(r=><li key={r.id}><span>{r.name}<small>{r.outcome==='correct'?'Answered with assistance':r.answer||r.outcome}</small>{byId.has(r.id)&&<ClueComparison clue={r.question?.clue??clue} target={byId.get(r.id)} otherIds={r.confusions} onPair={onPair?(a,b,c)=>onPair(a,b,c,r.question?.mode):undefined}/>}</span></li>)}</ul></details><button className="hint-button" onClick={onReview}>Retry {review.length===1?'this country':'these '+review.length+' countries'}</button></>}
   </div>;
 }

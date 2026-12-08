@@ -10,8 +10,8 @@ export default function Explorer({stats,settings,mode,onClose,navigate,countryId
   const selected=countries.find(c=>c.id===countryId)??null;
   const setSelected=country=>navigate(country?'explore/'+country.id:'explore');
   const list=countries.filter(c=>(region==='World'||regionOf(c.id)===region)&&normaliseSearch(c.name).includes(normaliseSearch(query.trim())));
-  const skills=selected?['flag','outline','map','locate'].map(clue=>{
-    const method=clue==='locate'?'choice':mode;
+  const skills=selected?['flag','outline','map','locate','worldlocate','reverse'].map(clue=>{
+    const method=['locate','worldlocate','reverse'].includes(clue)?'choice':mode;
     const entry=stats.skills[skillKey({clue},method)]?.[selected.id];
     return {clue,method,entry,level:retentionLevel(entry)};
   }):[];
@@ -23,7 +23,7 @@ export default function Explorer({stats,settings,mode,onClose,navigate,countryId
       <div className="explorer-flag"><img src={'/flags/'+selected.id+'.svg'} alt={selected.name+' flag'}/></div>
       <SatelliteMap key={selected.id} country={selected}/>
       <h3>Learning progress</h3>
-      <ul className="stats-list">{skills.map(({clue,method,entry,level})=><li key={clue}><span>{clueNames[clue]}<small>{clue==='locate'?'Map selection':method==='type'?'Typed':'Multiple choice'} · {entry?.rounds??0} rounds</small></span><span>Retention {level}/5<small>{entry?'Familiarity '+entry.level+'/5':'Not practised'}</small></span></li>)}</ul>
+      <ul className="stats-list">{skills.map(({clue,method,entry,level})=><li key={clue}><span>{clueNames[clue]}<small>{['locate','worldlocate'].includes(clue)?'Map selection':method==='type'?'Typed':'Multiple choice'} · {entry?.rounds??0} rounds</small></span><span>Retention {level}/5<small>{entry?'Familiarity '+entry.level+'/5':'Not practised'}</small></span></li>)}</ul>
       <button className="submit" onClick={()=>onFocus(selected.id,weakest.clue,weakest.method)}>Practise weakest skill · {clueNames[weakest.clue]}</button>
     </div>:<>
       <label className="setting-field">Search countries<input aria-label="Search countries" placeholder="Search countries…" value={query} onChange={e=>setQuery(e.target.value)}/></label>

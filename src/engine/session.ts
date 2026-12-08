@@ -3,10 +3,10 @@ import type {Action,AnswerMode,Attempts,Restored,Results,Round,Session,Settings,
 const blankAttempts=():Attempts=>({wrong:0,hints:0,switched:false,confusions:[]});
 const blankResults=():Results=>({correct:0,skip:0,reveal:0,wrong:0});
 export function initialSession({settings,mode,stats,round,restored,roundToken}:{settings:Settings;mode:AnswerMode;stats:Stats;round:Round;restored?:Restored|null;roundToken:string}):Session{
-  return {kind:restored?.kind,deck:restored?.deck,opponentScore:restored?.opponentScore,settings,mode,stats,round:restored?.round??round,visited:restored?.visited??[],completed:!!restored?.completed,roundNumber:restored?.roundNumber??1,roundKey:0,roundToken:restored?.roundToken??roundToken,sessionResults:{...blankResults(),...restored?.sessionResults},examResults:restored?.examResults??[],guess:restored?.guess??'',attempts:{...blankAttempts(),...restored?.attempts},outcome:restored?.outcome??null,feedback:restored?.outcome==='reveal'?'revealed':restored?.outcome==='correct'&&settings.practice!=='exam'?'correct':null,picked:restored?.outcome==='reveal'?restored.round.target.name:''};
+  return {kind:restored?.kind,deck:restored?.deck,opponentScore:restored?.opponentScore,settings,mode:restored?.mode??round.mode??mode,preferredMode:restored?.preferredMode??mode,stats,round:restored?.round??round,visited:restored?.visited??[],completed:!!restored?.completed,roundNumber:restored?.roundNumber??1,roundKey:0,roundToken:restored?.roundToken??roundToken,sessionResults:{...blankResults(),...restored?.sessionResults},examResults:restored?.examResults??[],guess:restored?.guess??'',attempts:{...blankAttempts(),...restored?.attempts},outcome:restored?.outcome??null,feedback:restored?.outcome==='reveal'?'revealed':restored?.outcome==='correct'&&settings.practice!=='exam'?'correct':null,picked:restored?.outcome==='reveal'?restored.round.target.name:''};
 }
 export function serializeSession(s:Session):StoredSession{
-  return {kind:s.kind,deck:s.deck,opponentScore:s.opponentScore,settings:s.settings,mode:s.mode,target:s.round.target.id,choices:s.round.choices.map(c=>c.id),roundClue:s.round.clue,visited:s.visited,completed:s.completed,sessionResults:s.sessionResults,examResults:s.examResults,roundNumber:s.roundNumber,roundToken:s.roundToken,guess:s.guess,attempts:s.attempts,outcome:s.outcome};
+  return {kind:s.kind,deck:s.deck,opponentScore:s.opponentScore,settings:s.settings,mode:s.mode,preferredMode:s.preferredMode,target:s.round.target.id,choices:s.round.choices.map(c=>c.id),roundClue:s.round.clue,visited:s.visited,completed:s.completed,sessionResults:s.sessionResults,examResults:s.examResults,roundNumber:s.roundNumber,roundToken:s.roundToken,guess:s.guess,attempts:s.attempts,outcome:s.outcome};
 }
 export function reduceSession(s:Session,a:Action):Session{
   if(a.type==='START')return {...initialSession({settings:a.settings,mode:a.mode,stats:s.stats,round:a.round,roundToken:a.roundToken,restored:a.restored}),...a.plan,roundKey:s.roundKey+1};
@@ -22,11 +22,11 @@ export function reduceSession(s:Session,a:Action):Session{
     if(s.roundToken!==a.roundToken||!s.outcome||s.completed)return s;
     const visited=(s.deck || finiteSession(s.settings))?[...s.visited,s.round.target.id]:s.visited;
     if(!a.round)return {...s,visited,completed:true,feedback:null,picked:''};
-    return {...s,visited,mode:s.deck?.[visited.length]?.mode??s.mode,round:a.round,roundKey:s.roundKey+1,roundToken:a.nextToken,roundNumber:s.roundNumber+1,guess:'',feedback:null,picked:'',attempts:blankAttempts(),outcome:null};
+    return {...s,visited,mode:s.deck?.[visited.length]?.mode??a.round.mode??s.mode,round:a.round,roundKey:s.roundKey+1,roundToken:a.nextToken,roundNumber:s.roundNumber+1,guess:'',feedback:null,picked:'',attempts:blankAttempts(),outcome:null};
   }
   if(s.completed||s.outcome||s.settings.clue==='study')return s;
   switch(a.type){
-    case 'MODE':return s.mode===a.mode? s:{...s,mode:a.mode,feedback:null,picked:'',attempts:{...s.attempts,switched:s.attempts.switched||!!(s.attempts.wrong||s.attempts.hints||s.guess)}};
+    case 'MODE':return s.mode===a.mode? s:{...s,mode:a.mode,preferredMode:a.mode,feedback:null,picked:'',attempts:{...s.attempts,switched:s.attempts.switched||!!(s.attempts.wrong||s.attempts.hints||s.guess)}};
     case 'GUESS':return {...s,guess:a.value,feedback:null};
     case 'EMPTY':return {...s,feedback:'empty'};
     case 'HINT':return {...s,attempts:{...s.attempts,hints:s.attempts.hints+1}};

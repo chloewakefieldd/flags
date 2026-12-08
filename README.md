@@ -56,3 +56,7 @@ Completed rounds are stored as uniquely identified records in an epoch-scoped lo
 ## Geography data correction
 
 Australia's outline uses the Natural Earth 1:50m admin-0 country feature selected by `ADM0_A3=AUS` (not a last-write-wins ISO code lookup). Source: https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_50m_admin_0_countries.geojson (public domain). The mainland centroid is computed from the largest polygon; the boundary includes Tasmania and the islands in the Australia feature. The geography-data unit tests check every country outline and reject major area anomalies.
+
+### Progressive learning and world location
+
+Choose Progressive learning in Clues to progress independently for each country from flag/map recognition to typed recall, single clues and regional/world map selection. One unassisted retained success per prerequisite unlocks the next stage; spaced due reviews still take precedence and errors can return a country to an earlier stage. Mixed clues also includes reverse flag recognition. World map guessing is a separate skill from regional guessing. Distance feedback uses the dataset's representative country points, not distances between borders. New mixed/progressive challenge links use format 3 and older links remain readable. Pair drills use the confused skill and include the other country among the choices.
