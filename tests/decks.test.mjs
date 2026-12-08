@@ -6,7 +6,7 @@ import {defaultSettings,emptyStats,loadSession,nextPracticeRound} from '../src/l
 import {initialSession,reduceSession,serializeSession} from '../src/engine/session.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url)));
 const stats=emptyStats();
-const settings={...defaultSettings,region:'Oceania',length:'10'};
+const settings={...defaultSettings,region:'Oceania'};
 const round=nextPracticeRound(countries,settings,stats,'type');
 const base=initialSession({settings,stats,round,mode:'type',roundToken:'start'});
 

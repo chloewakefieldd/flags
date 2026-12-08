@@ -89,7 +89,7 @@ test('legacy familiarity is retained but is not verified retention',()=>{
 });
 
 test('mixed practice rotates untrained clues and prefers the weaker skill of a selected country',()=>{
-  const settings={...defaultSettings,clue:'mixed',length:'10'};
+  const settings={...defaultSettings,clue:'mixed',practice:'complete'};
   const visited=[],clues=[];
   let previous;
   for(let i=0;i<10;i++){

@@ -22,7 +22,7 @@ test('progression unlocks each stage independently and prioritises overdue prere
  assert.equal(progressionStage(stats,target.id),1);
 });
 test('dynamic round modes are persisted, scored per concrete skill and challenge links round trip',()=>{
- const settings={...defaultSettings,clue:'progressive',length:'10'};
+ const settings={...defaultSettings,clue:'progressive'};
  const stats=emptyStats(),round=nextPracticeRound(countries,settings,stats,'type',[],undefined,()=>0,0);
  let s=initialSession({settings,mode:'type',stats,round,roundToken:'first'});
  assert.equal(s.mode,'choice');
@@ -36,7 +36,7 @@ test('dynamic round modes are persisted, scored per concrete skill and challenge
  assert.deepEqual(link.deck,challenge.deck);
 });
 test('mixed includes reverse and returns to preferred typed mode afterwards',()=>{
- const settings={...defaultSettings,clue:'mixed',length:'10'};
+ const settings={...defaultSettings,clue:'mixed',practice:'complete'};
  let previous,visited=[];
  const rounds=[];
  for(let n=0;n<5;n++){
