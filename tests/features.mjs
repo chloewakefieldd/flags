@@ -222,25 +222,26 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'All games'}).click();
     await page.getByRole('button',{name:/Around the world/}).click();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
+    assert.ok(page.url().endsWith('#games/aroundtheworld'),'game navigation uses the canonical route');
     assert.equal(await page.getByRole('heading',{name:/Name the country|Your world/}).count(),0,'redundant visible headings removed');
-    assert.equal(await page.locator('.conquest-question').getAttribute('aria-label'),'Name the country');
-    assert.equal(await page.locator('.conquest-map').getAttribute('aria-label'),'World map and regional progress');
+    assert.equal(await page.locator('.around-the-world-question').getAttribute('aria-label'),'Name the country');
+    assert.equal(await page.locator('.around-the-world-map').getAttribute('aria-label'),'World map and regional progress');
     assert.equal(await page.locator('#screen-title').evaluate(node=>getComputedStyle(node).outlineStyle),'none','programmatic heading focus has no outline');
     await page.getByLabel('How to play',{exact:true}).click();
     assert.ok(await page.getByText(/Incorrect or skipped countries return/).isVisible());
     await page.getByLabel('How to play',{exact:true}).click();
     const countriesData=await import('node:fs/promises').then(fs=>fs.readFile(new URL('../src/countries.json',import.meta.url),'utf8')).then(JSON.parse);
-    const flagImage=page.locator('.conquest-question .game-flag img');
-    await page.waitForFunction(()=>document.querySelector('.conquest-question .game-flag img')?.naturalWidth>0);
-    await page.waitForFunction(()=>document.querySelector('.conquest-question .game-flag img')?.dataset.fitted==='true');
+    const flagImage=page.locator('.around-the-world-question .game-flag img');
+    await page.waitForFunction(()=>document.querySelector('.around-the-world-question .game-flag img')?.naturalWidth>0);
+    await page.waitForFunction(()=>document.querySelector('.around-the-world-question .game-flag img')?.dataset.fitted==='true');
     const flagSrc=await flagImage.getAttribute('src');
     const flagBounds=await flagImage.boundingBox();
     const entryBounds=await page.locator('.game-entry').boundingBox();
     assert.ok(flagBounds.y+flagBounds.height<=entryBounds.y+1,'flag is contained above the answer controls');
-    const geometry=()=>page.locator('.conquest-layout').evaluate(node=>{
-      const selectors=['.conquest-layout','.conquest-flag-panel','.conquest-controls','.conquest-actions','.conquest-feedback','.conquest-map-visual','.conquest-map-frame','.conquest-regional'];
+    const geometry=()=>page.locator('.around-the-world-layout').evaluate(node=>{
+      const selectors=['.around-the-world-layout','.around-the-world-flag-panel','.around-the-world-controls','.around-the-world-actions','.around-the-world-feedback','.around-the-world-map-visual','.around-the-world-map-frame','.around-the-world-regional'];
       return Object.fromEntries(selectors.map(selector=>{
-        const element=selector==='.conquest-layout'?node:node.querySelector(selector);
+        const element=selector==='.around-the-world-layout'?node:node.querySelector(selector);
         const b=element.getBoundingClientRect();return [selector,[b.x+scrollX,b.y+scrollY,b.width,b.height]];
       }));
     });
@@ -252,12 +253,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const targetId=flagSrc.split('/').at(-1).split('.')[0];
     await page.getByRole('textbox',{name:'Country name'}).fill(countriesData.find(c=>c.id===targetId).name);
     await page.getByRole('button',{name:'Check',exact:true}).click();
-    assert.ok(await page.locator('.conquest-feedback').getByText('Correct!',{exact:true}).isVisible());
-    assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),1);
+    assert.ok(await page.locator('.around-the-world-feedback').getByText('Correct!',{exact:true}).isVisible());
+    assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1);
     const assertGoldHit=async id=>{
-      const node=page.locator('.conquest-world-svg g[data-country="'+id+'"]');
+      const node=page.locator('.around-the-world-world-svg g[data-country="'+id+'"]');
       await page.waitForFunction(id=>{
-        const el=document.querySelector('.conquest-world-svg g[data-country="'+id+'"]');
+        const el=document.querySelector('.around-the-world-world-svg g[data-country="'+id+'"]');
         return el?.dataset.highlighted==='true'&&getComputedStyle(el).fill==='rgb(255, 202, 40)';
       },id,{timeout:2000});
       assert.equal(await node.getAttribute('data-claimed'),'true');
@@ -265,12 +266,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     };
     await assertGoldHit(targetId);
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
-    await page.reload();
-    assert.equal(await page.locator('.conquest-world-svg g[data-highlighted="true"]').count(),0,'saved progress does not replay a gold flash');
+    await page.goto(base+'/#games/conquer');
+    await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
+    assert.ok(page.url().endsWith('#games/aroundtheworld'),'legacy bookmark redirects to canonical hash');
+    assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1,'redirect preserves existing game progress');
+    assert.equal(await page.locator('.around-the-world-world-svg g[data-highlighted="true"]').count(),0,'saved progress does not replay a gold flash');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     const currentFlag=await flagImage.getAttribute('src');
     await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
-    const choices=page.locator('.conquest-choices button');
+    const choices=page.locator('.around-the-world-choices button');
     assert.equal(await choices.count(),4);
     const options=await choices.evaluateAll(nodes=>nodes.map(node=>node.dataset.choice));
     assert.ok(await choices.evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node.children[1]).overflowWrap==='normal')),'country names wrap only at word boundaries');
@@ -284,34 +288,34 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(node=>node.dataset.choice)),options);
     const target=currentFlag.split('/').at(-1).split('.')[0];
     const beforeChoice=await geometry();
-    await page.locator('.conquest-choices button[data-choice="'+target+'"]').click();
-    assert.ok(await page.locator('.conquest-feedback').getByText('Correct!',{exact:true}).isVisible());
-    assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),2);
+    await page.locator('.around-the-world-choices button[data-choice="'+target+'"]').click();
+    assert.ok(await page.locator('.around-the-world-feedback').getByText('Correct!',{exact:true}).isVisible());
+    assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),2);
     await assertGoldHit(target);
     assertStable(beforeChoice,await geometry(),'mobile correct answer does not move layout');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     assertStable(beforeChoice,await geometry(),'mobile next round does not move layout');
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
-    assert.ok(await page.locator('.conquest-feedback-message').getByText(/^Answer: /).isVisible());
+    assert.ok(await page.locator('.around-the-world-feedback-message').getByText(/^Answer: /).isVisible());
     assert.equal(await page.getByText('Try again later.',{exact:true}).count(),0);
     assertStable(beforeChoice,await geometry(),'mobile incorrect answer does not move layout');
-    assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),2);
+    assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),2);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     // Measure both panels in the same frame, after responsive styles settle.
-    const layout=()=>page.locator('.conquest-layout').evaluate(node=>{
-      const q=node.querySelector('.conquest-question').getBoundingClientRect(),m=node.querySelector('.conquest-map').getBoundingClientRect();
+    const layout=()=>page.locator('.around-the-world-layout').evaluate(node=>{
+      const q=node.querySelector('.around-the-world-question').getBoundingClientRect(),m=node.querySelector('.around-the-world-map').getBoundingClientRect();
       const style=getComputedStyle(node);
       return {display:style.display,columns:style.gridTemplateColumns,viewport:innerWidth,quiz:{left:q.left,right:q.right,top:q.top,bottom:q.bottom},map:{left:m.left,right:m.right,top:m.top,bottom:m.bottom}};
     });
     const mobile=await geometry();
-    assert.ok(Math.abs(mobile['.conquest-map-visual'][1]-mobile['.conquest-flag-panel'][1])<2&&mobile['.conquest-map-visual'][0]>=mobile['.conquest-flag-panel'][0]+mobile['.conquest-flag-panel'][2]-1,'phone clues sit side by side');
-    assert.ok(mobile['.conquest-controls'][1]>=mobile['.conquest-map-visual'][1]+mobile['.conquest-map-visual'][3]-1,'mobile answers follow map');
-    assert.ok(mobile['.conquest-regional'][1]>=mobile['.conquest-controls'][1]+mobile['.conquest-controls'][3]-1,'regional progress follows answers');
+    assert.ok(Math.abs(mobile['.around-the-world-map-visual'][1]-mobile['.around-the-world-flag-panel'][1])<2&&mobile['.around-the-world-map-visual'][0]>=mobile['.around-the-world-flag-panel'][0]+mobile['.around-the-world-flag-panel'][2]-1,'phone clues sit side by side');
+    assert.ok(mobile['.around-the-world-controls'][1]>=mobile['.around-the-world-map-visual'][1]+mobile['.around-the-world-map-visual'][3]-1,'mobile answers follow map');
+    assert.ok(mobile['.around-the-world-regional'][1]>=mobile['.around-the-world-controls'][1]+mobile['.around-the-world-controls'][3]-1,'regional progress follows answers');
     await page.setViewportSize({width:1280,height:900});
     // WebKit can report the media query before laying out sections previously
     // styled display:contents. Wait for the actual desktop boxes, not just MQ.
     const waitDesktopLayout=()=>page.waitForFunction(()=>{
-      const q=document.querySelector('.conquest-question'),m=document.querySelector('.conquest-map');
+      const q=document.querySelector('.around-the-world-question'),m=document.querySelector('.around-the-world-map');
       if(!q||!m||!matchMedia('(min-width:760px)').matches)return false;
       const a=q.getBoundingClientRect(),b=m.getBoundingClientRect();
       return getComputedStyle(q).display==='grid'&&getComputedStyle(m).display==='grid'&&a.width>0&&b.width>0&&a.height>0&&b.height>0&&b.left>=a.right-1;
@@ -320,46 +324,46 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const wide=await layout();
     assert.ok(wide.map.left>=wide.quiz.right-1&&Math.abs(wide.map.top-wide.quiz.top)<2,'wide layout keeps the map next to the question: '+JSON.stringify(wide));
     assert.ok(Math.abs(wide.quiz.bottom-wide.map.bottom)<2,'desktop panels have equal height: '+JSON.stringify(wide));
-    assert.equal(await page.locator('.conquest-world-svg').getAttribute('viewBox'),'0 0 360 156','complete original map bounds retained');
-    assert.equal(await page.locator('.conquest-world-svg').getAttribute('preserveAspectRatio'),'none','intentional overview-only vertical scaling');
-    assert.equal(await page.locator('.conquest-choices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length),1,'desktop choices remain in a single column');
+    assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('viewBox'),'0 0 360 156','complete original map bounds retained');
+    assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('preserveAspectRatio'),'none','intentional overview-only vertical scaling');
+    assert.equal(await page.locator('.around-the-world-choices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length),1,'desktop choices remain in a single column');
     await page.emulateMedia({reducedMotion:'reduce'});
-    assert.equal(await page.locator('.conquest-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).transitionDuration),'0s','map respects reduced motion');
+    assert.equal(await page.locator('.around-the-world-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).transitionDuration),'0s','map respects reduced motion');
     await page.emulateMedia({reducedMotion:'no-preference'});
     const ratio=(wide.quiz.right-wide.quiz.left)/(wide.map.right-wide.map.left+wide.quiz.right-wide.quiz.left);
     assert.ok(Number.isFinite(ratio)&&Math.abs(ratio-.40)<.02,'40/60 quiz/map widths: '+JSON.stringify({ratio,wide}));
     assert.equal(await page.getByRole('heading',{name:'Regional progress',exact:true}).count(),0,'redundant regional heading removed');
-    assert.equal(await page.locator('.conquest-regional').getAttribute('aria-label'),'Regional progress');
-    const mapLayout=await page.locator('.conquest-map').evaluate(node=>{
+    assert.equal(await page.locator('.around-the-world-regional').getAttribute('aria-label'),'Regional progress');
+    const mapLayout=await page.locator('.around-the-world-map').evaluate(node=>{
       const box=selector=>node.querySelector(selector).getBoundingClientRect();
-      const frame=box('.conquest-map-frame'),legend=box('.game-legend'),visual=box('.conquest-map-visual'),regional=box('.conquest-regional');
+      const frame=box('.around-the-world-map-frame'),legend=box('.game-legend'),visual=box('.around-the-world-map-visual'),regional=box('.around-the-world-regional');
       const items=[...node.querySelectorAll('.game-legend>span')].map(item=>item.getBoundingClientRect());
       const rows=[...node.querySelectorAll('.game-regions>div')].map(item=>item.getBoundingClientRect());
-      return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,sectionGap:regional.top-visual.bottom,columns:getComputedStyle(node.querySelector('.game-regions')).gridTemplateColumns.trim().split(/\s+/).length,rowGap:rows[3].top-rows[0].bottom,aspect:box('.conquest-world-svg').width/box('.conquest-world-svg').height};
+      return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,sectionGap:regional.top-visual.bottom,columns:getComputedStyle(node.querySelector('.game-regions')).gridTemplateColumns.trim().split(/\s+/).length,rowGap:rows[3].top-rows[0].bottom,aspect:box('.around-the-world-world-svg').width/box('.around-the-world-world-svg').height};
     });
     assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.columns===3&&mapLayout.rowGap>=0&&mapLayout.rowGap<=12,'three-column regional progress remains compact: '+JSON.stringify(mapLayout));
     assert.ok(Math.abs(mapLayout.aspect-360/210)<.035,'map retains its taller overview proportions without panel-driven stretch: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
     const visuals=await geometry();
-    assert.ok(Math.abs(visuals['.conquest-flag-panel'][2]-visuals['.conquest-controls'][2])<2,'flag and answer slots have equal widths');
-    assert.ok(visuals['.conquest-flag-panel'][3]>=visuals['.conquest-flag-panel'][2]/1.5-2,'flag slot allows full width for common flag proportions');
+    assert.ok(Math.abs(visuals['.around-the-world-flag-panel'][2]-visuals['.around-the-world-controls'][2])<2,'flag and answer slots have equal widths');
+    assert.ok(visuals['.around-the-world-flag-panel'][3]>=visuals['.around-the-world-flag-panel'][2]/1.5-2,'flag slot allows full width for common flag proportions');
     await page.waitForFunction(()=>{
-      const img=document.querySelector('.conquest-question .game-flag img'),slot=img?.parentElement;
+      const img=document.querySelector('.around-the-world-question .game-flag img'),slot=img?.parentElement;
       if(!img?.naturalWidth||!slot)return false;
       const b=slot.getBoundingClientRect(),r=img.getBoundingClientRect();
       return Math.abs(r.width-Math.min(b.width,b.height*img.naturalWidth/img.naturalHeight))<2;
     });
-    const regionCards=page.locator('.conquest-region-card');
+    const regionCards=page.locator('.around-the-world-region-card');
     assert.equal(await regionCards.count(),6);
     const cardBars=()=>regionCards.evaluateAll(cards=>cards.map(card=>{
       const progress=card.querySelector('progress'),b=card.getBoundingClientRect(),bar=progress.getBoundingClientRect(),style=getComputedStyle(card);
       // A full-width bar spans the inner border edges, not the outer border box.
       const expected={left:b.left+parseFloat(style.borderLeftWidth),right:b.right-parseFloat(style.borderRightWidth),bottom:b.bottom-parseFloat(style.borderBottomWidth)};
       const actual={left:bar.left,right:bar.right,bottom:bar.bottom};
-      const icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.conquest-region-name').getBoundingClientRect(),count=card.querySelector('.conquest-region-count').getBoundingClientRect();
+      const icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.around-the-world-region-name').getBoundingClientRect(),count=card.querySelector('.around-the-world-region-count').getBoundingClientRect();
       const pStyle=getComputedStyle(progress);
-      return {name:card.querySelector('.conquest-region-name').textContent,icon:icon.height>=20&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,expected,actual,height:bar.height,matchingTrack:pStyle.backgroundColor===style.backgroundColor};
+      return {name:card.querySelector('.around-the-world-region-name').textContent,icon:icon.height>=20&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,expected,actual,height:bar.height,matchingTrack:pStyle.backgroundColor===style.backgroundColor};
     }));
     const assertCardBars=async()=>{
       const bars=await cardBars();
@@ -374,31 +378,31 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const medium=await layout();
     assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
     await page.evaluate(()=>document.fonts.ready);
-    const metricsGeometry=()=>page.locator('.conquest-content .game-metrics>span').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return [b.x,b.width];}));
+    const metricsGeometry=()=>page.locator('.around-the-world-content .game-metrics>span').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return [b.x,b.width];}));
     const originalMetrics=await metricsGeometry();
-    const desktopMapAspect=()=>page.locator('.conquest-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return b.width/b.height;});
-    await page.waitForFunction(()=>{const el=document.querySelector('.conquest-world-svg');const b=el.getBoundingClientRect();return Math.abs(b.width/b.height-360/210)<.035;});
+    const desktopMapAspect=()=>page.locator('.around-the-world-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return b.width/b.height;});
+    await page.waitForFunction(()=>{const el=document.querySelector('.around-the-world-world-svg');const b=el.getBoundingClientRect();return Math.abs(b.width/b.height-360/210)<.035;});
     const reviewedDesktop=await geometry();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');
     const skipStyle=await page.getByRole('button',{name:'Skip country',exact:true}).evaluate(node=>{const b=node.getBoundingClientRect(),p=node.parentElement.getBoundingClientRect(),s=getComputedStyle(node);return {width:b.width,parentWidth:p.width,height:b.height,border:s.borderTopWidth,background:s.backgroundColor};});
     assert.ok(Math.abs(skipStyle.width-skipStyle.parentWidth)<1&&parseFloat(skipStyle.border)>0&&skipStyle.background!=='rgba(0, 0, 0, 0)','Skip country is a full-width secondary button');
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
-    await page.locator('.conquest-choices button[data-choice="'+desktopTarget+'"]').click();
+    await page.locator('.around-the-world-choices button[data-choice="'+desktopTarget+'"]').click();
     await assertGoldHit(desktopTarget);
     assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
     assert.ok(Math.abs(await desktopMapAspect()-360/210)<.035,'desktop map aspect remains fixed on answer');
     await page.waitForFunction(id=>{
-      const el=document.querySelector('.conquest-map [data-country="'+id+'"]');
+      const el=document.querySelector('.around-the-world-map [data-country="'+id+'"]');
       if(!el||el.dataset.highlighted!=='false'||el.dataset.claimed!=='true')return false;
-      const style=getComputedStyle(el),expected=style.getPropertyValue('--conquest-won').trim();
+      const style=getComputedStyle(el),expected=style.getPropertyValue('--around-the-world-won').trim();
       const rgb=expected.slice(1).match(/../g).map(hex=>parseInt(hex,16)).join(', ');
       return style.fill==='rgb('+rgb+')';
     },desktopTarget,{timeout:4000});
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop skipped answer does not move layout');
-    assert.equal(await page.locator('.conquest-world-svg g[data-highlighted="true"]').count(),0,'skipping never triggers gold');
+    assert.equal(await page.locator('.around-the-world-world-svg g[data-highlighted="true"]').count(),0,'skipping never triggers gold');
     assert.deepEqual(await metricsGeometry(),originalMetrics,'metric positions remain fixed as progress changes');
     const desktopOverflow=await page.evaluate(()=>{
       const width=document.documentElement.scrollWidth;
@@ -412,7 +416,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       await page.setViewportSize({width,height:900});
       await waitDesktopLayout();
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      const measured=await page.locator('.conquest-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return {aspect:b.width/b.height,width:b.width,height:b.height,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth};});
+      const measured=await page.locator('.around-the-world-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return {aspect:b.width/b.height,width:b.width,height:b.height,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth};});
       assert.ok(Math.abs(measured.aspect-360/210)<.035&&measured.scrollWidth<=measured.viewport+1,'desktop map proportions and width at '+width+': '+JSON.stringify(measured));
       const panels=await layout();
       assert.ok(Math.abs(panels.quiz.bottom-panels.map.bottom)<2,'desktop panels remain aligned at '+width);
@@ -420,11 +424,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     }
     const assertPhoneFits=async(label)=>{
       const bounds=await page.evaluate(()=>{
-        const layout=document.querySelector('.conquest-layout'),r=layout.getBoundingClientRect();
-        const cards=[...document.querySelectorAll('.conquest-region-card')];
-        const flag=layout.querySelector('.conquest-question .flag-picture').getBoundingClientRect(),map=layout.querySelector('.conquest-map-frame').getBoundingClientRect(),svg=layout.querySelector('.conquest-world-svg').getBoundingClientRect();
+        const layout=document.querySelector('.around-the-world-layout'),r=layout.getBoundingClientRect();
+        const cards=[...document.querySelectorAll('.around-the-world-region-card')];
+        const flag=layout.querySelector('.around-the-world-question .flag-picture').getBoundingClientRect(),map=layout.querySelector('.around-the-world-map-frame').getBoundingClientRect(),svg=layout.querySelector('.around-the-world-world-svg').getBoundingClientRect();
         const clues={centreDelta:Math.abs((flag.top+flag.bottom-map.top-map.bottom)/2),aspect:svg.width/svg.height};
-        const sections=Object.fromEntries(['.screen-navigation','.help-title','.game-header','.conquest-progress','.conquest-map-visual','.conquest-controls','.conquest-regional','.conquest-feedback','.conquest-choices','.conquest-actions'].map(selector=>{const node=document.querySelector(selector);const b=node?.getBoundingClientRect();return [selector,b?[b.top+scrollY,b.height]:null];}));
+        const sections=Object.fromEntries(['.screen-navigation','.help-title','.game-header','.around-the-world-progress','.around-the-world-map-visual','.around-the-world-controls','.around-the-world-regional','.around-the-world-feedback','.around-the-world-choices','.around-the-world-actions'].map(selector=>{const node=document.querySelector(selector);const b=node?.getBoundingClientRect();return [selector,b?[b.top+scrollY,b.height]:null];}));
         return {viewport:[innerWidth,innerHeight],layoutViewport:[document.documentElement.clientWidth,document.documentElement.clientHeight],visualViewport:[visualViewport?.width,visualViewport?.height],density:getComputedStyle(document.querySelector('.games-screen')).getPropertyValue('--phone-density').trim(),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,clues,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
       });
       assert.ok(bounds.scroll[0]<=bounds.viewport[0]+1&&bounds.scroll[1]<=bounds.viewport[1]+1&&bounds.bottom<=bounds.viewport[1]+1&&bounds.cards.every(card=>card.bottom<=bounds.viewport[1]+1),label+' fits without scrolling: '+JSON.stringify(bounds));
@@ -448,7 +452,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       await assertPhoneFits('reviewed '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
       if(viewport.height<=600){
-        assert.ok(Math.abs(reviewed['.conquest-feedback'][1]-reviewed['.conquest-actions'][1])<1,'shortest phones share one feedback/action row');
+        assert.ok(Math.abs(reviewed['.around-the-world-feedback'][1]-reviewed['.around-the-world-actions'][1])<1,'shortest phones share one feedback/action row');
       }
       await page.getByRole('button',{name:'Next country',exact:true}).click();
       assertStable(reviewed,await geometry(),'phone next round stays stable');
@@ -457,23 +461,29 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       assertStable(reviewed,await geometry(),'phone skip stays stable');
       await assertPhoneFits('skipped '+viewport.width+'x'+viewport.height);
     }
-    for(const viewport of [{width:680,height:850},{width:641,height:850},{width:600,height:850},{width:561,height:850},{width:520,height:760}]){
+    for(const viewport of [{width:740,height:850},{width:680,height:850},{width:641,height:850},{width:600,height:850},{width:561,height:850},{width:520,height:760}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(({width,height})=>{
         const screen=document.querySelector('.games-screen.wide-screen');
         const density=width<=560||height<=790?'compact':'regular';
         return innerWidth===width&&innerHeight===height&&screen&&getComputedStyle(screen).getPropertyValue('--narrow-density').trim()===density;
       },viewport);
+      // WebKit's width media query can settle a frame later than the
+      // height-driven density marker. Wait for the actual action styles.
+      await page.waitForFunction(({width,height})=>{
+        const restart=document.querySelector('.around-the-world-content .game-restart span'),help=document.querySelector('.around-the-world-content .game-help summary span');
+        return restart&&help&&(getComputedStyle(restart).display==='none')===(width<=700||height<=790)&&(getComputedStyle(help).display==='none')===(width<=700||height<=790);
+      },viewport);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await assertCardBars();
-      const header=await page.locator('.conquest-content .game-header').evaluate(node=>{
+      const header=await page.locator('.around-the-world-content .game-header').evaluate(node=>{
         const a=node.querySelector('.game-metrics').getBoundingClientRect(),b=node.querySelector('.game-header-actions').getBoundingClientRect();
         const restart=node.querySelector('.game-restart span'),help=node.querySelector('.game-help summary span');
         const metricsEnd=Math.max(...[...node.querySelectorAll('.game-metrics>span')].map(el=>el.getBoundingClientRect().right));
         return {metricsRight:a.right,metricsEnd,actionsLeft:b.left,overlapY:Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),height:node.getBoundingClientRect().height,iconsOnly:getComputedStyle(restart).display==='none'&&getComputedStyle(help).display==='none'};
       });
       assert.ok(header.actionsLeft>=Math.max(header.metricsRight,header.metricsEnd)-1&&header.overlapY>0&&header.height<=65,'narrow header remains on one row: '+JSON.stringify({viewport,header}));
-      assert.equal(header.iconsOnly,viewport.width<=640||viewport.height<=790,'header switches to compact actions before wrapping');
+      assert.equal(header.iconsOnly,viewport.width<=700||viewport.height<=790,'header switches to compact actions before wrapping');
       await assertPhoneFits('narrow window '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
       await page.getByRole('button',{name:'Next country',exact:true}).click();

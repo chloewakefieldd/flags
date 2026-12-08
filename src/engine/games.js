@@ -25,7 +25,8 @@ export const flagPairs=[
  ['ro','ad','Andorra has a coat of arms on the yellow stripe; Romania has plain stripes.'],
  ['hr','py','Croatia has a red-and-white chequered shield; Paraguay has a circular emblem on its white stripe.']
 ];
-export const GAME_KEYS={spot:'flags-game-spot-v1',conquer:'flags-game-conquer-v1'};
+export const GAME_KEYS={spot:'flags-game-spot-v1',aroundtheworld:'flags-game-aroundtheworld-v1'};
+const LEGACY_AROUND_THE_WORLD_KEY='flags-game-conquer-v1';
 export function shuffle(items,random=Math.random){
  const out=[...items];
  for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
@@ -45,11 +46,11 @@ export function spotAnswer(s,index,id){
 }
 export function spotNext(s){return s.review?{...s,review:false}:s;}
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
-export function newConquest(countries,random=Math.random){
+export function newAroundTheWorld(countries,random=Math.random){
  return {queue:shuffle(countries.map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null};
 }
 // Prefer known similar flags, then fill with random distinct distractors.
-export function conquestOptions(id,countries,random=Math.random){
+export function aroundTheWorldOptions(id,countries,random=Math.random){
  const ids=countries.map(c=>c.id);
  if(!ids.includes(id))return [];
  const similar=[...new Set(flagPairs.filter(pair=>pair.slice(0,2).includes(id)).map(pair=>pair[0]===id?pair[1]:pair[0]))].filter(other=>ids.includes(other));
@@ -57,17 +58,17 @@ export function conquestOptions(id,countries,random=Math.random){
  distractors.push(...shuffle(ids.filter(other=>other!==id&&!distractors.includes(other)),random).slice(0,3-distractors.length));
  return shuffle([id,...distractors],random);
 }
-export function conquestMode(s,mode,countries,random=Math.random){
+export function aroundTheWorldMode(s,mode,countries,random=Math.random){
  if(s.result||!s.queue.length||!['type','choice'].includes(mode))return s;
- return {...s,mode,options:mode==='choice'?(s.options??conquestOptions(s.queue[0],countries,random)):s.options??null};
+ return {...s,mode,options:mode==='choice'?(s.options??aroundTheWorldOptions(s.queue[0],countries,random)):s.options??null};
 }
-export function conquestAnswer(s,id,correct,picked=null){
+export function aroundTheWorldAnswer(s,id,correct,picked=null){
  if(s.result||!s.queue.length||s.queue[0]!==id)return s;
  const rest=s.queue.slice(1);
  return {...s,queue:correct?rest:[...rest,id],claimed:correct?[...s.claimed,id]:s.claimed,misses:s.misses+(correct?0:1),result:{id,correct,picked}};
 }
-export function conquestNext(s,countries=[],random=Math.random){
- return s.result?{...s,result:null,options:s.mode==='choice'&&s.queue.length?conquestOptions(s.queue[0],countries,random):null}:s;
+export function aroundTheWorldNext(s,countries=[],random=Math.random){
+ return s.result?{...s,result:null,options:s.mode==='choice'&&s.queue.length?aroundTheWorldOptions(s.queue[0],countries,random):null}:s;
 }
 export function validGame(kind,s,countries){
  if(!s||typeof s!=='object')return false;
@@ -81,7 +82,7 @@ export function validGame(kind,s,countries){
   }
   return s.answers.every((id,i)=>s.deck[i].choices.includes(id));
  }
- if(kind!=='conquer'||!Array.isArray(s.queue)||!Array.isArray(s.claimed)||!Number.isSafeInteger(s.misses)||s.misses<0)return false;
+ if(kind!=='aroundtheworld'||!Array.isArray(s.queue)||!Array.isArray(s.claimed)||!Number.isSafeInteger(s.misses)||s.misses<0)return false;
  const all=[...s.queue,...s.claimed];
  if(all.length!==ids.size||new Set(all).size!==ids.size||!all.every(id=>ids.has(id)))return false;
  if(s.mode!==undefined&&!['type','choice'].includes(s.mode))return false;
@@ -91,11 +92,28 @@ export function validGame(kind,s,countries){
  return s.result===null||Boolean(s.result&&typeof s.result.correct==='boolean'&&(s.result.correct?s.claimed.at(-1)===s.result.id:s.queue.at(-1)===s.result.id));
 }
 export function readGame(kind,epoch,countries,storage){
- try{const data=JSON.parse((storage??globalThis.localStorage).getItem(GAME_KEYS[kind])??'null');return data?.epoch===epoch&&validGame(kind,data.state,countries)?data.state:null;}catch{return null;}
+ try{
+  const store=storage??globalThis.localStorage,key=GAME_KEYS[kind];
+  const raw=store.getItem(key);
+  const legacy=raw===null&&kind==='aroundtheworld'?store.getItem(LEGACY_AROUND_THE_WORLD_KEY):null;
+  const data=JSON.parse(raw??legacy??'null');
+  if(data?.epoch!==epoch||!validGame(kind,data.state,countries))return null;
+  if(legacy!==null){
+   // Only delete the old save after the renamed key has been written.
+   // A quota or storage failure must not prevent the existing game loading.
+   try{store.setItem(key,legacy);store.removeItem(LEGACY_AROUND_THE_WORLD_KEY);}catch{}
+  }
+  return data.state;
+ }catch{return null;}
 }
 export function writeGame(kind,epoch,state,storage){
- try{(storage??globalThis.localStorage).setItem(GAME_KEYS[kind],JSON.stringify({epoch,state}));return true;}catch{return false;}
+ try{
+  const store=storage??globalThis.localStorage;
+  store.setItem(GAME_KEYS[kind],JSON.stringify({epoch,state}));
+  if(kind==='aroundtheworld'){try{store.removeItem(LEGACY_AROUND_THE_WORLD_KEY);}catch{}}
+  return true;
+ }catch{return false;}
 }
 export function clearGames(storage){
- try{for(const key of Object.values(GAME_KEYS))(storage??globalThis.localStorage).removeItem(key);}catch{}
+ try{for(const key of [...Object.values(GAME_KEYS),LEGACY_AROUND_THE_WORLD_KEY])(storage??globalThis.localStorage).removeItem(key);}catch{}
 }

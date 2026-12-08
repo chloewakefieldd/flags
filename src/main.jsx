@@ -31,8 +31,13 @@ import {initialSession,reduceSession,serializeSession} from './engine/session';
 
 function readRoute(){
   const value=window.location.hash.slice(1);
+  // Keep existing bookmarks working without leaving the old hash in history.
+  if(value==='games/conquer'){
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+'#games/aroundtheworld');
+    return 'games/aroundtheworld';
+  }
   if(value.startsWith('challenge/'))return value;
-  if(value==='progress'||value==='explore'||value==='games'||/^games\/(spot|conquer)$/.test(value)||/^explore\/[a-z]{2}$/.test(value))return value;
+  if(value==='progress'||value==='explore'||value==='games'||/^games\/(spot|aroundtheworld)$/.test(value)||/^explore\/[a-z]{2}$/.test(value))return value;
   return 'practice';
 }
 function waitsForNext(s){
