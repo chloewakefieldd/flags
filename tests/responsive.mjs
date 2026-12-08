@@ -108,6 +108,27 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok(await page.getByRole('button',{name:'Zoom out',exact:true}).isEnabled());
           await page.getByRole('button',{name:'Show whole world',exact:true}).click();
           assert.ok(!(await page.getByRole('button',{name:'Zoom out',exact:true}).isEnabled()));
+          if(width<768 || height<=480) {
+            const result=await world.evaluate(node=>{
+              const r=node.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
+              function dispatch(type,touches) {
+                const event=new Event(type,{bubbles:true,cancelable:true});
+                Object.defineProperty(event,'touches',{value:touches});
+                node.dispatchEvent(event);
+                return event.defaultPrevented;
+              }
+              const single=dispatch('touchstart',[{clientX:x,clientY:y}]);
+              const pinch=dispatch('touchstart',[{clientX:x-20,clientY:y},{clientX:x+20,clientY:y}]);
+              const moved=dispatch('touchmove',[{clientX:x-40,clientY:y},{clientX:x+40,clientY:y}]);
+              dispatch('touchend',[]);
+              return {single,pinch,moved};
+            });
+            assert.equal(result.single,false,'single finger preserves normal scrolling at world scale');
+            assert.equal(result.pinch,true,'pinch is handled by map');
+            assert.equal(result.moved,true,'pinch movement handled by map');
+            await page.waitForFunction(()=>document.querySelector('.map-picture').classList.contains('zoomed'));
+            await page.getByRole('button',{name:'Show whole world',exact:true}).click();
+          }
           await page.getByRole('button',{name:'How to play',exact:true}).click();
           assert.ok(await page.getByRole('dialog').isVisible());
           await page.getByRole('button',{name:'Close help'}).click();
@@ -168,7 +189,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           });
           assert.equal(data.src,'/flags/'+country.id+'.svg');
           assert.ok(data.w>0 && data.h>0 && Math.abs(data.w/data.h-data.ratio)<.04,'aspect ratio');
-          assert.ok(data.w<=data.pw+1 && data.h<=data.ph+1 && data.x>=data.px-1 && data.y>=data.py-1,'contained in slot');
+          assert.ok(data.w<=data.pw+1 && data.h<=data.ph+1 && data.x>=data.px-1 && data.y>=data.py-1 && data.x+data.w<=data.px+data.pw+1 && data.y+data.h<=data.py+data.ph+1,'contained in slot');
           assert.ok(close(data.w,data.pw,1)||close(data.h,data.ph,1),'maximised in slot');
           await noOverflow(page,label);
         }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}

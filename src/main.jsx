@@ -97,6 +97,10 @@ function useMobileKeyboard(input, mode) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const visibleHeight = ()=>viewport?.height ?? window.innerHeight;
     let restingHeight = visibleHeight();
+    let layoutWidth = document.documentElement.clientWidth;
+    let keyboardWasOpen = false;
+    let originalScroll = window.scrollY;
+    let manuallyScrolled = false;
     let applied = 0;
     let frame = 0;
     let lastTime = 0;
@@ -105,14 +109,29 @@ function useMobileKeyboard(input, mode) {
     function targetOffset() {
       const height = visibleHeight();
       if(!mobile.matches || (viewport && Math.abs(viewport.scale - 1) > .05)) return 0;
-      if(document.activeElement !== field) {
-        restingHeight = Math.max(restingHeight,height);
+      const root = document.documentElement;
+      if(root.clientWidth!==layoutWidth) {
+        layoutWidth=root.clientWidth;
+        restingHeight=Math.max(height,root.clientHeight);
+        keyboardWasOpen=false;
+        originalScroll=window.scrollY;
+      }
+      const focused=document.activeElement===field;
+      if(!keyboardWasOpen && !focused) restingHeight=height;
+      else restingHeight=Math.max(restingHeight,height);
+      // Ignore small viewport changes caused by browser toolbars.
+      const keyboard = Math.max(restingHeight, root.clientHeight) - height > 100;
+      if(!keyboard || (!focused && !keyboardWasOpen)) {
+        if(keyboardWasOpen) {
+          keyboardWasOpen=false;
+          restingHeight=height;
+          if(!manuallyScrolled && Math.abs(window.scrollY-originalScroll)>1) {
+            window.scrollTo({top:originalScroll,behavior:'instant'});
+          }
+        }
         return 0;
       }
-      restingHeight = Math.max(restingHeight, height);
-      // Ignore small viewport changes caused by browser toolbars.
-      const keyboard = Math.max(restingHeight, document.documentElement.clientHeight) - height > 100;
-      if(!keyboard) return 0;
+      keyboardWasOpen=true;
       const bottom = (viewport?.offsetTop ?? 0) + height;
       // Undo our own transform in the measurement. Native Safari panning is
       // already reflected in the rect and visual viewport offset.
@@ -145,6 +164,10 @@ function useMobileKeyboard(input, mode) {
     }
 
     function onFocus() {
+      if(!keyboardWasOpen) {
+        originalScroll=window.scrollY;
+        manuallyScrolled=false;
+      }
       update();
       clearTimeout(focusTimer);
       focusTimer = window.setTimeout(update, 350);
@@ -153,6 +176,10 @@ function useMobileKeyboard(input, mode) {
       clearTimeout(focusTimer);
       update();
     }
+    function onUserScroll(event) {
+      if(keyboardWasOpen && !event.target.closest?.('.world')) manuallyScrolled=true;
+    }
+    window.addEventListener('touchmove',onUserScroll,{passive:true});
     field.addEventListener('focus', onFocus);
     field.addEventListener('blur', onBlur);
     viewport?.addEventListener('resize', update);
@@ -161,6 +188,7 @@ function useMobileKeyboard(input, mode) {
     window.addEventListener('scroll', update, {passive:true});
     if(document.activeElement === field) onFocus();
     return ()=>{
+      window.removeEventListener('touchmove',onUserScroll);
       field.removeEventListener('focus', onFocus);
       field.removeEventListener('blur', onBlur);
       viewport?.removeEventListener('resize', update);

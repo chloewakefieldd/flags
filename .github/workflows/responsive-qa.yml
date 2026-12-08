@@ -1,15 +1,16 @@
 name: Responsive browser QA
 
 on:
+  workflow_call:
   push:
-    branches: [main, responsive-polish-v5]
+    branches: [responsive-polish-v5]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: responsive-qa-${{ github.ref }}
+  group: responsive-qa-${{ github.ref }}-${{ github.workflow }}
   cancel-in-progress: true
 
 jobs:
