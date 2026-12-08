@@ -1,0 +1,92 @@
+import {createRound} from './game.js';
+
+export const regions = {
+  "Africa": "dz ao bj bw bf bi cv cm cf td km cg cd ci dj eg gq er sz et ga gm gh gn gw ke ls lr ly mg mw ml mr mu ma mz na ne ng rw st sn sc sl so za ss sd tz tg tn ug zm zw",
+  "Asia": "af am az bh bd bt bn kh cn cy ge in id ir iq il jp jo kz kw kg la lb my mv mn mm np kp om pk ps ph qa sa sg kr lk sy tj th tl tr tm ae uz vn ye",
+  "Europe": "al ad at by be ba bg hr cz dk ee fi fr de gr hu is ie it lv li lt lu mt md mc me nl mk no pl pt ro ru sm rs sk si es se ch ua gb va",
+  "North America": "ag bs bb bz ca cr cu dm do sv gd gt ht hn jm mx ni pa kn lc vc tt us",
+  "South America": "ar bo br cl co ec gy py pe sr uy ve",
+  "Oceania": "au fj ki mh fm nr nz pw pg ws sb to tv vu"
+};
+const regionById = Object.fromEntries(Object.entries(regions).flatMap(([region,ids])=>ids.split(' ').map(id=>[id,region])));
+export const regionOf = id=>regionById[id];
+export const defaultSettings = {clue:'both',region:'World',practice:'random',difficulty:'random',spelling:'exact'};
+export const clueNames = {both:'Flag and map',flag:'Flag only',map:'Map only'};
+export const practiceNames = {random:'Random practice',adaptive:'Adaptive practice',complete:'All countries once',mistakes:'Review mistakes'};
+const allowed = {clue:Object.keys(clueNames),region:['World',...Object.keys(regions)],practice:Object.keys(practiceNames),difficulty:['random','similar'],spelling:['exact','flexible']};
+export const storageKeys = {settings:'flags-learning-settings-v1',stats:'flags-learning-stats-v1'};
+export function readStored(key,fallback) {
+  try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;}
+}
+export function saveStored(key,value) {try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
+export function loadSettings() {
+  const saved=readStored(storageKeys.settings,{});
+  return Object.fromEntries(Object.entries(defaultSettings).map(([key,value])=>[key,allowed[key].includes(saved?.[key])?saved[key]:value]));
+}
+export const skillKey=(settings,mode)=>settings.clue+'-'+mode;
+export const eligible=(countries,settings)=>countries.filter(c=>settings.region==='World'||regionOf(c.id)===settings.region);
+export const emptyStats=()=>({skills:{},streak:0,bestStreak:0});
+export function loadStats(){
+  const saved=readStored(storageKeys.stats,null);
+  return saved && typeof saved==='object' && saved.skills && typeof saved.skills==='object' ? saved : emptyStats();
+}
+const day=86400000;
+const intervals=[0,1,3,7,14,30];
+function mastery(entry){return entry?.level>=4;}
+export function recordResult(stats,key,id,result,now=Date.now()){
+  const old=stats.skills[key]?.[id]??{rounds:0,first:0,wrong:0,hints:0,skipped:0,revealed:0,level:0,due:0};
+  const clean=result.outcome==='correct' && !result.wrong && !result.hints && !result.switched;
+  const level=clean?Math.min(5,old.level+1):Math.max(0,old.level-1);
+  const next={...old,rounds:old.rounds+1,first:old.first+Number(clean),wrong:old.wrong+result.wrong,hints:old.hints+result.hints,skipped:old.skipped+Number(result.outcome==='skip'),revealed:old.revealed+Number(result.outcome==='reveal'),level,due:now+intervals[level]*day,lastOutcome:clean?'clean':'review'};
+  const streak=clean?(stats.streak||0)+1:0;
+  return {skills:{...stats.skills,[key]:{...stats.skills[key],[id]:next}},streak,bestStreak:Math.max(stats.bestStreak||0,streak)};
+}
+export function summary(stats,key,pool){
+  const entries=pool.map(c=>stats.skills[key]?.[c.id]).filter(Boolean);
+  const rounds=entries.reduce((n,e)=>n+e.rounds,0);
+  return {seen:entries.length,mastered:entries.filter(mastery).length,rounds,first:entries.reduce((n,e)=>n+e.first,0),review:entries.filter(e=>e.lastOutcome==='review').length};
+}
+const similarGroups=['td ro','id mc pl sg','ie ci it mx','au nz fj tv','nl lu ru sk si hr rs','no is dk fi se','co ec ve','gt hn ni sv','bh qa','gn ml sn cm','ng ne in','ma tn tr','at lv','de be','bd jp pw','ch to','cz ph','my us lr','ae kw ps jo sd','sa pk','am az','sl ga','cg cd'].map(s=>s.split(' '));
+function similarity(target,c){
+  const shared=similarGroups.some(g=>g.includes(target.id)&&g.includes(c.id));
+  const lon=Math.abs(target.point[0]-c.point[0]);
+  return (shared?1000:0)+(regionOf(target.id)===regionOf(c.id)?100:0)-Math.hypot(Math.min(lon,360-lon),target.point[1]-c.point[1])*.1;
+}
+function pick(list,random){return list[Math.floor(random()*list.length)];}
+export function nextPracticeRound(countries,settings,stats,mode,visited=[],previousId,random=Math.random,now=Date.now()){
+  const pool=eligible(countries,settings);
+  const history=stats.skills[skillKey(settings,mode)]??{};
+  let targets=pool;
+  if(settings.practice==='complete')targets=pool.filter(c=>!visited.includes(c.id));
+  if(settings.practice==='mistakes'){
+    const review=pool.filter(c=>history[c.id]?.lastOutcome==='review');
+    if(review.length)targets=review;
+  }
+  if(!targets.length)return null;
+  if(targets.length>1)targets=targets.filter(c=>c.id!==previousId);
+  // Preserve the original seeded random algorithm for default settings.
+  if(settings.practice==='random' && settings.region==='World' && settings.difficulty==='random')return createRound(countries,previousId,random);
+  let target;
+  if(settings.practice==='adaptive'){
+    const weights=targets.map(c=>{
+      const entry=history[c.id];
+      if(!entry)return 5;
+      return entry.due<=now?(entry.lastOutcome==='review'?9:6):Math.max(.25,2-entry.level*.35);
+    });
+    let threshold=random()*weights.reduce((a,b)=>a+b,0);
+    target=targets.find((_,i)=>(threshold-=weights[i])<0)??targets.at(-1);
+  }else target=pick(targets,random);
+  let alternatives=pool.filter(c=>c.id!==target.id);
+  if(settings.difficulty==='similar')alternatives.sort((a,b)=>similarity(target,b)-similarity(target,a));
+  const choices=[target];
+  while(choices.length<4 && alternatives.length){
+    const cap=settings.difficulty==='similar'?Math.min(5,alternatives.length):alternatives.length;
+    choices.push(alternatives.splice(Math.floor(random()*cap),1)[0]);
+  }
+  for(let i=choices.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+  return {target,choices};
+}
+export function flexibleMatch(guess,name){
+  const normalise=value=>value.normalize('NFD').replace(/\\p{M}/gu,'').toLocaleLowerCase('en').replace(/[’‘]/g,"'").trim().replace(/\\s+/g,' ');
+  return normalise(guess)===normalise(name);
+}

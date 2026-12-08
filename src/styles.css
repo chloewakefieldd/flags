@@ -497,3 +497,43 @@ dialog::backdrop { background: #101214c9; }
   .clues { animation: none; }
   :root, :where(.answer-card, input, .choices button, .mode-switch, .mode-switch button, .hint-button, .submit, .map-controls button, dialog) { transition: none; }
 }
+
+/* Learning controls are intentionally separate from the quiz's primary actions. */
+.practice-context { color: var(--muted); font-size: .85rem; font-weight: 650; overflow-wrap: anywhere; }
+.clues.clues-flag, .clues.clues-map { grid-template-columns: minmax(0,1fr); width: min(100%,780px); align-self: center; }
+.clues-flag .flag-clue { padding: 0; }
+.clues-flag .flag-picture { height: clamp(140px,30svh,360px); }
+.practice-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.practice-actions .hint-button { min-height: 44px; }
+.revealed-answer { flex: 1; min-width: 0; font-weight: 750; overflow-wrap: anywhere; }
+input.revealed { border-color: var(--correct-line); background: var(--correct-bg); }
+.field-feedback.revealed { color: var(--correct); }
+.answer-field input.revealed { padding-right: 36px; }
+@container (min-width:500px) { .answer-field input.revealed { padding-right: 116px; } }
+.settings-form { display: grid; gap: 14px; margin-top: 16px; }
+.setting-field { display: grid; gap: 5px; font-size: .9rem; font-weight: 750; }
+.setting-field select { min-height: 44px; width: 100%; max-width: 100%; font: inherit; color: var(--ink); border: 1px solid var(--field-line); border-radius: var(--radius-md); padding: 8px 10px; background: var(--field); }
+.setting-field select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.settings-form .settings-note { font-size: .84rem; margin: 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 14px 0; }
+.stat-tile { display: grid; gap: 5px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px; }
+.stat-tile span { color: var(--muted); font-size: .8rem; }
+.stat-tile strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.stats-search { margin: 8px 0; font-size: 16px; }
+.stats-list { padding: 0; margin: 0; list-style: none; }
+.stats-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 10px 0; font-size: .9rem; }
+.stats-list li span { min-width: 0; overflow-wrap: anywhere; }
+.stats-list li span:last-child { flex-shrink: 0; text-align: right; }
+.stats-list small { display: block; font-size: .78rem; color: var(--muted); }
+.completion-card { display: grid; gap: 14px; }
+.completion-card .submit { justify-self: start; }
+@media (max-width: 600px) {
+  .practice-tools { gap: 2px; }
+  .utility-actions { gap: 0; }
+  .country-count { display: none; }
+}
+@media (max-width: 767px) {
+  .clues.clues-flag, .clues.clues-map { width: 100%; }
+  .clues-flag .flag-picture { height: clamp(140px,42vw,240px); }
+  .practice-actions { margin-top: 8px; padding-top: 6px; }
+}

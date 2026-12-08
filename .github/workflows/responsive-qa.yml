@@ -3,7 +3,7 @@ name: Responsive browser QA
 on:
   workflow_call:
   push:
-    branches: [responsive-polish-v5]
+    branches: [learning-features]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: node --test tests/learning.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.55.0
       - run: npx playwright install --with-deps chromium webkit
       - name: Run responsive and interaction tests

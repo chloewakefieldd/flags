@@ -4,6 +4,7 @@ import countries from './countries.json';
 import {createRound, matchesName, letterHint} from './game';
 import {Icon} from './Icons';
 import {SatelliteMap, preloadCountryOutline} from './SatelliteMap';
+import {regions,regionOf,clueNames,practiceNames,defaultSettings,storageKeys,loadSettings,loadStats,saveStored,eligible,skillKey,recordResult,summary,nextPracticeRound,flexibleMatch} from './learning';
 import './styles.css';
 
 function Help({dialog}) {
@@ -24,13 +25,13 @@ function Help({dialog}) {
   </dialog>;
 }
 
-function LetterHint({name, solved}) {
+function LetterHint({name, solved, onReveal}) {
   const [count, setCount] = useState(0);
   const {prefix, maskedRest, total} = letterHint(name, count);
   return <div className="letter-hint">
     <button type="button" className="hint-button" aria-controls="hint-spelling"
       disabled={solved || count >= total}
-      onClick={()=>setCount(current=>Math.min(current + 1, total))}>
+      onClick={()=>{onReveal();setCount(current=>Math.min(current + 1, total))}}>
       <Icon name="bulb" size={18}/>Reveal letter
     </button>
     <span id="hint-spelling" aria-live="polite" aria-atomic="true">
@@ -70,13 +71,15 @@ function Flag({country}) {
   </div>;
 }
 
-function PracticeTools({theme, themeLabel, onHelp, onToggleTheme}) {
+function PracticeTools({theme, themeLabel, onHelp, onToggleTheme, onSettings, onStats, count, locked}) {
   return <div className="practice-tools">
-    <span className="country-count"><Icon name="globe" size={18}/>195 countries</span>
+    <span className="country-count"><Icon name="globe" size={18}/>{count} countries</span>
     <div className="utility-actions">
       <button type="button" onClick={onHelp} aria-label="How to play" title="How to play">
         <Icon name="help" size={18}/><span>How to play</span>
       </button>
+      <button type="button" aria-label="Practice settings" title="Practice settings" disabled={locked} onClick={onSettings}><Icon name="settings" size={18}/></button>
+      <button type="button" aria-label="Statistics" title="Statistics" onClick={onStats}><Icon name="stats" size={18}/></button>
       <button type="button" title={themeLabel} aria-label={themeLabel} onClick={onToggleTheme}>
         <Icon name={theme==='dark'?'sun':'moon'} size={18}/>
       </button>
@@ -84,8 +87,60 @@ function PracticeTools({theme, themeLabel, onHelp, onToggleTheme}) {
   </div>;
 }
 
+function Modal({dialog,title,children}){
+  return <dialog ref={dialog} aria-label={title} onClick={event=>{if(event.target===dialog.current)dialog.current.close();}}>
+    <div className="help-body">
+      <div className="help-title"><h2>{title}</h2><button className="icon-button" aria-label={'Close '+title.toLowerCase()} onClick={()=>dialog.current.close()}><Icon name="close"/></button></div>
+      {children}
+    </div>
+  </dialog>;
+}
+function Settings({dialog,settings,onApply}){
+  const [draft,setDraft]=useState(settings);
+  useEffect(()=>setDraft(settings),[settings]);
+  const field=(key,label,options)=> <label className="setting-field">{label}
+    <select value={draft[key]} onChange={event=>setDraft({...draft,[key]:event.target.value})}>
+      {options.map(([value,name])=><option key={value} value={value}>{name}</option>)}
+    </select>
+  </label>;
+  return <Modal dialog={dialog} title="Practice settings">
+    <form className="settings-form" onSubmit={event=>{event.preventDefault();onApply(draft);dialog.current.close();}}>
+      {field('clue','Clues',Object.entries(clueNames))}
+      {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region+' ('+(region==='World'?countries.length:regions[region].split(' ').length)+')']))}
+      {field('practice','Practice mode',Object.entries(practiceNames))}
+      {field('difficulty','Multiple-choice alternatives',[['random','Random'],['similar','More challenging (similar or nearby)']])}
+      {field('spelling','Typed answer spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']])}
+      <p className="settings-note">Adaptive practice prioritises difficult and due countries. Review mistakes focuses on missed or assisted answers; if none exist, it uses normal practice. Applying changed settings starts a new session. Progress is stored on this device.</p>
+      <button type="submit" className="submit">Apply settings</button>
+    </form>
+  </Modal>;
+}
+function Statistics({dialog,stats,settings,mode}){
+  const [skill,setSkill]=useState(skillKey(settings,mode));
+  const [filter,setFilter]=useState('');
+  const pool=eligible(countries,settings), values=summary(stats,skill,pool);
+  const rows=pool.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase()) && stats.skills[skill]?.[c.id])
+    .sort((a,b)=>stats.skills[skill][a.id].level-stats.skills[skill][b.id].level||a.name.localeCompare(b.name));
+  useEffect(()=>setSkill(skillKey(settings,mode)),[settings,mode]);
+  return <Modal dialog={dialog} title="Statistics">
+    <p>Progress for {settings.region==='World'?'all countries':settings.region}. Each clue and answer method has its own learning history.</p>
+    <label className="setting-field">Skill
+      <select value={skill} onChange={event=>setSkill(event.target.value)}>
+        {Object.entries(clueNames).flatMap(([id,label])=>['type','choice'].map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {method==='type'?'Typed':'Multiple choice'}</option>))}
+      </select>
+    </label>
+    <div className="stats-grid">
+      {[['Encountered',values.seen+'/'+pool.length],['Mastered',values.mastered+'/'+pool.length],['Unassisted accuracy',values.rounds?Math.round(values.first/values.rounds*100)+'%':'—'],['Needs review',values.review],['Rounds completed',values.rounds],['Best streak (all skills)',stats.bestStreak||0]].map(([label,value])=><div className="stat-tile" key={label}><span>{label}</span><strong>{value}</strong></div>)}
+    </div>
+    <p>Mastery requires at least four net successful, unassisted reviews. Incorrect answers, hints, switching answer methods, skips and reveals do not count as unassisted success.</p>
+    <h3>Country progress</h3>
+    <input className="stats-search" aria-label="Filter country progress" placeholder="Filter countries…" value={filter} onChange={event=>setFilter(event.target.value)}/>
+    {rows.length?<ul className="stats-list">{rows.map(c=>{const entry=stats.skills[skill][c.id];return <li key={c.id}><span>{c.name}<small>{regionOf(c.id)} · {entry.rounds} rounds</small></span><span>{entry.level>=4?'Mastered':entry.lastOutcome==='review'?'Review':'Learning'}<small>{entry.level}/5</small></span></li>})}</ul>:<p>No matching completed rounds yet.</p>}
+  </Modal>;
+}
+
 // Follow the keyboard with a compositor-friendly transform rather than scrollBy.
-function useMobileKeyboard(input, mode) {
+function useMobileKeyboard(input, mode, completed) {
   useEffect(()=>{
     if(mode !== 'type' || !input.current) return;
     const field = input.current;
@@ -199,7 +254,7 @@ function useMobileKeyboard(input, mode) {
       cancelAnimationFrame(frame);
       practice.style.removeProperty('--keyboard-transform');
     };
-  },[input,mode]);
+  },[input,mode,completed]);
 }
 
 function App() {
@@ -211,7 +266,11 @@ function App() {
   },[theme]);
   const themeLabel = theme==='dark'?'Switch to light mode':'Switch to dark mode';
 
-  const [round,setRound] = useState(()=>createRound(countries));
+  const [settings,setSettings] = useState(loadSettings);
+  const [stats,setStats] = useState(loadStats);
+  const [visited,setVisited] = useState([]);
+  const [completed,setCompleted] = useState(false);
+  const [sessionResults,setSessionResults] = useState({correct:0,skip:0,reveal:0});
   const [roundNumber,setRoundNumber] = useState(1);
   const [mode,setMode] = useState(()=>{
     try { return localStorage.getItem('flags-answer-mode')==='choice'?'choice':'type'; }
@@ -220,68 +279,125 @@ function App() {
   useEffect(()=>{
     try { localStorage.setItem('flags-answer-mode',mode); } catch {}
   },[mode]);
+  const [round,setRound] = useState(()=>nextPracticeRound(countries,settings,stats,mode));
+  const [roundKey,setRoundKey] = useState(0);
+  const pool = eligible(countries,settings);
   const nextRound = useRef(null);
   useEffect(()=>{
-    const next = createRound(countries,round.target.id);
+    if(completed)return;
+    const next = nextPracticeRound(countries,settings,stats,mode,[...visited,round.target.id],round.target.id);
     nextRound.current = {after:round.target.id,round:next};
+    if(!next)return;
     const flag = new Image();
     flag.src = '/flags/'+next.target.id+'.svg';
     nextRound.current.ready = Promise.allSettled([flag.decode(),preloadCountryOutline(next.target.id)]);
-  },[round]);
+  },[round,roundKey,settings,mode,completed]);
+  useEffect(()=>saveStored(storageKeys.settings,settings),[settings]);
+  useEffect(()=>saveStored(storageKeys.stats,stats),[stats]);
   const [guess,setGuess] = useState('');
   const [feedback,setFeedback] = useState(null);
   const [picked,setPicked] = useState('');
   const timer = useRef();
   const locked = useRef(false);
   const input = useRef(null);
-  useMobileKeyboard(input, mode);
+  useMobileKeyboard(input, mode, completed);
   const firstChoice = useRef(null);
   const help = useRef(null);
+  const settingsDialog = useRef(null);
+  const statsDialog = useRef(null);
+  const attempts = useRef({wrong:0,hints:0,switched:false});
+  const generation = useRef(0);
+  const outcomeRef = useRef(null);
+  const modalOpen=()=>help.current?.open||settingsDialog.current?.open||statsDialog.current?.open;
   const shouldFocus = useRef(false);
   useEffect(()=>()=>clearTimeout(timer.current),[]);
   useEffect(()=>{
-    if(shouldFocus.current && !help.current.open) {
+    if(shouldFocus.current && !modalOpen() && !completed) {
       (mode==='type'?input.current:firstChoice.current)?.focus({preventScroll:true});
     }
     shouldFocus.current=false;
-  },[round,mode]);
+  },[round,roundKey,mode,completed]);
   function setAnswerMode(next){
     if(mode===next || locked.current) return;
     clearTimeout(timer.current);
+    if(attempts.current.wrong || attempts.current.hints || guess)attempts.current.switched=true;
     setFeedback(null); setPicked(''); setMode(next);
   }
+  function resetRound(next) {
+    attempts.current={wrong:0,hints:0,switched:false};
+    outcomeRef.current=null;
+    setRound(next);
+    setRoundKey(k=>k+1);
+    setGuess('');setFeedback(null);setPicked('');
+    locked.current=false;
+  }
+  function startSession(nextSettings=settings) {
+    generation.current++;
+    clearTimeout(timer.current);
+    nextRound.current=null;
+    setSettings(nextSettings);
+    setVisited([]);setCompleted(false);setRoundNumber(1);
+    setSessionResults({correct:0,skip:0,reveal:0});
+    resetRound(nextPracticeRound(countries,nextSettings,stats,mode));
+  }
+  function applySettings(next) {
+    if(JSON.stringify(next)!==JSON.stringify(settings))startSession(next);
+  }
+  function record(outcome) {
+    if(outcomeRef.current)return;
+    outcomeRef.current=outcome;
+    const result={...attempts.current,outcome};
+    setStats(previous=>recordResult(previous,skillKey(settings,mode),round.target.id,result));
+    setSessionResults(previous=>({...previous,[outcome]:previous[outcome]+1}));
+  }
+  async function advance() {
+    const token=generation.current;
+    const upcoming=nextRound.current?.after===round.target.id?nextRound.current:null;
+    if(upcoming?.ready)await Promise.race([upcoming.ready,new Promise(resolve=>setTimeout(resolve,400))]);
+    if(token!==generation.current)return;
+    const done=[...visited,round.target.id];
+    const next=upcoming?upcoming.round:nextPracticeRound(countries,settings,stats,mode,done,round.target.id);
+    if(settings.practice==='complete')setVisited(done);
+    if(!next){
+      setCompleted(true);locked.current=false;setFeedback(null);setPicked('');
+      return;
+    }
+    shouldFocus.current=true;
+    resetRound(next);setRoundNumber(n=>n+1);
+  }
+  function skip(){
+    if(locked.current||completed)return;
+    locked.current=true;clearTimeout(timer.current);
+    record('skip');advance();
+  }
+  function reveal(){
+    if(locked.current||completed)return;
+    locked.current=true;clearTimeout(timer.current);
+    record('reveal');setFeedback('revealed');setPicked(round.target.name);setGuess(round.target.name);
+  }
   function submit(value) {
-    if(locked.current) return;
+    if(locked.current||completed)return;
     clearTimeout(timer.current);
     if(value===''){
       setFeedback('empty'); input.current?.focus();
       timer.current=setTimeout(()=>setFeedback(null),1600);
       return;
     }
-    const correct = matchesName(value,round.target.name);
-    setPicked(value);
-    setFeedback(correct?'correct':'incorrect');
+    const correct = mode==='type' && settings.spelling==='flexible'?flexibleMatch(value,round.target.name):matchesName(value,round.target.name);
+    setPicked(value);setFeedback(correct?'correct':'incorrect');
     if(correct) {
-      locked.current=true;
-      timer.current=setTimeout(async ()=>{
-        const upcoming = nextRound.current?.after===round.target.id ? nextRound.current : null;
-        if(upcoming?.ready) {
-          // Normally already decoded. Do not block the quiz on a failed or slow asset.
-          await Promise.race([upcoming.ready,new Promise(resolve=>setTimeout(resolve,400))]);
-        }
-        shouldFocus.current=true;
-        setRound(upcoming?.round ?? createRound(countries,round.target.id)); setRoundNumber(n=>n+1);
-        setGuess(''); setFeedback(null); setPicked(''); locked.current=false;
-      },1000);
+      locked.current=true;record('correct');
+      timer.current=setTimeout(advance,1000);
     } else {
-      if(mode==='type') input.current?.select();
+      attempts.current.wrong++;
+      if(mode==='type')input.current?.select();
       timer.current=setTimeout(()=>{setFeedback(null);setPicked('')},1500);
     }
   }
   useEffect(()=>{
-    if(mode!=='choice') return;
+    if(mode!=='choice'||completed) return;
     function onKey(event) {
-      if(event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || help.current?.open) return;
+      if(event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || modalOpen()) return;
       if(event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input,textarea,select'))) return;
       const index = ['a','b','c','d'].indexOf(event.key.toLowerCase());
       if(index<0 || locked.current) return;
@@ -290,55 +406,66 @@ function App() {
     }
     window.addEventListener('keydown',onKey);
     return ()=>window.removeEventListener('keydown',onKey);
-  },[mode,round]);
-  const msg = feedback==='correct'?'Correct!':feedback==='incorrect'?'Incorrect. Try again.':feedback==='empty'?'Enter a country name.':'';
+  },[mode,round,roundKey,settings,completed,visited,stats]);
+  const msg = feedback==='correct'?'Correct!':feedback==='incorrect'?'Incorrect. Try again.':feedback==='empty'?'Enter a country name.':feedback==='revealed'?'The answer is '+round.target.name+'.':'';
+  const blocked=feedback==='correct'||feedback==='revealed';
   return <>
     <main className="practice">
       <section className="intro" aria-labelledby="prompt">
         <div className="round-bar">
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
-          <PracticeTools theme={theme} themeLabel={themeLabel} onHelp={()=>help.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
+          <PracticeTools theme={theme} themeLabel={themeLabel} count={pool.length} locked={blocked} onHelp={()=>help.current.showModal()} onSettings={()=>settingsDialog.current.showModal()} onStats={()=>statsDialog.current.showModal()} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
         </div>
-        <h1 id="prompt">Name the country<span>.</span></h1>
+        <h1 id="prompt">{completed?'Practice complete':'Name the country'}<span>.</span></h1>
+        {(settings.region!=='World'||settings.clue!=='both'||settings.practice!=='random')&&<p className="practice-context">{settings.region} · {clueNames[settings.clue]} · {practiceNames[settings.practice]}{settings.practice==='complete'?' · '+visited.length+'/'+pool.length+' completed':''}</p>}
       </section>
-      <div className="clues" key={round.target.id}>
-        <figure className="clue flag-clue">
+      {completed?<section className="answer-card completion-card"><h2>Session finished</h2><p>{visited.length} of {pool.length} countries attempted. {sessionResults.correct} answered correctly, {sessionResults.skip} skipped, {sessionResults.reveal} revealed.</p><button className="submit" onClick={()=>startSession()}>Start again</button></section>:<>
+      <div className={'clues clues-'+settings.clue} key={roundKey+'-'+round.target.id}>
+        {settings.clue!=='map'&&<figure className="clue flag-clue">
           <Flag country={round.target}/>
-        </figure>
-        <figure className="clue">
+        </figure>}
+        {settings.clue!=='flag'&&<figure className="clue">
           <SatelliteMap country={round.target}/>
-        </figure>
+        </figure>}
       </div>
       <section className="answer-card" aria-label="Answer">
         <div className="answer-layout">
         <div className="answer-top">
           <div className="mode-switch" role="group" aria-label="Answer mode">
-            <button aria-pressed={mode==='type'} onClick={()=>setAnswerMode('type')} aria-disabled={feedback==='correct'}><Icon name="keyboard" size={18}/>Type answer</button>
-            <button aria-pressed={mode==='choice'} onClick={()=>setAnswerMode('choice')} aria-disabled={feedback==='correct'}><Icon name="grid" size={18}/>Multiple choice</button>
+            <button aria-pressed={mode==='type'} onClick={()=>setAnswerMode('type')} aria-disabled={blocked}><Icon name="keyboard" size={18}/>Type answer</button>
+            <button aria-pressed={mode==='choice'} onClick={()=>setAnswerMode('choice')} aria-disabled={blocked}><Icon name="grid" size={18}/>Multiple choice</button>
           </div>
         </div>
         <div className="answer-body">{mode==='type'? <form onSubmit={e=>{e.preventDefault();if(!e.nativeEvent.isComposing)submit(guess)}}>
           <label className="sr-only" htmlFor="country-name">Enter the country name exactly</label>
           <div className="entry-row">
             <div className="answer-field">
-            <input id="country-name" ref={input} type="text" value={guess} placeholder={feedback==='empty'?'Enter a country name…':'Enter the country name exactly…'} aria-invalid={feedback==='incorrect' || feedback==='empty'} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={feedback==='correct'}
+            <input id="country-name" ref={input} type="text" value={guess} placeholder={feedback==='empty'?'Enter a country name…':'Enter the country name exactly…'} aria-invalid={feedback==='incorrect' || feedback==='empty'} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" enterKeyHint="go" readOnly={blocked}
               className={feedback || ''} onKeyDown={e=>{if(e.key==='Enter' && (e.nativeEvent.isComposing || e.nativeEvent.keyCode===229))e.preventDefault()}}
               onChange={e=>{setGuess(e.target.value);if(feedback && !locked.current){clearTimeout(timer.current);setFeedback(null)}}}/>
-            {feedback && <span className={'field-feedback '+feedback} aria-hidden="true"><span className="feedback-word">{feedback==='correct'?'Correct':feedback==='incorrect'?'Try again':'Required'}</span><Icon name={feedback==='correct'?'check':feedback==='incorrect'?'close':'info'} size={19}/></span>}
+            {feedback && <span className={'field-feedback '+feedback} aria-hidden="true"><span className="feedback-word">{feedback==='correct'?'Correct':feedback==='incorrect'?'Try again':feedback==='revealed'?'Revealed':'Required'}</span><Icon name={feedback==='correct'||feedback==='revealed'?'check':feedback==='incorrect'?'close':'info'} size={19}/></span>}
             </div>
-            <button className="submit" type="submit" aria-label="Check answer" aria-disabled={feedback==='correct'}><span>Check<span className="submit-long"> answer</span></span><Icon name="enter" size={18}/></button>
+            <button className="submit" type="submit" aria-label="Check answer" aria-disabled={blocked}><span>Check<span className="submit-long"> answer</span></span><Icon name="enter" size={18}/></button>
           </div>
         </form>:<div className="choices" role="group" aria-label="Country choices">
-          {round.choices.map((c,index)=><button ref={index===0?firstChoice:undefined} key={c.id} aria-keyshortcuts={'ABCD'[index]} onClick={()=>submit(c.name)} aria-disabled={feedback==='correct'} className={picked===c.name?feedback||'':''}>
-            <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span><span className="choice-name">{c.name}</span><span className={'choice-feedback '+(picked===c.name?feedback||'':'')} aria-hidden="true">{picked===c.name && feedback && <Icon name={feedback==='correct'?'check':'close'} size={19}/>}</span>
+          {round.choices.map((c,index)=><button ref={index===0?firstChoice:undefined} key={c.id} aria-keyshortcuts={'ABCD'[index]} onClick={()=>submit(c.name)} aria-disabled={blocked} className={picked===c.name?(feedback==='revealed'?'correct':feedback||''):''}>
+            <span className="choice-letter" aria-hidden="true">{'ABCD'[index]}</span><span className="choice-name">{c.name}</span><span className={'choice-feedback '+(picked===c.name?feedback||'':'')} aria-hidden="true">{picked===c.name && feedback && <Icon name={feedback==='correct'||feedback==='revealed'?'check':'close'} size={19}/>}</span>
           </button>)}
         </div>}</div>
-        <div className="hint-area" hidden={mode!=='type'}><LetterHint key={round.target.id} name={round.target.name} solved={feedback==='correct'}/></div>
+        <div className="hint-area" hidden={mode!=='type'}><LetterHint key={roundKey+'-'+round.target.id} name={round.target.name} solved={blocked} onReveal={()=>attempts.current.hints++}/></div>
+        </div>
+        <div className="practice-actions">
+          {feedback==='revealed'?<><span className="revealed-answer">Answer: {round.target.name}</span><button className="hint-button" onClick={event=>{event.currentTarget.disabled=true;advance();}}>Next country <Icon name="next" size={18}/></button></>:<>
+            <button className="hint-button" disabled={blocked} onClick={skip}>Skip <Icon name="next" size={18}/></button>
+            <button className="hint-button" disabled={blocked} onClick={reveal}>Reveal answer</button>
+          </>}
         </div>
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
-      </section>
+      </section></>}
     </main>
     <Help dialog={help}/>
+    <Settings dialog={settingsDialog} settings={settings} onApply={applySettings}/>
+    <Statistics dialog={statsDialog} stats={stats} settings={settings} mode={mode}/>
   </>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
