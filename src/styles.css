@@ -838,7 +838,6 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .preferences-data {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:16px;}
 .preferences-data .offline-settings,.preferences-reset {margin:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);display:grid;gap:8px;justify-items:start;align-content:space-between;min-width:0;}
 .preferences-data .offline-settings .hint-button,.preferences-reset .settings-reset {font-size:.84rem;min-height:44px;width:100%;justify-self:stretch;}
-.preferences-reset h3 {color:var(--incorrect);}
 @media(max-width:600px){.preferences-data {grid-template-columns:minmax(0,1fr);}}
 .help-reference {border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);padding:10px 12px;min-width:0;}
 .help-reference summary {display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;font-size:.86rem;font-weight:700;min-height:24px;line-height:24px;-webkit-user-select:none;user-select:none;}
@@ -865,7 +864,8 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .setting-option {position:relative;display:grid;min-width:0;cursor:pointer;-webkit-user-select:none;user-select:none;}
 .setting-option input,.settings-facts-toggle input {position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0;}
 .setting-option-body,.theme-option {
-  display:grid;grid-template-rows:27px minmax(2.5em,auto);justify-items:center;align-items:center;align-content:center;gap:6px;
+  /* Centre the actual icon + label, not an unused second line of text. */
+  display:grid;grid-template-rows:27px auto;justify-items:center;align-items:center;align-content:center;gap:6px;
   min-width:0;min-height:94px;padding:10px 8px;
   border:1px solid var(--line);border-radius:var(--radius-md);background:var(--field);color:var(--ink);
   font:inherit;text-align:center;line-height:1.25;
@@ -883,7 +883,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-dialog[data-pointer-focus=false] .settings-nav button:focus-visible {outline:2px solid var(--focus);outline-offset:2px;}
 .setting-description {margin:0;color:var(--muted);font-size:.85rem;line-height:1.4;font-weight:500;min-height:1.4em;}
 .setting-clue .setting-description,.setting-practice .setting-description {text-align:center;min-height:2.8em;}
-.settings-answers .setting-description {min-height:2.8em;}
+.settings-answers .setting-description {text-align:center;min-height:2.8em;}
 .setting-region .setting-option-body {grid-template-rows:44px minmax(2.8em,auto);min-height:104px;gap:4px;padding:7px 4px;}
 .setting-region .region-icon {width:68px;height:44px;max-width:100%;}
 .setting-region .setting-option[data-value="World"] {grid-column:1/-1;}
@@ -928,7 +928,8 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-reset-confirm p {margin:0;line-height:1.55;color:var(--muted);}
 .settings-confirm-reset {background:#a53636;border:1px solid #a53636;color:white;border-radius:var(--radius-md);padding:8px 14px;font-weight:750;}
 @media(hover:hover) and (pointer:fine){
-  .settings-nav button:hover,.settings-header .icon-button:hover {background:var(--raised);}
+  .settings-nav button:not([aria-selected=true]):hover,.settings-header .icon-button:hover {background:var(--raised);}
+  .settings-nav button[aria-selected=true]:hover {background:var(--selected);border-color:var(--selected-line);}
   .setting-option:hover .setting-option-body,.theme-option:hover {border-color:var(--field-line);background:var(--raised);}
   .setting-option:hover input:checked+.setting-option-body,.theme-option[aria-pressed=true]:hover {background:var(--correct-bg);border-color:var(--correct-line);}
   .setting-option:hover input:disabled+.setting-option-body {background:var(--field);border-color:var(--line);}
@@ -958,7 +959,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .setting-bank,.theme-bank {gap:6px;}
   .settings-dialog .setting-field {gap:6px;}
   .setting-clue .setting-bank {grid-template-columns:repeat(2,minmax(0,1fr));}
-  .setting-option-body,.theme-option {grid-template-rows:23px minmax(2.5em,auto);min-height:76px;padding:7px 4px;gap:4px;}
+  .setting-option-body,.theme-option {grid-template-rows:23px auto;min-height:76px;padding:7px 4px;gap:4px;}
   .setting-option-body>svg,.theme-option svg {width:23px;height:23px;}
   .setting-option-copy,.theme-option {font-size:.76rem;}
   .settings-region .setting-region .setting-option-body {grid-template-rows:43px minmax(2.8em,auto);min-height:94px;padding:5px 3px;gap:3px;}

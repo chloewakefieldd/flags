@@ -205,14 +205,29 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
               const rects=tiles.map(el=>el.getBoundingClientRect());
               const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1));
               const stacked=tiles.every(el=>{const icon=el.querySelector('svg,.setting-number'),label=el.querySelector('.setting-option-copy')??el.querySelector('span');return icon&&label&&icon.getBoundingClientRect().bottom<=label.getBoundingClientRect().top+1;});
-              return {overflow:body.scrollWidth>body.clientWidth+1,overlap,stacked,required:body.scrollHeight,available:body.clientHeight};
+              // Use layout bounds, rather than font- or path-specific ink bounds,
+              // to check that the real icon/label pair is vertically centred.
+              const margins=tiles.filter(el=>!el.closest('.setting-region,.setting-length')).map(el=>{
+                const tile=el.getBoundingClientRect(),icon=el.querySelector('svg').getBoundingClientRect(),label=(el.querySelector('.setting-option-copy')??el.querySelector('span')).getBoundingClientRect();
+                return {label:el.textContent,above:icon.top-tile.top,below:tile.bottom-label.bottom};
+              });
+              const unbalanced=margins.filter(({above,below})=>Math.abs(above-below)>2);
+              return {overflow:body.scrollWidth>body.clientWidth+1,overlap,stacked,unbalanced,required:body.scrollHeight,available:body.clientHeight};
             });
             assert.equal(fit.overflow,false,'settings fit horizontally');
             assert.equal(fit.overlap,false,'settings tiles do not overlap');
             assert.equal(fit.stacked,true,'settings icons above labels');
+            assert.deepEqual(fit.unbalanced,[],'icon and label pairs have balanced vertical margins');
             if(width>=1024&&height>=900)assert.ok(fit.required<=fit.available+2,'desktop settings fit without scrolling: '+JSON.stringify(fit));
           }
           const settingsTop=(await settingsDialog.boundingBox()).y;
+          if(await page.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)){
+            const selectedTab=settingsDialog.getByRole('tab',{name:'Question style',exact:true});
+            await page.mouse.move(1,1);
+            const selectedBackground=await selectedTab.evaluate(el=>getComputedStyle(el).backgroundColor);
+            await selectedTab.hover();
+            assert.equal(await selectedTab.evaluate(el=>getComputedStyle(el).backgroundColor),selectedBackground,'hover preserves selected tab background');
+          }
           const clueBank=settingsDialog.getByRole('radiogroup',{name:'Question type',exact:true});
           assert.ok(await clueBank.getByRole('radio',{name:'Flag and map',exact:true}).isChecked());
           assert.equal(await clueBank.getByRole('radio').count(),10);
@@ -267,6 +282,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await checkSettingsPanel();
           await settingsDialog.getByRole('tab',{name:'Preferences',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).isVisible());
+          assert.ok(await settingsDialog.getByRole('heading',{name:'Data and progress',exact:true}).isVisible());
           assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled());
           const dataButtons=await settingsDialog.locator('.preferences-data button').evaluateAll(buttons=>buttons.map(button=>({button:button.getBoundingClientRect().width,card:button.closest('section').clientWidth-parseFloat(getComputedStyle(button.closest('section')).paddingLeft)-parseFloat(getComputedStyle(button.closest('section')).paddingRight)})));
           assert.ok(dataButtons.every(({button,card})=>Math.abs(button-card)<=2),'data actions fill their cards');

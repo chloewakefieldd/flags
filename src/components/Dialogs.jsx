@@ -192,7 +192,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
             <div className="preferences-data">
               <Offline/>
               <section className="preferences-reset">
-                <div><h3>Reset all data</h3><p>Clear your progress, history and saved quizzes, and restore default settings.</p></div>
+                <div><h3>Data and progress</h3><p>Clear your progress, history and saved quizzes, and restore default settings.</p></div>
                 <button type="button" className="settings-reset" onClick={()=>selectReset(true)}>Reset all data</button>
               </section>
             </div>
