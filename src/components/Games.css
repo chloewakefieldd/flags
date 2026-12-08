@@ -114,12 +114,15 @@
  .conquest-layout{grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px;align-items:stretch;}
  .games-screen .conquest-question:not(.game-complete){display:grid;container-type:inline-size;grid-template-rows:auto minmax(min-content,1fr);gap:4px;}
  .conquest-flag-panel{height:calc(100cqw / 1.5);min-height:calc(100cqw / 1.5);aspect-ratio:auto;align-self:start;}
- .games-screen .conquest-question .game-flag .flag{top:0;transform:translateX(-50%);}
+ /* A fixed slot preserves round geometry. Split the spare height of
+    wider flags above and below the artwork instead of putting it all
+    between the flag and the answer-mode switch. */
+ .games-screen .conquest-question .game-flag .flag{top:50%;transform:translate(-50%,-50%);}
  .conquest-controls{grid-template-rows:auto minmax(min-content,1fr) auto;align-items:start;gap:8px;}
  .conquest-answer{align-self:stretch;grid-template-rows:auto minmax(min-content,1fr);}
  .conquest-feedback{align-self:center;}
  .conquest-actions{align-self:end;}
- .conquest-choices{--choice-row:max(54px,calc(max(26px,var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));}
+ .conquest-choices{--choice-min-height:58px;--choice-row:max(var(--choice-min-height),calc(max(26px,var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));}
  /* The world is an explicitly proportioned overview, not a flexible
     background. Stretch the region rows to match the question panel instead. */
  .games-screen .conquest-map{display:grid;container-type:inline-size;align-self:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(224px,1fr);align-content:stretch;gap:12px;}
@@ -146,7 +149,7 @@
 @media(min-width:760px) and (max-width:960px){
  .conquest-question .mode-switch button{font-size:.84rem;gap:4px;padding-inline:3px;}
  .conquest-question .mode-switch button svg{width:17px;height:17px;}
- .conquest-choices{--choice-font:.94rem;--choice-pad-x:8px;--choice-pad-y:5px;--choice-gap:6px;}
+ .conquest-choices{--choice-min-height:56px;--choice-font:.94rem;--choice-pad-x:8px;--choice-pad-y:5px;--choice-gap:6px;}
  .conquest-letter{width:24px;height:24px;}
 }
 @media(max-width:759px){
@@ -162,7 +165,9 @@
  @media(min-width:540px){.games-screen .game-regions{grid-template-columns:repeat(3,minmax(0,1fr));}}
  .conquest-controls{grid-row:3;gap:8px;}
  .conquest-layout:not(:has(.game-complete)) .conquest-regional{grid-row:4;gap:10px;}
- .conquest-content .game-metrics{display:grid;grid-template-columns:8rem 5.5rem 5.5rem;gap:0;}
+ .conquest-content .game-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;}
+ .conquest-content .game-metrics{display:grid;grid-template-columns:8rem 5.5rem 5.5rem;gap:0;min-width:0;}
+ .conquest-content .game-header-actions{flex-wrap:nowrap;}
  .conquest-content .game-metrics>span+span{padding-left:8px;}
  .conquest-answer{gap:5px;}
  @container(min-width:440px){
@@ -399,4 +404,14 @@
  .conquest-map .conquest-world-svg{width:min(100%,calc(clamp(100px,20svh - 45px,155px) * 360 / 200));}
  .games-screen .game-regions>.conquest-region-card{min-height:clamp(74px,12svh - 22px,102px);grid-template-rows:clamp(30px,8svh - 34px,42px) auto auto;}
  .games-screen .conquest-region-card>.region-icon{height:clamp(30px,8svh - 34px,42px);width:clamp(56px,14svh - 57px,76px);}
+}
+
+/* Header density depends on width, independently of the height-driven
+   clue/card density. Switch to icons before the full labels can wrap the
+   header at tall, intermediate-width windows. Phone rules are unchanged. */
+@media(min-width:561px) and (max-width:640px){
+ .conquest-content .game-header{gap:6px;}
+ .conquest-content .game-help summary,.conquest-content .game-restart{min-width:40px;min-height:40px;padding:5px;justify-content:center;}
+ .conquest-content .game-header-actions{gap:4px;}
+ .conquest-content .game-help summary span,.conquest-content .game-restart span{display:none;}
 }

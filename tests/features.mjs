@@ -437,7 +437,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       assertStable(reviewed,await geometry(),'phone skip stays stable');
       await assertPhoneFits('skipped '+viewport.width+'x'+viewport.height);
     }
-    for(const viewport of [{width:680,height:850},{width:520,height:760}]){
+    for(const viewport of [{width:680,height:850},{width:641,height:850},{width:600,height:850},{width:561,height:850},{width:520,height:760}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(({width,height})=>{
         const screen=document.querySelector('.games-screen.wide-screen');
@@ -446,13 +446,14 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       },viewport);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await assertCardBars();
-      if(viewport.width<=560||viewport.height<=790){
-        const header=await page.locator('.conquest-content .game-header').evaluate(node=>{
-          const a=node.querySelector('.game-metrics').getBoundingClientRect(),b=node.querySelector('.game-header-actions').getBoundingClientRect();
-          return {metricsRight:a.right,actionsLeft:b.left,overlapY:Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),height:node.getBoundingClientRect().height};
-        });
-        assert.ok(header.actionsLeft>=header.metricsRight-1&&header.overlapY>0&&header.height<=65,'compact narrow header remains on one row: '+JSON.stringify(header));
-      }
+      const header=await page.locator('.conquest-content .game-header').evaluate(node=>{
+        const a=node.querySelector('.game-metrics').getBoundingClientRect(),b=node.querySelector('.game-header-actions').getBoundingClientRect();
+        const restart=node.querySelector('.game-restart span'),help=node.querySelector('.game-help summary span');
+        const metricsEnd=Math.max(...[...node.querySelectorAll('.game-metrics>span')].map(el=>el.getBoundingClientRect().right));
+        return {metricsRight:a.right,metricsEnd,actionsLeft:b.left,overlapY:Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),height:node.getBoundingClientRect().height,iconsOnly:getComputedStyle(restart).display==='none'&&getComputedStyle(help).display==='none'};
+      });
+      assert.ok(header.actionsLeft>=Math.max(header.metricsRight,header.metricsEnd)-1&&header.overlapY>0&&header.height<=65,'narrow header remains on one row: '+JSON.stringify({viewport,header}));
+      assert.equal(header.iconsOnly,viewport.width<=640||viewport.height<=790,'header switches to compact actions before wrapping');
       await assertPhoneFits('narrow window '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
       await page.getByRole('button',{name:'Next country',exact:true}).click();
