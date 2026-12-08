@@ -85,7 +85,7 @@ function ConquestMap({claimed,latest}){
  return <section className="game-panel conquest-map" aria-label="World map and regional progress">
   <div className="conquest-map-visual" role="group" aria-label="World map">
   <div className="conquest-map-frame">
-  <svg className="conquest-world-svg" viewBox="0 0 360 156" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
+  <svg className="conquest-world-svg" viewBox="0 0 360 156" width="360" height="176" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
    <rect width="360" height="156" fill="var(--raised)"/>
    {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--conquest-won)':'var(--conquest-unwon)'} stroke={latest===c.id?'var(--conquest-latest)':'var(--conquest-border)'} strokeWidth={latest===c.id?'.55':'.23'} fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>

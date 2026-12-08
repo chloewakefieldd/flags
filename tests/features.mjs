@@ -300,7 +300,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const wide=await layout();
     assert.ok(wide.map.left>=wide.quiz.right-1&&Math.abs(wide.map.top-wide.quiz.top)<2,'wide layout keeps the map next to the question: '+JSON.stringify(wide));
     assert.ok(Math.abs(wide.quiz.bottom-wide.map.bottom)<2,'desktop panels have equal height: '+JSON.stringify(wide));
-    assert.equal(await page.locator('.conquest-world-svg').getAttribute('viewBox'),'0 0 360 156');
+    assert.equal(await page.locator('.conquest-world-svg').getAttribute('viewBox'),'0 0 360 156','complete original map bounds retained');
+    assert.equal(await page.locator('.conquest-world-svg').getAttribute('preserveAspectRatio'),'none','intentional overview-only vertical scaling');
     assert.equal(await page.locator('.conquest-choices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length),1,'desktop choices remain in a single column');
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await page.locator('.conquest-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).transitionDuration),'0s','map respects reduced motion');
@@ -309,14 +310,17 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(Math.abs(ratio-.40)<.02,'40/60 quiz/map widths: '+ratio);
     const mapLayout=await page.locator('.conquest-map').evaluate(node=>{
       const box=selector=>node.querySelector(selector).getBoundingClientRect();
-      const frame=box('.conquest-map-frame'),legend=box('.game-legend'),regions=box('.game-regions'),heading=box('.game-region-heading');
+      const frame=box('.conquest-map-frame'),legend=box('.game-legend'),regions=box('.game-regions'),heading=box('.game-region-heading'),visual=box('.conquest-map-visual'),regional=box('.conquest-regional');
       const items=[...node.querySelectorAll('.game-legend>span')].map(item=>item.getBoundingClientRect());
       const rows=[...node.querySelectorAll('.game-regions>div')].map(item=>item.getBoundingClientRect());
-      return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,headingGap:regions.top-heading.bottom,rowGaps:[rows[2].top-rows[0].bottom,rows[4].top-rows[2].bottom],aspect:box('.conquest-world-svg').width/box('.conquest-world-svg').height};
+      return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,sectionGap:regional.top-visual.bottom,headingGap:regions.top-heading.bottom,rowGaps:[rows[2].top-rows[0].bottom,rows[4].top-rows[2].bottom],aspect:box('.conquest-world-svg').width/box('.conquest-world-svg').height};
     });
     assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.headingGap<=20&&mapLayout.rowGaps.every(gap=>gap>=0&&gap<=18),'regional progress remains compact: '+JSON.stringify(mapLayout));
-    assert.ok(Math.abs(mapLayout.aspect-360/156)<.03,'map retains geographic aspect ratio');
+    assert.ok(Math.abs(mapLayout.aspect-360/176)<.03,'map uses the intended 12.8% taller overview aspect ratio');
+    assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
+    const visuals=await geometry();
+    assert.ok(visuals['.conquest-flag-panel'][3]>=Math.min(290,1280*.20)-1,'larger stable flag slot');
     await page.setViewportSize({width:1024,height:900});
     const medium=await layout();
     assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
