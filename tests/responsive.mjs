@@ -212,7 +212,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             assert.equal(modalFits.overlap,false,'settings groups do not overlap');
             assert.equal(modalFits.clues,10,'all clue options remain available');
             if(width>=1024&&height>=900){
-              assert.ok(await settingsDialog.locator('.settings-body').evaluate(body=>body.scrollHeight<=body.clientHeight+2),'expanded desktop settings fit without scrolling');
+              const verticalFit=await settingsDialog.locator('.settings-body').evaluate(body=>({available:body.clientHeight,required:body.scrollHeight,sections:[...body.querySelectorAll('.settings-primary>section')].map(el=>({section:el.className,height:Math.round(el.getBoundingClientRect().height)}))}));
+              assert.ok(verticalFit.required<=verticalFit.available+2,'expanded desktop settings fit without scrolling: '+JSON.stringify(verticalFit));
             }
             assert.ok(await settingsDialog.getByRole('combobox',{name:'Region',exact:true}).isVisible());
             assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled());

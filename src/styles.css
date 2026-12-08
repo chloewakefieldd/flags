@@ -810,7 +810,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 }
 
 /* Settings: quiet, progressive disclosure; one active section at a time. */
-.settings-dialog {width:min(1040px,calc(100vw - 40px));height:min(760px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);overflow:hidden;}
+.settings-dialog {width:min(1040px,calc(100vw - 40px));height:min(880px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);overflow:hidden;}
 .settings-dialog:focus {outline:none;}
 .settings-dialog [hidden] {display:none!important;}
 .settings-dialog .settings-form {display:flex;flex-direction:column;gap:0;margin:0;height:100%;min-height:0;}
@@ -826,18 +826,28 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-nav button[aria-pressed=true] {color:var(--ink);background:var(--raised);}
 .settings-nav button[aria-pressed=true]::after {position:absolute;content:'';left:0;right:0;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--correct);}
 .settings-body {display:grid;align-content:start;flex:1;gap:16px;overflow:auto;min-height:0;padding:16px 24px 24px;scroll-padding:16px;overscroll-behavior:contain;scrollbar-gutter:stable;}
-.settings-primary {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 24px;align-items:start;align-content:start;}
+.settings-primary {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 24px;align-items:start;align-content:start;}
 .settings-questions,.settings-answer-options {grid-column:1/-1;}
-.settings-answer-options {border-top:1px solid var(--line);padding-top:8px;}
+.settings-answer-options {border-top:1px solid var(--line);padding-top:6px;}
 .settings-answer-options>.settings-more {display:flex;min-height:44px;}
 .settings-answer-options .settings-more {border:1px solid var(--line);padding-inline:12px;}
 .settings-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start;}
 .settings-section {display:grid;gap:16px;min-width:0;}
-.settings-practice,.settings-scope {border-top:1px solid var(--line);padding-top:16px;}
+.settings-practice,.settings-scope {border-top:1px solid var(--line);padding-top:12px;}
 .settings-scope {align-items:start;grid-template-columns:minmax(0,1fr);gap:12px;}
 .settings-practice .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
 .settings-questions .setting-bank {grid-template-columns:repeat(4,minmax(0,1fr));}
 .settings-questions .setting-bank.is-expanded {grid-template-columns:repeat(3,minmax(0,1fr));}
+/* On tall desktops keep both expanded banks and session scope in view.
+   Maintain the same modal size for Quiz and Preferences. */
+@media(min-width:1024px) and (min-height:900px){
+  .settings-primary {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .settings-questions {grid-column:1/-1;}
+  .settings-primary .settings-more {min-height:36px;}
+  .settings-primary .setting-description {margin:0;}
+  .settings-primary .setting-field {gap:5px;}
+  .settings-scope {gap:10px;}
+}
 .settings-section h3 {font-size:1.02rem;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-weight:800;}
 .settings-section h3 small {font-size:.74rem;font-weight:600;color:var(--muted);}
 .settings-display {padding-top:4px;gap:24px;}
