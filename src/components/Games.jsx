@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {Screen} from './Screen';
@@ -76,7 +76,8 @@ function ConquestMap({claimed,latest}){
  const [paths,setPaths]=useState({});
  const previousLatest=useRef(latest);
  const [highlight,setHighlight]=useState(null);
- useEffect(()=>{
+ // Apply the gold hit before paint so a new country never flashes green first.
+ useLayoutEffect(()=>{
   if(previousLatest.current===latest)return;
   previousLatest.current=latest;
   setHighlight(latest??null);
@@ -98,7 +99,7 @@ function ConquestMap({claimed,latest}){
   <div className="conquest-map-frame">
   <svg className="conquest-world-svg" viewBox="0 0 360 156" width="360" height="210" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
    <rect width="360" height="156" fill="var(--raised)"/>
-   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} data-highlighted={highlight===c.id} fill={won.has(c.id)?'var(--conquest-won)':'var(--conquest-unwon)'} stroke={highlight===c.id?'var(--conquest-latest)':'var(--conquest-border)'} strokeWidth={highlight===c.id?'.55':'.28'} fillRule="evenodd">
+   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} data-highlighted={highlight===c.id} fill={highlight===c.id&&won.has(c.id)?'var(--conquest-flash)':won.has(c.id)?'var(--conquest-won)':'var(--conquest-unwon)'} stroke={highlight===c.id?'var(--conquest-latest)':'var(--conquest-border)'} strokeWidth={highlight===c.id?'.55':'.28'} fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
     {paths[c.id]&&[-360,0,360].map(x=><path key={x} d={paths[c.id]} transform={'translate('+x+' 0)'}/>)}
     {(!paths[c.id]||c.area<65000)&&<circle cx={c.point[0]} cy={c.point[1]} r={won.has(c.id)?1.55:1.05}/>}

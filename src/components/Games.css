@@ -1,6 +1,6 @@
 /* Game-specific styling, using the same theme tokens as practice and settings. */
-.games-screen{--conquest-won:#3c8050;--conquest-unwon:#a1aaa6;--conquest-border:#58655e;--conquest-latest:#d6f1c9;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);}
-:root[data-theme=dark] .games-screen{--conquest-won:#519b68;--conquest-unwon:#74797c;--conquest-border:#2c2e30;--conquest-latest:#c4e6c7;}
+.games-screen{--conquest-won:#3c8050;--conquest-unwon:#a1aaa6;--conquest-border:#58655e;--conquest-flash:#ffca28;--conquest-latest:#ffe89a;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);}
+:root[data-theme=dark] .games-screen{--conquest-won:#519b68;--conquest-unwon:#74797c;--conquest-border:#2c2e30;--conquest-latest:#ffe89a;}
 .games-screen.wide-screen{max-width:var(--content-max-width,1440px);}
 .games-screen .screen-navigation{margin-bottom:0;}
 .games-screen .screen-navigation [aria-current=page]{background:var(--selected);border-color:var(--selected-line);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--selected-line) 30%,transparent);}
@@ -44,7 +44,12 @@
 .conquest-regional{gap:10px;}
  .conquest-map-frame{display:grid;place-items:center;min-width:0;overflow:hidden;padding:5px;border:1px solid color-mix(in srgb,var(--line) 38%,var(--raised));border-radius:var(--radius-md);background:var(--raised);}
 .conquest-map .conquest-world-svg{display:block;width:100%;height:auto;aspect-ratio:360/210;border:0;border-radius:0;background:var(--raised);}
-@media(prefers-reduced-motion:no-preference){.conquest-world-svg g[data-country]{transition:fill 360ms ease-out,stroke 360ms ease-out,stroke-width 360ms ease-out;}}
+/* Instant gold on a correct answer, then fade into the settled green.
+   The group colour is inherited by both country paths and island markers. */
+@media(prefers-reduced-motion:no-preference){
+ .conquest-world-svg g[data-country]{transition:fill 360ms ease-out,stroke 360ms ease-out,stroke-width 360ms ease-out;}
+ .conquest-world-svg g[data-highlighted=true]{transition:none;}
+}
 .conquered-swatch{background:var(--conquest-won);}
 .remaining-swatch{background:var(--conquest-unwon);}
 .games-screen .game-legend{font-size:1rem;gap:26px;justify-content:center;align-items:center;}

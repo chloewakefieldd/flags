@@ -254,8 +254,19 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Check',exact:true}).click();
     assert.ok(await page.locator('.conquest-feedback').getByText('Correct!',{exact:true}).isVisible());
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),1);
+    const assertGoldHit=async id=>{
+      const node=page.locator('.conquest-world-svg g[data-country="'+id+'"]');
+      await page.waitForFunction(id=>{
+        const el=document.querySelector('.conquest-world-svg g[data-country="'+id+'"]');
+        return el?.dataset.highlighted==='true'&&getComputedStyle(el).fill==='rgb(255, 202, 40)';
+      },id,{timeout:2000});
+      assert.equal(await node.getAttribute('data-claimed'),'true');
+      assert.equal(await node.evaluate(el=>getComputedStyle(el).stroke),'rgb(255, 232, 154)','hit uses a lighter gold outline');
+    };
+    await assertGoldHit(targetId);
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
     await page.reload();
+    assert.equal(await page.locator('.conquest-world-svg g[data-highlighted="true"]').count(),0,'saved progress does not replay a gold flash');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     const currentFlag=await flagImage.getAttribute('src');
     await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
@@ -276,6 +287,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.locator('.conquest-choices button[data-choice="'+target+'"]').click();
     assert.ok(await page.locator('.conquest-feedback').getByText('Correct!',{exact:true}).isVisible());
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),2);
+    await assertGoldHit(target);
     assertStable(beforeChoice,await geometry(),'mobile correct answer does not move layout');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     assertStable(beforeChoice,await geometry(),'mobile next round does not move layout');
@@ -373,12 +385,20 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(Math.abs(skipStyle.width-skipStyle.parentWidth)<1&&parseFloat(skipStyle.border)>0&&skipStyle.background!=='rgba(0, 0, 0, 0)','Skip country is a full-width secondary button');
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
     await page.locator('.conquest-choices button[data-choice="'+desktopTarget+'"]').click();
+    await assertGoldHit(desktopTarget);
     assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
     assert.ok(Math.abs(await desktopMapAspect()-360/210)<.035,'desktop map aspect remains fixed on answer');
-    await page.waitForFunction(id=>document.querySelector('.conquest-map [data-country="'+id+'"]')?.dataset.highlighted==='false',desktopTarget,{timeout:4000});
+    await page.waitForFunction(id=>{
+      const el=document.querySelector('.conquest-map [data-country="'+id+'"]');
+      if(!el||el.dataset.highlighted!=='false'||el.dataset.claimed!=='true')return false;
+      const style=getComputedStyle(el),expected=style.getPropertyValue('--conquest-won').trim();
+      const rgb=expected.slice(1).match(/../g).map(hex=>parseInt(hex,16)).join(', ');
+      return style.fill==='rgb('+rgb+')';
+    },desktopTarget,{timeout:4000});
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop skipped answer does not move layout');
+    assert.equal(await page.locator('.conquest-world-svg g[data-highlighted="true"]').count(),0,'skipping never triggers gold');
     assert.deepEqual(await metricsGeometry(),originalMetrics,'metric positions remain fixed as progress changes');
     const desktopOverflow=await page.evaluate(()=>{
       const width=document.documentElement.scrollWidth;
