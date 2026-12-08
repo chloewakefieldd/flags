@@ -3,6 +3,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium,webkit} from 'playwright';
+import {launchQaBrowser} from './qa-browser.mjs';
 const root=resolve('dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff':'font/woff','.woff2':'font/woff2','.txt':'text/plain'};
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name===process.env.QA_BROWSER)){
@@ -20,7 +21,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
   const stop=()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
-  const browser=await engine.launch();
+  const {browser,close:closeBrowser}=await launchQaBrowser(engine);
   try{
     const context=await browser.newContext();
     const page=await context.newPage();
@@ -52,5 +53,5 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     await context.close();
     console.log('PASS '+name+' offline practice with origin disconnected');
-  }finally{await browser.close();if(server.listening)await stop();}
+  }finally{await closeBrowser();if(server.listening)await stop();}
 }

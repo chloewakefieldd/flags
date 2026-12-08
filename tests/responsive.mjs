@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium, webkit} from 'playwright';
+import {launchQaBrowser} from './qa-browser.mjs';
 
 const countries = JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url),'utf8'));
 const sizes = [[320,568],[390,844],[430,932],[600,960],[768,1024],[1024,768],[1366,768],[1920,1080],[2560,1440],[667,375],[844,390]];
@@ -10,6 +11,22 @@ const failures = [];
 const shardCount=Number(process.env.QA_SHARD_COUNT??1),shardIndex=Number(process.env.QA_SHARD_INDEX??0);
 assert.ok(Number.isInteger(shardCount)&&shardCount>0&&Number.isInteger(shardIndex)&&shardIndex>=0&&shardIndex<shardCount,'valid shard configuration');
 const owns=index=>index%shardCount===shardIndex;
+// Balance viewport work independently of the fixed country partition. Long
+// country names require more reveal-letter clicks; touch cases add gestures.
+// The keyboard and offline jobs are accounted for when assigning cases.
+const layoutLoads=Array.from({length:shardCount},(_,index)=>index===0?12:index===5?18:0);
+const layoutCases=sizes.flatMap(([width,height],i)=>['dark','light'].map((theme,j)=>{
+  const target=countries.find(c=>c.id===unusual[(i+j)%unusual.length]);
+  return {id:i*2+j,weight:20+target.name.length+(width<768||height<=480?10:0)};
+}));
+const layoutOwners=new Map();
+for(const item of layoutCases.sort((a,b)=>b.weight-a.weight||a.id-b.id)){
+  const owner=layoutLoads.indexOf(Math.min(...layoutLoads));
+  layoutOwners.set(item.id,owner);
+  layoutLoads[owner]+=item.weight;
+}
+assert.equal(layoutOwners.size,sizes.length*2,'every viewport/theme case assigned exactly once');
+const ownsLayout=index=>layoutOwners.get(index)===shardIndex;
 let layoutChecks=0,flagChecks=0;
 function close(a,b,tolerance=2){return Math.abs(a-b)<=tolerance;}
 async function noOverflow(page,label){
@@ -40,7 +57,7 @@ async function checkLayout(page,width,height,id){
   else assert.ok(layout.hint.y>=layout.row.bottom-1,'narrow hint below input');
 }
 for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name.toLowerCase()===process.env.QA_BROWSER)){
-  const browser=await browserType.launch({headless:true});
+  const {browser,close:closeBrowser}=await launchQaBrowser(browserType,{headless:true});
   try {
     async function checkLayouts(){
     const started=Date.now();
@@ -48,7 +65,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
     for(let i=0;i<sizes.length;i++){
       const [width,height]=sizes[i];
       for(const theme of ['dark','light']){
-        if(!owns(i*2+(theme==='light'?1:0)))continue;
+        if(!ownsLayout(i*2+(theme==='light'?1:0)))continue;
         cases.push(async()=>{
         layoutChecks++;
         const label=browserName+' '+width+'x'+height+' '+theme;
@@ -242,7 +259,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
     for(const result of results)if(result.status==='rejected')throw result.reason;
   }finally{
     const started=Date.now();
-    await browser.close();
+    await closeBrowser();
     console.log(browserName+' layout browser closed in '+(Date.now()-started)+'ms');
   }
 }

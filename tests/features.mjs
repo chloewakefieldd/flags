@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import {testPracticeFlows} from './practice-flows.mjs';
 import {testSafeStudy} from './safe-study.mjs';
 import {chromium,webkit} from 'playwright';
+import {launchQaBrowser} from './qa-browser.mjs';
 const base=process.env.QA_URL||'http://127.0.0.1:4173';
 const suite=process.env.QA_FEATURE_SUITE??'all';
 assert.ok(['all','main','practice','safe'].includes(suite),'valid feature suite');
 for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name.toLowerCase()===process.env.QA_BROWSER)){
-  const browser=await engine.launch({headless:true});
+  const {browser,close:closeBrowser}=await launchQaBrowser(engine,{headless:true});
   try{
     if(suite==='all'||suite==='main'){
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -158,7 +159,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     if(suite==='all'||suite==='safe')await testSafeStudy(browser,name);
   }finally{
     const started=Date.now();
-    await browser.close();
+    await closeBrowser();
     console.log(name+' '+suite+' browser closed in '+(Date.now()-started)+'ms');
   }
 }
