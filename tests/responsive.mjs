@@ -188,7 +188,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const settingsDialog=page.getByRole('dialog',{name:'Practice settings'});
           const roundBeforeTheme=await page.locator('.round').innerText();
           assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled(),'reset available without changes');
-          assert.equal(await settingsDialog.getByRole('tab').count(),4);
+          assert.equal(await settingsDialog.getByRole('tab').count(),5);
           async function checkSettingsPanel(){
             const fit=await settingsDialog.evaluate(node=>{
               const body=node.querySelector('.settings-body'),tiles=[...body.querySelectorAll('.setting-option-body,.theme-option')];
@@ -210,8 +210,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await clueBank.getByText('Flag only',{exact:true}).click();
           assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
           await checkSettingsPanel();
-          assert.equal(await settingsDialog.getByRole('tab',{name:'Question format',exact:true}).getAttribute('data-pending'),'true');
-          await settingsDialog.getByRole('tab',{name:'Session',exact:true}).click();
+          assert.equal(await settingsDialog.getByRole('tab',{name:'Questions',exact:true}).getAttribute('data-pending'),'true');
+          await settingsDialog.getByRole('tab',{name:'Region',exact:true}).click();
           assert.ok(Math.abs((await settingsDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary');
           const regionBank=settingsDialog.getByRole('radiogroup',{name:'Region',exact:true});
           assert.equal(await regionBank.getByRole('radio').count(),7);
@@ -222,16 +222,28 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           });
           assert.ok(regionLayout.worldSpans,'World spans the region grid');
           assert.equal(new Set(regionLayout.rows).size,2,'six continents occupy two balanced rows');
-          assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).getByRole('radio').count(),6);
+          assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).count(),0,'Region is independent of session');
           await regionBank.getByRole('radio',{name:'Europe',exact:true}).locator('..').click();
           assert.ok(await regionBank.getByRole('radio',{name:'Europe',exact:true}).isChecked());
           await checkSettingsPanel();
-          await settingsDialog.getByRole('tab',{name:'Answer options',exact:true}).click();
+          assert.equal(await settingsDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
+          assert.equal(await settingsDialog.getByRole('tab',{name:'Session',exact:true}).getAttribute('data-pending'),'false');
+          await settingsDialog.getByRole('tab',{name:'Session',exact:true}).click();
+          const practiceBank=settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true});
+          assert.equal(await practiceBank.getByRole('radio').count(),6);
+          assert.ok(await practiceBank.getByRole('radio',{name:'Random',exact:true}).isChecked());
+          assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Region',exact:true}).count(),0);
+          const lengthBank=settingsDialog.getByRole('radiogroup',{name:'Session length',exact:true});
+          await lengthBank.getByRole('radio',{name:'10 countries',exact:true}).locator('..').click();
+          assert.ok(await lengthBank.getByRole('radio',{name:'10 countries',exact:true}).isChecked());
+          await checkSettingsPanel();
+          await settingsDialog.getByRole('tab',{name:'Answers',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('radiogroup',{name:'Multiple-choice difficulty',exact:true}).isVisible());
           await checkSettingsPanel();
           await settingsDialog.getByRole('tab',{name:'Appearance',exact:true}).click();
           assert.ok(Math.abs((await settingsDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary across tabs');
           assert.equal(await settingsDialog.getByRole('tab',{name:'Session',exact:true}).getAttribute('data-pending'),'true');
+          assert.equal(await settingsDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
           await checkSettingsPanel();
           assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled(),'draft survives tab changes');
           await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();

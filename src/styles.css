@@ -809,7 +809,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .choices:not(.flag-choices) {grid-template-columns:repeat(4,minmax(0,1fr));}
 }
 
-/* Settings: the same four focused tabs and icon tiles on every screen. */
+/* Settings: five focused tabs and icon tiles on every screen. */
 .settings-dialog {
   --settings-top:max(16px,calc((100dvh - 650px) / 2));
   position:fixed;inset-block:var(--settings-top) auto;margin-block:0;
@@ -823,7 +823,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .settings-header h2 {font-size:1.65rem;line-height:1.2;}
 .settings-header h2:focus {outline:none;}
 .settings-header .icon-button {background:transparent;border-color:transparent;min-width:44px;min-height:44px;border-radius:var(--radius-md);}
-.settings-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 24px 10px;border-bottom:1px solid var(--line);flex:none;}
+.settings-nav {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:0 24px 10px;border-bottom:1px solid var(--line);flex:none;}
 .settings-nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 5px;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;font-weight:750;text-align:center;line-height:1.2;border-radius:var(--radius-md);}
 .settings-nav button {position:relative;}
 .settings-nav button[aria-selected=true] {background:var(--selected);border-color:var(--selected-line);color:var(--ink);}
@@ -835,7 +835,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .setting-label {font-size:.92rem;font-weight:800;color:var(--ink);}
 .setting-bank,.theme-bank {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 .setting-clue .setting-bank {grid-template-columns:repeat(5,minmax(0,1fr));}
-.setting-region .setting-bank {grid-template-columns:repeat(4,minmax(0,1fr));}
+.setting-region .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
 .setting-practice .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
 .setting-length .setting-bank {grid-template-columns:repeat(4,minmax(0,1fr));}
 .theme-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -866,9 +866,11 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .setting-length .setting-option-copy {font-size:.76rem;}
 .setting-number {font-size:1.45rem;font-weight:800;color:var(--muted);line-height:1;}
 .setting-option input:checked+.setting-option-body .setting-number {color:var(--correct);}
-.settings-session {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;}
-.settings-session-options {display:grid;gap:16px;min-width:0;}
-.settings-session .setting-region .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
+.settings-session {gap:20px;}
+.settings-region .setting-region .region-icon {width:88px;height:54px;}
+.settings-region .setting-region .setting-option-body {grid-template-rows:54px minmax(2.8em,auto);min-height:118px;}
+.settings-region .setting-region .setting-option[data-value="World"] .setting-option-body {grid-template-rows:54px auto;min-height:102px;}
+.settings-region .setting-region .setting-option[data-value="World"] .region-icon {width:124px;height:54px;}
 .settings-answers {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
 .settings-appearance {gap:18px;}
 .theme-option {font-size:.87rem;font-weight:700;min-height:92px;}
@@ -912,18 +914,16 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .settings-body {padding:14px;gap:12px;}
   .settings-panel {gap:14px;}
   .settings-session,.settings-answers {grid-template-columns:minmax(0,1fr);}
-  .settings-session-options {gap:14px;}
   .setting-bank,.theme-bank {gap:6px;}
   .settings-dialog .setting-field {gap:6px;}
   .setting-clue .setting-bank {grid-template-columns:repeat(2,minmax(0,1fr));}
-  .settings-session .setting-region .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
   .setting-option-body,.theme-option {grid-template-rows:23px minmax(2.5em,auto);min-height:76px;padding:7px 4px;gap:4px;}
   .setting-option-body>svg,.theme-option svg {width:23px;height:23px;}
   .setting-option-copy,.theme-option {font-size:.76rem;}
-  .setting-region .setting-option-body {grid-template-rows:33px minmax(2.8em,auto);min-height:82px;padding:5px 3px;gap:3px;}
-  .setting-region .setting-option[data-value="World"] .setting-option-body {grid-template-rows:33px auto;min-height:72px;}
-  .setting-region .region-icon {width:55px;max-width:100%;height:33px;}
-  .setting-region .setting-option[data-value="World"] .region-icon {height:33px;width:82px;}
+  .settings-region .setting-region .setting-option-body {grid-template-rows:36px minmax(2.8em,auto);min-height:86px;padding:5px 3px;gap:3px;}
+  .settings-region .setting-region .setting-option[data-value="World"] .setting-option-body {grid-template-rows:36px auto;min-height:76px;}
+  .settings-region .setting-region .region-icon {width:60px;max-width:100%;height:36px;}
+  .settings-region .setting-region .setting-option[data-value="World"] .region-icon {height:36px;width:90px;}
   .setting-option-copy small {font-size:.66rem;}
   .setting-practice .setting-option-body {min-height:67px;padding:6px 3px;}
   .setting-length .setting-option-body {grid-template-rows:23px auto;min-height:60px;}
@@ -935,7 +935,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   .settings-footer .hint-button,.settings-footer .submit,.settings-reset {font-size:.8rem;padding-inline:9px;}
 }
 @media(max-width:350px){
-  .settings-session .setting-region .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .settings-nav button {font-size:.68rem;overflow-wrap:anywhere;}
   .settings-footer-actions {flex:1 0 100%;}
   .settings-footer-actions>* {flex:1;}
 }

@@ -57,11 +57,16 @@ const practiceDetails={
 };
 
 const settingsTabs=[
-  ['question','Question format','flag'],
+  ['question','Questions','flag'],
+  ['region','Region','globe'],
   ['session','Session','game'],
-  ['answers','Answer options','sliders'],
+  ['answers','Answers','sliders'],
   ['appearance','Appearance','sun'],
 ];
+// Short settings labels are contextual; retain the full names in the quiz,
+ // help, progress summaries and shared challenge descriptions.
+const questionLabels={both:'Flag and map',flag:'Flag only',map:'Map only',outline:'Country outline',reverse:'Choose flag',locate:'Find on map',mixed:'Mixed clues',progressive:'Progressive',worldlocate:'Find on world map',study:'Study'};
+const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Each country once',mistakes:'Review mistakes',exam:'Exam',confusions:'Confused countries'};
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
@@ -74,15 +79,15 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   useEffect(()=>setDraft(settings),[settings]);
   function resetDialog(){setDraft(settings);setView('question');setConfirmReset(false);setResetError(false);setPointerFocus(false);}
   const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
-  const pending={question:draft.clue!==settings.clue,session:['region','practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
+  const pending={question:draft.clue!==settings.clue,region:draft.region!==settings.region,session:['practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
   function resetQuiz(){if(onReset()){close();}else setResetError(true);}
   const change=(key,value)=>setDraft(previous=>({...previous,[key]:value,...(key==='clue'&&value==='study'&&!['random','complete'].includes(previous.practice)?{practice:'random'}:{})}));
   const mapLocation=['locate','worldlocate'].includes(draft.clue);
   const noGuess=draft.clue==='study';
 
   function field(key,label,options,{disabled=false,hideLabel=false}={}){
-    const name=key==='spelling'?'Typed answer spelling':label;
-    const detail=key==='clue'?clueDetails[draft[key]]?.[1]:key==='practice'?practiceDetails[draft[key]]:key==='difficulty'?(draft.difficulty==='similar'?'Alternatives have similar flags or nearby locations':'Alternatives are chosen from the region'):null;
+    const name=label;
+    const detail=key==='clue'?clueDetails[draft[key]]?.[1]:key==='practice'?practiceDetails[draft[key]]:key==='difficulty'?(draft.difficulty==='similar'?'Alternatives have similar flags or nearby locations':'Alternatives are chosen from the region'):key==='spelling'?(draft.spelling==='exact'?'Use the exact spelling of the country name':'Case and accents do not matter'):null;
     return <div className={'setting-field setting-'+key} data-disabled={disabled||locked}>
       <span id={'setting-label-'+key} className={'setting-label'+(hideLabel?' sr-only':'')}>{name}</span>
       <div className="setting-bank" role="radiogroup" aria-labelledby={'setting-label-'+key}>
@@ -125,17 +130,15 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           <p>Your appearance and feedback preferences will return to their defaults. This cannot be undone unless you have exported a progress backup.</p>
           {resetError&&<p role="alert">Could not reset saved data. Please try again.</p>}
         </section>:<section role="tabpanel" id={'settings-panel-'+view} aria-labelledby={'settings-tab-'+view} className={'settings-panel settings-'+view}>
-          {view==='question'&&field('clue','Question type',Object.entries(clueNames),{hideLabel:true})}
+          {view==='question'&&field('clue','Question type',Object.keys(clueNames).map(id=>[id,questionLabels[id]]),{hideLabel:true})}
+          {view==='region'&&field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region,region==='World'?countries.length:regions[region].split(' ').length]),{hideLabel:true})}
           {view==='session'&&<>
-            {field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region,region==='World'?countries.length:regions[region].split(' ').length]))}
-            <div className="settings-session-options">
-              {field('practice','Practice mode',Object.entries(practiceNames).filter(([id])=>!noGuess||['random','complete'].includes(id)))}
-              {field('length','Session length (countries)',[['all','All'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
-            </div>
+            {field('practice','Practice mode',Object.keys(practiceNames).filter(id=>!noGuess||['random','complete'].includes(id)).map(id=>[id,practiceLabels[id]]))}
+            {field('length','Session length',[['all','All'],['10','10 countries'],['20','20 countries'],['50','50 countries']])}
           </>}
           {view==='answers'&&<>
             {field('difficulty','Multiple-choice difficulty',[['random','Random'],['similar','Challenging']],{disabled:noGuess||mapLocation})}
-            {field('spelling','Spelling',[['exact','Exact spelling'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
+            {field('spelling','Spelling',[['exact','Exact'],['flexible','Ignore case and accents']],{disabled:noGuess||mapLocation||draft.clue==='reverse'})}
           </>}
           {view==='appearance'&&<>
             <div className="setting-field setting-theme">
@@ -148,7 +151,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
               <span className="setting-label">Flag facts</span>
               <label className="settings-facts-toggle"><Icon name="book" size={25}/><span>Show after correct answers</span><input type="checkbox" aria-label="Flag facts" checked={showFacts} onChange={event=>onShowFacts(event.target.checked)}/><span className="settings-switch" aria-hidden="true"/></label>
             </div>
-            <p className="setting-description">Appearance and flag facts changes take effect immediately.</p>
+            <p className="setting-description">Changes take effect immediately.</p>
           </>}
         </section>}
       </div>

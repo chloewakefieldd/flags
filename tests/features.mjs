@@ -27,7 +27,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await selectSetting(page,'Region','Oceania');
     await selectSetting(page,'Practice mode','complete');
     await selectSetting(page,'Multiple-choice difficulty','similar');
-    await selectSetting(page,'Typed answer spelling','flexible');
+    await selectSetting(page,'Spelling','flexible');
     await page.getByRole('button',{name:'Apply settings'}).click();
     await page.waitForFunction(()=>document.querySelector('.clues-flag .flag')?.dataset.fitted==='true');
     assert.equal(await page.locator('.world').count(),0);
@@ -107,7 +107,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await settings.click();
     await selectSetting(page,'Question type','outline');
     await selectSetting(page,'Practice mode','random');
-    await selectSetting(page,'Session length (countries)','10');
+    await selectSetting(page,'Session length','10');
     await page.getByRole('button',{name:'Apply settings'}).click();
     await page.waitForFunction(()=>document.querySelector('.outline-picture svg')?.style.visibility==='visible');
     assert.equal(await page.locator('.flag,.world').count(),0);
