@@ -1,0 +1,81 @@
+/* Game-specific styling, using the same theme tokens as practice and settings. */
+.games-screen{--conquest-won:#347747;--conquest-unwon:#a1aaa6;--conquest-border:#67746e;--conquest-latest:#d6f1c9;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);}
+:root[data-theme=dark] .games-screen{--conquest-won:#458c5d;--conquest-unwon:#85898b;--conquest-border:#383b3c;--conquest-latest:#c4e6c7;}
+.games-screen.wide-screen{max-width:1240px;}
+.games-screen .screen-navigation{margin-bottom:0;}
+.games-screen .screen-navigation [aria-current=page]{background:var(--selected);border-color:var(--selected-line);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--selected-line) 30%,transparent);}
+.games-screen .help-title{padding-bottom:12px;border-bottom:1px solid var(--line);}
+.games-screen .help-title h1{font-weight:760;}
+.games-screen .game-back{margin:0;white-space:nowrap;flex:none;}
+.games-screen .game-content{gap:12px;grid-template-columns:minmax(0,1fr);}
+.games-screen .game-header{gap:12px;align-items:center;}
+.games-screen .game-metrics{align-items:center;gap:clamp(14px,3vw,36px);}
+.conquest-count,.conquest-metric{display:grid;gap:2px;line-height:1.2;}
+.conquest-count>strong{font-size:clamp(1.8rem,4vw,2.35rem);letter-spacing:-.035em;}
+.conquest-count>strong small{font-size:.52em;color:var(--muted);font-weight:650;letter-spacing:0;}
+.conquest-count>span,.conquest-metric>span{font-size:.75rem;font-weight:650;color:var(--muted);}
+.conquest-metric>strong{font-size:1.35rem;letter-spacing:-.02em;}
+.games-screen progress{appearance:none;-webkit-appearance:none;border:0;border-radius:20px;background:var(--raised);overflow:hidden;display:block;}
+.games-screen progress::-webkit-progress-bar{background:var(--raised);border-radius:20px;}
+.games-screen progress::-webkit-progress-value{background:var(--conquest-won);border-radius:20px;}
+.games-screen progress::-moz-progress-bar{background:var(--conquest-won);border-radius:20px;}
+.games-screen .conquest-progress{height:9px;border:1px solid var(--line);}
+.conquest-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;min-width:0;}
+.games-screen .game-panel{gap:12px;padding:clamp(12px,2vw,20px);}
+.conquest-map{min-width:0;}
+.conquest-map-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.conquest-map-heading h2,.game-region-heading{font-size:.95rem;font-weight:750;letter-spacing:0;}
+.conquest-map svg{border:1px solid var(--line);background:var(--raised);}
+.conquered-swatch{background:var(--conquest-won);}
+.remaining-swatch{background:var(--conquest-unwon);}
+.game-region-heading{color:var(--muted);}
+.games-screen .game-legend{font-size:.72rem;gap:10px;}
+.games-screen .game-regions{gap:9px 16px;}
+.games-screen .game-regions>div{font-size:.8rem;gap:5px 8px;}
+.games-screen .game-regions strong span{color:var(--muted);font-weight:500;}
+.games-screen .game-regions progress{height:6px;border:1px solid var(--line);}
+.conquest-question .game-question{font-size:clamp(1.35rem,2.8vw,1.8rem);font-weight:760;letter-spacing:-.025em;}
+.conquest-question .game-question>span{color:var(--dot);}
+.games-screen .conquest-question .game-flag{height:clamp(126px,24vw,220px);}
+.conquest-question .mode-switch button{min-height:44px;}
+.conquest-answer{display:grid;gap:10px;min-width:0;}
+.conquest-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;}
+.conquest-choices button{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 10px;background:var(--field);color:var(--ink);border:1px solid var(--field-line);border-radius:var(--radius-md);text-align:left;font-weight:650;min-width:0;}
+.conquest-choices button>span:nth-child(2){flex:1;overflow-wrap:anywhere;}
+.conquest-letter{display:grid;place-items:center;width:24px;height:24px;flex:none;border:1px solid var(--line);border-radius:5px;font-size:.75rem;color:var(--muted);}
+.conquest-choices .game-correct{background:var(--correct-bg);color:var(--correct);border-color:var(--correct-line);}
+.conquest-choices .game-incorrect{background:var(--incorrect-bg);color:var(--incorrect);border-color:var(--incorrect-line);}
+.conquest-question .game-entry input{min-height:48px;font-size:16px;}
+.conquest-question .game-entry .submit:disabled{background:var(--raised);color:var(--muted);border:1px solid var(--line);}
+.conquest-feedback{padding:12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--raised);}
+.conquest-feedback strong{display:flex;align-items:center;justify-content:center;gap:5px;}
+.games-screen .conquest-feedback p{font-size:.95rem;color:var(--ink);margin:4px 0 0;}
+.games-screen .conquest-next{width:100%;}
+.games-screen .game-caption{font-size:.82rem;line-height:1.4;margin:0;}
+.games-screen .game-option{padding:12px;gap:10px;}
+.games-screen .game-menu-card{min-height:112px;}
+@media(min-width:760px){
+ .conquest-layout{grid-template-columns:minmax(280px,.8fr) minmax(0,1.4fr);gap:14px;}
+ .games-screen .conquest-question .game-flag{height:clamp(132px,17vw,220px);}
+ .conquest-map{align-self:stretch;align-content:start;}
+}
+@media(min-width:1000px){
+ .games-screen .game-regions{grid-template-columns:repeat(3,minmax(0,1fr));}
+ .conquest-choices{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .conquest-choices button{min-height:54px;}
+}
+@media(max-width:480px){
+ .games-screen{gap:10px;}
+ .games-screen .help-title{gap:6px;padding-bottom:8px;}
+ .games-screen .help-title h1{font-size:1.5rem;}
+ .games-screen .game-back{font-size:.76rem;padding:5px 7px;}
+ .games-screen .game-metrics{gap:11px;}
+ .conquest-count>strong{font-size:1.65rem;}
+ .conquest-metric>strong{font-size:1.1rem;}
+ .conquest-count>span,.conquest-metric>span{font-size:.67rem;}
+ .games-screen .game-header>.hint-button{font-size:.76rem;padding:6px;}
+ .games-screen .conquest-question .game-flag{height:122px;}
+ .conquest-choices{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .conquest-choices button{font-size:.84rem;padding:7px;gap:5px;}
+}
+@media(hover:hover) and (pointer:fine){.conquest-choices button:not(:disabled):hover{background:var(--selected);border-color:var(--selected-line);}}

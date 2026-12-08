@@ -257,10 +257,20 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(await page.getByText('Not conquered yet.',{exact:true}).isVisible());
     assert.equal(await page.locator('.conquest-map [data-claimed="true"]').count(),2);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+    // Measure both panels in the same frame, after responsive styles settle.
+    const layout=()=>page.locator('.conquest-layout').evaluate(node=>{
+      const q=node.querySelector('.conquest-question').getBoundingClientRect(),m=node.querySelector('.conquest-map').getBoundingClientRect();
+      const style=getComputedStyle(node);
+      return {display:style.display,columns:style.gridTemplateColumns,viewport:innerWidth,quiz:{left:q.left,right:q.right,top:q.top,bottom:q.bottom},map:{left:m.left,right:m.right,top:m.top,bottom:m.bottom}};
+    });
+    const mobile=await layout();
+    assert.equal(mobile.display,'grid','game stylesheet loaded');
+    assert.ok(mobile.map.top>=mobile.quiz.bottom-1,'mobile panels stack: '+JSON.stringify(mobile));
     await page.setViewportSize({width:1280,height:900});
-    const mapBounds=await page.locator('.conquest-map').boundingBox();
-    const quizBounds=await page.locator('.conquest-question').boundingBox();
-    assert.ok(mapBounds.x>=quizBounds.x+quizBounds.width-1&&Math.abs(mapBounds.y-quizBounds.y)<2,'wide layout keeps the map next to the question');
+    await page.waitForFunction(()=>matchMedia('(min-width:760px)').matches);
+    const wide=await layout();
+    assert.ok(wide.map.left>=wide.quiz.right-1&&Math.abs(wide.map.top-wide.quiz.top)<2,'wide layout keeps the map next to the question: '+JSON.stringify(wide));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.setViewportSize({width:390,height:844});
     await page.getByRole('button',{name:'Practice',exact:true}).click();
     assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound);

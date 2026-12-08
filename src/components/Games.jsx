@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {Screen} from './Screen';
+import './Games.css';
 import {preloadCountryOutline} from '../SatelliteMap';
 import {flexibleMatch,regionOf} from '../learning';
 import {readLedger} from '../storage/ledger';
