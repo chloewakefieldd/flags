@@ -1,8 +1,8 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Icon} from './Icons';
-import {outlineMetrics,fitOutline} from './engine/geography';
+import {outlineMetrics,fitOutline,mapZoomLimit} from './engine/geography';
 
-const levels = [1, 1.6, 2.7, 4.5, 8, 14, 24, 40];
+const levels = [1, 1.6, 2.7, 4.5, 8, 14, 24, 40, 64, 100, 160, 240];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 
 // Share in-flight and completed outline requests with the next-round preloader.
@@ -79,10 +79,16 @@ export function SatelliteMap({country}) {
     return {scale,width,height,left:cx-width/2,top:height>=180?(180-height)/2:clamp(cy-height/2,0,180-height)};
   }
   const {scale,width,height,left,top} = bounds(camera,size);
-  const [x,y] = country.point;
   const px = 1/scale;
   const metrics=useMemo(()=>outlineMetrics(outline,country.point[0]),[outline,country.id]);
-  const small=metrics?metrics.largest*scale<16:country.area<65000;
+  const small=metrics?metrics.largest*scale<6:country.area<65000;
+  // Keep the locator centred on the actual geometry for compact countries.
+  // For dispersed islands, retain the representative country location.
+  const markerPoint=metrics&&Math.max(metrics.width,metrics.height)<1?metrics.centre:country.point;
+  const [markerX,markerY]=markerPoint;
+  const zoomLimit=mapZoomLimit(metrics,size);
+  const zoomLimitRef=useRef(zoomLimit);
+  zoomLimitRef.current=zoomLimit;
   const markerRadius = (zoomed ? 9 : 11) * px;
   const wrap = value => ((value%360)+360)%360;
   function constrain(zoom,centre) {
@@ -118,9 +124,11 @@ export function SatelliteMap({country}) {
   }
   function changeLevel(direction) {
     const old=destination.current;
-    const zoom=direction>0 ? (levels.find(z=>z>old.zoom+.001)??levels.at(-1)) :
-      ([...levels].reverse().find(z=>z<old.zoom-.001)??1);
-    move(constrain(zoom,old.zoom<=1?country.point:old.centre),true);
+    const limit=mapZoomLimit(metrics,dimensions.current);
+    const available=[...levels.filter(z=>z<limit-.001),limit];
+    const zoom=direction>0 ? (available.find(z=>z>old.zoom+.001)??limit) :
+      ([...available].reverse().find(z=>z<old.zoom-.001)??1);
+    move(constrain(zoom,old.zoom<=1?markerPoint:old.centre),true);
   }
   function atPoint(cam,newZoom,clientX,clientY) {
     const rect=frame.current.getBoundingClientRect(), old=bounds(cam);
@@ -168,7 +176,7 @@ export function SatelliteMap({country}) {
         event.preventDefault();
         const next=points(event.touches);
         if(pinch) {
-          const cam=current.current, zoom=clamp(cam.zoom*next.distance/pinch.distance,1,40);
+          const cam=current.current, zoom=clamp(cam.zoom*next.distance/pinch.distance,1,zoomLimitRef.current);
           const anchored=atPoint(cam,zoom,pinch.x,pinch.y), s=bounds(anchored).scale;
           move(constrain(zoom,[anchored.centre[0]-(next.x-pinch.x)/s,anchored.centre[1]-(next.y-pinch.y)/s]));
         }
@@ -187,7 +195,7 @@ export function SatelliteMap({country}) {
       event.preventDefault();
       const cam=current.current;
       const unit=event.deltaMode===1?16:event.deltaMode===2?dimensions.current.h:1;
-      const zoom=clamp(cam.zoom*Math.exp(-event.deltaY*unit*.0025),1,40);
+      const zoom=clamp(cam.zoom*Math.exp(-event.deltaY*unit*.0025),1,zoomLimitRef.current);
       move(atPoint(cam,zoom,event.clientX,event.clientY));
     }
     node.addEventListener('touchstart',touchStart,{passive:false});
@@ -211,14 +219,14 @@ export function SatelliteMap({country}) {
       onPointerDown={startPan} onPointerMove={pan} onPointerUp={event=>{if(event.pointerType!=='touch')drag.current=null;}} onPointerCancel={event=>{if(event.pointerType!=='touch')drag.current=null;}} onLostPointerCapture={event=>{if(event.pointerType!=='touch')drag.current=null;}}>
       {[-360,0,360].map(offset=><g key={offset} transform={'translate('+offset+' 0)'}>
         <image href="/geography/earth.webp" x="0" y="0" width="360" height="180" preserveAspectRatio="none"/>
-        {outline && <g strokeLinejoin="round" fillRule="evenodd">
-          <path d={outline} fill="none" stroke="#252820" strokeWidth={3.6*px} strokeOpacity=".78"/>
-          <path d={outline} fill="#ffaf55" fillOpacity=".68" stroke="#ffd29a" strokeWidth={1.65*px}/>
+        {(small || !outline) && <g data-country-locator="" fill="none" stroke="#ffca83" strokeWidth={2*px}>
+          <circle cx={markerX} cy={markerY} r={markerRadius} stroke="#282c26" strokeOpacity=".45" strokeWidth={4.5*px}/>
+          <circle cx={markerX} cy={markerY} r={markerRadius}/>
+          {!outline&&<circle cx={markerX} cy={markerY} r={2.7*px} fill="#ffd095" strokeWidth="0"/>}
         </g>}
-        {(small || !outline) && <g fill="none" stroke="#ffca83" strokeWidth={2*px}>
-          <circle cx={x} cy={y} r={markerRadius} stroke="#282c26" strokeOpacity=".45" strokeWidth={4.5*px}/>
-          <circle cx={x} cy={y} r={markerRadius}/>
-          <circle cx={x} cy={y} r={2.7*px} fill="#ffd095" strokeWidth="0"/>
+        {outline && <g data-country-outline="" strokeLinejoin="round" fillRule="evenodd">
+          <path d={outline} fill="none" stroke="#252820" strokeWidth={3.6*px} strokeOpacity=".78"/>
+          <path d={outline} fill="#ffaf55" fillOpacity=".85" stroke="#ffd29a" strokeWidth={small?1.1*px:1.65*px}/>
         </g>}
       </g>)}
     </svg>
@@ -226,7 +234,7 @@ export function SatelliteMap({country}) {
     <div className="map-toolbar">
     <span className="imagery-credit">NASA Blue Marble</span>
     <div className="map-controls" role="group" aria-label="Map controls">
-      <button type="button" title="Zoom in" aria-label="Zoom in" disabled={camera.zoom>=40-.001} onClick={()=>changeLevel(1)}><Icon name="plus" size={18}/></button>
+      <button type="button" title="Zoom in" aria-label="Zoom in" disabled={camera.zoom>=zoomLimit-.001} onClick={()=>changeLevel(1)}><Icon name="plus" size={18}/></button>
       <button type="button" title="Zoom out" aria-label="Zoom out" disabled={!zoomed} onClick={()=>changeLevel(-1)}><Icon name="minus" size={18}/></button>
       <button type="button" aria-label={zoomed?'Show whole world':'Zoom to highlighted country'} title={zoomed?'Show whole world':'Zoom to highlighted country'} onClick={()=>move(zoomed?{zoom:1,centre:[180,90]}:(()=>{const fitted=fitOutline(metrics,dimensions.current,country.point);return constrain(fitted.zoom,fitted.centre);})(),true)}><Icon name={zoomed?'globe':'locate'} size={18}/></button>
     </div>

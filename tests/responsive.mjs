@@ -261,6 +261,20 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok(data.w<=data.pw+1 && data.h<=data.ph+1 && data.x>=data.px-1 && data.y>=data.py-1 && data.x+data.w<=data.px+data.pw+1 && data.y+data.h<=data.py+data.ph+1,'contained in slot');
           assert.ok(close(data.w,data.pw,1)||close(data.h,data.ph,1),'maximised in slot');
           await noOverflow(page,label);
+          if(country.id==='sg'){
+            const world=page.locator('.world');
+            await world.locator('[data-country-outline]').first().waitFor({state:'attached'});
+            assert.equal(await world.locator('[data-country-locator] circle[fill="#ffd095"]').count(),0,'locator must not obscure a real country outline');
+            await page.getByRole('button',{name:'Zoom to highlighted country'}).click();
+            await page.waitForFunction(()=>Number(document.querySelector('.world')?.dataset.zoom)>40);
+            await world.locator('[data-country-locator]').first().waitFor({state:'detached'});
+            const polygon=await world.locator('[data-country-outline] path').nth(3).evaluate(path=>{
+              const rect=path.getBoundingClientRect();
+              return {width:rect.width,height:rect.height};
+            });
+            assert.ok(Math.min(polygon.width,polygon.height)>=6,'Singapore has a visible territorial highlight after zoom');
+            await noOverflow(page,label+' zoom');
+          }
         }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
       }
       console.log(browserName+' shard '+(shardIndex+1)+'/'+shardCount+' completed flag checks');

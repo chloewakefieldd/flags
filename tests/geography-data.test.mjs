@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {outlineMetrics} from '../src/engine/geography.js';
+import {outlineMetrics,fitOutline,mapZoomLimit} from '../src/engine/geography.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url),'utf8'));
 const outlines=await Promise.all(countries.map(async c=>[c,JSON.parse(await readFile(new URL('../public/geography/'+c.id+'.json',import.meta.url),'utf8'))]));
 function areaKm2(path){
@@ -44,4 +44,16 @@ test('Australia includes the mainland and Tasmania, and centres on the mainland'
   assert.ok(country.point[0]>300&&country.point[0]<325&&country.point[1]>105&&country.point[1]<120);
   const rings=(path.match(/M[^M]+/g)??[]).map(p=>[...p.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(m=>[+m[1],+m[2]]));
   assert.ok(rings.some(r=>r.some(([x,y])=>x>324&&x<329&&y>130&&y<134)),'Tasmania is missing');
+});
+
+test('small countries can zoom beyond the normal limit to show their real outline',()=>{
+  const size={w:360,h:180};
+  const [country,path]=outlines.find(([c])=>c.id==='sg');
+  const metrics=outlineMetrics(path,country.point[0]);
+  const fitted=fitOutline(metrics,size,country.point);
+  assert.ok(fitted.zoom>40&&fitted.zoom<=240);
+  assert.ok(metrics.largest*fitted.zoom>=24-1e-8);
+  assert.deepEqual(fitted.centre,metrics.centre);
+  const [australia,ausPath]=outlines.find(([c])=>c.id==='au');
+  assert.equal(mapZoomLimit(outlineMetrics(ausPath,australia.point[0]),size),40);
 });

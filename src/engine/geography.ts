@@ -15,9 +15,16 @@ export function outlineMetrics(path:string,centreX:number):OutlineMetrics|null{
   if(!Number.isFinite(left))return null;
   return {width:right-left,height:bottom-top,centre:[(left+right)/2,(top+bottom)/2],largest};
 }
+// Allow extra zoom only when the real outline is too small at ordinary zoom.
+// The underlying world raster has finite resolution; cap extreme magnification.
+export function mapZoomLimit(metrics:OutlineMetrics|null,size:{w:number;h:number}):number{
+  if(!metrics||metrics.largest<=0)return 40;
+  const scale=Math.max(.001,Math.min(size.w/360,size.h/180));
+  return Math.max(40,Math.min(240,24/(metrics.largest*scale)));
+}
 export function fitOutline(metrics:OutlineMetrics|null,size:{w:number;h:number},point:number[]):{zoom:number;centre:number[]}{
   if(!metrics)return {zoom:4.5,centre:point};
   const scale=Math.min(size.w/360,size.h/180);
   const z=Math.min(size.w*.8/Math.max(metrics.width,.001),size.h*.8/Math.max(metrics.height,.001))/Math.max(scale,.001);
-  return {zoom:Math.max(1.05,Math.min(40,z)),centre:metrics.centre};
+  return {zoom:Math.max(1.05,Math.min(mapZoomLimit(metrics,size),z)),centre:metrics.centre};
 }
