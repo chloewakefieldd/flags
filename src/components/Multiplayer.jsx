@@ -1,10 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import countries from '../countries.json';
-import {clueNames,regions} from '../learning';
+import {regions} from '../learning';
 import {Flag} from './Clues';
 import {SatelliteMap} from '../SatelliteMap';
 import {RegionalMap} from './RegionalMap';
 import {timeLimits} from '../engine/multiplayer';
+import {Icon} from '../Icons';
+import {SettingField} from './SettingField';
 import {useGameKeys} from '../hooks/useGameKeys';
 import './Multiplayer.css';
 
@@ -86,15 +88,54 @@ function Entry({room}){
     </form>
   </section>;
 }
+const questionLabels={both:'Flag and map',flag:'Flag only',map:'Map only',reverse:'Choose flag',locate:'Find on map',mixed:'Mixed'};
 const fields=[
-  ['clue','Question style',[...Object.entries(clueNames).filter(([id])=>id!=='study'),['mixed','Mixed']]],
-  ['region','Region',['World',...Object.keys(regions)].map(v=>[v,v])],
+  ['clue','Question style',Object.entries(questionLabels)],
+  ['region','Region',['World',...Object.keys(regions)].map(v=>[v,v,v==='World'?countries.length:regions[v].split(' ').length])],
   ['mode','Answer method',[['choice','Multiple choice'],['type','Type answer']]],
   ['difficulty','Multiple choice',[['random','Random'],['similar','Challenging']]],
   ['spelling','Spelling',[['exact','Exact'],['flexible','Flexible']]],
-  ['length','Questions',[['10','10'],['20','20'],['50','50'],['all','All countries']]],
+  ['length','Questions',[['10','10 countries'],['20','20 countries'],['50','50 countries'],['all','All countries']]],
   ['seconds','Time per question',timeLimits.map(v=>[v,v+' seconds'])]
 ];
+const categories=[
+  ['question','Question style','flag',['clue']],
+  ['region','Region','globe',['region']],
+  ['game','Game length','game',['length','seconds']],
+  ['answers','Difficulty','target',['mode','difficulty','spelling']]
+];
+const fieldIcons={clue:{both:'flagMap',flag:'flag',map:'map',reverse:'grid',locate:'locate',mixed:'shuffle'},mode:{choice:'grid',type:'keyboard'},difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
+function fieldValue(settings,key){
+  return key==='mode'&&['reverse','locate'].includes(settings.clue)?'choice':settings[key];
+}
+function applicable(settings,key){
+  const forced=['reverse','locate'].includes(settings.clue);
+  if(key==='mode')return !forced;
+  if(key==='difficulty')return settings.clue!=='locate'&&(forced||settings.mode==='choice'||settings.clue==='mixed');
+  if(key==='spelling')return !forced&&settings.mode==='type';
+  return true;
+}
+function LobbySettings({settings,host,connected,send}){
+  const [category,setCategory]=useState('question');
+  if(!host)return <dl className="friends-settings-summary">{fields.filter(([key])=>key==='mode'||applicable(settings,key)).map(([key,label,options])=><div key={key} data-setting={key}><dt>{label}</dt><dd>{options.find(([value])=>value===fieldValue(settings,key))?.[1]}</dd></div>)}</dl>;
+  const current=categories.find(([id])=>id===category);
+  function navigate(event,index){
+    const next=event.key==='Home'?0:event.key==='End'?categories.length-1:event.key==='ArrowLeft'?(index+categories.length-1)%categories.length:event.key==='ArrowRight'?(index+1)%categories.length:null;
+    if(next===null)return;
+    event.preventDefault();setCategory(categories[next][0]);event.currentTarget.parentElement.children[next].focus();
+  }
+  return <div className="friends-settings-editor quiz-configuration">
+    <nav className="settings-nav" style={{'--tab-count':categories.length}} role="tablist" aria-label="Quiz settings categories">
+      {categories.map(([id,label,icon],i)=><button key={id} type="button" role="tab" id={'friends-tab-'+id} aria-selected={category===id} aria-controls={'friends-panel-'+id} tabIndex={category===id?0:-1} onClick={()=>setCategory(id)} onKeyDown={e=>navigate(e,i)}><Icon name={icon} size={21}/><span>{label}</span></button>)}
+    </nav>
+    <section role="tabpanel" id={'friends-panel-'+category} aria-labelledby={'friends-tab-'+category} className="settings-panel">
+      {current[3].map(key=>{
+        const [,label,options]=fields.find(([id])=>id===key);
+        return <SettingField key={key} prefix="friends" fieldKey={key} label={key==='clue'?'Question type':label} options={options} value={fieldValue(settings,key)} disabled={!connected||!applicable(settings,key)} hideLabel={['clue','region'].includes(key)} onChange={(key,value)=>send({type:'settings',key,value})} iconFor={value=>fieldIcons[key]?.[value]} numberFor={key==='length'?v=>v==='all'?'∞':v:key==='seconds'?v=>v:undefined}/>;
+      })}
+    </section>
+  </div>;
+}
 function Players({view,send,canKick=false}){
   return <aside className="game-panel friends-players"><div className="friends-row"><h2>Players</h2><span>{view.players.length} / 32</span></div>
     <ul>{view.players.map(p=><li key={p.id}><span className="friends-player-name">{p.name}{p.id===view.self?' (you)':''}{p.id===view.host?' · Host':''}</span>
@@ -105,7 +146,7 @@ function Players({view,send,canKick=false}){
 function Lobby({view,send,connected}){
   const host=view.self===view.host;
   return <div className="friends-layout"><section className="game-panel friends-lobby"><div className="friends-room-code"><span>Room code</span><strong>{view.code}</strong><p>Friends enter this code to join.</p></div>
-    <h2>Quiz settings</h2><div className="friends-settings">{fields.map(([key,label,options])=><label key={key}>{label}<select aria-label={label} disabled={!host||!connected||(key==='mode'&&['reverse','locate'].includes(view.settings.clue))||(key==='spelling'&&(view.settings.mode==='choice'||['reverse','locate'].includes(view.settings.clue)))} value={key==='mode'&&['reverse','locate'].includes(view.settings.clue)?'choice':view.settings[key]} onChange={e=>send({type:'settings',key,value:key==='seconds'?Number(e.target.value):e.target.value})}>{options.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select></label>)}</div>
+    <h2>Quiz settings</h2><LobbySettings settings={view.settings} host={host} connected={connected} send={send}/>
     {host?<><button className="submit" disabled={!view.canStart||!connected} onClick={()=>send({type:'start'})}>Start game</button>{!view.canStart&&<p className="friends-note">At least two connected players are required, and players must finish reviewing the previous game.</p>}</>:<p className="friends-note">Waiting for the host to start the game.</p>}
   </section><Players view={view} send={send} canKick={host&&view.canKick&&connected}/></div>;
 }
@@ -113,7 +154,7 @@ function Clock({deadline,offset,countdown=false}){
   const [now,setNow]=useState(()=>Date.now()+offset.current);
   useEffect(()=>{const update=()=>setNow(Date.now()+offset.current);update();const timer=setInterval(update,100);return ()=>clearInterval(timer);},[deadline,offset]);
   const left=Math.max(0,deadline-now);
-  return <span className="friends-clock" aria-label={countdown?'Seconds until next question':'Time remaining'}>{countdown?Math.ceil(left/1000):(left/1000).toFixed(1)+'s'}</span>;
+  return <span className="friends-clock" aria-label={countdown?'Seconds until next question':'Time remaining'}>{countdown?Math.ceil(left/1000):Math.ceil(left/1000)+'s'}</span>;
 }
 function Question({view,send,connected,offset,error}){
   const q=view.question,country=countryById.get(q.target);
@@ -149,10 +190,10 @@ function Results({view,room}){
   const top=view.rankings.filter(p=>p.rank<=3);
   return <section className="game-panel friends-results"><h2>Game complete!</h2>
     <div className="friends-podium">{[2,1,3].map(rank=>{const group=top.filter(p=>p.rank===rank);return group.length>0&&<div key={rank} className="friends-podium-place" data-rank={rank}><strong>{group.map(p=>p.name).join(' / ')}</strong><span>{group[0].correct} / {view.total}</span><b>{rank}</b></div>;})}</div>
-    <div className="friends-table-wrap"><table><thead><tr><th>Rank</th><th>Player</th><th>Correct</th><th>Correct answer time</th></tr></thead><tbody>{view.rankings.map(p=><tr key={p.id}><td>{p.rank}</td><td>{p.name}{p.left?' (left)':''}{p.id===view.self?' (you)':''}</td><td>{p.correct}/{view.total}</td><td>{(p.time/1000).toFixed(3)}s</td></tr>)}</tbody></table></div>
+    <div className="friends-table-wrap"><table><thead><tr><th>Rank</th><th>Player</th><th>Correct</th></tr></thead><tbody>{view.rankings.map(p=><tr key={p.id}><td>{p.rank}</td><td>{p.name}{p.left?' (left)':''}{p.id===view.self?' (you)':''}</td><td>{p.correct}/{view.total}</td></tr>)}</tbody></table></div>
     <h3>Your answers</h3><ol className="friends-review">{view.review.map((q,i)=>{
       const a=q.response,name=countryById.get(q.target).name,answer=a?.answer==null?(a?'Skipped':'No answer'):q.mode==='type'?a.answer:countryById.get(a.answer)?.name??a.answer;
-      return <li key={i}><img src={'/flags/'+q.target+'.svg'} alt=""/><div><strong>{name}</strong><p>Your answer: {answer}</p></div><span className={a?.correct?'friends-answered':''}>{a?.correct?'Correct':a?.answer!=null?'Incorrect':'Unanswered'}</span></li>;
+      return <li key={i}><img src={'/flags/'+q.target+'.svg'} alt=""/><div><strong>{name}</strong><p>Your answer: {answer}</p></div><span className={a?.correct?'friends-answered':a?.answer!=null?'friends-incorrect':''}>{a?.correct?'Correct':a?.answer!=null?'Incorrect':'Unanswered'}</span></li>;
     })}</ol><button className="submit" disabled={room.status!=='connected'} onClick={()=>room.send({type:'return'})}>Return to lobby</button>
   </section>;
 }

@@ -1,14 +1,23 @@
 .friends-content{display:grid;gap:var(--section-gap);width:100%;align-items:start}
 .friends-entry,.friends-lobby,.friends-results,.friends-question,.friends-players{display:grid;gap:var(--space-md);align-content:start;min-width:0}
 .friends-entry{width:min(100%,480px);margin-inline:auto}
-.friends-entry form,.friends-entry label,.friends-settings label{display:grid;gap:8px}
-.friends-entry input,.friends-settings select,.friends-question .entry-row input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:var(--radius-md);padding:12px;min-height:var(--control-height);min-width:0;width:100%}
+.friends-entry form,.friends-entry label{display:grid;gap:8px}
+.friends-entry input,.friends-question .entry-row input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:var(--radius-md);padding:12px;min-height:var(--control-height);min-width:0;width:100%}
 .friends-entry .friends-code-input{font-variant-numeric:tabular-nums;letter-spacing:.14em}
 .friends-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:var(--section-gap);align-items:start}
 .friends-row,.friends-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .friends-room-code{padding:var(--space-lg);border-radius:var(--radius-lg);text-align:center;background:var(--raised);display:grid;gap:4px}
 .friends-room-code strong{font-size:clamp(28px,5vw,44px);letter-spacing:.15em;font-variant-numeric:tabular-nums}
-.friends-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-md)}
+.friends-settings-editor{display:grid;gap:16px;min-width:0}
+.friends-settings-editor .settings-panel{padding:0;gap:16px}
+.friends-settings-editor .setting-field{gap:8px}
+.friends-settings-editor .setting-seconds .setting-bank{grid-template-columns:repeat(3,minmax(0,1fr))}
+.friends-settings-editor .setting-seconds .setting-option-body{grid-template-rows:27px auto;min-height:72px;padding:8px 4px;gap:3px}
+.friends-settings-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin:0}
+.friends-settings-summary>div{display:grid;gap:4px;min-width:0}
+.friends-settings-summary dt{font-size:.85rem;color:var(--muted)}
+.friends-settings-summary dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.friends-review .friends-incorrect{color:var(--incorrect);font-weight:700}
 .friends-note{color:var(--muted);font-size:.9rem}
 .friends-players ul,.friends-review{list-style:none;padding:0;margin:0;display:grid;gap:0}
 .friends-players li,.friends-review li{border-top:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -39,4 +48,4 @@
 .friends-review li p{font-size:.9rem;color:var(--muted)}
 .friends-leave{justify-self:start}
 @media(max-width:800px){.friends-layout{grid-template-columns:1fr}.friends-players ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}}
-@media(max-width:420px){.friends-settings{grid-template-columns:1fr}}
+@media(max-width:420px){.friends-settings-summary{gap:12px}.friends-settings-editor .settings-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -5,6 +5,7 @@ import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {worldRegions,aroundTitle,aroundPool,spotDifficulties,spotPool} from '../engine/games';
 import {RegionIcon} from './RegionIcon';
+import {SettingField} from './SettingField';
 import {regions,clueNames,practiceNames,defaultSettings} from '../learning';
 const helpTopics=[
   ['keyboard','Type answer','Enter the country name. Press Enter to check it. Reveal letter gives a spelling hint.'],
@@ -145,22 +146,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
   function field(key,label,options,{disabled=false,hideLabel=false}={}){
     const name=label;
     const detail=key==='clue'?(['locate','study'].includes(draft[key])?clueDetails[draft[key]]?.[1]:null):key==='practice'?(['adaptive','mistakes','exam','confusions'].includes(draft[key])?practiceDetails[draft[key]]:null):key==='difficulty'?(draft.difficulty==='similar'?'Alternatives have similar flags or nearby locations':'Alternatives are chosen from the region'):key==='spelling'?(draft.spelling==='exact'?'Use the exact spelling of the country name':'Case and accents do not matter'):null;
-    return <div className={'setting-field setting-'+key} data-disabled={disabled||locked}>
-      <span id={prefix+'-label-'+key} className={'setting-label'+(hideLabel?' sr-only':'')}>{name}</span>
-      <div className="setting-bank" role="radiogroup" aria-labelledby={prefix+'-label-'+key}>
-        {options.map(([value,text,count])=>{
-          const icon=key==='clue'?clueDetails[value][0]:key==='practice'?practiceIcons[value]:optionIcons[key]?.[value];
-          return <label key={value} className="setting-option" data-value={value}>
-            <input type="radio" name={prefix+'-field-'+key} value={value} aria-label={text} checked={draft[key]===value} disabled={locked||disabled} onChange={()=>change(key,value)}/>
-            <span className="setting-option-body">
-              {key==='region'?<RegionIcon region={value}/>:key==='length'?<span className="setting-number" aria-hidden="true">{value==='all'?'∞':value}</span>:<Icon name={icon} size={27}/>}
-              <span className="setting-option-copy">{key==='length'&&value!=='all'?'countries':text}{count!==undefined&&<small>{count} countries</small>}</span>
-            </span>
-          </label>;
-        })}
-      </div>
-      {detail&&<p className="setting-description">{detail}.</p>}
-    </div>;
+    return <SettingField prefix={prefix} fieldKey={key} label={name} options={options} value={draft[key]} onChange={change} disabled={disabled||locked} hideLabel={hideLabel} detail={detail} iconFor={value=>key==='clue'?clueDetails[value][0]:key==='practice'?practiceIcons[value]:optionIcons[key]?.[value]} numberFor={key==='length'?value=>value==='all'?'∞':value:undefined}/>;
   }
   function close(){dialog.current.close();}
   function selectGame(next){

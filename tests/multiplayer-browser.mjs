@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
+const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url),'utf8'));
 import {chromium,webkit} from 'playwright';
 import {launchQaBrowser} from './qa-browser.mjs';
 const base='http://127.0.0.1:5173';
@@ -34,11 +35,13 @@ try{
   await guest.getByLabel('Room code').fill(code);
   await guest.getByRole('button',{name:'Join room'}).click();
   await guest.getByText('2 / 32',{exact:true}).waitFor();
-  await host.getByLabel('Question style').selectOption('flag');
-  await host.getByLabel('Questions',{exact:true}).selectOption('10');
-  await host.getByLabel('Time per question').selectOption('20');
-  await guest.waitForFunction(()=>[...document.querySelectorAll('.friends-settings select')].map(s=>s.value).join(',')==='flag,World,choice,random,exact,10,20');
-  assert.ok(await guest.getByLabel('Question style').isDisabled());
+  await host.getByRole('radio',{name:'Flag only',exact:true}).check();
+  await host.getByRole('tab',{name:'Game length',exact:true}).click();
+  await host.getByRole('radio',{name:'10 countries',exact:true}).check();
+  await host.getByRole('radio',{name:'30 seconds',exact:true}).check();
+  await guest.waitForFunction(()=>document.querySelector('[data-setting="clue"] dd')?.textContent==='Flag only'&&document.querySelector('[data-setting="length"] dd')?.textContent==='10 countries'&&document.querySelector('[data-setting="seconds"] dd')?.textContent==='30 seconds');
+  assert.equal(await guest.locator('.friends-lobby select,.friends-lobby input,.friends-lobby [role="tab"]').count(),0);
+  assert.ok(await host.getByRole('radio',{name:'30 seconds',exact:true}).isChecked());
   await Promise.all([capture(host,'desktop-lobby'),capture(guest,'mobile-lobby')]);
   await host.getByRole('button',{name:'Start game',exact:true}).click();
   for(let i=1;i<=10;i++){
@@ -47,9 +50,13 @@ try{
     await Promise.all([host.locator('.friends-question .flag[data-fitted=true]').waitFor(),guest.locator('.friends-question .flag[data-fitted=true]').waitFor()]);
     assert.equal(await host.locator('.friends-question .flag').getAttribute('src'),await guest.locator('.friends-question .flag').getAttribute('src'));
     assert.equal(await host.locator('.friends-results').count(),0);
+    assert.match(await host.getByLabel('Time remaining').innerText(),/^\d+s$/);
     if(i===1){
       await Promise.all([capture(host,'desktop-question'),capture(guest,'mobile-question')]);
-      await host.keyboard.press('a');
+      const flagId=(await host.locator('.friends-question .flag').getAttribute('src')).split('/').at(-1).split('.')[0];
+      const correctName=countries.find(c=>c.id===flagId).name;
+      const labels=await host.locator('.friends-question .choice-name').allTextContents();
+      await host.keyboard.press('abcd'[labels.findIndex(name=>name!==correctName)]);
       await host.getByText('Answer locked. Waiting for other players…',{exact:true}).waitFor();
       assert.ok(await host.locator('.friends-question .choices button').first().isDisabled());
       await guest.reload();
@@ -61,6 +68,8 @@ try{
   assert.equal(await host.locator('.friends-review li').count(),10);
   assert.equal(await guest.locator('.friends-review li').count(),10);
   assert.equal(await host.locator('.friends-results tbody tr').count(),2);
+  assert.deepEqual(await host.locator('.friends-results th').allTextContents(),['Rank','Player','Correct']);
+  assert.equal(await host.locator('.friends-review .friends-incorrect').count(),1);
   await Promise.all([capture(host,'desktop-results'),capture(guest,'mobile-results')]);
   await host.getByRole('button',{name:'Return to lobby'}).click();
   await host.locator('.friends-lobby').waitFor();

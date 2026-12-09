@@ -1,7 +1,7 @@
 name: Multiplayer QA
 on:
   push:
-    branches: [quiz-with-friends]
+    branches: [main, quiz-with-friends]
   workflow_dispatch:
 permissions:
   contents: read
