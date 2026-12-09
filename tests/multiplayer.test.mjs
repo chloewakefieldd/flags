@@ -45,3 +45,29 @@ test('accuracy beats speed, only correct answer time counts, joint ranks and lea
   disconnect(r,'c',0,true);
   assert.deepEqual(rankings(r).map(p=>[p.id,p.rank,p.left]),[['a',1,false],['c',1,true],['b',3,false]]);
 });
+
+test('final review is private and rematches preserve the room code',()=>{
+  const r=make();send(r,'a',{type:'settings',settings:{...r.settings,length:'10',seconds:5}});
+  send(r,'a',{type:'start'});
+  let now=0;
+  for(let i=0;i<10;i++){
+    now+=3000;tick(r,now);
+    const answer=r.game.deck[i].target;
+    send(r,'a',{type:'answer',game:'game',index:i,answer},now+100);
+    send(r,'b',{type:'answer',game:'game',index:i,answer:null},now+200);now+=200;
+  }
+  assert.equal(r.phase,'results');assert.equal(viewFor(r,'a',now).review.length,10);
+  assert.equal(viewFor(r,'b',now).review[0].response.answer,null);
+  send(r,'a',{type:'return'},now);assert.equal(viewFor(r,'a',now).phase,'lobby');assert.equal(viewFor(r,'b',now).phase,'results');
+  assert.throws(()=>send(r,'a',{type:'start'},now));
+  send(r,'b',{type:'return'},now);assert.equal(r.phase,'lobby');assert.equal(r.game,null);assert.equal(r.code,'ABC234');
+  send(r,'a',{type:'start'},now);assert.equal(r.phase,'countdown');
+  send(r,'a',{type:'abort'},now);assert.equal(r.phase,'lobby');
+});
+test('kicked session cannot reconnect and only hosts may kick',()=>{
+  const r=make();
+  assert.throws(()=>send(r,'b',{type:'kick',id:'a'}));
+  send(r,'a',{type:'kick',id:'b'});
+  assert.throws(()=>connect(r,{id:'new',token:'token-b',name:'B'},0));
+  assert.equal(viewFor(r,'b',0),null);
+});

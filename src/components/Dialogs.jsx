@@ -236,7 +236,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
       </header>
       <div className={newGame?'new-game-content':'settings-content'}>
       {newGame&&<>
-      <nav className="settings-nav game-mode-picker" role="tablist" aria-label="Game mode" aria-orientation={verticalGameTabs?'vertical':'horizontal'}>
+      <nav className="settings-nav game-mode-picker" style={{'--game-count':gameTabs.length}} role="tablist" aria-label="Game mode" aria-orientation={verticalGameTabs?'vertical':'horizontal'}>
         {gameTabs.map(([id,icon,label],index)=><button type="button" key={id} role="tab" id={'game-mode-tab-'+id} aria-selected={game===id} aria-controls={'game-mode-panel-'+id} tabIndex={game===id?0:-1} onKeyDown={event=>navigateGameTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectGame(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
       {gameTabs.map(([id])=><section key={id} className="game-configuration" role="tabpanel" id={'game-mode-panel-'+id} aria-labelledby={'game-mode-tab-'+id} hidden={game!==id}>

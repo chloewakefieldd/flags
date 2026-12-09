@@ -164,7 +164,7 @@ export function viewFor(room,id,now){
   const phase=room.phase==='results'&&player.returned?'lobby':room.phase;
   const view={code:room.code,self:id,host:room.host,phase,settings:room.settings,now,
     players:room.players.filter(p=>!p.left).map(p=>({id:p.id,name:p.name,connected:p.connected,returned:p.returned,answered:room.phase==='question'&&!!game.answers[p.id]?.[game.index]})),
-    canStart:room.phase==='lobby'&&room.players.filter(p=>p.connected&&!p.left).length>=2};
+    canKick:room.phase==='lobby',canStart:room.phase==='lobby'&&room.players.filter(p=>p.connected&&!p.left).length>=2};
   if(phase==='countdown'||phase==='question'){
     Object.assign(view,{game:game.id,index:game.index,total:game.deck.length,deadline:game.deadline});
     if(phase==='question'){

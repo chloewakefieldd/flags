@@ -106,7 +106,7 @@ function Lobby({view,send,connected}){
   return <div className="friends-layout"><section className="game-panel friends-lobby"><div className="friends-room-code"><span>Room code</span><strong>{view.code}</strong><p>Friends enter this code to join.</p></div>
     <h2>Quiz settings</h2><div className="friends-settings">{fields.map(([key,label,options])=><label key={key}>{label}<select disabled={!host||!connected} value={view.settings[key]} onChange={e=>send({type:'settings',key,value:key==='seconds'?Number(e.target.value):e.target.value})}>{options.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select></label>)}</div>
     {host?<><button className="submit" disabled={!view.canStart||!connected} onClick={()=>send({type:'start'})}>Start game</button>{!view.canStart&&<p className="friends-note">At least two connected players are required, and players must finish reviewing the previous game.</p>}</>:<p className="friends-note">Waiting for the host to start the game.</p>}
-  </section><Players view={view} send={send} canKick={host&&view.canStart}/></div>;
+  </section><Players view={view} send={send} canKick={host&&view.canKick&&connected}/></div>;
 }
 function Clock({deadline,offset,countdown=false}){
   const [now,setNow]=useState(()=>Date.now()+offset.current);

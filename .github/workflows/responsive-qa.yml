@@ -25,6 +25,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    env:
+      VITE_MULTIPLAYER_URL: ${{ vars.VITE_MULTIPLAYER_URL }}
     outputs:
       pages_artifact: ${{ steps.pages-name.outputs.name }}
     steps:

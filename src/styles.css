@@ -1072,7 +1072,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 @media(max-width:767px){
  .settings-dialog[data-kind="new-game"] {--settings-top:10px;width:min(600px,calc(100vw - 20px));}
  .new-game-content {grid-template-columns:minmax(0,1fr);gap:14px;padding:4px 14px 14px;}
- .settings-nav.game-mode-picker {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+ .settings-nav.game-mode-picker {grid-template-columns:repeat(var(--game-count,3),minmax(0,1fr));gap:6px;}
  .game-mode-picker button {min-height:64px;}
  .game-configuration {border-left:0;border-top:1px solid var(--line);padding:12px 0 0;min-height:0;}
  .quiz-configuration .settings-nav {padding-bottom:8px;}

@@ -50,7 +50,7 @@ export class QuizRoom extends DurableObject {
   // Serialize state-changing events, including alarms, across storage awaits.
   async run(fn){return this.ctx.blockConcurrencyWhile(fn);}
   async persist(){
-    if(!this.room){await this.ctx.storage.deleteAll();await this.ctx.storage.deleteAlarm();return;}
+    if(!this.room){await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();return;}
     const deadline=nextDeadline(this.room);
     // Store state and its next alarm atomically: a crash must not strand a room.
     await this.ctx.storage.transaction(async txn=>{

@@ -30,7 +30,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await dialog.getByRole('heading',{name:'Game mode',exact:true}).count(),0);
     const gameTabs=dialog.getByRole('tablist',{name:'Game mode',exact:true});
     assert.ok(await gameTabs.isVisible());
-    assert.equal(await gameTabs.getByRole('tab').count(),3);
+    assert.equal(await gameTabs.getByRole('tab').count(),3+await gameTabs.getByRole('tab',{name:'Quiz with Friends',exact:true}).count());
     assert.equal(await gameTabs.getByRole('tab',{name:'Quiz',exact:true}).getAttribute('aria-selected'),'true');
     assert.equal(await dialog.getByRole('heading',{name:'Quiz',exact:true}).count(),0);
     const configuration=dialog.locator('.quiz-configuration');
