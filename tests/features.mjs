@@ -461,9 +461,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const frame=box('.around-the-world-map-frame'),legend=box('.game-legend'),visual=box('.around-the-world-map-visual'),regional=box('.around-the-world-regional');
       const items=[...node.querySelectorAll('.game-legend>span')].map(item=>item.getBoundingClientRect());
       const rows=[...node.querySelectorAll('.game-regions>div')].map(item=>item.getBoundingClientRect());
-      return {legendBelow:legend.top>=frame.bottom-1,centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,sectionGap:regional.top-visual.bottom,columns:getComputedStyle(node.querySelector('.game-regions')).gridTemplateColumns.trim().split(/\s+/).length,rowGap:rows[3].top-rows[0].bottom,aspect:box('.around-the-world-world-svg').width/box('.around-the-world-world-svg').height};
+      return {legendBelow:legend.top>=frame.bottom-1,legendGap:legend.top-frame.bottom,frameBorder:parseFloat(getComputedStyle(node.querySelector('.around-the-world-map-frame')).borderTopWidth),centred:Math.abs((items[0].left+items.at(-1).right)/2-(frame.left+frame.right)/2)<2,sectionGap:regional.top-visual.bottom,columns:getComputedStyle(node.querySelector('.game-regions')).gridTemplateColumns.trim().split(/\s+/).length,rowGap:rows[3].top-rows[0].bottom,aspect:box('.around-the-world-world-svg').width/box('.around-the-world-world-svg').height};
     });
-    assert.ok(mapLayout.legendBelow&&mapLayout.centred,'map legend centred below map: '+JSON.stringify(mapLayout));
+    assert.ok(mapLayout.legendBelow&&mapLayout.centred&&mapLayout.legendGap>=7&&mapLayout.legendGap<=10&&mapLayout.frameBorder===0,'map legend has balanced breathing room and no redundant inner frame: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.columns===3&&mapLayout.rowGap>=0&&mapLayout.rowGap<=12,'three-column regional progress remains compact: '+JSON.stringify(mapLayout));
     assert.ok(Math.abs(mapLayout.aspect-360/210)<.035,'map retains its taller overview proportions without panel-driven stretch: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
@@ -500,7 +500,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await assertRegionCards();
     assert.equal(await regionCards.locator('[data-identified="true"]').count(),2);
     assert.ok(await regionCards.locator('.around-the-world-region-count').evaluateAll(nodes=>nodes.every(node=>/^\d+\s*\/\s*\d+$/.test(node.textContent))),'regional counts omit redundant units');
-    assert.ok(await regionCards.locator('.region-progress-map').evaluateAll(nodes=>nodes.every(node=>node.getBoundingClientRect().height>=52)),'desktop regional maps use the available space');
+    assert.ok(await regionCards.locator('.region-progress-map').evaluateAll(nodes=>nodes.every(node=>node.getBoundingClientRect().height>=62)),'desktop regional maps use the available space');
     await page.waitForFunction(()=>[...document.querySelectorAll('.region-progress-map [data-identified="true"]')].every(node=>node.querySelector('path')));
     await page.setViewportSize({width:1024,height:900});
     await waitDesktopLayout();
@@ -518,6 +518,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');
     const skipStyle=await page.getByRole('button',{name:'Skip country',exact:true}).evaluate(node=>{const b=node.getBoundingClientRect(),p=node.parentElement.getBoundingClientRect(),s=getComputedStyle(node);return {width:b.width,parentWidth:p.width,height:b.height,border:s.borderTopWidth,background:s.backgroundColor};});
     assert.ok(Math.abs(skipStyle.width-skipStyle.parentWidth)<1&&parseFloat(skipStyle.border)>0&&skipStyle.background!=='rgba(0, 0, 0, 0)','Skip country is a full-width secondary button');
+    await page.getByRole('button',{name:'Type answer',exact:true}).click();
+    const typingLayout=await page.locator('.around-the-world-controls').evaluate(node=>{
+      const box=selector=>node.querySelector(selector).getBoundingClientRect();
+      const controls=node.getBoundingClientRect(),mode=box('.mode-switch'),entry=box('.game-entry'),feedback=box('.around-the-world-feedback'),actions=box('.around-the-world-actions');
+      return {above:mode.top-controls.top,below:feedback.top-entry.bottom,gutter:entry.top-mode.bottom,footerGap:actions.top-feedback.bottom,inputHeight:box('input').height};
+    });
+    assert.ok(typingLayout.above>=0&&typingLayout.below>=0&&Math.abs(typingLayout.above-typingLayout.below)<=10&&typingLayout.gutter>=7&&typingLayout.footerGap>=7&&typingLayout.inputHeight>=54,'typing controls form a balanced group above the fixed footer: '+JSON.stringify(typingLayout));
+    await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
+    assertStable(reviewedDesktop,await geometry(),'returning to choice mode restores the reviewed layout');
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
     const restingFill=await page.locator('.around-the-world-world-svg g[data-country="'+desktopTarget+'"]').evaluate(el=>getComputedStyle(el).fill);
     await page.locator('.around-the-world-choices button[data-choice="'+desktopTarget+'"]').click();

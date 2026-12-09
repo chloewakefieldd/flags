@@ -209,7 +209,7 @@ function AroundTheWorld({epoch}){
   <div className="around-the-world-layout" data-region={region}>
   {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>{title} complete!</h2><p>All {pool.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">
    <div className="around-the-world-flag-panel"><GameFlag id={id} alt={state.result?'Flag of '+country.name:'National flag to identify'}/></div>
-   <div className="around-the-world-controls" role="group" aria-label="Answer controls">
+   <div className="around-the-world-controls" data-mode={mode} role="group" aria-label="Answer controls">
    <div className="mode-switch" role="group" aria-label="Around the world answer mode">
     <button aria-pressed={mode==='type'} disabled={!!state.result} onClick={()=>update(s=>aroundTheWorldMode(s,'type',countries))}><Icon name="keyboard" size={18}/>Type answer</button>
     <button aria-pressed={mode==='choice'} disabled={!!state.result} onClick={()=>update(s=>aroundTheWorldMode(s,'choice',countries))}><Icon name="grid" size={18}/>Multiple choice</button>

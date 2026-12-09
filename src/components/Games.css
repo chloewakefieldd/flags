@@ -485,16 +485,30 @@
 .around-the-world-choices .game-incorrect .around-the-world-letter {background:var(--incorrect-bg);color:var(--incorrect);border-color:var(--incorrect-line);}
 .around-the-world-choices .game-correct,.around-the-world-choices .game-incorrect {box-shadow:inset 0 0 0 1px currentColor;}
 @media(min-width:760px){
- .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:60px auto auto;gap:3px;padding:5px 3px;font-size:.96rem;}
- .games-screen .around-the-world-region-card>.region-icon {width:110px;height:60px;}
- .around-the-world-region-count {font-size:1.08rem;}
- .around-the-world-map-visual {gap:5px;grid-template-rows:calc((100cqw - 6px) * 210 / 360 + 6px) 18px;}
- .around-the-world-map-frame {padding:2px;border-color:transparent;}
- .around-the-world-map .around-the-world-world-svg {inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);}
- .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-map-visual {grid-template-rows:minmax(0,1fr) 18px;}
+ .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:72px auto auto;gap:4px;padding:3px;font-size:.96rem;min-height:132px;}
+ .games-screen .around-the-world-region-card>.region-icon {width:132px;height:72px;}
+ .around-the-world-region-count {font-size:1.16rem;}
+ /* A single outer panel frames the map. Retain the precise SVG aspect ratio. */
+ .around-the-world-map-visual {gap:8px;grid-template-rows:calc(100cqw * 210 / 360) 20px;}
+ .around-the-world-map-frame {padding:0;border:0;background:transparent;}
+ .around-the-world-map .around-the-world-world-svg {inset:0;width:100%;height:100%;border-radius:var(--radius-md);}
+ .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-map-visual {grid-template-rows:minmax(0,1fr) 20px;}
  .games-screen .game-legend {font-size:.9rem;gap:20px;}
  .games-screen .game-legend i {width:12px;height:12px;}
- .games-screen .map-style-switch button {min-height:36px;min-width:72px;}
+ .games-screen .map-style-switch {height:44px;box-sizing:border-box;}
+ .games-screen .map-style-switch button {min-height:0;height:100%;min-width:72px;}
+ .around-the-world-content .game-header-actions {gap:8px;}
+ .around-the-world-content .game-help summary {padding-right:0;}
+ .around-the-world-content .game-metrics>span+span {padding-left:clamp(12px,1.5vw,20px);}
+ /* Centre typing's compact mode/input group in the free space. The flag,
+    feedback and footer are fixed across answers, not reflowed on review. */
+ .around-the-world-controls[data-mode="type"] {grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr) auto auto;}
+ .around-the-world-controls[data-mode="type"]>.mode-switch {grid-row:2;}
+ .around-the-world-controls[data-mode="type"]>.around-the-world-answer {display:contents;}
+ .around-the-world-controls[data-mode="type"] .game-entry {grid-row:3;}
+ .around-the-world-controls[data-mode="type"] .game-entry input {min-height:54px;}
+ .around-the-world-controls[data-mode="type"] .around-the-world-feedback {grid-row:5;}
+ .around-the-world-controls[data-mode="type"] .around-the-world-actions {grid-row:6;}
  .around-the-world-count>strong,.around-the-world-metric>strong {font-size:clamp(1.75rem,2.8vw,2.15rem);font-variant-numeric:tabular-nums;}
  .around-the-world-count>span,.around-the-world-metric>span {font-weight:550;}
  .around-the-world-choices {gap:8px;}
@@ -504,10 +518,20 @@
  .around-the-world-feedback-message {min-height:100%;}
  .around-the-world-feedback-message[data-result] {border:1px solid var(--line);}
 }
+@media(min-width:1000px){
+ /* Slightly taller flag slot balances the map without stretching any flag. */
+ .around-the-world-flag-panel {height:calc(100cqw / 1.42);min-height:calc(100cqw / 1.42);}
+ .around-the-world-content .game-metrics {grid-template-columns:10.5rem 8rem 7rem;}
+}
 @media(min-width:760px){
+ @container (min-width:481px) {
+  .around-the-world-regional {min-height:272px;}
+  .games-screen .around-the-world-map .game-regions {grid-template-rows:repeat(2,minmax(132px,1fr));}
+ }
  @container (max-width:480px) {
-  .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:52px auto auto;padding:4px 2px;gap:2px;}
-  .games-screen .around-the-world-region-card>.region-icon {width:92px;height:52px;}
+  .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:62px auto auto;padding:3px 2px;gap:3px;min-height:116px;}
+  .games-screen .around-the-world-region-card>.region-icon {width:110px;height:62px;}
+  .around-the-world-region-count {font-size:1.06rem;}
  }
 }
 @media(max-width:759px){
