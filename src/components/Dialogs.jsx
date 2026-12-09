@@ -87,6 +87,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
   const [draft,setDraft]=useState(settings);
   const [view,setView]=useState(newGame?'question':'appearance');
   const [confirmReset,setConfirmReset]=useState(false);
+  const [backupVersion,setBackupVersion]=useState(0);
   const [resetError,setResetError]=useState(false);
   const [pointerFocus,setPointerFocus]=useState(false);
   const formRef=useRef(null);
@@ -122,7 +123,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
   useEffect(()=>setDraft(settings),[settings]);
   useEffect(()=>{if(!newGame&&examActive&&view==='help')setView('appearance');},[examActive,view,newGame]);
   useEffect(()=>{if(newGame)setGame(initialGame);},[initialGame,newGame]);
-  function resetDialog(){heightAnimation.current?.cancel();heightAnimation.current=null;previousHeight.current=null;setDraft(settings);if(newGame){setGame(initialGame);setView('question');}setConfirmReset(false);setResetError(false);setPointerFocus(false);}
+  function resetDialog(){heightAnimation.current?.cancel();heightAnimation.current=null;previousHeight.current=null;setDraft(settings);if(newGame){setGame(initialGame);setView('question');}setConfirmReset(false);setResetError(false);setPointerFocus(false);setBackupVersion(n=>n+1);}
   const changed=newGame&&(game!==initialGame||Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]));
   const pending={question:draft.clue!==settings.clue,region:draft.region!==settings.region,session:['practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
   function resetQuiz(){if(onReset()){setView('appearance');close();}else setResetError(true);}
@@ -214,7 +215,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
               <Offline/>
               <section className="preferences-reset">
                 <div><h3>Data and progress</h3><p>Back up learning history and completed game results, or clear all data and restore defaults.</p></div>
-                <ProgressBackup stats={stats} epoch={epoch} onImport={onImport}/>
+                <ProgressBackup key={backupVersion} stats={stats} epoch={epoch} onImport={onImport}/>
                 <button type="button" className="settings-reset" onClick={()=>selectReset(true)}>Reset all data</button>
               </section>
             </div>

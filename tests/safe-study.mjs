@@ -65,7 +65,15 @@ export async function testSafeStudy(browser,name){
   assert.ok((await page.locator('#prompt').innerText()).includes(byId.get(study.target).name));
   assert.equal(await page.getByRole('button',{name:'Check answer',exact:true}).count(),0);
   await btn(page,'Next country').click();await waitRound(page,2);
-  await page.reload();await waitRound(page,2);
+  // Reload retains the previous sessionStorage until the React mount effect
+  // persists the newly restored snapshot. Wait for the new document's commit.
+  await page.reload();
+  await page.locator('.practice .flag').waitFor({state:'visible'});
+  await waitRound(page,2);
+  try{await waitTotal(page,4);}catch(error){
+    console.error('Restored study statistics:',JSON.stringify((await tab(page))?.stats));
+    throw error;
+  }
   assert.equal(await rounds(page),4);
   await configure(page,{'Question type':'flag',Region:'Oceania','Practice mode':'complete'});
   for(let i=1;i<=3;i++){await waitRound(page,i);await btn(page,'Skip').click();}

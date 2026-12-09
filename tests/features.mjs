@@ -199,7 +199,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'Overview',exact:true}).getAttribute('aria-pressed'),'true');
-    assert.equal(await page.getByLabel('Import progress file').count(),0);
+    assert.equal(await page.locator('.progress-screen').getByLabel('Import progress file').count(),0,'data management is no longer part of Statistics');
+    assert.equal(await page.getByLabel('Import progress file').isVisible(),false,'the backup input is hidden until Settings opens');
     await page.getByRole('button',{name:'Settings',exact:true}).click();
     await page.getByRole('tab',{name:'Preferences',exact:true}).click();
     const backup=await page.evaluate(()=>JSON.stringify({format:'flags-progress',version:1,stats:JSON.parse(localStorage.getItem('flags-app-v2')).stats}));

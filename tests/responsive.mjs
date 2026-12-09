@@ -198,7 +198,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.equal(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).count(),0,'offline is in Preferences');
           assert.equal(await settingsDialog.getByRole('button',{name:'Start game'}).count(),0,'help has no redundant Apply');
           assert.equal(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0);
-          assert.equal(await settingsDialog.locator('.help-topic').count(),6);
+          assert.equal(await settingsDialog.locator('.help-topic').count(),7);
+          assert.ok(await settingsDialog.getByRole('heading',{name:'Other games',exact:true}).isVisible());
           assert.equal(await settingsDialog.locator('.help-reference[open]').count(),0,'long reference material is collapsed');
           assert.equal(await settingsDialog.locator('.help-reference summary svg').count(),2,'custom disclosure chevrons');
           const helpSelection=await settingsDialog.locator('.help-intro').evaluate(el=>{const style=getComputedStyle(el);return style.getPropertyValue('user-select')||style.getPropertyValue('-webkit-user-select');});
