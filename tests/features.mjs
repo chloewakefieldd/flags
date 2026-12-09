@@ -364,6 +364,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('textbox',{name:'Country name'}).fill(countriesData.find(c=>c.id===targetId).name);
     await page.getByRole('button',{name:'Check',exact:true}).click();
     assert.ok(await page.locator('.around-the-world-feedback').getByText('Correct!',{exact:true}).isVisible());
+    assert.equal(await page.locator('.around-the-world-feedback-message').getAttribute('data-result'),'correct');
+    assert.equal(await page.locator('.around-the-world-actions').getAttribute('data-reviewed'),'true');
     assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1);
     const assertGoldHit=async id=>{
       const node=page.locator('.around-the-world-hit-layer [data-highlight-country="'+id+'"]');
@@ -497,6 +499,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     };
     await assertRegionCards();
     assert.equal(await regionCards.locator('[data-identified="true"]').count(),2);
+    assert.ok(await regionCards.locator('.around-the-world-region-count').evaluateAll(nodes=>nodes.every(node=>/^\d+\s*\/\s*\d+$/.test(node.textContent))),'regional counts omit redundant units');
+    assert.ok(await regionCards.locator('.region-progress-map').evaluateAll(nodes=>nodes.every(node=>node.getBoundingClientRect().height>=52)),'desktop regional maps use the available space');
     await page.waitForFunction(()=>[...document.querySelectorAll('.region-progress-map [data-identified="true"]')].every(node=>node.querySelector('path')));
     await page.setViewportSize({width:1024,height:900});
     await waitDesktopLayout();

@@ -182,7 +182,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
    return <div className="around-the-world-region-card setting-option-body" key={region} data-region={region} data-complete={count===pool.length} aria-label={region+': '+count+' of '+pool.length+' countries identified'}>
     <RegionProgressMap region={region} pool={pool} paths={paths} won={won}/>
     <span className="around-the-world-region-name">{region}</span>
-    <strong className="around-the-world-region-count">{count}<span> / {pool.length} countries</span></strong>
+    <strong className="around-the-world-region-count" data-has-progress={count>0}>{count}<span> / {pool.length}</span></strong>
    </div>;
   })}</div>
   </div>}
@@ -220,10 +220,10 @@ function AroundTheWorld({epoch}){
     </div>}
     {mode==='type'&&<form className="game-entry" onSubmit={event=>{event.preventDefault();if(!event.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={state.result?country.name:guess} readOnly={!!state.result} onKeyDown={event=>{if(state.result&&event.key==='Enter'&&!event.isComposing){event.preventDefault();next();}}} className={state.result?(state.result.correct?'game-correct':'game-incorrect'):''} onChange={event=>{const guess=event.target.value;update(s=>s.result?s:{...s,guess});}} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!!state.result||!guess.trim()}>Check</button></form>}
     <div className="game-feedback around-the-world-feedback">
-     <div className="around-the-world-feedback-message" role="status" aria-atomic="true">{state.result&&<strong className={state.result.correct?'game-positive':'game-negative'}>{state.result.correct?'Correct!':'Answer: '+country.name}</strong>}</div>
+     <div className="around-the-world-feedback-message" role="status" aria-atomic="true" data-result={state.result?(state.result.correct?'correct':'incorrect'):undefined}>{state.result&&<strong className={state.result.correct?'game-positive':'game-negative'}><Icon name={state.result.correct?'check':'close'} size={18}/><span>{state.result.correct?'Correct!':'Answer: '+country.name}</span></strong>}</div>
     </div>
    </div>
-   <div className="around-the-world-actions">{state.result?<button className="submit around-the-world-next" onClick={next}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button>:<button className="hint-button around-the-world-skip" onClick={()=>answer(true)}>Skip country <Icon name="next" size={18}/></button>}</div>
+   <div className="around-the-world-actions" data-reviewed={!!state.result}>{state.result?<button className="submit around-the-world-next" onClick={next}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button>:<button className="hint-button around-the-world-skip" onClick={()=>answer(true)}>Skip country <Icon name="next" size={18}/></button>}</div>
    </div>
   </section>}
   <AroundTheWorldMap key={region} region={region} claimed={state.claimed} mapStyle={mapStyle}/>
