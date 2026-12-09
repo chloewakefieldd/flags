@@ -123,7 +123,10 @@
 .games-screen .game-menu-card{min-height:112px;}
 @media(min-width:760px){
  .around-the-world-layout{grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px;align-items:stretch;}
- .games-screen .around-the-world-question:not(.game-complete){display:grid;container-type:inline-size;grid-template-rows:auto minmax(min-content,1fr);gap:4px;}
+ /* Leave a deliberate gutter after the flag, even for a full-height
+    3:2 flag. Match the spacing of the map panel rather than crowding
+    the mode switch against the artwork. */
+ .games-screen .around-the-world-question:not(.game-complete){display:grid;container-type:inline-size;grid-template-rows:auto minmax(min-content,1fr);gap:12px;}
  .around-the-world-flag-panel{height:calc(100cqw / 1.5);min-height:calc(100cqw / 1.5);aspect-ratio:auto;align-self:start;}
  /* A fixed slot preserves round geometry. Split the spare height of
     wider flags above and below the artwork instead of putting it all
@@ -133,7 +136,7 @@
  .around-the-world-answer{align-self:stretch;grid-template-rows:auto minmax(min-content,1fr);}
  .around-the-world-feedback{align-self:center;}
  .around-the-world-actions{align-self:end;}
- .around-the-world-choices{--choice-min-height:58px;--choice-row:max(var(--choice-min-height),calc(max(26px,var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));}
+ .around-the-world-choices{--choice-min-height:56px;--choice-row:max(var(--choice-min-height),calc(max(26px,var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));}
  /* The world is an explicitly proportioned overview, not a flexible
     background. Stretch the region rows to match the question panel instead. */
  .games-screen .around-the-world-map{display:grid;container-type:inline-size;align-self:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(224px,1fr);align-content:stretch;gap:12px;}
@@ -160,7 +163,7 @@
 @media(min-width:760px) and (max-width:960px){
  .around-the-world-question .mode-switch button{font-size:.84rem;gap:4px;padding-inline:3px;}
  .around-the-world-question .mode-switch button svg{width:17px;height:17px;}
- .around-the-world-choices{--choice-min-height:56px;--choice-font:.94rem;--choice-pad-x:8px;--choice-pad-y:5px;--choice-gap:6px;}
+ .around-the-world-choices{--choice-min-height:54px;--choice-font:.94rem;--choice-pad-x:8px;--choice-pad-y:5px;--choice-gap:6px;}
  .around-the-world-letter{width:24px;height:24px;}
 }
 @media(max-width:759px){

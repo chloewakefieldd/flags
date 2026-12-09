@@ -353,6 +353,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(mapLayout.columns===3&&mapLayout.rowGap>=0&&mapLayout.rowGap<=12,'three-column regional progress remains compact: '+JSON.stringify(mapLayout));
     assert.ok(Math.abs(mapLayout.aspect-360/210)<.035,'map retains its taller overview proportions without panel-driven stretch: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
+    const assertDesktopSpacing=async()=>{
+      const spacing=await page.locator('.around-the-world-question').evaluate(node=>{
+        const b=selector=>node.querySelector(selector).getBoundingClientRect();
+        const flag=b('.around-the-world-flag-panel'),mode=b('.mode-switch'),choices=b('.around-the-world-choices'),feedback=b('.around-the-world-feedback'),actions=b('.around-the-world-actions');
+        return {flagToMode:mode.top-flag.bottom,modeToChoices:choices.top-mode.bottom,choicesToFeedback:feedback.top-choices.bottom,feedbackToActions:actions.top-feedback.bottom};
+      });
+      assert.ok(Math.abs(spacing.flagToMode-12)<1&&spacing.modeToChoices>=7&&spacing.choicesToFeedback>=7&&spacing.feedbackToActions>=7,'desktop flag, mode selector and answer controls have deliberate non-overlapping gutters: '+JSON.stringify(spacing));
+    };
+    await assertDesktopSpacing();
     const visuals=await geometry();
     assert.ok(Math.abs(visuals['.around-the-world-flag-panel'][2]-visuals['.around-the-world-controls'][2])<2,'flag and answer slots have equal widths');
     assert.ok(visuals['.around-the-world-flag-panel'][3]>=visuals['.around-the-world-flag-panel'][2]/1.5-2,'flag slot allows full width for common flag proportions');
@@ -390,6 +399,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const originalMetrics=await metricsGeometry();
     const desktopMapAspect=()=>page.locator('.around-the-world-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return b.width/b.height;});
     await page.waitForFunction(()=>{const el=document.querySelector('.around-the-world-world-svg');const b=el.getBoundingClientRect();return Math.abs(b.width/b.height-360/210)<.035;});
+    await assertDesktopSpacing();
     const reviewedDesktop=await geometry();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');
@@ -442,6 +452,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       assert.ok(Math.abs(measured.aspect-360/210)<.035&&measured.scrollWidth<=measured.viewport+1,'desktop map proportions and width at '+width+': '+JSON.stringify(measured));
       const panels=await layout();
       assert.ok(Math.abs(panels.quiz.bottom-panels.map.bottom)<2,'desktop panels remain aligned at '+width);
+      await assertDesktopSpacing();
       await assertCardBars();
     }
     const assertPhoneFits=async(label)=>{
