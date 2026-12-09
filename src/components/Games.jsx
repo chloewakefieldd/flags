@@ -76,13 +76,14 @@ function AroundTheWorldMap({claimed,latest}){
  const [paths,setPaths]=useState({});
  const previousLatest=useRef(latest);
  const [highlight,setHighlight]=useState(null);
- // Apply the gold hit before paint so a new country never flashes green first.
+ // Start the gold transition before paint so a new country never flashes green first.
  useLayoutEffect(()=>{
   if(previousLatest.current===latest)return;
   previousLatest.current=latest;
   setHighlight(latest??null);
   if(!latest)return;
-  const timer=setTimeout(()=>setHighlight(null),900);
+  // 650ms fade in, followed by 1000ms at full gold and white.
+  const timer=setTimeout(()=>setHighlight(null),1650);
   return ()=>clearTimeout(timer);
  },[latest]);
  useEffect(()=>{
@@ -99,7 +100,7 @@ function AroundTheWorldMap({claimed,latest}){
   <div className="around-the-world-map-frame">
   <svg className="around-the-world-world-svg" viewBox="0 0 360 156" width="360" height="210" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
    <rect width="360" height="156" fill="var(--raised)"/>
-   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} data-highlighted={highlight===c.id} fill={highlight===c.id&&won.has(c.id)?'var(--around-the-world-flash)':won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke={highlight===c.id?'var(--around-the-world-latest)':'var(--around-the-world-border)'} strokeWidth={highlight===c.id?'.55':'.28'} fillRule="evenodd">
+   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} data-highlighted={highlight===c.id} fill={highlight===c.id&&won.has(c.id)?'var(--around-the-world-flash)':won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke={highlight===c.id?'var(--around-the-world-latest)':'var(--around-the-world-border)'} strokeWidth={highlight===c.id?'1.6':'.28'} strokeLinejoin="round" fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
     {paths[c.id]&&[-360,0,360].map(x=><path key={x} d={paths[c.id]} transform={'translate('+x+' 0)'}/>)}
     {(!paths[c.id]||c.area<65000)&&<circle cx={c.point[0]} cy={c.point[1]} r={won.has(c.id)?1.55:1.05}/>}

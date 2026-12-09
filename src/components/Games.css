@@ -44,11 +44,11 @@
 .around-the-world-regional{gap:10px;}
  .around-the-world-map-frame{display:grid;place-items:center;min-width:0;overflow:hidden;padding:5px;border:1px solid color-mix(in srgb,var(--line) 38%,var(--raised));border-radius:var(--radius-md);background:var(--raised);}
 .around-the-world-map .around-the-world-world-svg{display:block;width:100%;height:auto;aspect-ratio:360/210;border:0;border-radius:0;background:var(--raised);}
-/* Instant gold on a correct answer, then fade into the settled green.
+/* Fade up to gold and white together, then gently settle into green.
    The group colour is inherited by both country paths and island markers. */
 @media(prefers-reduced-motion:no-preference){
- .around-the-world-world-svg g[data-country]{transition:fill 360ms ease-out,stroke 360ms ease-out,stroke-width 360ms ease-out;}
- .around-the-world-world-svg g[data-highlighted=true]{transition:none;}
+ .around-the-world-world-svg g[data-country]{transition:fill 850ms ease-in-out,stroke 850ms ease-in-out,stroke-width 850ms ease-in-out;}
+ .around-the-world-world-svg g[data-highlighted=true]{transition-duration:650ms;transition-timing-function:ease-in-out;}
 }
 .identified-swatch{background:var(--around-the-world-won);}
 .remaining-swatch{background:var(--around-the-world-unwon);}

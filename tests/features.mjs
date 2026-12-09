@@ -262,7 +262,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         return el?.dataset.highlighted==='true'&&getComputedStyle(el).fill==='rgb(255, 202, 40)';
       },id,{timeout:2000});
       assert.equal(await node.getAttribute('data-claimed'),'true');
-      assert.equal(await node.evaluate(el=>getComputedStyle(el).stroke),'rgb(255, 255, 255)','hit retains a bright white outline');
+      const highlightStyle=await node.evaluate(el=>{const s=getComputedStyle(el);return {stroke:s.stroke,width:parseFloat(s.strokeWidth)};});
+      assert.equal(highlightStyle.stroke,'rgb(255, 255, 255)','hit retains a bright white outline');
+      assert.ok(Math.abs(highlightStyle.width-1.6)<.01,'hit uses a substantially thicker outline: '+JSON.stringify(highlightStyle));
     };
     await assertGoldHit(targetId);
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
@@ -388,10 +390,24 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const skipStyle=await page.getByRole('button',{name:'Skip country',exact:true}).evaluate(node=>{const b=node.getBoundingClientRect(),p=node.parentElement.getBoundingClientRect(),s=getComputedStyle(node);return {width:b.width,parentWidth:p.width,height:b.height,border:s.borderTopWidth,background:s.backgroundColor};});
     assert.ok(Math.abs(skipStyle.width-skipStyle.parentWidth)<1&&parseFloat(skipStyle.border)>0&&skipStyle.background!=='rgba(0, 0, 0, 0)','Skip country is a full-width secondary button');
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
+    const animatedCountry=page.locator('.around-the-world-world-svg g[data-country="'+desktopTarget+'"]');
+    const restingStyle=await animatedCountry.evaluate(el=>{const s=getComputedStyle(el);return {fill:s.fill,stroke:s.stroke};});
     await page.locator('.around-the-world-choices button[data-choice="'+desktopTarget+'"]').click();
+    await page.waitForFunction(({id,resting})=>{
+      const el=document.querySelector('.around-the-world-world-svg g[data-country="'+id+'"]');
+      if(el?.dataset.highlighted!=='true')return false;
+      const s=getComputedStyle(el);
+      return s.fill!==resting.fill&&s.fill!=='rgb(255, 202, 40)'&&s.stroke!==resting.stroke&&s.stroke!=='rgb(255, 255, 255)';
+    },{id:desktopTarget,resting:restingStyle},{timeout:2000});
     await assertGoldHit(desktopTarget);
     assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
     assert.ok(Math.abs(await desktopMapAspect()-360/210)<.035,'desktop map aspect remains fixed on answer');
+    await page.waitForFunction(id=>{
+      const el=document.querySelector('.around-the-world-map [data-country="'+id+'"]');
+      if(!el||el.dataset.highlighted!=='false')return false;
+      const s=getComputedStyle(el);
+      return parseFloat(s.strokeWidth)>.29&&parseFloat(s.strokeWidth)<1.59;
+    },desktopTarget,{timeout:4000});
     await page.waitForFunction(id=>{
       const el=document.querySelector('.around-the-world-map [data-country="'+id+'"]');
       if(!el||el.dataset.highlighted!=='false'||el.dataset.claimed!=='true')return false;
