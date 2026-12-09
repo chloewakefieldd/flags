@@ -69,8 +69,17 @@ export function focusedZoomLimit(size:{w:number;h:number},manual=false):number{
 export function fitFocusedOutline(metrics:OutlineMetrics|null,size:{w:number;h:number},point:number[]):{zoom:number;centre:number[]}{
  if(!metrics)return {zoom:Math.min(4.5,focusedZoomLimit(size)),centre:point};
  const scale=Math.max(.001,Math.min(size.w/360,size.h/180));
- const z=Math.min(size.w*.82/Math.max(metrics.width,.001),size.h*.82/Math.max(metrics.height,.001))/scale;
- return {zoom:Math.max(1.05,Math.min(focusedZoomLimit(size),z)),centre:metrics.centre};
+ // A geographic clue needs its surroundings as much as its outline.
+ // Ordinary countries occupy about half the limiting dimension; very
+ // extensive countries gradually approach the previous 82% framing.
+ const span=Math.max(metrics.width,metrics.height);
+ const coverage=.52+.30*Math.max(0,Math.min(1,(span-15)/105));
+ const fit=Math.min(size.w*coverage/Math.max(metrics.width,.001),size.h*coverage/Math.max(metrics.height,.001))/scale;
+ // Keep a minimum regional extent on the shorter viewport axis. Smaller
+ // outlines receive more context even when raster resolution permits zoom.
+ const contextSpan=10+12/(1+span/2);
+ const context=Math.min(size.w,size.h)/contextSpan/scale;
+ return {zoom:Math.max(1.05,Math.min(focusedZoomLimit(size),fit,context)),centre:metrics.centre};
 }
 // A focused viewport must stay inside the raster vertically. In unusually
 // tall frames, keep the full horizontal extent and compress only the

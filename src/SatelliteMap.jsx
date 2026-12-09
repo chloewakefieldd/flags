@@ -137,9 +137,9 @@ export function SatelliteMap({country,autoFrame=false}) {
     }
     animation.current=requestAnimationFrame(tick);
   }
-  // Similar flags focuses tightly on the main geographic cluster. The full
-  // outline remains available at every zoom. Do not reset a manually moved
-  // camera or change it when the answer is revealed.
+  // Frame the principal geographic cluster with surrounding context.
+  // The full outline remains available at every zoom. Do not reset a
+  // manually moved camera or change it when the answer is revealed.
   useLayoutEffect(()=>{
     if(!autoFrame||manuallyFramed.current||!outlineReady)return;
     const fitted=fitCountry();

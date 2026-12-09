@@ -58,7 +58,7 @@ test('small countries can zoom beyond the normal limit to show their real outlin
   assert.equal(mapZoomLimit(outlineMetrics(ausPath,australia.point[0]),size),40);
 });
 
-test('focused satellite clues fill most of the map without framing distant overseas territories',()=>{
+test('focused satellite clues balance country coverage and context without framing distant overseas territories',()=>{
  for(const id of ['fr','us','no','au','gb','jp','it','ro']){
   const [country,path]=outlines.find(([c])=>c.id===id);
   const metrics=focusOutline(path,country.point);
@@ -67,8 +67,9 @@ test('focused satellite clues fill most of the map without framing distant overs
    const fit=fitFocusedOutline(metrics,size,country.point);
    const scale=Math.min(size.w/360,size.h/180)*fit.zoom;
    const coverage=Math.max(metrics.width*scale/size.w,metrics.height*scale/size.h);
-   const expected=Math.min(.82,Math.max(metrics.width*37.5/size.w,metrics.height*37.5/size.h));
-   assert.ok(Math.abs(coverage-expected)<.011,id+': '+coverage);
+   assert.ok(coverage<=.83,id+': '+coverage);
+   assert.ok(coverage>=.40,id+': country remains prominent: '+coverage);
+   assert.ok(scale<=37.5+1e-8,id+': respects raster resolution');
   }
  }
  const [fr,path]=outlines.find(([c])=>c.id==='fr');
@@ -81,7 +82,9 @@ test('focused country camera retains dateline neighbours and caps tiny-country m
  const m=focusOutline('M358,90L360,90L360,92L358,92Z M0,90L2,90L2,92L0,92Z',[359,91]);
  assert.equal(m.width,4);
  const size={w:400,h:400};
- assert.equal(fitFocusedOutline({width:.001,height:.001,largest:.001,centre:[180,90]},size,[180,90]).zoom,focusedZoomLimit(size));
+ const tiny=fitFocusedOutline({width:.001,height:.001,largest:.001,centre:[180,90]},size,[180,90]);
+ assert.ok(tiny.zoom<focusedZoomLimit(size),'context prevents maximum magnification of a tiny country');
+ assert.ok(size.w/(Math.min(size.w/360,size.h/180)*tiny.zoom)>=21.99,'microstates retain a regional view');
  assert.ok(focusedZoomLimit(size,true)>focusedZoomLimit(size));
  assert.equal(focusedViewHeight(250,2),180);
  assert.equal(focusedViewHeight(120,2),120);
@@ -104,4 +107,38 @@ test('focused island maps preserve context at the raster resolution limit',()=>{
  const [ps,path]=outlines.find(([c])=>c.id==='ps');
  const focused=focusOutline(path,ps.point),all=outlineMetrics(path,ps.point[0]);
  assert.deepEqual(focused,all,'both separated Palestinian territories are framed');
+});
+
+test('general framing retains geographic context across country sizes and viewport shapes',()=>{
+ const size={w:500,h:520};
+ const measure=(id)=>{
+  const [country,path]=outlines.find(([c])=>c.id===id);
+  const m=focusOutline(path,country.point);
+  const base=Math.min(size.w/360,size.h/180);
+  const oldScale=Math.min(37.5,size.w*.82/m.width,size.h*.82/m.height);
+  const fitted=fitFocusedOutline(m,size,country.point);
+  const scale=base*fitted.zoom;
+  return {coverage:Math.max(m.width*scale/size.w,m.height*scale/size.h),contextGain:oldScale/scale};
+ };
+ for(const id of ['bw','se']){
+  const view=measure(id);
+  assert.ok(view.contextGain>1.25,id+' has substantially more surrounding geography');
+  assert.ok(view.coverage>=.45&&view.coverage<=.60,id+' remains prominent');
+ }
+ assert.ok(measure('dk').contextGain<1.10,'existing regional framing is retained where resolution already provides context');
+ assert.ok(Math.abs(measure('ru').contextGain-1)<.01,'continental-scale countries retain their previous framing');
+ for(const id of ['pw','tv']){
+  assert.ok(measure(id).contextGain>1.40,id+' shows a wider island region');
+ }
+ for(const [country,path] of outlines){
+  const metrics=focusOutline(path,country.point);
+  for(const viewport of [{w:280,h:350},{w:500,h:520},{w:420,h:240}]){
+   const fit=fitFocusedOutline(metrics,viewport,country.point);
+   const scale=Math.min(viewport.w/360,viewport.h/180)*fit.zoom;
+   assert.ok(Number.isFinite(fit.zoom)&&fit.zoom>1&&fit.zoom<=focusedZoomLimit(viewport)+1e-8,country.id);
+   assert.ok(scale<=37.5+1e-8,country.id);
+   assert.ok(Math.min(viewport.w,viewport.h)/scale>=10-1e-8,country.id+' retains regional context');
+   assert.deepEqual(fit.centre,metrics.centre,country.id+' retains its geographic centre');
+  }
+ }
 });
