@@ -25,10 +25,12 @@
 .friends-settings-editor .setting-field{gap:8px}
 .friends-settings-editor .setting-seconds .setting-bank{grid-template-columns:repeat(3,minmax(0,1fr))}
 .friends-settings-editor .setting-seconds .setting-option-body{grid-template-rows:27px auto;min-height:72px;padding:8px 4px;gap:3px}
-.friends-settings-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin:0}
-.friends-settings-summary>div{display:grid;gap:4px;min-width:0;padding:10px 0;border-bottom:1px solid var(--line)}
-.friends-settings-summary dt{font-size:.82rem;color:var(--muted)}
-.friends-settings-summary dd{margin:0;font-weight:750;overflow-wrap:anywhere}
+.friends-settings-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.friends-settings-summary>div,.friends-selected-tile,.setting-static-selected{display:grid;min-width:0;margin:0}
+.friends-settings-summary .setting-option-body{height:100%;min-height:104px;grid-template-rows:44px auto;gap:4px;padding:8px 4px}
+.friends-settings-summary .setting-region .region-icon{width:68px;height:44px;max-width:100%}
+.friends-settings-summary .setting-option-copy{font-size:.83rem}
+.friends-settings-summary .setting-option-body{cursor:default}
 .friends-lobby-footer{display:grid;gap:10px;justify-items:center;padding-top:4px}
 .friends-lobby-footer .submit,.friends-result-hero>.submit{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:280px}
 .friends-wait{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:.9rem}
@@ -147,7 +149,10 @@
  .friends-room-code{padding:12px;gap:8px}
  .friends-room-code strong{font-size:1.8rem}
  .friends-room-code p{font-size:.75rem}
- .friends-settings-summary{column-gap:12px}
+ .friends-settings-summary{gap:6px}
+ .friends-settings-summary .setting-option-body{min-height:88px;grid-template-rows:34px auto}
+ .friends-settings-summary .setting-region .region-icon{height:34px}
+ .friends-settings-summary .setting-option-copy{font-size:.76rem}
  .friends-settings-editor .settings-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
  .friends-review li{grid-template-columns:16px 34px minmax(0,1fr) auto;gap:6px}
  .friends-review li img{width:34px}

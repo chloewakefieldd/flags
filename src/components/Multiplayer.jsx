@@ -6,7 +6,7 @@ import {SatelliteMap} from '../SatelliteMap';
 import {RegionalMap} from './RegionalMap';
 import {timeLimits} from '../engine/multiplayer';
 import {Icon} from '../Icons';
-import {SettingField} from './SettingField';
+import {SettingField,SettingTile} from './SettingField';
 import {useGameKeys} from '../hooks/useGameKeys';
 import './Multiplayer.css';
 
@@ -115,9 +115,19 @@ function applicable(settings,key){
   if(key==='spelling')return !forced&&settings.mode==='type';
   return true;
 }
+function fieldNumber(key,value){
+  return key==='length'?(value==='all'?'∞':value):key==='seconds'?value:undefined;
+}
 function LobbySettings({settings,host,connected,send}){
   const [category,setCategory]=useState('question');
-  if(!host)return <dl className="friends-settings-summary">{fields.filter(([key])=>key==='mode'||applicable(settings,key)).map(([key,label,options])=><div key={key} data-setting={key}><dt>{label}</dt><dd>{options.find(([value])=>value===fieldValue(settings,key))?.[1]}</dd></div>)}</dl>;
+  if(!host)return <dl className="friends-settings-summary">{fields.filter(([key])=>key==='mode'||applicable(settings,key)).map(([key,label,options])=>{
+    const value=fieldValue(settings,key);
+    const [,text,count]=options.find(([option])=>option===value);
+    return <div key={key} className={'setting-'+key} data-setting={key} data-value={value}>
+      <dt className="sr-only">{key==='difficulty'?'Multiple choice difficulty':label}</dt>
+      <dd className="friends-selected-tile"><span className="sr-only">{text}</span><span aria-hidden="true" className="setting-static-selected"><SettingTile fieldKey={key} option={value} text={text} count={count} number={fieldNumber(key,value)} icon={fieldIcons[key]?.[value]}/></span></dd>
+    </div>;
+  })}</dl>;
   const current=categories.find(([id])=>id===category);
   function navigate(event,index){
     const next=event.key==='Home'?0:event.key==='End'?categories.length-1:event.key==='ArrowLeft'?(index+categories.length-1)%categories.length:event.key==='ArrowRight'?(index+1)%categories.length:null;
@@ -131,7 +141,7 @@ function LobbySettings({settings,host,connected,send}){
     <section role="tabpanel" id={'friends-panel-'+category} aria-labelledby={'friends-tab-'+category} className="settings-panel">
       {current[3].map(key=>{
         const [,label,options]=fields.find(([id])=>id===key);
-        return <SettingField key={key} prefix="friends" fieldKey={key} label={key==='clue'?'Question type':label} options={options} value={fieldValue(settings,key)} disabled={!connected||!applicable(settings,key)} hideLabel={['clue','region'].includes(key)} onChange={(key,value)=>send({type:'settings',key,value})} iconFor={value=>fieldIcons[key]?.[value]} numberFor={key==='length'?v=>v==='all'?'∞':v:key==='seconds'?v=>v:undefined}/>;
+        return <SettingField key={key} prefix="friends" fieldKey={key} label={key==='clue'?'Question type':label} options={options} value={fieldValue(settings,key)} disabled={!connected||!applicable(settings,key)} hideLabel={['clue','region'].includes(key)} onChange={(key,value)=>send({type:'settings',key,value})} iconFor={value=>fieldIcons[key]?.[value]} numberFor={v=>fieldNumber(key,v)}/>;
       })}
     </section>
   </div>;

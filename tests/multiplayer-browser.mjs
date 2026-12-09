@@ -39,7 +39,16 @@ try{
   await host.getByRole('tab',{name:'Game length',exact:true}).click();
   await host.locator('.friends-settings-editor .setting-length .setting-option[data-value="10"]').click();
   await host.locator('.friends-settings-editor .setting-seconds .setting-option[data-value="30"]').click();
-  await guest.waitForFunction(()=>document.querySelector('[data-setting="clue"] dd')?.textContent==='Flag and map'&&document.querySelector('[data-setting="length"] dd')?.textContent==='10 countries'&&document.querySelector('[data-setting="seconds"] dd')?.textContent==='30 seconds');
+  await guest.waitForFunction(()=>document.querySelector('[data-setting="clue"]')?.dataset.value==='both'&&document.querySelector('[data-setting="length"]')?.dataset.value==='10'&&document.querySelector('[data-setting="seconds"]')?.dataset.value==='30');
+  assert.equal(await guest.locator('.friends-settings-summary .setting-static-selected').count(),6);
+  assert.equal(await guest.locator('.friends-settings-summary :is(button,input,select,[tabindex])').count(),0);
+  assert.equal(await guest.locator('.friends-settings-summary [data-setting="clue"] .setting-option-copy').innerText(),'Flag and map');
+  await host.getByRole('tab',{name:'Question style',exact:true}).click();
+  await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="flag"]').click();
+  await guest.locator('.friends-settings-summary [data-setting="clue"][data-value="flag"]').waitFor();
+  await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="both"]').click();
+  await guest.locator('.friends-settings-summary [data-setting="clue"][data-value="both"]').waitFor();
+  await host.getByRole('tab',{name:'Game length',exact:true}).click();
   assert.equal(await guest.locator('.friends-lobby select,.friends-lobby input,.friends-lobby [role="tab"]').count(),0);
   assert.ok(await host.getByRole('radio',{name:'30 seconds',exact:true}).isChecked());
   await Promise.all([capture(host,'desktop-lobby'),capture(guest,'mobile-lobby')]);
