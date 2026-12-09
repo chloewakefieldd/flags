@@ -13,9 +13,7 @@ const Explorer=lazy(()=>import('./components/Explorer'));
 const Games=lazy(()=>import('./components/Games'));
 import {clearGames,newSpot,newAroundTheWorld,readGame,writeGame} from './engine/games';
 import {Flag,LetterHint} from './components/Clues';
-import {FlagFacts} from './components/FlagFacts';
-import flagFacts from './flag-facts.json';
-import {createFlagFactRotation} from './engine/flag-fact-rotation';
+import {createFlagFactRotation,factsPerCountry} from './engine/flag-fact-rotation';
 import {MainNavigation,NavigationContext} from './components/Screen';
 import {readRoute,activeGameForRoute,gameRoute,gameForRoute} from './engine/routes';
 import {ClueComparison} from './components/LearningInsights';
@@ -28,6 +26,13 @@ import {prepareRoundAssets} from './engine/assets';
 import {readSnapshot,writeSnapshot,readDraft,writeDraft} from './storage/snapshot';
 import {openLedger,readLedger,replaceLedger,appendRound,ledgerStats,isLedgerEvent,readTab,writeTab,clearObsoleteEvents} from './storage/ledger';
 import {initialSession,reduceSession,serializeSession} from './engine/session';
+
+// Facts are optional: a failed download must not interrupt the quiz.
+const loadFlagFacts=()=>import('./components/FlagFacts').then(
+  ({FlagFacts})=>({default:FlagFacts}),
+  ()=>({default:()=>null}),
+);
+const FlagFacts=lazy(loadFlagFacts);
 
 function waitsForNext(s){
   return s.settings.practice!=='exam'&&(s.outcome==='reveal'||
@@ -92,9 +97,7 @@ function App() {
     factRotation.current=createFlagFactRotation(storage);
   }
   function shownFact(id,rotate=false){
-    const count=flagFacts[id]?.length??0;
-    if(!count)return null;
-    return {id,index:rotate?factRotation.current.next(id,count):factRotation.current.last(id,count)};
+    return {id,index:rotate?factRotation.current.next(id,factsPerCountry):factRotation.current.last(id,factsPerCountry)};
   }
   const [lastCorrect,setLastCorrect]=useState(()=>session.outcome==='correct'?shownFact(session.round.target.id):null);
   function anotherFact(){
@@ -183,6 +186,10 @@ function App() {
   const reverse=clue==='reverse';
   const [route,setRoute]=useState(()=>readRoute());
   const screen=route.split('/')[0];
+  const canShowFacts=screen==='practice'&&showFacts&&!study&&(!exam||completed);
+  useEffect(()=>{
+    if(canShowFacts)void loadFlagFacts();
+  },[canShowFacts]);
   const [activeGame,setActiveGame]=useState(()=>activeGameForRoute(readRoute(),window.history.state?.game));
   const activeGameRef=useRef(activeGame);
   const routeRef=useRef(screen);routeRef.current=screen;
@@ -475,7 +482,7 @@ function App() {
         {comparisonReady&&<ClueComparison clue={clue} target={round.target} otherIds={attempts.confusions} onPair={(a,b,c)=>practicePair(a,b,c,mode)}/>}
         <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">{msg}</span>
       </section>}</>}
-      {showFacts&&!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
+      {canShowFacts&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<Suspense fallback={null}><FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/></Suspense>}
     </main>}
     <Settings newGame required={screen==='home'} dialog={newGameDialog} settings={settings} initialGame={gameForRoute(activeGame)} unfinishedGames={unfinishedGames} onApply={startGame}/>
     <Settings dialog={settingsDialog} settings={settings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={activeGame==='practice'&&exam&&!completed}/>

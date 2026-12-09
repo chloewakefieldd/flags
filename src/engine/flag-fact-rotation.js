@@ -1,5 +1,8 @@
 // Local presentation preference, separate from the learning ledger.
 export const flagFactRotationKey='flags-fact-rotation-v1';
+// Each country has the same six topics. Tests enforce this without loading
+// the full catalogue just to rotate an index.
+export const factsPerCountry=6;
 export function createFlagFactRotation(storage){
   let memory={};
   function read(){

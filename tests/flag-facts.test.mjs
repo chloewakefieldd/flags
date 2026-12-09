@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {flagFactSource} from '../src/flag-fact-sources.js';
-import {createFlagFactRotation,flagFactRotationKey} from '../src/engine/flag-fact-rotation.js';
+import {createFlagFactRotation,factsPerCountry,flagFactRotationKey} from '../src/engine/flag-fact-rotation.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url)));
 const facts=JSON.parse(await readFile(new URL('../src/flag-facts.json',import.meta.url)));
 test('every quiz country has distinct sourced symbolism, history and design facts',()=>{
   assert.deepEqual(Object.keys(facts).sort(),countries.map(c=>c.id).sort());
   for(const {id,name} of countries){
     const entries=facts[id];
-    assert.equal(entries.length,6,name+' exactly six facts');
+    assert.equal(entries.length,factsPerCountry,name+' has the expected number of facts');
     assert.deepEqual(entries.slice(3).map(f=>f.topic),['Capital','Country size','Geography'],name);
     assert.equal(new Set(entries.map(f=>f.text)).size,entries.length,name+' no duplicated facts');
     assert.deepEqual(entries.slice(0,3).map(f=>f.topic),['Symbolism','Flag history','Design details'],name);

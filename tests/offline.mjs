@@ -6,6 +6,7 @@ import {resolve,extname,sep} from 'node:path';
 import {chromium,webkit} from 'playwright';
 import {launchQaBrowser} from './qa-browser.mjs';
 const root=resolve('dist');
+const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url)));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.woff':'font/woff','.woff2':'font/woff2','.txt':'text/plain'};
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name===process.env.QA_BROWSER)){
   // Stop a real origin rather than using WebKit's offline emulation.
@@ -65,6 +66,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
     await page.waitForFunction(()=>document.querySelector('.flag')?.dataset.fitted==='true');
     await page.waitForFunction(()=>!!document.querySelector('.world path'));
+    const current=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).session.target);
+    await page.locator('#country-name').fill(countries.find(country=>country.id===current).name);
+    await page.getByRole('button',{name:'Check answer',exact:true}).click();
+    await page.locator('.flag-facts[data-country="'+current+'"]').waitFor({state:'visible'});
     await page.getByRole('button',{name:'Country explorer',exact:true}).click();
     await page.getByRole('heading',{name:'Country explorer',exact:true}).waitFor();
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
