@@ -3,7 +3,6 @@ import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {Screen} from './Screen';
 import {Flag} from './Clues';
-import {RegionIcon} from './RegionIcon';
 import './Games.css';
 import {preloadCountryOutline} from '../SatelliteMap';
 import {mapFrame,projectedFrame,mapVerticalStretch,wrapLongitude,markerRadius} from '../engine/game-map';
@@ -86,6 +85,16 @@ function WorldCountryShapes({country,path,centre,scale,stretch}){
   {path&&[-360,0,360].map(x=><path key={x} d={path} transform={'translate('+x+' 0)'} vectorEffect="non-scaling-stroke"/>)}
   {marker>0&&<circle className="country-marker" cx={cx} cy={cy} r={marker} transform={stretch===1?undefined:'translate('+cx+' '+cy+') scale(1 '+(1/stretch)+') translate('+(-cx)+' '+(-cy)+')'} vectorEffect="non-scaling-stroke"/>}
  </>;
+}
+// Reuse the already loaded country outlines for the mini maps, not an
+// approximate percentage fill. Their dimensions match the old region icons.
+function RegionProgressMap({region,pool,paths,won}){
+ const frame=mapFrame(region),offsets=region==='North America'||region==='Oceania'?[-360,0,360]:[0];
+ return <svg className="region-icon region-progress-map" viewBox={frame.join(' ')} width="64" height="44" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+  {pool.map(country=><g key={country.id} data-region-country={country.id} data-identified={won.has(country.id)} fill={won.has(country.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="currentColor" strokeWidth=".4" fillRule="evenodd" strokeLinejoin="round">
+   {paths[country.id]&&offsets.map(x=><path key={x} d={paths[country.id]} transform={'translate('+x+' 0)'} vectorEffect="non-scaling-stroke"/>)}
+  </g>)}
+ </svg>;
 }
 const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',mapStyle='nasa'}){
  const pool=React.useMemo(()=>aroundPool(countries,region),[region]);
@@ -170,11 +179,10 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
   {!regional&&<div className="around-the-world-regional" role="group" aria-label="Regional progress">
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
-   return <div className="around-the-world-region-card setting-option-body" key={region} data-region={region} data-complete={count===pool.length}>
-    <RegionIcon region={region} progress={count/pool.length}/>
+   return <div className="around-the-world-region-card setting-option-body" key={region} data-region={region} data-complete={count===pool.length} aria-label={region+': '+count+' of '+pool.length+' countries identified'}>
+    <RegionProgressMap region={region} pool={pool} paths={paths} won={won}/>
     <span className="around-the-world-region-name">{region}</span>
     <strong className="around-the-world-region-count">{count}<span> / {pool.length} countries</span></strong>
-    <progress aria-label={region+' identified'} value={count} max={pool.length}/>
    </div>;
   })}</div>
   </div>}
@@ -196,7 +204,7 @@ function AroundTheWorld({epoch}){
  function next(){update(s=>aroundTheWorldNext(s,countries));}
  useGameKeys(key=>{if(finished)return false;if(state.result&&key==='enter'){next();return true;}const index=['a','b','c','d'].indexOf(key);if(!state.result&&mode==='choice'&&index>=0&&state.options?.[index]){answer(false,state.options[index]);return true;}return false;});
  return <div className="game-content around-the-world-content">
-  <GameHeader actions={<div className="mode-switch map-style-switch" role="group" aria-label="Map style">{[['flat','Flat','map'],['nasa','NASA','globe']].map(([style,label,icon])=><button key={style} type="button" aria-label={label+' map'} aria-pressed={mapStyle===style} onClick={()=>update(s=>(s.mapStyle??'nasa')===style?s:{...s,mapStyle:style})}><Icon name={icon} size={16}/>{label}</button>)}</div>} help={`Identify all ${pool.length} countries to colour in the map. Switch between the flat map and NASA satellite imagery using the map-style selector. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button.`}><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {pool.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
+  <GameHeader actions={<div className="mode-switch map-style-switch" role="group" aria-label="Map style">{[['nasa','NASA','globe'],['flat','Flat','map']].map(([style,label,icon])=><button key={style} type="button" aria-label={label+' map'} aria-pressed={mapStyle===style} onClick={()=>update(s=>(s.mapStyle??'nasa')===style?s:{...s,mapStyle:style})}><Icon name={icon} size={16}/>{label}</button>)}</div>} help={`Identify all ${pool.length} countries to colour in the map. Switch between the flat map and NASA satellite imagery using the map-style selector. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button.`}><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {pool.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
   <GameWarning warning={warning}/>
   <div className="around-the-world-layout" data-region={region}>
   {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>{title} complete!</h2><p>All {pool.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">

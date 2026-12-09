@@ -345,10 +345,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.locator('[data-nasa-imagery] image').first().getAttribute('href'),'/geography/earth.webp');
     await page.getByText('NASA Blue Marble',{exact:true}).waitFor({state:'visible'});
     const imagery=await page.locator('[data-nasa-imagery] image').first().evaluate(el=>getComputedStyle(el).filter);
-    assert.ok(imagery.includes('brightness(0.85)')&&imagery.includes('contrast(0.86)'),'satellite image is softened independently of the overlays');
+    assert.ok(imagery.includes('brightness(0.77)')&&imagery.includes('contrast(0.84)')&&imagery.includes('saturate(0.42)'),'satellite image is softened independently of the overlays');
     const nasaBorder=await page.locator('.around-the-world-world-svg g[data-country]').first().evaluate(el=>({width:getComputedStyle(el).strokeWidth,opacity:getComputedStyle(el).strokeOpacity}));
-    assert.equal(nasaBorder.width,'0.6px');assert.equal(nasaBorder.opacity,'0.52');
-    assert.ok((await page.locator('.remaining-swatch').evaluate(el=>getComputedStyle(el).backgroundImage)).includes('earth.webp'));
+    assert.equal(nasaBorder.width,'0.6px');assert.equal(nasaBorder.opacity,'0.44');
+    assert.equal(await page.locator('.remaining-swatch').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+    assert.equal(await page.locator('.remaining-swatch').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(116, 118, 110)');
+    assert.equal(await mapSelector.getByRole('button').first().getAttribute('aria-label'),'NASA map');
     await flatToggle.click();
     assert.equal(await flatToggle.getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('[data-nasa-imagery]').count(),0,'flat map does not render satellite imagery');
@@ -483,29 +485,22 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     });
     const regionCards=page.locator('.around-the-world-region-card');
     assert.equal(await regionCards.count(),6);
-    const cardBars=()=>regionCards.evaluateAll(cards=>cards.map(card=>{
-      const progress=card.querySelector('progress'),b=card.getBoundingClientRect(),bar=progress.getBoundingClientRect(),style=getComputedStyle(card);
-      // A full-width bar spans the inner border edges, not the outer border box.
-      const expected={left:b.left+parseFloat(style.borderLeftWidth),right:b.right-parseFloat(style.borderRightWidth),bottom:b.bottom-parseFloat(style.borderBottomWidth)};
-      const actual={left:bar.left,right:bar.right,bottom:bar.bottom};
-      const icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.around-the-world-region-name').getBoundingClientRect(),count=card.querySelector('.around-the-world-region-count').getBoundingClientRect();
-      const pStyle=getComputedStyle(progress);
-      return {name:card.querySelector('.around-the-world-region-name').textContent,icon:icon.height>=20&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,expected,actual,height:bar.height,matchingTrack:pStyle.backgroundColor===style.backgroundColor};
-    }));
-    const assertCardBars=async()=>{
-      const bars=await cardBars();
-      assert.ok(bars.every(({icon,expected,actual,height,matchingTrack})=>icon&&height>=6&&matchingTrack&&Object.keys(expected).every(key=>Math.abs(expected[key]-actual[key])<1)), 'settings-style region cards have full-width bottom progress bars: '+JSON.stringify(bars));
+    const assertRegionCards=async()=>{
+      const cards=await regionCards.evaluateAll(cards=>cards.map(card=>{
+        const b=card.getBoundingClientRect(),icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.around-the-world-region-name').getBoundingClientRect(),count=card.querySelector('.around-the-world-region-count').getBoundingClientRect();
+        const countries=[...card.querySelectorAll('[data-region-country]')];
+        const consistent=countries.every(node=>node.dataset.identified===document.querySelector('.around-the-world-world-svg [data-country="'+node.dataset.regionCountry+'"]')?.dataset.claimed);
+        return {name:card.querySelector('.around-the-world-region-name').textContent,icon:icon.height>=20&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,inside:count.bottom<=b.bottom+1,noBar:!card.querySelector('progress'),consistent,total:countries.length,identified:countries.filter(node=>node.dataset.identified==='true').length};
+      }));
+      assert.ok(cards.every(c=>c.icon&&c.inside&&c.noBar&&c.consistent),'region cards use actual identified-country geography without redundant progress bars: '+JSON.stringify(cards));
+      assert.equal(cards.reduce((sum,c)=>sum+c.total,0),195);
     };
-    await assertCardBars();
-    assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').value,0)),2);
-    assert.equal(await regionCards.evaluateAll(cards=>cards.reduce((sum,card)=>sum+card.querySelector('progress').max,0)),195);
-    assert.ok(await regionCards.evaluateAll(cards=>cards.every(card=>{
-      const bar=card.querySelector('progress'),icon=card.querySelector('.region-icon'),gradient=icon.querySelector('linearGradient');
-      return Math.abs(Number(icon.dataset.progress)-bar.value/bar.max)<1e-9&&!!gradient&&Math.abs(parseFloat(gradient.querySelectorAll('stop')[1].getAttribute('offset'))/100-bar.value/bar.max)<1e-9;
-    })),'region silhouettes fill proportionally to the corresponding progress bars');
+    await assertRegionCards();
+    assert.equal(await regionCards.locator('[data-identified="true"]').count(),2);
+    await page.waitForFunction(()=>[...document.querySelectorAll('.region-progress-map [data-identified="true"]')].every(node=>node.querySelector('path')));
     await page.setViewportSize({width:1024,height:900});
     await waitDesktopLayout();
-    await assertCardBars();
+    await assertRegionCards();
     const medium=await layout();
     assert.ok(Math.abs(medium.quiz.bottom-medium.map.bottom)<2,'equal panel heights at intermediate desktop width');
     await page.evaluate(()=>document.fonts.ready);
@@ -571,7 +566,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const panels=await layout();
       assert.ok(Math.abs(panels.quiz.bottom-panels.map.bottom)<2,'desktop panels remain aligned at '+width);
       await assertDesktopSpacing();
-      await assertCardBars();
+      await assertRegionCards();
     }
     const assertPhoneFits=async(label)=>{
       const bounds=await page.evaluate(()=>{
@@ -599,7 +594,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     for(const viewport of [{width:440,height:740},{width:416,height:715},{width:390,height:844},{width:360,height:640},{width:320,height:568}]){
       await page.setViewportSize(viewport);
       await settlePhone(viewport);
-      await assertCardBars();
+      await assertRegionCards();
       await assertPhoneFits('reviewed '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
       if(viewport.height<=600){
@@ -624,7 +619,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         return help&&getComputedStyle(help).display==='none';
       });
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      await assertCardBars();
+      await assertRegionCards();
       const header=await page.locator('.around-the-world-content .game-header').evaluate(node=>{
         const a=node.querySelector('.game-metrics').getBoundingClientRect(),b=node.querySelector('.game-header-actions').getBoundingClientRect();
         const help=node.querySelector('.game-help summary span');

@@ -66,18 +66,12 @@
    silhouettes. These are read-only progress indicators, not buttons. */
 .games-screen .game-regions>.around-the-world-region-card{--region-card-bg:var(--field);position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:54px auto auto;justify-items:center;align-items:center;align-content:center;gap:3px;min-width:0;min-height:124px;padding:9px 4px 11px;text-align:center;overflow:hidden;cursor:default;background:var(--region-card-bg);font-size:1rem;font-weight:700;line-height:1.2;}
 .games-screen .around-the-world-region-card>.region-icon{width:96px;height:54px;max-width:100%;color:var(--ink);}
-.games-screen .around-the-world-region-card>.region-icon .region-fill{fill-opacity:1;}
-/* Optical correction for tall, narrow silhouettes: preserve their geometry. */
-.games-screen .around-the-world-region-card:is([data-region="Africa"],[data-region="South America"])>.region-icon path{transform-box:view-box;transform-origin:center;transform:scale(1.1);}
+.games-screen .around-the-world-region-card>.region-progress-map{overflow:hidden;}
+.games-screen .region-progress-map g{stroke-opacity:.64;}
+.games-screen .region-progress-map g[data-identified=true]{stroke-opacity:.86;}
 .around-the-world-region-name{min-width:0;overflow-wrap:normal;}
 .around-the-world-region-count{white-space:nowrap;font-size:.88rem;font-variant-numeric:tabular-nums;}
 .games-screen .game-regions strong span{color:var(--muted);font-weight:500;}
-/* Cancel the legacy regional progress grid placement: absolutely positioned
-   grid children otherwise use their assigned grid area as their containing block. */
-.games-screen .around-the-world-region-card>progress{position:absolute;grid-area:auto;inset:auto 0 0 0;justify-self:stretch;align-self:end;width:100%;height:8px;margin:0;padding:0;border:0;border-radius:0;background:var(--region-card-bg);}
-.games-screen .around-the-world-region-card>progress::-webkit-progress-bar{border-radius:0;background:var(--region-card-bg);}
-.games-screen .around-the-world-region-card>progress::-webkit-progress-value{border-radius:0;}
-.games-screen .around-the-world-region-card>progress::-moz-progress-bar{border-radius:0;}
 .games-screen .around-the-world-region-card[data-complete=true]{--region-card-bg:var(--correct-bg);border-color:var(--correct-line);}
 .games-screen .around-the-world-region-card[data-complete=true]>.region-icon{color:var(--correct);}
 @container(max-width:480px){
@@ -286,7 +280,6 @@
  .games-screen .game-regions>.around-the-world-region-card{grid-template-rows:26px auto auto;min-height:65px;padding:3px 2px 8px;gap:1px;font-size:.72rem;line-height:1.1;}
  .games-screen .around-the-world-region-card>.region-icon{width:48px;height:26px;}
  .around-the-world-region-count{font-size:.66rem;}
- .games-screen .around-the-world-region-card>progress{height:6px;}
 }
 @media(max-width:350px){
  .around-the-world-count>span,.around-the-world-metric>span{font-size:.57rem;}
@@ -446,21 +439,20 @@
 
 /* Soften only the photographic base; preserve the existing green overlays
    and the independent gold/white hit animation. */
-.around-the-world-map[data-map-style="nasa"] {--nasa-image-filter:brightness(.85) contrast(.86) saturate(.9);}
+.around-the-world-map[data-map-style="nasa"] {--nasa-image-filter:contrast(.84) brightness(.77) saturate(.42);}
 .around-the-world-map[data-map-style="nasa"] [data-nasa-imagery] image {filter:var(--nasa-image-filter);}
 .around-the-world-map[data-map-style="nasa"] .remaining-swatch {
- background: url('/geography/earth.webp') 51% 44% / 75px auto;
- filter:var(--nasa-image-filter);
+ background:#74766e;
 }
 .around-the-world-map[data-map-style="nasa"] .around-the-world-world-svg {border-radius:5px;}
 .around-the-world-map[data-map-style="nasa"] .around-the-world-world-svg > g[data-country] {
- stroke:#d0d6d3;stroke-opacity:.52;stroke-width:.6px;
+ stroke:#bfc6c2;stroke-opacity:.44;stroke-width:.6px;
 }
 .around-the-world-map[data-map-style="nasa"] .around-the-world-world-svg > g[data-claimed="false"] > path {
  fill:#101a20;fill-opacity:.12;
 }
 .around-the-world-map[data-map-style="nasa"] .around-the-world-world-svg > g[data-claimed="true"] > path {
- fill:#399b55;fill-opacity:.76;
+ fill:#399b55;fill-opacity:.94;
 }
 .around-the-world-map[data-map-style="nasa"] .around-the-world-world-svg > g[data-claimed="false"] > .country-marker {fill:#cad2d0;}
 .around-the-world-map[data-map-style="nasa"] .around-the-world-world-svg > g[data-claimed="true"] > .country-marker {fill:#4ed277;}
