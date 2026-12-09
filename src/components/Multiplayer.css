@@ -372,3 +372,7 @@
  .friends-review-comparison{grid-column:2/-1}
 }
 @media(pointer:coarse){.friends-question .choice-letter{display:none}.friends-question .choices:not(.flag-choices) button{padding-inline:10px}}
+
+/* Let the strip retain the same height during all round phases. */
+@media(max-width:800px){.friends-players-playing ul{min-height:36px}.friends-playing-layout{--round-height:clamp(410px,calc(100dvh - 164px),600px)}}
+.friends-players-playing .friends-avatar-status[data-status=answered]{box-shadow:0 0 0 1px var(--surface)}

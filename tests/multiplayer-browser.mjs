@@ -32,6 +32,8 @@ try{
   await host.getByRole('button',{name:'Customise avatar'}).click();
   await host.getByRole('button',{name:'rose colour'}).click();
   await host.getByRole('button',{name:'Wink',exact:true}).click();
+  await host.getByRole('button',{name:'Glasses',exact:true}).click();
+  await host.getByRole('button',{name:'Done customising'}).click();
   await capture(host,'avatar-editor');
   await host.getByRole('button',{name:'Create room'}).click();
   const code=await host.locator('.friends-room-code strong').innerText();
@@ -46,7 +48,7 @@ try{
   await guest.getByRole('button',{name:'Join room'}).click();
   await guest.getByText('2 / 32',{exact:true}).waitFor();
   await host.locator('.friends-players [data-avatar="mint.dot.smile"]').waitFor();
-  await guest.locator('.friends-players [data-avatar="rose.wink.smile"]').waitFor();
+  await guest.locator('.friends-players [data-avatar="rose.wink.smile.glasses"]').waitFor();
   await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="both"]').click();
   await host.getByRole('tab',{name:'Game length',exact:true}).click();
   await host.locator('.friends-settings-editor .setting-length .setting-option[data-value="10"]').click();
@@ -118,6 +120,9 @@ try{
   assert.equal(await host.locator('.friends-review .friends-incorrect').count(),1);
   await host.getByRole('button',{name:'Incorrect',exact:true}).click();
   assert.equal(await host.locator('.friends-review li').count(),1);
+  await host.getByRole('button',{name:'Compare answers'}).click();
+  assert.equal(await host.locator('.friends-comparison-grid img').count(),2);
+  await host.getByRole('button',{name:'Hide comparison'}).click();
   await host.getByRole('button',{name:'Unanswered',exact:true}).click();
   assert.equal(await host.locator('.friends-review li').count(),9);
   await host.getByRole('button',{name:'Correct',exact:true}).click();
@@ -157,6 +162,23 @@ try{
     await host.getByRole('button',{name:'Abandon game'}).click();
     await Promise.all([host.locator('.friends-lobby').waitFor(),guest.locator('.friends-lobby').waitFor()]);
   }
+  await host.getByRole('tab',{name:'Question style',exact:true}).click();
+  await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="flag"]').click();
+  await host.getByRole('tab',{name:'Difficulty',exact:true}).click();
+  await host.locator('.friends-settings-editor .setting-mode .setting-option[data-value="type"]').click();
+  await guest.locator('.friends-settings-summary [data-setting="mode"][data-value="type"]').waitFor();
+  await host.getByRole('button',{name:'Start game',exact:true}).click();
+  await guest.getByLabel('Country name').waitFor();
+  await guest.getByLabel('Country name').fill('A guess');
+  await guest.getByRole('button',{name:'Submit',exact:true}).click();
+  await guest.getByText('Waiting for other players…',{exact:true}).waitFor();
+  await guest.reload();
+  await guest.getByLabel('Country name').waitFor();
+  assert.equal(await guest.getByLabel('Country name').inputValue(),'A guess');
+  assert.ok(await guest.getByLabel('Country name').isDisabled());
+  host.once('dialog',d=>d.accept());
+  await host.getByRole('button',{name:'Abandon game'}).click();
+  await Promise.all([host.locator('.friends-lobby').waitFor(),guest.locator('.friends-lobby').waitFor()]);
   await host.getByRole('button',{name:'Leave room'}).click();
   await guest.getByText('You’re now the host.',{exact:true}).waitFor();
   await guest.getByRole('button',{name:'Leave room'}).click();

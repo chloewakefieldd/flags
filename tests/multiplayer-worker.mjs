@@ -6,7 +6,7 @@ const base=process.env.MULTIPLAYER_TEST_URL??'http://127.0.0.1:8787';
 const origin=process.env.MULTIPLAYER_TEST_ORIGIN??'http://127.0.0.1:5173';
 const sockets=[];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function open(code,name,token=randomUUID(),avatar='mint.happy.cat'){
+function open(code,name,token=randomUUID(),avatar='mint.happy.cat.ears'){
   const ws=new WebSocket(base.replace(/^http/,'ws')+'/rooms/'+code+'?'+new URLSearchParams({name,token,avatar}),{origin});
   sockets.push(ws);
   const messages=[];
@@ -20,7 +20,7 @@ function open(code,name,token=randomUUID(),avatar='mint.happy.cat'){
 }
 const state=(client,predicate)=>client.wait(m=>m.type==='state'&&predicate(m.view)).then(m=>m.view);
 try{
-  let response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'Host',avatar:'rose.wink.grin'})});
+  let response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'Host',avatar:'rose.wink.grin.glasses'})});
   assert.equal(response.status,201);
   const {code,token}=await response.json();
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
@@ -29,8 +29,8 @@ try{
   const guest=open(code,'Guest');
   const second=await state(guest,v=>v.players.length===2);
   assert.equal(first.self,second.host);
-  assert.equal(second.players.find(p=>p.id===first.self).avatar,'rose.wink.grin');
-  assert.equal(second.players.find(p=>p.id===second.self).avatar,'mint.happy.cat');
+  assert.equal(second.players.find(p=>p.id===first.self).avatar,'rose.wink.grin.glasses');
+  assert.equal(second.players.find(p=>p.id===second.self).avatar,'mint.happy.cat.ears');
   await state(host,v=>v.canStart);
   host.send({type:'settings',settings:{...first.settings,seconds:5,length:'10',clue:'flag'}});
   await state(guest,v=>v.settings.seconds===5);
@@ -50,7 +50,7 @@ try{
   const resumed=open(code,'Host',token);
   const restored=await state(resumed,v=>v.self===first.self);
   assert.equal(restored.host,second.self);
-  assert.equal(restored.players.find(p=>p.id===first.self).avatar,'rose.wink.grin');
+  assert.equal(restored.players.find(p=>p.id===first.self).avatar,'rose.wink.grin.glasses');
   await state(guest,v=>v.phase==='question'&&v.index===1);
   await state(guest,v=>v.phase==='countdown'&&v.index===2);
   guest.send({type:'abort'});

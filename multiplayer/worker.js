@@ -16,7 +16,7 @@ const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>alphabet[
 const cors=(response,origin)=>{const headers=new Headers(response.headers);headers.set('Access-Control-Allow-Origin',origin);headers.set('Vary','Origin');headers.set('Access-Control-Allow-Methods','POST, OPTIONS');headers.set('Access-Control-Allow-Headers','Content-Type');return new Response(response.body,{status:response.status,headers});};
 export default {
   async fetch(request,env){
-    if(request.method==='GET'&&new URL(request.url).pathname==='/health')return Response.json({status:'ok',service:'flags-multiplayer',protocol:1,revision:3},{headers:{'Cache-Control':'no-store'}});
+    if(request.method==='GET'&&new URL(request.url).pathname==='/health')return Response.json({status:'ok',service:'flags-multiplayer',protocol:1,revision:4},{headers:{'Cache-Control':'no-store'}});
     const origin=request.headers.get('Origin');
     const allowed=new Set((env.ALLOWED_ORIGINS||'https://flags.chloewakefield.co.uk').split(','));
     if(!allowed.has(origin))return json({error:'Origin not allowed.'},403);

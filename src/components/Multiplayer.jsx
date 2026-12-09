@@ -205,7 +205,7 @@ function Lobby({view,send,connected}){
       <div className="friends-section-heading"><h2>Quiz settings</h2></div>
       <LobbySettings settings={view.settings} host={host} connected={connected} send={send}/>
       <div className="friends-lobby-footer">
-        {host&&<div className="friends-settings-recap"><div className="friends-recap-grid"><div><strong>{view.settings.region}</strong><small>Region</small></div><div><strong>{questionCount}</strong><small>Questions</small></div><div><strong>{view.settings.seconds}s</strong><small>Per question</small></div></div><p>{['clue','mode','difficulty','spelling'].filter(key=>applicable(view.settings,key)).map(selected).filter(Boolean).join(' · ')}</p></div>}
+        {host&&<div className="friends-settings-recap"><div className="friends-recap-grid"><div><strong>{view.settings.region}</strong><small>Region</small></div><div><strong>{questionCount}</strong><small>Questions</small></div><div><strong>{view.settings.seconds}s</strong><small>Per question</small></div></div><p>{['clue','mode','difficulty','spelling'].filter(key=>key==='mode'||applicable(view.settings,key)).map(selected).filter(Boolean).join(' · ')}</p></div>}
         {host?<><button className="submit" disabled={!view.canStart||!connected} onClick={()=>send({type:'start'})}>Start game <Icon name="next" size={19}/></button>{(!view.canStart||!connected)&&<p className="friends-note" role="status">{blocked}</p>}</>:<p className="friends-wait" role="status"><span aria-hidden="true" className="friends-status-dot"/>Waiting for the host to start the game.</p>}
       </div>
     </section>
@@ -333,7 +333,7 @@ export function Multiplayer({inviteCode}){
     if(!['question','countdown'].includes(view?.phase))return;
     function guard(e){
       const button=e.target.closest?.('.main-navigation button');
-      if(!button||button.getAttribute('aria-label')==='Settings')return;
+      if(!button||button.disabled)return;
       if(!window.confirm('Leave the live quiz screen? The game will continue without you.')){e.preventDefault();e.stopPropagation();}
     }
     document.addEventListener('click',guard,true);
