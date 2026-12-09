@@ -76,13 +76,21 @@ try{
     const geometry=await guest.evaluate(()=>['.friends-question .map-picture','.friends-question .flag-picture','.friends-question .choices'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);}));
     if(!fixedLayout)fixedLayout=geometry;else assert.deepEqual(geometry,fixedLayout,'clues and choices stay fixed across questions');
     if(i===1){
+      // Exercise the worst-case wrapping regardless of the random deck.
+      const stress=await guest.evaluate(()=>{
+        const el=document.querySelector('.friends-question .choice-name'),old=el.textContent;
+        const bounds=()=>['.friends-question .map-picture','.friends-question .flag-picture','.friends-question .choices'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);});
+        const before=bounds();el.textContent='Saint Vincent and the Grenadines';
+        const after=bounds(),fits=el.scrollHeight<=el.closest('button').clientHeight;el.textContent=old;return {before,after,fits};
+      });
+      assert.deepEqual(stress.after,stress.before,'long names do not resize clues');assert.ok(stress.fits,'long name fits its answer button');
       const mobileLayout=await guest.evaluate(()=>({players:document.querySelector('.friends-players-playing').getBoundingClientRect().bottom,question:document.querySelector('.friends-question').getBoundingClientRect().top,answers:document.querySelector('.friends-question .choices').getBoundingClientRect().bottom,height:innerHeight}));
       assert.ok(mobileLayout.players<=mobileLayout.question,'player status above question on mobile');
       assert.ok(mobileLayout.answers<=mobileLayout.height,'answer choices fit in the mobile viewport');
       const roundRect=await guest.locator('.friends-round').boundingBox();
       assert.ok(Math.abs(roundRect.height-countdownRect.height)<=1,'round height remains stable');
       assert.ok(Math.abs(roundRect.y-countdownRect.y)<=1,'round position remains stable');
-      const skipRect=await guest.getByRole('button',{name:'Skip',exact:true}).boundingBox();
+      const skipRect=await guest.getByRole('button',{name:'Skip question',exact:true}).boundingBox();
       assert.ok(skipRect.y+skipRect.height<=mobileLayout.height,'skip fits in compact mobile viewport');
       assert.equal(await guest.locator('.friends-player-progress progress').count(),0);
       await Promise.all([capture(host,'desktop-question'),capture(guest,'mobile-question')]);
@@ -95,8 +103,8 @@ try{
       assert.equal(await host.locator('.friends-question .choices button[data-picked=true] .friends-choice-tick svg').count(),1);
       await guest.reload();
       await guest.locator('.friends-question').waitFor();
-    }else await host.getByRole('button',{name:'Skip',exact:true}).click();
-    await guest.getByRole('button',{name:'Skip',exact:true}).click();
+    }else await host.getByRole('button',{name:'Skip question',exact:true}).click();
+    await guest.getByRole('button',{name:'Skip question',exact:true}).click();
   }
   await Promise.all([host.getByRole('heading',{name:'Game complete!'}).waitFor(),guest.getByRole('heading',{name:'Game complete!'}).waitFor()]);
   assert.equal(await host.locator('.friends-review li').count(),10);

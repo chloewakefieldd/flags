@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {normaliseAvatar,defaultAvatar,avatarColours,avatarEyes,avatarMouths} from '../src/engine/avatar.js';
 import {newRoom,connect,disconnect,command,tick,viewFor,rankings,makeDeck,defaultMultiplayerSettings,nextDeadline} from '../src/engine/multiplayer.js';
 const countries=JSON.parse(readFileSync(new URL('../src/countries.json',import.meta.url)));
 const make=()=>{const room=newRoom('ABC234',{id:'a',token:'token-a',name:'A'},0);connect(room,{id:'a',token:'token-a'},0);connect(room,{id:'b',token:'token-b',name:'B'},0);return room;};
@@ -70,4 +71,22 @@ test('kicked session cannot reconnect and only hosts may kick',()=>{
   send(r,'a',{type:'kick',id:'b'});
   assert.throws(()=>connect(r,{id:'new',token:'token-b',name:'B'},0));
   assert.equal(viewFor(r,'b',0),null);
+});
+
+test('avatar choices are validated, retained across reconnects, and shared without tokens',()=>{
+  for(const colour of Object.keys(avatarColours))for(const eyes of avatarEyes)for(const mouth of avatarMouths){const avatar=[colour,eyes,mouth].join('.');assert.equal(normaliseAvatar(avatar),avatar);}
+  for(const invalid of [null,{},'__proto__.dot.smile','rose.invalid.smile','<svg>.dot.smile','rose.dot.smile.extra'])assert.equal(normaliseAvatar(invalid),defaultAvatar);
+  const room=newRoom('ABC234',{id:'a',token:'token-a',name:'A',avatar:'rose.wink.grin'},0);
+  connect(room,{id:'a',token:'token-a'},0);connect(room,{id:'b',token:'token-b',name:'B',avatar:'invalid'},0);
+  const players=viewFor(room,'b',0).players;
+  assert.equal(players.find(p=>p.id==='a').avatar,'rose.wink.grin');assert.equal(players.find(p=>p.id==='b').avatar,defaultAvatar);
+  assert.ok(players.every(p=>!Object.hasOwn(p,'token')));
+  disconnect(room,'a',1);connect(room,{id:'other',token:'token-a',avatar:'mint.dot.smile'},2);
+  assert.equal(viewFor(room,'b',2).players.find(p=>p.id==='a').avatar,'rose.wink.grin');
+});
+test('a reconnected player can see only their own locked answer',()=>{
+  const r=make();send(r,'a',{type:'start'});tick(r,3000);
+  const answer=r.game.deck[0].target;send(r,'a',{type:'answer',game:'game',index:0,answer},3100);
+  assert.equal(viewFor(r,'a',3100).ownAnswer,answer);assert.equal(viewFor(r,'b',3100).ownAnswer,undefined);
+  assert.equal(viewFor(r,'a',3100).rankings,undefined);
 });

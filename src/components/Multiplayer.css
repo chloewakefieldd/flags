@@ -299,7 +299,7 @@
  .friends-question .map-shell .map-toolbar{position:absolute;bottom:3px;left:3px;right:3px;width:auto;height:auto;margin:0;align-items:flex-end;pointer-events:none;gap:3px}
  .friends-question .map-toolbar .imagery-credit{padding:3px 4px;background:#151719cf;color:#fff;border-radius:3px;font-size:.58rem;line-height:1.1;max-width:42%}
  .friends-question .map-toolbar .map-controls{pointer-events:auto;background:#151719ee;color:#fff}
- .friends-question .map-toolbar .map-controls button{width:36px;height:36px;color:#fff}
+ .friends-question .map-toolbar .map-controls button{width:40px;height:40px;color:#fff}
  .friends-question .map-toolbar .map-controls button:disabled{opacity:.55}
  .friends-countdown-ring{width:122px;height:122px}
  .friends-countdown .friends-countdown-ring .friends-clock{font-size:3.6rem}
@@ -308,5 +308,5 @@
 @media(max-width:360px){.friends-question .choices:not(.flag-choices) button{font-size:.82rem}.friends-review-filters button{font-size:.62rem}}
 @media(max-width:800px) and (max-height:700px){
  .friends-question .clues-both{grid-template-rows:minmax(54px,.65fr) minmax(80px,1.35fr)}
- .friends-question .map-toolbar .map-controls button{width:34px;height:34px}
+ .friends-question .map-toolbar .map-controls button{width:40px;height:40px}
 }

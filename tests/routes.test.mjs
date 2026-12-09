@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readRoute,challengeURL,activeGameForRoute} from '../src/engine/routes.js';
+import {readRoute,challengeURL,activeGameForRoute,roomURL,gameForRoute} from '../src/engine/routes.js';
 const base='https://flags.chloewakefield.co.uk/';
 test('all views are restored from history state at the same root URL',()=>{
  const url=new URL(base);
@@ -19,4 +19,12 @@ test('secondary pages retain their originating game, while the landing page clea
  assert.equal(activeGameForRoute('practice','games/spot'),'practice');
  assert.equal(activeGameForRoute('home','practice'),null);
  assert.equal(activeGameForRoute('progress',null),null);
+});
+
+test('room invitations prefill multiplayer without using challenge codes',()=>{
+ const url=new URL(roomURL('ABC234',base)),route=readRoute(null,url);
+ assert.equal(route,'games/friends/ABC234');assert.equal(url.pathname,'/');
+ assert.equal(gameForRoute(route),'friends');assert.equal(activeGameForRoute(route),route);
+ assert.equal(readRoute({flagsView:route},new URL(base)),route);
+ assert.equal(readRoute(null,new URL('/?room=invalid',base)),'home');
 });
