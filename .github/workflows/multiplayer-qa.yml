@@ -37,3 +37,19 @@ jobs:
             sleep 1
           done
           node tests/multiplayer-worker.mjs
+      - name: Verify deployed Worker (bounded smoke)
+        env:
+          MULTIPLAYER_TEST_URL: https://flags-multiplayer.chloewakefieldd.workers.dev
+          MULTIPLAYER_TEST_ORIGIN: https://flags.chloewakefield.co.uk
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in {1..45}; do
+            if curl -fsS "$MULTIPLAYER_TEST_URL/health" | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{try{if(JSON.parse(s).revision!==2)process.exit(1)}catch{process.exit(1)}})'; then
+              node tests/multiplayer-worker.mjs
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "Expected Worker revision not deployed"
+          exit 1

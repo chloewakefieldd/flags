@@ -21,5 +21,23 @@
   ],
   "vars": {
     "ALLOWED_ORIGINS": "https://flags.chloewakefield.co.uk"
-  }
+  },
+  "ratelimits": [
+    {
+      "name": "CREATE_LIMIT",
+      "namespace_id": "101",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    },
+    {
+      "name": "JOIN_LIMIT",
+      "namespace_id": "102",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ]
 }

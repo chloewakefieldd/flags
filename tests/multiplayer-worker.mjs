@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import WebSocket from 'ws';
 const base=process.env.MULTIPLAYER_TEST_URL??'http://127.0.0.1:8787';
-const origin='http://127.0.0.1:5173';
+const origin=process.env.MULTIPLAYER_TEST_ORIGIN??'http://127.0.0.1:5173';
 const sockets=[];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function open(code,name,token=randomUUID()){
@@ -53,4 +53,25 @@ try{
   guest.send({type:'abort'});
   await state(guest,v=>v.phase==='lobby');
   console.log('Worker smoke passed: room, sync, answer lock, late join, reconnect, host migration, timer and abort.');
+  host.ws.terminate();guest.ws.close();resumed.ws.close();
+  response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'Load Host'})});
+  assert.equal(response.status,201);
+  const load=await response.json(), leader=open(load.code,'Load Host',load.token);
+  const initial=await state(leader,v=>v.phase==='lobby');
+  const clients=[leader,...Array.from({length:31},(_,i)=>open(load.code,'Player '+(i+2)))];
+  await Promise.all(clients.map(c=>state(c,v=>v.players.length===32)));
+  const overflow=open(load.code,'Overflow');assert.match((await overflow.wait(m=>m.type==='error')).message,/full/i);
+  leader.send({type:'settings',settings:{...initial.settings,seconds:20,length:'10',clue:'mixed'}});
+  await state(leader,v=>v.settings.clue==='mixed');leader.send({type:'start'});
+  for(let i=0;i<10;i++){
+    const views=await Promise.all(clients.map(c=>state(c,v=>v.phase==='question'&&v.index===i)));
+    assert.ok(views.every(v=>v.question.target===views[0].question.target&&!v.rankings&&!v.review));
+    clients.forEach((c,j)=>c.send({type:'answer',game:views[j].game,index:i,answer:views[j].question.target}));
+  }
+  const finals=await Promise.all(clients.map(c=>state(c,v=>v.phase==='results')));
+  assert.ok(finals.every(v=>v.rankings.length===32&&v.rankings.every(p=>p.correct===10)&&v.review.length===10));
+  clients.forEach(c=>c.send({type:'return'}));
+  await state(leader,v=>v.phase==='lobby'&&v.canStart&&v.players.length===32&&v.players.every(p=>p.returned));
+  clients.forEach(c=>c.send({type:'leave'}));
+  console.log('32-player complete game passed: 320 simultaneous-round answers, capacity, final rankings, individual reviews and reusable room.');
 }finally{for(const socket of sockets)socket.terminate();}

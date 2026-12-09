@@ -14,13 +14,15 @@ const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>alphabet[
 const cors=(response,origin)=>{const headers=new Headers(response.headers);headers.set('Access-Control-Allow-Origin',origin);headers.set('Vary','Origin');headers.set('Access-Control-Allow-Methods','POST, OPTIONS');headers.set('Access-Control-Allow-Headers','Content-Type');return new Response(response.body,{status:response.status,headers});};
 export default {
   async fetch(request,env){
-    if(request.method==='GET'&&new URL(request.url).pathname==='/health')return Response.json({status:'ok',service:'flags-multiplayer',protocol:1},{headers:{'Cache-Control':'no-store'}});
+    if(request.method==='GET'&&new URL(request.url).pathname==='/health')return Response.json({status:'ok',service:'flags-multiplayer',protocol:1,revision:2},{headers:{'Cache-Control':'no-store'}});
     const origin=request.headers.get('Origin');
     const allowed=new Set((env.ALLOWED_ORIGINS||'https://flags.chloewakefield.co.uk').split(','));
     if(!allowed.has(origin))return json({error:'Origin not allowed.'},403);
     const url=new URL(request.url);
     if(request.method==='OPTIONS')return cors(new Response(null,{status:204}),origin);
+    const ip=request.headers.get('CF-Connecting-IP')??'local';
     if(url.pathname==='/rooms'&&request.method==='POST'){
+      if(!(await env.CREATE_LIMIT.limit({key:ip})).success)return cors(json({error:'Too many rooms. Try again in a minute.'},429),origin);
       try{
         if(+(request.headers.get('content-length')||0)>4096)return cors(json({error:'Request too large.'},413),origin);
         const body=await request.text();
@@ -37,7 +39,10 @@ export default {
       }catch(e){return cors(json({error:'Could not create room.'},400),origin);}
     }
     const match=url.pathname.match(/^\/rooms\/([A-HJ-NP-Z2-9]{6})$/);
-    if(match&&request.headers.get('Upgrade')?.toLowerCase()==='websocket')return env.ROOMS.get(env.ROOMS.idFromName(match[1])).fetch(request);
+    if(match&&request.headers.get('Upgrade')?.toLowerCase()==='websocket'){
+      if(!(await env.JOIN_LIMIT.limit({key:ip})).success)return rejectSocket('Too many connection attempts. Try again in a minute.');
+      return env.ROOMS.get(env.ROOMS.idFromName(match[1])).fetch(request);
+    }
     return cors(json({error:'Not found.'},404),origin);
   }
 };
@@ -96,15 +101,26 @@ export class QuizRoom extends DurableObject {
     return new Response(null,{status:101,webSocket:client});
   });}
   async webSocketMessage(socket,message){return this.run(async()=>{
-    const now=Date.now();await this.advance(now);
+    const now=Date.now();
+    const attachment=socket.deserializeAttachment();
+    if(!attachment?.id)return;
+    const windowStart=attachment.windowStart??now;
+    const count=now-windowStart>=10000?1:(attachment.count??0)+1;
+    socket.serializeAttachment({...attachment,windowStart:now-windowStart>=10000?now:windowStart,count});
+    if(count>30){socket.close(4008,'Too many messages');return;}
+    const previousPhase=this.room?.phase,previousIndex=this.room?.game?.index;
+    await this.advance(now);
     if(!this.room)return;
-    const id=socket.deserializeAttachment()?.id;
+    const id=attachment.id;
     if(!id||!this.ctx.getWebSockets(id).includes(socket)||socket.readyState!==1)return;
     try{
       if(typeof message!=='string'||message.length>4096)throw Error('Invalid message.');
       command(this.room,id,JSON.parse(message),now,countries);
       await this.persist();this.broadcast();
-    }catch(e){await this.persist();this.broadcast();try{socket.send(JSON.stringify({type:'error',message:e.message}));}catch{}}
+    }catch(e){
+      if(previousPhase!==this.room.phase||previousIndex!==this.room.game?.index){await this.persist();this.broadcast();}
+      try{socket.send(JSON.stringify({type:'error',message:e.message}));}catch{}
+    }
   });}
   async webSocketClose(socket){return this.run(async()=>{
     if(!this.room)return;

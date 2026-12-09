@@ -37,7 +37,7 @@ export function newRoom(code,host,now){
   return {code,host:host.id,players:[{...host,name:displayName(host.name),connected:false,left:false,returned:true}],settings:{...defaultMultiplayerSettings},phase:'lobby',game:null,blockedTokens:[],emptySince:now};
 }
 export function connect(room,identity,now){
-  if(room.blockedTokens.includes(identity.token))throw Error('You were removed from this room.');
+  if((room.blockedTokens??[]).includes(identity.token))throw Error('You were removed from this room.');
   let player=room.players.find(p=>p.token===identity.token&&!p.left);
   if(!player){
     if(room.phase!=='lobby')throw Error('This game has already started.');
@@ -47,6 +47,7 @@ export function connect(room,identity,now){
     room.players.push(player);
   }
   player.connected=true;room.emptySince=null;
+  // A player who returned before a disconnection can rejoin the lobby.
   if(!room.players.some(p=>p.id===room.host&&p.connected&&!p.left))room.host=player.id;
   return player.id;
 }
@@ -57,6 +58,7 @@ export function settlePresence(room,now){
   if(room.phase==='results'&&connected.length>0&&connected.every(p=>p.returned)){
     room.phase='lobby';room.game=null;
     room.players=room.players.filter(p=>!p.left);
+    for(const p of room.players)p.returned=true;
   }
 }
 export function disconnect(room,id,now,leave=false){
@@ -103,7 +105,7 @@ export function command(room,id,message,now,countries,random=Math.random,newId=(
       requireHost(room,id);if(room.phase!=='lobby'||message.id===id)throw Error('Cannot remove this player.');
       const removed=room.players.find(p=>p.id===message.id);
       if(!removed)throw Error('Player not found.');
-      room.blockedTokens.push(removed.token);disconnect(room,message.id,now,true);break;
+      room.blockedTokens=[...(room.blockedTokens??[]),removed.token].slice(-256);disconnect(room,message.id,now,true);break;
     }
     case 'start':{
       requireHost(room,id);if(room.phase!=='lobby')throw Error('Wait for players to return to the lobby.');
@@ -123,7 +125,7 @@ export function command(room,id,message,now,countries,random=Math.random,newId=(
       const q=game.deck[game.index],target=countries.find(c=>c.id===q.target), answer=message.answer;
       let correct=false;
       if(answer!==null){
-        if(typeof answer!=='string'||!answer.trim()||answer.length>1000)throw Error('Invalid answer.');
+        if(typeof answer!=='string'||!answer.trim()||answer.length>128)throw Error('Invalid answer.');
         if(q.mode==='type')correct=room.settings.spelling==='flexible'?flexibleMatch(answer,target.name):matchesName(answer,target.name);
         else{
           const valid=q.clue==='locate'?countries.some(c=>c.id===answer&&regionOf(c.id)===regionOf(target.id)):q.choices.includes(answer);

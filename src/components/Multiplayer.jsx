@@ -17,8 +17,8 @@ function restore(){
 }
 function useRoom(){
   const [session,setSession]=useState(restore),[view,setView]=useState(null),[status,setStatus]=useState('idle'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
-  const socket=useRef(null),sessionRef=useRef(session),offset=useRef(0),generation=useRef(0);
-  function changeSession(next){sessionRef.current=next;setSession(next);remember(sessionStorage,sessionKey,next?JSON.stringify(next):null);}
+  const socket=useRef(null),offset=useRef(0),generation=useRef(0);
+  function changeSession(next){setSession(next);remember(sessionStorage,sessionKey,next?JSON.stringify(next):null);}
   function forget(message=''){generation.current++;changeSession(null);setView(null);setStatus('idle');setError(message);socket.current?.close();}
   useEffect(()=>{
     if(!session||!endpoint)return;
@@ -42,7 +42,7 @@ function useRoom(){
       };
       ws.onclose=event=>{
         if(stopped||myGeneration!==generation.current)return;
-        if([4001,4003,4004].includes(event.code)){forget(event.reason||'Room closed.');return;}
+        if([4001,4003,4004,4008].includes(event.code)){forget(event.reason||'Room closed.');return;}
         setStatus('reconnecting');
         timer=setTimeout(connect,Math.min(10000,500*2**Math.min(retry++,5)));
       };
@@ -78,7 +78,7 @@ function Entry({room}){
   const [name,setName]=useState(()=>stored(localStorage,nameKey,'')),[code,setCode]=useState('');
   return <section className="game-panel friends-entry">
     <h2>Play with friends</h2><p>Create a room or enter a friend's six-character code.</p>
-    <form onSubmit={e=>{e.preventDefault();room.enter(name,code);}}>
+    <form onSubmit={e=>{e.preventDefault();if(code.length===6)room.enter(name,code);}}>
       <label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required/></label>
       <label>Room code<input className="friends-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6))} placeholder="ABC234" autoCapitalize="characters" autoComplete="off"/></label>
       <div className="friends-actions"><button type="button" className="submit" disabled={!name.trim()||room.busy} onClick={()=>room.enter(name,'')}>Create room</button><button type="submit" className="hint-button" disabled={!name.trim()||code.length!==6||room.busy}>Join room</button></div>
@@ -104,7 +104,7 @@ function Players({view,send,canKick=false}){
 function Lobby({view,send,connected}){
   const host=view.self===view.host;
   return <div className="friends-layout"><section className="game-panel friends-lobby"><div className="friends-room-code"><span>Room code</span><strong>{view.code}</strong><p>Friends enter this code to join.</p></div>
-    <h2>Quiz settings</h2><div className="friends-settings">{fields.map(([key,label,options])=><label key={key}>{label}<select disabled={!host||!connected} value={view.settings[key]} onChange={e=>send({type:'settings',key,value:key==='seconds'?Number(e.target.value):e.target.value})}>{options.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select></label>)}</div>
+    <h2>Quiz settings</h2><div className="friends-settings">{fields.map(([key,label,options])=><label key={key}>{label}<select disabled={!host||!connected||(key==='mode'&&['reverse','locate'].includes(view.settings.clue))||(key==='spelling'&&(view.settings.mode==='choice'||['reverse','locate'].includes(view.settings.clue)))} value={key==='mode'&&['reverse','locate'].includes(view.settings.clue)?'choice':view.settings[key]} onChange={e=>send({type:'settings',key,value:key==='seconds'?Number(e.target.value):e.target.value})}>{options.map(([value,name])=><option key={value} value={value}>{name}</option>)}</select></label>)}</div>
     {host?<><button className="submit" disabled={!view.canStart||!connected} onClick={()=>send({type:'start'})}>Start game</button>{!view.canStart&&<p className="friends-note">At least two connected players are required, and players must finish reviewing the previous game.</p>}</>:<p className="friends-note">Waiting for the host to start the game.</p>}
   </section><Players view={view} send={send} canKick={host&&view.canKick&&connected}/></div>;
 }
@@ -128,7 +128,7 @@ function Question({view,send,connected,offset,error}){
       {q.clue==='locate'&&<div className="locate-clue"><h2>{country.name}</h2><RegionalMap target={country} locked={locked} onPick={c=>answer(c.id)}/></div>}
       {q.clue==='reverse'&&<div className="reverse-prompt">{country.name}</div>}
     </div>
-    {q.clue!=='locate'&&(q.mode==='type'?<form className="entry-row" onSubmit={e=>{e.preventDefault();if(guess.trim()&&!e.nativeEvent.isComposing)answer(guess);}}><input aria-label="Country name" value={guess} onChange={e=>setGuess(e.target.value)} disabled={locked} placeholder="Enter the country name…" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={1000}/><button className="submit" disabled={locked||!guess.trim()}>Submit</button></form>:<div className={'choices'+(q.clue==='reverse'?' flag-choices':'')}>{q.choices.map((id,i)=><button key={id} type="button" disabled={locked} aria-label={q.clue==='reverse'?'Flag '+'ABCD'[i]:undefined} onClick={()=>answer(id)}><span className="choice-letter">{'ABCD'[i]}</span><span className="choice-name">{q.clue==='reverse'?<img className="choice-flag" src={'/flags/'+id+'.svg'} alt="" draggable={false}/>:countryById.get(id).name}</span></button>)}</div>)}
+    {q.clue!=='locate'&&(q.mode==='type'?<form className="entry-row" onSubmit={e=>{e.preventDefault();if(guess.trim()&&!e.nativeEvent.isComposing)answer(guess);}}><input aria-label="Country name" value={guess} onChange={e=>setGuess(e.target.value)} disabled={locked} placeholder="Enter the country name…" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={128}/><button className="submit" disabled={locked||!guess.trim()}>Submit</button></form>:<div className={'choices'+(q.clue==='reverse'?' flag-choices':'')}>{q.choices.map((id,i)=><button key={id} type="button" disabled={locked} aria-label={q.clue==='reverse'?'Flag '+'ABCD'[i]:undefined} onClick={()=>answer(id)}><span className="choice-letter">{'ABCD'[i]}</span><span className="choice-name">{q.clue==='reverse'?<img className="choice-flag" src={'/flags/'+id+'.svg'} alt="" draggable={false}/>:countryById.get(id).name}</span></button>)}</div>)}
     <div className="friends-actions"><button className="hint-button" disabled={locked} onClick={()=>answer(null)}>Skip</button><p role="status">{view.submitted?'Answer locked. Waiting for other players…':pending?'Submitting…':''}</p></div>
   </section>;
 }
