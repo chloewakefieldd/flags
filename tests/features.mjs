@@ -261,7 +261,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         const el=document.querySelector('.around-the-world-hit-layer [data-highlight-country="'+id+'"]');
         if(!el)return false;
         const s=getComputedStyle(el);
-        return s.fill==='rgb(255, 202, 40)'&&Math.abs(parseFloat(s.strokeWidth)-5)<.01&&Number(s.strokeOpacity)===1;
+        return s.fill==='rgb(255, 202, 40)'&&Math.abs(parseFloat(s.strokeWidth)-5)<.01&&Number(s.strokeOpacity)===1&&Number(s.opacity)===1;
       },id,{timeout:2000});
       assert.equal(await page.locator('.around-the-world-world-svg g[data-country="'+id+'"]').getAttribute('data-claimed'),'true');
       const highlightStyle=await node.evaluate(el=>{
@@ -417,12 +417,16 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await assertGoldHit(desktopTarget);
     assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
     assert.ok(Math.abs(await desktopMapAspect()-360/210)<.035,'desktop map aspect remains fixed on answer');
-    await page.waitForFunction(id=>{
+    const fadeOut=await page.waitForFunction(id=>{
       const el=document.querySelector('.around-the-world-hit-layer [data-highlight-country="'+id+'"]');
       if(!el)return false;
-      const s=getComputedStyle(el),animation=el.getAnimations()[0];
-      return animation?.currentTime>1650&&Number(s.strokeOpacity)>0&&Number(s.strokeOpacity)<1&&el.parentElement===el.ownerSVGElement.lastElementChild;
+      const animation=el.getAnimations()[0],opacity=Number(getComputedStyle(el).opacity);
+      if(!animation||animation.currentTime<=1650||opacity<=0||opacity>=1)return false;
+      return {onTop:el.parentElement===el.ownerSVGElement.lastElementChild,finalOpacity:animation.effect.getKeyframes().at(-1).opacity};
     },desktopTarget,{timeout:4000});
+    const {onTop,finalOpacity}=await fadeOut.jsonValue();
+    assert.ok(onTop,'the fading country stays above its neighbours');
+    assert.equal(Number(finalOpacity),0,'the whole highlight is transparent before removal');
     await page.waitForFunction(id=>{
       if(document.querySelector('.around-the-world-hit-layer [data-highlight-country="'+id+'"]'))return false;
       const el=document.querySelector('.around-the-world-map [data-country="'+id+'"]');

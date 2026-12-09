@@ -52,8 +52,9 @@
  .around-the-world-hit{animation:around-the-world-hit 2500ms ease-in-out both;}
  @keyframes around-the-world-hit{
   0%{fill:var(--around-the-world-unwon);stroke-width:0px;stroke-opacity:0;}
-  26%,66%{fill:var(--around-the-world-flash);stroke-width:5px;stroke-opacity:1;}
-  100%{fill:var(--around-the-world-won);stroke-width:0px;stroke-opacity:0;}
+  26%,66%{fill:var(--around-the-world-flash);stroke-width:5px;stroke-opacity:1;opacity:1;}
+  /* Fade the whole foreground to reveal the base country's fill and border together. */
+  100%{opacity:0;}
  }
 }
 .identified-swatch{background:var(--around-the-world-won);}
