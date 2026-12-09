@@ -1127,3 +1127,16 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
  .screen-navigation .new-game-nav svg {width:12px;height:12px;}
  .utility-actions .new-game-nav {font-size:.72rem;}
 }
+
+/* Keep the header and footer available even when landscape screens cannot
+   accommodate the game picker, tab bar and options at the same time. */
+.new-game-content,.settings-content {display:contents;}
+@media(max-height:599px){
+ .new-game-content {
+   display:block;flex:1 1 auto;min-height:0;min-width:0;
+   overflow:auto;overscroll-behavior:contain;scroll-padding:8px;
+ }
+ .new-game-content .quiz-configuration {display:block;flex:none;min-height:auto;}
+ .new-game-content .quiz-configuration .settings-body {overflow:visible;min-height:auto;}
+ .settings-dialog[data-kind="new-game"] .settings-footer {position:relative;z-index:1;}
+}

@@ -60,7 +60,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Start game'}).click();
     await page.waitForFunction(()=>document.querySelector('.clues-flag .flag')?.dataset.fitted==='true');
     assert.ok(page.url().endsWith('#practice'),'started quiz has a resumable route');
-    assert.equal(await settings.innerText(),'New Game');
+    assert.equal((await settings.innerText()).trim(),'New Game');
     assert.ok(await settings.locator('span').isVisible(),'New Game text remains visible on mobile');
     assert.ok(await page.getByRole('button',{name:'Settings',exact:true}).isVisible());
     assert.equal(await page.locator('.world').count(),0);

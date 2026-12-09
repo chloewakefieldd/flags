@@ -205,6 +205,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         <h2 id={prefix+'-title'} tabIndex={-1} autoFocus>{newGame?'New game':'Settings'}</h2>
         {!required&&<button type="button" className="icon-button" aria-label={newGame?'Close new game':'Close settings'} onClick={close}><Icon name="close"/></button>}
       </header>
+      <div className={newGame?'new-game-content':'settings-content'}>
       {newGame&&<>
       <h3 className="new-game-section-label" id="new-game-mode-heading">Game mode</h3>
       <div className="game-mode-picker" role="radiogroup" aria-labelledby="new-game-mode-heading" aria-describedby="new-game-mode-description">
@@ -216,6 +217,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         <h3 className="new-game-section-label quiz-configuration-heading" id="quiz-configuration-heading">Quiz configuration</h3>
         {configuration}
       </section>):configuration}
+      </div>
       <footer className="settings-footer">
         {confirmReset?<><p className="settings-note">This removes all saved app data.</p><div className="settings-footer-actions">
           <button type="button" className="hint-button" onClick={()=>{selectReset(false);setResetError(false);}}>Cancel reset</button>

@@ -282,6 +282,14 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await practiceBank.getByRole('radio',{name:'Exam',exact:true}).locator('..').click();
           await lengthBank.getByRole('radio',{name:'10 countries',exact:true}).locator('..').click();
           assert.ok(await lengthBank.getByRole('radio',{name:'10 countries',exact:true}).isChecked());
+          if(height<600){
+            const layout=await newGameDialog.evaluate(node=>{
+              const content=node.querySelector('.new-game-content'),footer=node.querySelector('.settings-footer');
+              const box=content.getBoundingClientRect(),actions=footer.getBoundingClientRect();
+              return {available:content.clientHeight,scrollable:content.scrollHeight>content.clientHeight,bottom:box.bottom,footerTop:actions.top};
+            });
+            assert.ok(layout.available>0&&layout.scrollable&&layout.bottom<=layout.footerTop+1,'short screens scroll the configuration independently of the footer');
+          }
           await practiceBank.getByRole('radio',{name:'Random',exact:true}).locator('..').click();
           assert.equal(await lengthBank.count(),0,'leaving exam removes length control');
           await practiceBank.getByRole('radio',{name:'Exam',exact:true}).locator('..').click();
