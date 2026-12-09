@@ -5,16 +5,18 @@ const frames={
  // Europe ends near the Urals. Russia remains one country in gameplay,
  // but its Asian land and remote overseas territories are outside the view.
  Europe:[149,6,95,55],
- Africa:[151,50,94,80],
- Asia:[203,30,128,75],
+ Africa:[151,51.5,94,76.5],
+ Asia:[204,31,125,73],
  'North America':[-9,4,139,84],
- 'South America':[87,74,62,78],
- Oceania:[290,68,104,79],
+ 'South America':[87,76,62,73],
+ Oceania:[290,77,103,70],
 };
 export const mapFrame=region=>frames[region]??frames.World;
 // Optical overview adjustments, independent of the viewport. Keep the
 // projection uniform in X; only the named views get a deliberate Y stretch.
-const verticalStretch={World:1.15,Europe:1.12,'North America':1.15};
+// Wider silhouettes can use more of the available map height without
+// changing the panel size. Tall regions retain their natural aspect.
+const verticalStretch={World:1.38,Asia:1.28,Europe:1.34,'North America':1.25,Oceania:1.2};
 export const mapVerticalStretch=region=>verticalStretch[region]??1;
 export function projectedFrame(region){
  const [x,y,w,h]=mapFrame(region);

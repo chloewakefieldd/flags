@@ -418,7 +418,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const wide=await layout();
     assert.ok(wide.map.left>=wide.quiz.right-1&&Math.abs(wide.map.top-wide.quiz.top)<2,'wide layout keeps the map next to the question: '+JSON.stringify(wide));
     assert.ok(Math.abs(wide.quiz.bottom-wide.map.bottom)<2,'desktop panels have equal height: '+JSON.stringify(wide));
-    assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('viewBox'),'0 0 360 179.4','world overview is deliberately 15% taller');
+    assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('viewBox'),'0 0 360 215.28','world overview uses the intended vertical enlargement');
     assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('preserveAspectRatio'),'xMidYMid meet','viewport fitting does not introduce further distortion');
     assert.equal(await page.locator('.around-the-world-choices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length),1,'desktop choices remain in a single column');
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -655,11 +655,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await europeanMap.getAttribute('data-region'),'Europe');
     assert.equal(await europeanMap.locator('[data-country]').count(),44);
     assert.equal(await europeanMap.locator('.around-the-world-region-card').count(),0,'single-region map does not repeat progress');
-    assert.equal(await europeanMap.locator('svg.around-the-world-world-svg').getAttribute('viewBox'),'149 6 95 61.6');
+    assert.equal(await europeanMap.locator('svg.around-the-world-world-svg').getAttribute('viewBox'),'149 6 95 73.7');
     await page.waitForFunction(()=>document.querySelector('.around-the-world-world-svg g[data-country="be"] path'));
     assert.equal(await europeanMap.locator('[data-country="be"] circle').count(),0,'Belgium uses its actual outline');
     const transform=await europeanMap.locator('[data-country="be"]').evaluate(el=>{const m=el.getScreenCTM();return [Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)];});
-    assert.ok(Math.abs(transform[1]/transform[0]-1.12)<.001,'Europe has the intended vertical enlargement');
+    assert.ok(Math.abs(transform[1]/transform[0]-1.34)<.001,'Europe has the intended vertical enlargement');
     assert.ok(await europeanMap.locator('[data-country="ru"]').getAttribute('mask'),'Russia fades at the eastern edge');
     const marker=await europeanMap.locator('[data-country] .country-marker').first().evaluate(el=>{const m=el.getScreenCTM();return Math.hypot(m.c,m.d)/Math.hypot(m.a,m.b);});
     assert.ok(Math.abs(marker-1)<.001,'markers remain circular under vertical enlargement');

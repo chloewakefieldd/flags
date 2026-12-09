@@ -94,7 +94,11 @@ test('only sub-pixel geography or missing outlines need markers, at stable scree
  assert.equal(markerRadius(tiny,[0,0],30,outlineMetrics),0);
 });
 
-test('only world, Europe and North America use deliberate vertical enlargement',()=>{
- const expected={World:1.15,Europe:1.12,'North America':1.15};
+test('wide maps use controlled vertical enlargement while tall maps retain their proportions',()=>{
+ const expected={World:1.38,Asia:1.28,Europe:1.34,'North America':1.25,Oceania:1.2};
  for(const region of worldRegions){const original=mapFrame(region),projection=projectedFrame(region),stretch=expected[region]??1;assert.equal(mapVerticalStretch(region),stretch);assert.deepEqual(projection.slice(0,3),original.slice(0,3));assert.ok(Math.abs(projection[3]/original[3]-stretch)<1e-6);}
+});
+
+test('regional framing uses compact but safe reference-point padding',()=>{
+ for(const region of worldRegions){const [x,y,w,h]=mapFrame(region);for(const c of aroundPool(countries,region)){const px=wrapLongitude(c.point[0],x+w/2);if(region==='World')continue;assert.ok(Math.min(px-x,x+w-px,c.point[1]-y,y+h-c.point[1])>=1,region+': '+c.id+' has room for its marker');}}
 });
