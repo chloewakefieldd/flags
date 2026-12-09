@@ -21,7 +21,11 @@
 .friends-question .clues{min-height:0}
 .friends-question .clue{min-height:160px}
 .friends-question .flag-clue{height:clamp(160px,28vw,320px)}
-.friends-question .choices button:disabled{opacity:.6}
+.friends-question .choices button:disabled{opacity:.65}
+.friends-question .choices button[data-picked=true]{opacity:1;border-color:var(--selected-line);background:var(--selected)}
+.friends-question .clues{justify-self:center;width:100%}
+.friends-question .clues-reverse,.friends-question .clues-locate{grid-template-columns:minmax(0,1fr)}
+.friends-question .choices:not(.flag-choices){grid-template-columns:repeat(2,minmax(0,1fr))}
 .friends-results{width:min(100%,800px);margin-inline:auto}
 .friends-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px}
 .friends-podium-place{flex:1;max-width:180px;display:grid;text-align:center;gap:6px;overflow-wrap:anywhere}

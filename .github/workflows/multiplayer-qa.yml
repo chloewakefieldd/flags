@@ -53,3 +53,45 @@ jobs:
           done
           echo "Expected Worker revision not deployed"
           exit 1
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_MULTIPLAYER_URL: http://127.0.0.1:8787
+      - run: npm install --no-save --package-lock=false wrangler@4 playwright
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Browser multiplayer flow
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 --var ALLOWED_ORIGINS:http://127.0.0.1:5173 > /tmp/flags-worker.log 2>&1 &
+          worker=$!
+          npx vite preview --host 127.0.0.1 --port 5173 --strictPort > /tmp/flags-vite.log 2>&1 &
+          vite=$!
+          trap 'kill "$worker" "$vite" || true; cat /tmp/flags-worker.log /tmp/flags-vite.log' EXIT
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:8787/health >/dev/null && curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/multiplayer-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: multiplayer-${{ matrix.browser }}-screenshots
+          path: multiplayer-screenshots/
+          if-no-files-found: ignore

@@ -5,6 +5,7 @@ import {Flag} from './Clues';
 import {SatelliteMap} from '../SatelliteMap';
 import {RegionalMap} from './RegionalMap';
 import {timeLimits} from '../engine/multiplayer';
+import {useGameKeys} from '../hooks/useGameKeys';
 import './Multiplayer.css';
 
 const endpoint=(import.meta.env.VITE_MULTIPLAYER_URL??'').replace(/\/$/,'');
@@ -116,10 +117,16 @@ function Clock({deadline,offset,countdown=false}){
 }
 function Question({view,send,connected,offset,error}){
   const q=view.question,country=countryById.get(q.target);
-  const [guess,setGuess]=useState(''),[pending,setPending]=useState(false);
+  const [guess,setGuess]=useState(''),[pending,setPending]=useState(false),[picked,setPicked]=useState(null);
   useEffect(()=>{if(!connected||error)setPending(false);},[connected,error]);
   const locked=!connected||view.submitted||pending;
-  function answer(value){if(!locked&&send({type:'answer',game:view.game,index:view.index,answer:value}))setPending(true);}
+  function answer(value){if(!locked&&send({type:'answer',game:view.game,index:view.index,answer:value})){setPicked(value);setPending(true);}}
+  useGameKeys(key=>{
+    if(locked||q.mode!=='choice'||q.clue==='locate')return false;
+    const index=['a','b','c','d'].indexOf(key);
+    if(index<0||!q.choices[index])return false;
+    answer(q.choices[index]);return true;
+  });
   return <section className="game-panel friends-question">
     <div className="friends-row"><strong>Question {view.index+1} / {view.total}</strong><Clock deadline={view.deadline} offset={offset}/></div>
     <div className={'clues clues-'+q.clue}>
@@ -128,7 +135,7 @@ function Question({view,send,connected,offset,error}){
       {q.clue==='locate'&&<div className="locate-clue"><h2>{country.name}</h2><RegionalMap target={country} locked={locked} onPick={c=>answer(c.id)}/></div>}
       {q.clue==='reverse'&&<div className="reverse-prompt">{country.name}</div>}
     </div>
-    {q.clue!=='locate'&&(q.mode==='type'?<form className="entry-row" onSubmit={e=>{e.preventDefault();if(guess.trim()&&!e.nativeEvent.isComposing)answer(guess);}}><input aria-label="Country name" value={guess} onChange={e=>setGuess(e.target.value)} disabled={locked} placeholder="Enter the country name…" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={128}/><button className="submit" disabled={locked||!guess.trim()}>Submit</button></form>:<div className={'choices'+(q.clue==='reverse'?' flag-choices':'')}>{q.choices.map((id,i)=><button key={id} type="button" disabled={locked} aria-label={q.clue==='reverse'?'Flag '+'ABCD'[i]:undefined} onClick={()=>answer(id)}><span className="choice-letter">{'ABCD'[i]}</span><span className="choice-name">{q.clue==='reverse'?<img className="choice-flag" src={'/flags/'+id+'.svg'} alt="" draggable={false}/>:countryById.get(id).name}</span></button>)}</div>)}
+    {q.clue!=='locate'&&(q.mode==='type'?<form className="entry-row" onSubmit={e=>{e.preventDefault();if(guess.trim()&&!e.nativeEvent.isComposing)answer(guess);}}><input aria-label="Country name" value={guess} onChange={e=>setGuess(e.target.value)} disabled={locked} placeholder="Enter the country name…" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={128}/><button className="submit" disabled={locked||!guess.trim()}>Submit</button></form>:<div className={'choices'+(q.clue==='reverse'?' flag-choices':'')}>{q.choices.map((id,i)=><button key={id} type="button" disabled={locked} aria-pressed={picked===id} data-picked={picked===id} aria-keyshortcuts={'ABCD'[i]} aria-label={q.clue==='reverse'?'Flag '+'ABCD'[i]:undefined} onClick={()=>answer(id)}><span className="choice-letter">{'ABCD'[i]}</span><span className="choice-name">{q.clue==='reverse'?<img className="choice-flag" src={'/flags/'+id+'.svg'} alt="" draggable={false}/>:countryById.get(id).name}</span></button>)}</div>)}
     <div className="friends-actions"><button className="hint-button" disabled={locked} onClick={()=>answer(null)}>Skip</button><p role="status">{view.submitted?'Answer locked. Waiting for other players…':pending?'Submitting…':''}</p></div>
   </section>;
 }
