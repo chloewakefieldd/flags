@@ -48,10 +48,10 @@ const practiceDetails={
   confusions:'Revisit countries you have confused with one another',
 };
 
+const gameLabels={quiz:'Quiz',aroundtheworld:'Around the world',spot:'Spot the difference'};
 const gameDescriptions={
-  quiz:'Practise identifying countries using your chosen question style.',
-  aroundtheworld:'Identify all 195 countries and colour in the world map.',
-  spot:'Compare ten pairs of similar flags and learn their differences.',
+  aroundtheworld:'Identify all 195 countries to complete the map.',
+  spot:'Identify the correct flag from ten similar pairs.',
 };
 
 const settingsTabs=[
@@ -128,7 +128,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
 
   function field(key,label,options,{disabled=false,hideLabel=false}={}){
     const name=label;
-    const detail=key==='clue'?clueDetails[draft[key]]?.[1]:key==='practice'?practiceDetails[draft[key]]:key==='difficulty'?(draft.difficulty==='similar'?'Alternatives have similar flags or nearby locations':'Alternatives are chosen from the region'):key==='spelling'?(draft.spelling==='exact'?'Use the exact spelling of the country name':'Case and accents do not matter'):null;
+    const detail=key==='clue'?(['locate','study'].includes(draft[key])?clueDetails[draft[key]]?.[1]:null):key==='practice'?(['adaptive','mistakes','exam','confusions'].includes(draft[key])?practiceDetails[draft[key]]:null):key==='difficulty'?(draft.difficulty==='similar'?'Alternatives have similar flags or nearby locations':'Alternatives are chosen from the region'):key==='spelling'?(draft.spelling==='exact'?'Use the exact spelling of the country name':'Case and accents do not matter'):null;
     return <div className={'setting-field setting-'+key} data-disabled={disabled||locked}>
       <span id={prefix+'-label-'+key} className={'setting-label'+(hideLabel?' sr-only':'')}>{name}</span>
       <div className="setting-bank" role="radiogroup" aria-labelledby={prefix+'-label-'+key}>
@@ -207,16 +207,15 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
       </header>
       <div className={newGame?'new-game-content':'settings-content'}>
       {newGame&&<>
-      <h3 className="new-game-section-label" id="new-game-mode-heading">Game mode</h3>
-      <div className="game-mode-picker" role="radiogroup" aria-labelledby="new-game-mode-heading" aria-describedby="new-game-mode-description">
+      <div className="game-mode-picker" role="radiogroup" aria-label="Game mode">
         {[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Spot the difference']].map(([id,icon,label])=><label className="setting-option" key={id}><input type="radio" name="new-game-mode" value={id} aria-label={label} checked={game===id} onChange={()=>{captureHeight();setGame(id);}}/><span className="setting-option-body"><Icon name={icon} size={27}/><span className="setting-option-copy">{label}</span></span></label>)}
       </div>
-      <p id="new-game-mode-description" className="game-mode-description">{gameDescriptions[game]}</p>
+      <section className="game-configuration" aria-labelledby="game-configuration-heading">
+        <h3 className="game-configuration-heading" id="game-configuration-heading">{gameLabels[game]}</h3>
+        {game==='quiz'?<div className="quiz-configuration">{configuration}</div>:<p id="new-game-mode-description" className="game-mode-description">{gameDescriptions[game]}</p>}
+      </section>
       </>}
-      {newGame?(game==='quiz'&&<section className="quiz-configuration" aria-labelledby="quiz-configuration-heading">
-        <h3 className="new-game-section-label quiz-configuration-heading" id="quiz-configuration-heading">Quiz configuration</h3>
-        {configuration}
-      </section>):configuration}
+      {!newGame&&configuration}
       </div>
       <footer className="settings-footer">
         {confirmReset?<><p className="settings-note">This removes all saved app data.</p><div className="settings-footer-actions">

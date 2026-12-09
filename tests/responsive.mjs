@@ -203,6 +203,12 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.equal(await newGameDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0,'reset is not a global footer action');
           assert.equal(await newGameDialog.getByRole('tab').count(),4);
           assert.equal(await newGameDialog.locator('.quiz-configuration').getByRole('tab').count(),4);
+          const gameLayout=await newGameDialog.evaluate(node=>{
+            const picker=node.querySelector('.game-mode-picker'),pane=node.querySelector('.game-configuration'),a=picker.getBoundingClientRect(),b=pane.getBoundingClientRect();
+            return {sideBySide:b.left>a.right&&Math.abs(a.top-b.top)<2,stacked:b.top>=a.bottom,overflow:node.querySelector('.new-game-content').scrollWidth>node.querySelector('.new-game-content').clientWidth+1};
+          });
+          assert.equal(gameLayout.overflow,false,'game selection fits horizontally');
+          assert.ok(width>=768?gameLayout.sideBySide:gameLayout.stacked,'game selector layout adapts to viewport');
           async function checkSettingsPanel(){
             const fit=await newGameDialog.evaluate(node=>{
               const body=node.querySelector('.settings-body'),tiles=[...body.querySelectorAll('.setting-option-body,.theme-option')];
@@ -229,7 +235,10 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             assert.equal(fit.stacked,true,'settings icons above labels');
             assert.deepEqual(fit.unbalanced,[],'icon and label pairs have balanced vertical margins');
             assert.deepEqual(fit.offCentreDescriptions,[],'descriptions are vertically centred within their reserved area');
-            if(width>=1024&&height>=900)assert.ok(fit.required<=fit.available+2,'desktop settings fit without scrolling: '+JSON.stringify(fit));
+            if(width>=1024&&height>=900){
+              const contentFits=await newGameDialog.locator('.new-game-content').evaluate(el=>el.scrollHeight<=el.clientHeight+2);
+              assert.ok(contentFits&&fit.required<=fit.available+2,'desktop settings fit without scrolling: '+JSON.stringify(fit));
+            }
           }
           const settingsTop=(await newGameDialog.boundingBox()).y;
           if(await page.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)){

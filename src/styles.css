@@ -1035,72 +1035,60 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .around-the-world-question>.hint-button{justify-self:center;}
 @media(max-width:480px){.screen-navigation button{font-size:.73rem;gap:3px;padding:4px 2px;}.screen-navigation button svg{width:15px;height:15px;}.game-menu-card{padding:12px;gap:10px;}.game-menu-card>svg:first-child{width:28px;}.game-flag{height:clamp(82px,24vw,125px);}}
 
-/* Shared dialog shell; game selection and preferences have independent tabs. */
+/* Game selection and preferences share the original tile and tab styles. */
 .settings-nav {grid-template-columns:repeat(var(--tab-count,2),minmax(0,1fr));}
-.game-mode-picker {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 24px 12px;flex:none;}
-.game-mode-picker .setting-option-body {min-height:74px;}
-.game-mode-description {text-align:center;color:var(--muted);margin:0;padding:12px 0;}
 .setting-clue .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
-@media(max-width:767px),(max-height:599px){
- .game-mode-picker {gap:6px;padding:0 14px 8px;}
- .game-mode-picker .setting-option-body {min-height:60px;}
- .game-mode-picker .setting-option-copy {font-size:.76rem;}
- .settings-nav button {min-height:48px;}
- .setting-clue .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
+.settings-dialog[data-kind="new-game"] {
+  --settings-top:max(16px,calc((100dvh - 660px) / 2));
+  width:min(1040px,calc(100vw - 40px));
 }
-
-/* New game: a quiet hierarchy above the unchanged option tiles and tabs. */
-.settings-dialog[data-kind="new-game"] {--settings-top:max(16px,calc((100dvh - 840px) / 2));}
-.settings-dialog[data-kind="new-game"] .settings-header {padding-bottom:16px;}
-.new-game-section-label {
-  flex:none;margin:0 24px 10px;color:var(--muted);font-size:.94rem;
-  font-weight:750;line-height:1.3;user-select:none;-webkit-user-select:none;
+.settings-dialog[data-kind="new-game"] .settings-header {padding-bottom:12px;}
+.new-game-content {
+  display:grid;grid-template-columns:minmax(166px,23%) minmax(0,1fr);
+  align-items:start;gap:20px;flex:1 1 auto;min-width:0;min-height:0;
+  padding:4px 24px 20px;overflow:auto;overscroll-behavior:contain;scroll-padding:8px;
 }
-
-.settings-dialog[data-kind="new-game"] .game-mode-picker {padding-bottom:0;}
-.settings-dialog[data-kind="new-game"] .game-mode-picker .setting-option-body {min-height:86px;}
-.settings-dialog[data-kind="new-game"] .game-mode-description {
-  flex:none;display:grid;align-content:center;min-height:2.9em;
-  margin:8px 24px 10px;padding:0;font-size:.85rem;line-height:1.45;
+.game-mode-picker {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  align-content:start;min-width:0;
 }
-.settings-dialog[data-kind="new-game"]:not([data-game="quiz"]) .game-mode-description {margin-bottom:14px;}
-/* A single subordinate surface groups all of the selected game's controls.
-   Preserve the existing tile/selected styles and allow long panels to scroll. */
-.settings-dialog[data-kind="new-game"] #new-game-mode-heading {color:var(--ink);}
-.quiz-configuration {
-  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;
-  margin:0 24px 12px;border:1px solid var(--line);border-radius:var(--radius-lg);
-  background:color-mix(in srgb,var(--surface) 96%,var(--ink) 4%);
+.game-mode-picker .setting-option-body {min-height:90px;}
+.game-configuration {
+  display:flex;flex-direction:column;min-width:0;min-height:100%;
+  border-left:1px solid var(--line);padding-left:20px;
 }
-.quiz-configuration .quiz-configuration-heading {
-  margin:12px 12px 8px;font-size:.88rem;
+.game-configuration-heading {
+  font-size:1.15rem;font-weight:750;line-height:1.3;color:var(--ink);
+  margin:0 0 12px;user-select:none;-webkit-user-select:none;
 }
-.quiz-configuration .settings-nav {
-  margin:0 12px;padding:0 0 8px;
-}
+.quiz-configuration {display:flex;flex-direction:column;min-width:0;}
+.quiz-configuration .settings-nav {padding:0 0 10px;}
 .quiz-configuration .settings-body {
-  padding:12px 12px 12px;
-  border-radius:0 0 var(--radius-lg) var(--radius-lg);
+  flex:none;overflow:visible;padding:12px 0 0;
 }
-.settings-dialog[data-kind="new-game"]:is([data-view="question"],[data-view="session"],[data-view="answers"]) .quiz-configuration .settings-body {padding-bottom:8px;}
-/* Shift alone (including screenshot shortcuts) does not switch pointer focus
-   into keyboard navigation. Keep visible focus for actual keyboard movement. */
+.settings-dialog[data-kind="new-game"]:is([data-view="question"],[data-view="session"],[data-view="answers"]) .quiz-configuration .settings-body {padding-bottom:0;}
+.game-mode-description {color:var(--muted);font-size:.9rem;line-height:1.45;margin:0;}
+/* Preserve keyboard focus indicators without reintroducing pointer outlines. */
 .settings-dialog[data-pointer-focus=true] .setting-option input:focus+.setting-option-body {outline:none;}
 .settings-dialog[data-pointer-focus=false] .setting-option input:focus+.setting-option-body {outline:2px solid var(--focus);outline-offset:2px;}
-@media(max-width:767px),(max-height:599px){
- .settings-dialog[data-kind="new-game"] {--settings-top:10px;}
- .settings-dialog[data-kind="new-game"] .settings-header {padding-bottom:12px;}
- .new-game-section-label {margin-inline:14px;margin-bottom:8px;font-size:.86rem;}
- .settings-dialog[data-kind="new-game"] .game-mode-picker .setting-option-body {min-height:70px;}
- .settings-dialog[data-kind="new-game"] .game-mode-description {margin:6px 14px 8px;font-size:.77rem;}
- .settings-dialog[data-kind="new-game"]:not([data-game="quiz"]) .game-mode-description {margin-bottom:12px;}
- .quiz-configuration {margin:0 10px 8px;}
- .quiz-configuration .quiz-configuration-heading {margin:9px 8px 6px;font-size:.8rem;}
- .quiz-configuration .settings-nav {margin-inline:8px;padding-bottom:6px;}
- .quiz-configuration .settings-body {padding:10px 8px 8px;}
- .settings-dialog[data-kind="new-game"]:is([data-view="question"],[data-view="session"],[data-view="answers"]) .quiz-configuration .settings-body {padding-bottom:6px;}
+@media(max-width:767px){
+ .settings-dialog[data-kind="new-game"] {--settings-top:10px;width:min(600px,calc(100vw - 20px));}
+ .new-game-content {grid-template-columns:minmax(0,1fr);gap:14px;padding:4px 14px 14px;}
+ .game-mode-picker {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+ .game-mode-picker .setting-option-body {min-height:70px;}
+ .game-mode-picker .setting-option-copy {font-size:.76rem;}
+ .game-configuration {border-left:0;border-top:1px solid var(--line);padding:12px 0 0;min-height:0;}
+ .game-configuration-heading {font-size:1rem;margin-bottom:8px;}
+ .quiz-configuration .settings-nav {padding-bottom:8px;}
+ .quiz-configuration .settings-body {padding-top:10px;}
+ .game-mode-description {font-size:.82rem;}
 }
-
+@media(max-height:599px){
+ .settings-dialog[data-kind="new-game"] {--settings-top:10px;}
+ .new-game-content {padding-bottom:12px;}
+ .game-mode-picker .setting-option-body {min-height:70px;}
+ .settings-dialog[data-kind="new-game"] .settings-footer {position:relative;z-index:1;}
+}
 /* The root route has no game content until the player starts one. */
 .game-landing {min-height:100svh;}
 .settings-dialog[data-required=true] .settings-header {min-height:72px;}
@@ -1128,15 +1116,4 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
  .utility-actions .new-game-nav {font-size:.72rem;}
 }
 
-/* Keep the header and footer available even when landscape screens cannot
-   accommodate the game picker, tab bar and options at the same time. */
-.new-game-content,.settings-content {display:contents;}
-@media(max-height:599px){
- .new-game-content {
-   display:block;flex:1 1 auto;min-height:0;min-width:0;
-   overflow:auto;overscroll-behavior:contain;scroll-padding:8px;
- }
- .new-game-content .quiz-configuration {display:block;flex:none;min-height:auto;}
- .new-game-content .quiz-configuration .settings-body {overflow:visible;min-height:auto;}
- .settings-dialog[data-kind="new-game"] .settings-footer {position:relative;z-index:1;}
-}
+.settings-content {display:contents;}
