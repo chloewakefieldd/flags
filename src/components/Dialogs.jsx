@@ -69,7 +69,7 @@ const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Every countr
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
-export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',unfinishedGames={},resumableGames={},onResume,required=false}){
+export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',unfinishedGames={},required=false}){
   const locked=false;
   const prefix=newGame?'new-game':'settings';
   const [game,setGame]=useState(initialGame);
@@ -243,8 +243,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         </div></>:<>
         {newGame&&unfinishedGames[game]&&<p className="settings-note">Starting replaces your unfinished {game==='quiz'?'quiz':'game'}.</p>}
         <div className="settings-footer-actions">
-          {!required&&<button type="button" className="hint-button" onClick={close}>{newGame?'Cancel':'Close'}</button>}
-          {newGame&&resumableGames[game]&&<button type="button" className="hint-button" onClick={()=>{if(onResume(game))close();}}>Resume game</button>}
+          {!newGame&&!required&&<button type="button" className="hint-button" onClick={close}>Close</button>}
           {newGame&&<button type="submit" className="submit">Start game</button>}
         </div></>}
       </footer>

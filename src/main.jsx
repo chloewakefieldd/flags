@@ -229,13 +229,11 @@ function App() {
   const settingsDialog=useRef(null),newGameDialog=useRef(null);
   const [gameVersion,setGameVersion]=useState(0);
   const [unfinishedGames,setUnfinishedGames]=useState({});
-  const [resumableGames,setResumableGames]=useState({});
   function openSettings(){settingsDialog.current.showModal();settingsDialog.current.querySelector('h2')?.focus({preventScroll:true});}
   function openNewGame(){
     const quiz=current.current;
     const spot=readGame('spot',ledgerRef.current.epoch,countries);
     const world=readGame('aroundtheworld',ledgerRef.current.epoch,countries);
-    setResumableGames({quiz:quizStarted.current&&!quiz.completed,spot:Boolean(spot&&(spot.answers.length<spot.deck.length||spot.review)),aroundtheworld:Boolean(world&&(world.queue.length||world.result))});
     setUnfinishedGames({
       quiz:quizStarted.current&&!quiz.completed&&Boolean(quiz.roundNumber>1||quiz.outcome||quiz.guess.trim()||quiz.attempts.wrong||quiz.attempts.hints),
       spot:Boolean(spot?.answers.length&&(spot.answers.length<spot.deck.length||spot.review)),
@@ -340,11 +338,6 @@ function App() {
      const state=game==='spot'?newSpot(countries):newAroundTheWorld(countries);
     writeGame(game,ledgerRef.current.epoch,state);
     setGameVersion(version=>version+1);navigate(gameRoute(game));
-  }
-  function resumeGame(game){
-    if(game==='quiz'){if(!quizStarted.current||current.current.completed)return false;}
-    else if(!readGame(game,ledgerRef.current.epoch,countries))return false;
-    navigate(gameRoute(game));return true;
   }
   async function advance(s=current.current){
     if(!s.outcome||s.completed||advancing.current===s.roundToken)return;
@@ -483,7 +476,7 @@ function App() {
       </section>}</>}
       {showFacts&&!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
     </main>}
-    <Settings newGame required={screen==='home'} dialog={newGameDialog} settings={settings} initialGame={gameForRoute(activeGame)} unfinishedGames={unfinishedGames} resumableGames={resumableGames} onResume={resumeGame} onApply={startGame}/>
+    <Settings newGame required={screen==='home'} dialog={newGameDialog} settings={settings} initialGame={gameForRoute(activeGame)} unfinishedGames={unfinishedGames} onApply={startGame}/>
     <Settings dialog={settingsDialog} settings={settings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={activeGame==='practice'&&exam&&!completed}/>
     {screen!=='practice'&&screen!=='home'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
       {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('return-game')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('return-game')} navigate={navigate}/>:screen==='games'?<Games key={gameVersion} kind={route.split('/')[1]} epoch={ledgerRef.current.epoch} navigate={navigate} onClose={()=>navigate('return-game')}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('return-game')} navigate={navigate}/>}

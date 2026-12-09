@@ -93,8 +93,10 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(await dialog.getByText('Starting replaces your unfinished quiz.',{exact:true}).isVisible());
     await selectSetting(page,'Practice mode','random');
     assert.ok(await dialog.getByRole('button',{name:'Start game'}).isEnabled(),'settings remain editable after reveal');
-    await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
-    assert.ok(await page.locator('.revealed-answer').isVisible(),'cancel preserves the answered round');
+    assert.equal(await dialog.getByRole('button',{name:'Cancel',exact:true}).count(),0);
+    assert.equal(await dialog.getByRole('button',{name:'Resume game',exact:true}).count(),0);
+    await dialog.getByRole('button',{name:'Close new game',exact:true}).click();
+    assert.ok(await page.locator('.revealed-answer').isVisible(),'closing the modal preserves the answered round');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     for(let i=1;i<14;i++){
       await page.waitForFunction(n=>document.querySelector('.round').textContent.includes(String(n).padStart(2,'0')),i+1);
@@ -585,7 +587,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(page.url().endsWith('/games/aroundtheworld'),'statistics returns to the active game');
     await page.getByRole('button',{name:'New game',exact:true}).click();
     await dialog.getByRole('tab',{name:'Quiz',exact:true}).click();
-    await dialog.getByRole('button',{name:'Resume game',exact:true}).click();
+    assert.equal(await dialog.getByRole('button',{name:'Resume game',exact:true}).count(),0,'the new game modal does not offer a resume action');
+    assert.equal(await dialog.locator('.settings-footer-actions button').count(),1,'Start game is the sole footer action');
+    await dialog.getByRole('button',{name:'Close new game',exact:true}).click();
+    assert.ok(page.url().endsWith('/games/aroundtheworld'),'closing the modal does not change games');
+    // Direct navigation still restores the saved quiz. Starting a new game is
+    // the only explicit game action offered by the new game modal.
+    await page.goto(base+'/practice');
     await page.waitForFunction(()=>document.querySelector('.practice .flag')?.dataset.fitted==='true');
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound);

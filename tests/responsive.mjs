@@ -332,7 +332,8 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await newGameDialog.getByRole('tab',{name:'Quiz',exact:true}).click();
           assert.equal(await newGameDialog.getByRole('tab').count(),7);
           assert.equal(await newGameDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
-          await newGameDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+          assert.equal(await newGameDialog.locator('.settings-footer-actions button').count(),1,'new game footer only contains Start game');
+          await newGameDialog.getByRole('button',{name:'Close new game',exact:true}).click();
           await page.getByRole('button',{name:'Settings',exact:true}).click();
           await settingsDialog.getByRole('tab',{name:'Preferences',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).isVisible());
