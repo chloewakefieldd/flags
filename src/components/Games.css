@@ -422,3 +422,7 @@
  .games-screen .game-regions>.around-the-world-region-card{min-height:clamp(74px,12svh - 22px,102px);grid-template-rows:clamp(30px,8svh - 34px,42px) auto auto;}
  .games-screen .around-the-world-region-card>.region-icon{height:clamp(30px,8svh - 34px,42px);width:clamp(56px,14svh - 57px,76px);}
 }
+
+/* Regional variants use the same map and highlight, but only one progress tile. */
+.games-screen .around-the-world-map[data-region]:not([data-region="World"]) .game-regions {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+.games-screen .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-regional {min-height:0;}

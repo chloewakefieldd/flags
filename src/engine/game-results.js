@@ -41,12 +41,13 @@ export function otherGameResult(kind,s,at=Date.now()){
   return {id:s.runId,game:kind,group:'Flag pairs',at,total:s.deck.length,correct,mistakes:s.deck.length-correct,missed};
  }
  if(kind==='aroundtheworld'&&!s.queue.length&&!s.result){
-  return {id:s.runId,game:kind,group:s.usedModes?.length===1?s.usedModes[0]:'Mixed answer modes',at,total:s.claimed.length,correct:s.claimed.length,mistakes:s.misses,missed:s.missed??{}};
+  return {id:s.runId,game:kind,group:[s.region??'World',s.usedModes?.length===1?s.usedModes[0]:'Mixed answer modes'].join(' · '),at,total:s.claimed.length,correct:s.claimed.length,mistakes:s.misses,missed:s.missed??{}};
  }
  return null;
 }
+export function aroundResultRegion(record){return record.group.includes(' · ')?record.group.split(' · ')[0]:'World';}
 export function bestResult(records,game,group){
- return records.filter(r=>r.game===game&&(group===undefined||r.group===group)).reduce((best,r)=>!best||(game==='aroundtheworld'?r.mistakes<best.mistakes:r.correct/r.total>best.correct/best.total)?r:best,null);
+ return records.filter(r=>r.game===game&&(group===undefined||r.group===group||(game==='aroundtheworld'&&'World · '+r.group===group))).reduce((best,r)=>!best||(game==='aroundtheworld'?r.mistakes<best.mistakes:r.correct/r.total>best.correct/best.total)?r:best,null);
 }
 export function missedCountries(records){
  const totals={};for(const r of records)for(const [id,n] of Object.entries(r.missed))totals[id]=(totals[id]??0)+n;

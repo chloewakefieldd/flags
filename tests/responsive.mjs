@@ -331,6 +331,11 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await newGameDialog.getByRole('tab',{name:'Around the world',exact:true}).click();
           assert.equal(await newGameDialog.getByRole('tab').count(),3);
           assert.equal(await newGameDialog.locator('.quiz-configuration').count(),0);
+          const worldRegions=newGameDialog.getByRole('radiogroup',{name:'Around the world region'});
+          assert.equal(await worldRegions.getByRole('radio').count(),7);
+          await worldRegions.getByRole('radio',{name:'Around Africa',exact:true}).locator('..').click();
+          assert.ok((await newGameDialog.locator('#new-game-mode-description').innerText()).includes('54 countries'));
+          assert.equal(await newGameDialog.locator('.new-game-content').evaluate(el=>el.scrollWidth>el.clientWidth+1),false,'regional game configuration fits horizontally');
           await newGameDialog.getByRole('tab',{name:'Quiz',exact:true}).click();
           assert.equal(await newGameDialog.getByRole('tab').count(),7);
           assert.equal(await newGameDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');

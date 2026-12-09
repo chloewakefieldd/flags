@@ -1,5 +1,9 @@
 // Keep game scores separate from the spaced-repetition ledger.
 import {newRunId} from './game-results.js';
+import {regions,eligible} from '../learning.js';
+export const worldRegions=['World',...Object.keys(regions)];
+export const aroundTitle=region=>region==='World'||!region?'Around the world':'Around '+region;
+export const aroundPool=(countries,region='World')=>eligible(countries,{region});
 export const flagPairs=[
  ['ie','ci','Ireland has green on the left; Côte d’Ivoire has orange on the left.'],
  ['au','nz','Australia has a large Commonwealth Star below the Union Jack and white stars. New Zealand has four red stars edged in white.'],
@@ -46,8 +50,9 @@ export function spotAnswer(s,index,id){
 }
 export function spotNext(s){return s.review?{...s,review:false}:s;}
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
-export function newAroundTheWorld(countries,random=Math.random){
- return {queue:shuffle(countries.map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null,guess:'',runId:newRunId(),missed:{},usedModes:[]};
+export function newAroundTheWorld(countries,random=Math.random,region='World'){
+ if(!worldRegions.includes(region))throw Error('Invalid region');
+ return {region,queue:shuffle(aroundPool(countries,region).map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null,guess:'',runId:newRunId(),missed:{},usedModes:[]};
 }
 // Prefer known similar flags, then fill with random distinct distractors.
 export function aroundTheWorldOptions(id,countries,random=Math.random){
@@ -60,7 +65,7 @@ export function aroundTheWorldOptions(id,countries,random=Math.random){
 }
 export function aroundTheWorldMode(s,mode,countries,random=Math.random){
  if(s.result||!s.queue.length||!['type','choice'].includes(mode))return s;
- return {...s,mode,options:mode==='choice'?(s.options??aroundTheWorldOptions(s.queue[0],countries,random)):s.options??null};
+ return {...s,mode,options:mode==='choice'?(s.options??aroundTheWorldOptions(s.queue[0],aroundPool(countries,s.region),random)):s.options??null};
 }
 export function aroundTheWorldAnswer(s,id,correct,picked=null){
  if(s.result||!s.queue.length||s.queue[0]!==id)return s;
@@ -68,7 +73,7 @@ export function aroundTheWorldAnswer(s,id,correct,picked=null){
  return {...s,queue:correct?rest:[...rest,id],claimed:correct?[...s.claimed,id]:s.claimed,misses:s.misses+(correct?0:1),result:{id,correct,picked},guess:'',missed:correct?(s.missed??{}):{...s.missed,[id]:(s.missed?.[id]??0)+1},usedModes:[...new Set([...(s.usedModes??[]),s.mode??'type'])]};
 }
 export function aroundTheWorldNext(s,countries=[],random=Math.random){
- return s.result?{...s,result:null,options:s.mode==='choice'&&s.queue.length?aroundTheWorldOptions(s.queue[0],countries,random):null}:s;
+ return s.result?{...s,result:null,options:s.mode==='choice'&&s.queue.length?aroundTheWorldOptions(s.queue[0],aroundPool(countries,s.region),random):null}:s;
 }
 export function validGame(kind,s,countries){
  if(!s||typeof s!=='object')return false;
@@ -84,13 +89,16 @@ export function validGame(kind,s,countries){
   return s.answers.every((id,i)=>s.deck[i].choices.includes(id));
  }
  if(kind!=='aroundtheworld'||!Array.isArray(s.queue)||!Array.isArray(s.claimed)||!Number.isSafeInteger(s.misses)||s.misses<0)return false;
+ const region=s.region??'World';
+ if(!worldRegions.includes(region))return false;
+ const regionIds=new Set(aroundPool(countries,region).map(c=>c.id));
  const all=[...s.queue,...s.claimed];
- if(all.length!==ids.size||new Set(all).size!==ids.size||!all.every(id=>ids.has(id)))return false;
+ if(all.length!==regionIds.size||new Set(all).size!==regionIds.size||!all.every(id=>regionIds.has(id)))return false;
  if(s.mode!==undefined&&!['type','choice'].includes(s.mode))return false;
- if(s.missed!==undefined&&(!s.missed||typeof s.missed!=='object'||Array.isArray(s.missed)||Object.entries(s.missed).some(([id,n])=>!ids.has(id)||!Number.isSafeInteger(n)||n<1)||Object.values(s.missed).reduce((a,b)=>a+b,0)>s.misses))return false;
+ if(s.missed!==undefined&&(!s.missed||typeof s.missed!=='object'||Array.isArray(s.missed)||Object.entries(s.missed).some(([id,n])=>!regionIds.has(id)||!Number.isSafeInteger(n)||n<1)||Object.values(s.missed).reduce((a,b)=>a+b,0)>s.misses))return false;
  if(s.usedModes!==undefined&&(!Array.isArray(s.usedModes)||s.usedModes.length>2||new Set(s.usedModes).size!==s.usedModes.length||s.usedModes.some(m=>!['type','choice'].includes(m))))return false;
  if(s.guess!==undefined&&(typeof s.guess!=='string'||s.guess.length>120))return false;
- if(s.options!=null&&(!Array.isArray(s.options)||s.options.length!==4||new Set(s.options).size!==4||!s.options.every(id=>ids.has(id))||!s.options.includes(s.result?.id??s.queue[0])))return false;
+ if(s.options!=null&&(!Array.isArray(s.options)||s.options.length!==4||new Set(s.options).size!==4||!s.options.every(id=>regionIds.has(id))||!s.options.includes(s.result?.id??s.queue[0])))return false;
  if(s.mode==='choice'&&(s.result||s.queue.length)&&!s.options)return false;
  if(s.result?.picked!=null&&(!s.options?.includes(s.result.picked)||s.result.correct!==(s.result.picked===s.result.id)))return false;
  return s.result===null||Boolean(s.result&&typeof s.result.correct==='boolean'&&(s.result.correct?s.claimed.at(-1)===s.result.id:s.queue.at(-1)===s.result.id));

@@ -10,7 +10,7 @@ import {flexibleMatch,regionOf} from '../learning';
 import {readLedger} from '../storage/ledger';
 import {newRunId,otherGameResult,readGameResults,saveGameResult,bestResult,missedCountries} from '../engine/game-results';
 import {useGameKeys} from '../hooks/useGameKeys';
-import {GAME_KEYS,newSpot,spotRound,spotScore,spotAnswer,spotNext,pairNote,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldAnswer,aroundTheWorldNext,readGame,writeGame} from '../engine/games';
+import {aroundTitle,aroundPool,GAME_KEYS,newSpot,spotRound,spotScore,spotAnswer,spotNext,pairNote,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldAnswer,aroundTheWorldNext,readGame,writeGame} from '../engine/games';
 
 const byId=new Map(countries.map(c=>[c.id,c]));
 const make={spot:()=>newSpot(countries),aroundtheworld:()=>newAroundTheWorld(countries)};
@@ -78,14 +78,27 @@ function Spot({epoch}){
 const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
 // Both layers use precisely the same geometry, including wrapped paths
 // and the representative markers for very small countries.
-function WorldCountryShapes({country,path,identified,foreground=false}){
+function WorldCountryShapes({country,path,identified,foreground=false,regional=false,centre=180,markerScale=1}){
  const vectorEffect=foreground?'non-scaling-stroke':undefined;
  return <>
   {path&&[-360,0,360].map(x=><path key={x} d={path} transform={'translate('+x+' 0)'} vectorEffect={vectorEffect}/>)}
-  {(!path||country.area<65000)&&<circle cx={country.point[0]} cy={country.point[1]} r={identified?1.55:1.05} vectorEffect={vectorEffect}/>}
+  {(!path||country.area<65000)&&<circle cx={regional?wrapLongitude(country.point[0],centre):country.point[0]} cy={country.point[1]} r={(identified?1.55:1.05)*markerScale} vectorEffect={vectorEffect}/>}
  </>;
 }
-const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed}){
+// Fit the region on the longitude circle, including outlines and small islands.
+const wrapLongitude=(x,centre)=>x+360*Math.round((centre-x)/360);
+function regionalFrame(pool,paths){
+ const xs=pool.map(c=>c.point[0]).sort((a,b)=>a-b);let gap=-1,start=xs[0];
+ xs.forEach((x,i)=>{const next=xs[(i+1)%xs.length]+(i===xs.length-1?360:0);if(next-x>gap){gap=next-x;start=next%360;}});
+ const centre=start+(360-gap)/2;let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ const include=(x,y)=>{x=wrapLongitude(x,centre);left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);};
+ for(const c of pool){include(...c.point);for(const m of (paths[c.id]??'').matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g))include(Number(m[1]),Number(m[2]));}
+ const w=Math.min(360,Math.max(8,right-left)*1.1+4),h=Math.max(8,bottom-top)*1.1+4;
+ return [(left+right-w)/2,(top+bottom-h)/2,w,h];
+}
+const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World'}){
+ const pool=React.useMemo(()=>aroundPool(countries,region),[region]);
+ const regional=region!=='World';
  const latest=claimed.at(-1);
  const [paths,setPaths]=useState({});
  const previousLatest=useRef(latest);
@@ -115,27 +128,28 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed}){
  useEffect(()=>()=>{timers.current.forEach(timer=>clearTimeout(timer));timers.current.clear();},[]);
  useEffect(()=>{
   let active=true;
-  (async()=>{for(let i=0;i<countries.length&&active;i+=12){
-   const batch=await Promise.all(countries.slice(i,i+12).map(async c=>[c.id,await preloadCountryOutline(c.id)]));
+  (async()=>{for(let i=0;i<pool.length&&active;i+=12){
+   const batch=await Promise.all(pool.slice(i,i+12).map(async c=>[c.id,await preloadCountryOutline(c.id)]));
    if(active)setPaths(old=>({...old,...Object.fromEntries(batch)}));
   }})();
   return ()=>{active=false;};
- },[]);
+ },[pool]);
  const won=new Set(claimed);
- return <section className="game-panel around-the-world-map" aria-label="World map and regional progress">
-  <div className="around-the-world-map-visual" role="group" aria-label="World map">
+ const frame=React.useMemo(()=>regional?regionalFrame(pool,paths):[0,0,360,156],[regional,pool,paths]);
+ return <section className="game-panel around-the-world-map" data-region={region} aria-label={regional?region+' map and progress':'World map and regional progress'}>
+  <div className="around-the-world-map-visual" role="group" aria-label={regional?region+' map':'World map'}>
   <div className="around-the-world-map-frame">
-  <svg className="around-the-world-world-svg" viewBox="0 0 360 156" width="360" height="210" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
-   <rect width="360" height="156" fill="var(--raised)"/>
-   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
+  <svg className="around-the-world-world-svg" viewBox={frame.join(' ')} width="360" height="210" preserveAspectRatio={regional?'xMidYMid meet':'none'} role="img" aria-label={claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
+   <rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} fill="var(--raised)"/>
+   {pool.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
-    <WorldCountryShapes country={c} path={paths[c.id]} identified={won.has(c.id)}/>
+    <WorldCountryShapes country={c} path={paths[c.id]} identified={won.has(c.id)} regional={regional} centre={frame[0]+frame[2]/2} markerScale={regional?Math.min(frame[2]/360,frame[3]/156):1}/>
    </g>)}
    {/* The final SVG layer is painted over every country, including during
        fade-out. No duplicate semantic country nodes or hit targets. */}
    <g className="around-the-world-hit-layer" aria-hidden="true" pointerEvents="none">
     {highlights.filter(id=>won.has(id)).map(id=><g key={id} data-highlight-country={id} data-highlighted="true" className="around-the-world-hit" fillRule="evenodd" strokeLinejoin="round" strokeLinecap="round" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='around-the-world-hit')finishHighlight(id);}}>
-     <WorldCountryShapes country={byId.get(id)} path={paths[id]} identified foreground/>
+     <WorldCountryShapes country={byId.get(id)} path={paths[id]} identified foreground regional={regional} centre={frame[0]+frame[2]/2} markerScale={regional?Math.min(frame[2]/360,frame[3]/156):1}/>
     </g>)}
    </g>
   </svg>
@@ -143,7 +157,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed}){
   <div className="game-legend" aria-label="Map legend"><span><i className="identified-swatch" aria-hidden="true"/>Identified</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></div>
   </div>
   <div className="around-the-world-regional" role="group" aria-label="Regional progress">
-  <div className="game-regions">{regions.map(region=>{
+  <div className="game-regions">{(regional?[region]:regions).map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
    return <div className="around-the-world-region-card setting-option-body" key={region} data-region={region} data-complete={count===pool.length}>
     <RegionIcon region={region}/>
@@ -156,24 +170,25 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed}){
  </section>;
 // Game state is read from storage before each update, so the same claims can
 // arrive as a new array. Only a change to the ordered claims affects the map.
-},(previous,next)=>previous.claimed.length===next.claimed.length&&previous.claimed.every((id,index)=>id===next.claimed[index]));
+},(previous,next)=>previous.region===next.region&&previous.claimed.length===next.claimed.length&&previous.claimed.every((id,index)=>id===next.claimed[index]));
 function AroundTheWorld({epoch}){
  const [state,update,warning]=useGame('aroundtheworld',epoch);
+ const region=state.region??'World',pool=React.useMemo(()=>aroundPool(countries,region),[region]),title=aroundTitle(region);
  const guess=state.guess??'';
  const id=state.result?.id??state.queue[0],country=byId.get(id),finished=!state.queue.length&&!state.result;
- const mode=state.mode??'type',percent=state.claimed.length===countries.length?'100':(state.claimed.length/countries.length*100).toFixed(1);
+ const mode=state.mode??'type',percent=state.claimed.length===pool.length?'100':(state.claimed.length/pool.length*100).toFixed(1);
  function answer(skip=false,picked=null){
   if(!country||state.result||(!skip&&!picked&&!guess.trim()))return;
   update(s=>aroundTheWorldAnswer(s,id,!skip&&(picked?picked===id:flexibleMatch(guess,country.name)),picked));
  }
- function restart(){update(s=>aroundTheWorldMode(make.aroundtheworld(),s.mode??'type',countries));}
+ function restart(){update(s=>aroundTheWorldMode(newAroundTheWorld(countries,Math.random,s.region??'World'),s.mode??'type',countries));}
  function next(){update(s=>aroundTheWorldNext(s,countries));}
  useGameKeys(key=>{if(finished)return false;if(state.result&&key==='enter'){next();return true;}const index=['a','b','c','d'].indexOf(key);if(!state.result&&mode==='choice'&&index>=0&&state.options?.[index]){answer(false,state.options[index]);return true;}return false;});
  return <div className="game-content around-the-world-content">
-  <GameHeader help="Identify all 195 countries to colour in the world. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button."><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {countries.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
+  <GameHeader help={`Identify all ${pool.length} countries to colour in the map. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button.`}><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {pool.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
   <GameWarning warning={warning}/>
   <div className="around-the-world-layout">
-  {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>Around the world complete!</h2><p>All {countries.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">
+  {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>{title} complete!</h2><p>All {pool.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">
    <div className="around-the-world-flag-panel"><GameFlag id={id} alt={state.result?'Flag of '+country.name:'National flag to identify'}/></div>
    <div className="around-the-world-controls" role="group" aria-label="Answer controls">
    <div className="mode-switch" role="group" aria-label="Around the world answer mode">
@@ -192,7 +207,7 @@ function AroundTheWorld({epoch}){
    <div className="around-the-world-actions">{state.result?<button className="submit around-the-world-next" onClick={next}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button>:<button className="hint-button around-the-world-skip" onClick={()=>answer(true)}>Skip country <Icon name="next" size={18}/></button>}</div>
    </div>
   </section>}
-  <AroundTheWorldMap claimed={state.claimed}/>
+  <AroundTheWorldMap key={region} region={region} claimed={state.claimed}/>
   </div>
   </div>;
 }
@@ -202,7 +217,7 @@ function GameResultDetails({kind,state,epoch}){
  return <><div className="result-summary"><span>{kind==='spot'?'Personal best':'Fewest mistakes (same answer mode)'} <strong>{kind==='spot'?Math.max(spotScore(state),best?.correct??0)+'/'+state.deck.length:Math.min(state.misses,best?.mistakes??state.misses)}</strong></span><span>Needs review <strong>{missed.length}</strong></span></div>{missed.length>0&&<details className="result-mistakes"><summary>Review mistakes</summary><ul className="stats-list">{missed.map(([id,n])=><li key={id}><span>{byId.get(id)?.name}</span><strong>{n}</strong></li>)}</ul></details>}</>;
 }
 export default function Games({kind,epoch,navigate,onClose}){
- const titles={spot:'Spot the difference',aroundtheworld:'Around the world'};
+ const titles={spot:'Spot the difference',aroundtheworld:aroundTitle(readGame('aroundtheworld',epoch,countries)?.region)};
  return <Screen title={titles[kind]} screen="games" wide={kind==='aroundtheworld'} navigate={navigate} onClose={onClose}>
   {kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch}/>:<AroundTheWorld key={'aroundtheworld-'+epoch} epoch={epoch}/>}
  </Screen>;

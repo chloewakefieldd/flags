@@ -17,9 +17,14 @@ test('completed spot games are recorded once, and reset epochs isolate results',
 test('around the world records retries and mistakes by country',()=>{
  let s=newAroundTheWorld(countries,()=>.25),id=s.queue[0];s=aroundTheWorldAnswer(s,id,false);s=aroundTheWorldNext(s,countries);
  while(s.queue.length){s=aroundTheWorldAnswer(s,s.queue[0],true);s=aroundTheWorldNext(s,countries);}
- const r=otherGameResult('aroundtheworld',s,100);assert.equal(r.total,195);assert.equal(r.mistakes,1);assert.deepEqual(r.missed,{[id]:1});assert.equal(r.group,'type');
+ const r=otherGameResult('aroundtheworld',s,100);assert.equal(r.total,195);assert.equal(r.mistakes,1);assert.deepEqual(r.missed,{[id]:1});assert.equal(r.group,'World · type');
 });
 test('population reference covers every shipped country with a dated count',async()=>{
  const data=JSON.parse(await readFile(new URL('../src/country-population.json',import.meta.url)));
  assert.equal(Object.keys(data).length,countries.length);for(const c of countries){assert.ok(data[c.id]?.value>0,c.id);assert.ok(Number.isInteger(data[c.id].year));}
+});
+
+test('regional personal bests are independent of world records',()=>{
+ let s=newAroundTheWorld(countries,()=>.25,'Europe');while(s.queue.length){s=aroundTheWorldAnswer(s,s.queue[0],true);s=aroundTheWorldNext(s,countries);}
+ const r=otherGameResult('aroundtheworld',s,100);assert.equal(r.total,44);assert.equal(r.group,'Europe · type');assert.equal(bestResult([r],'aroundtheworld','World · type'),null);
 });

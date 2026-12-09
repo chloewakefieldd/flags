@@ -351,11 +351,11 @@ function App() {
   function restart(){
     startSession(settings,session.preferredMode??mode,{kind:session.kind,deck:session.deck,opponentScore:session.opponentScore});
   }
-  function startGame(game,next){
+  function startGame(game,next,worldRegion='World'){
     if(game==='quiz'){
       returnStack.current=[];startSession(next);navigate('practice');return;
     }
-     const state=game==='spot'?newSpot(countries):newAroundTheWorld(countries);
+     const state=game==='spot'?newSpot(countries):newAroundTheWorld(countries,Math.random,worldRegion);
     writeGame(game,ledgerRef.current.epoch,state);
     setGameVersion(version=>version+1);navigate(gameRoute(game));
   }
@@ -439,7 +439,7 @@ function App() {
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
           <span className="country-count"><Icon name="globe" size={18}/>{pool.length} countries</span>
         </div>
-        <div className="practice-heading"><h1 id="prompt">{completed?'Practice complete':study?round.target.name:locate?'Find it on the map':reverse?'Select the flag':'Name the country'}<span>.</span></h1>
+        <div className="practice-heading"><h1 id="prompt">{completed?'Practice complete':study?round.target.name:locate?'Find it on the map':reverse?'Select the flag':'Quiz'}{(completed||study||locate||reverse)&&<span>.</span>}</h1>
           {!completed&&<div className="quick-practice">
             {!study&&!exam&&session.kind!=='daily'&&<button onClick={()=>dailyPractice(activeSkill,homeDaily)}>{savedCount===null?'Daily practice · 10 countries':'Continue daily practice · '+savedCount+'/10'}</button>}
             {!study&&!exam&&!['pair','focus'].includes(session.kind)&&<button onClick={shareChallenge}>Challenge someone</button>}
@@ -500,7 +500,7 @@ function App() {
       </section>}</>}
       {canShowFacts&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<Suspense fallback={null}><FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/></Suspense>}
     </main>}
-    <Settings newGame required={screen==='home'} dialog={newGameDialog} settings={settings} initialGame={gameForRoute(activeGame)} unfinishedGames={unfinishedGames} onApply={startGame}/>
+    <Settings newGame required={screen==='home'} dialog={newGameDialog} settings={settings} initialGame={gameForRoute(activeGame)} initialWorldRegion={readGame('aroundtheworld',ledgerRef.current.epoch,countries)?.region??'World'} unfinishedGames={unfinishedGames} onApply={startGame}/>
     <Settings dialog={settingsDialog} settings={settings} stats={stats} epoch={ledgerRef.current.epoch} onImport={(next,records)=>replaceProgress(next,false,records)} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={activeGame==='practice'&&exam&&!completed}/>
     {screen!=='practice'&&screen!=='home'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
       {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('return-game')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={(skill,region)=>dailyPractice(skill,storedDaily(skill,region),region)} epoch={ledgerRef.current.epoch} stats={stats} settings={settings} mode={mode} onClose={()=>navigate('return-game')} navigate={navigate}/>:screen==='games'?<Games key={gameVersion} kind={route.split('/')[1]} epoch={ledgerRef.current.epoch} navigate={navigate} onClose={()=>navigate('return-game')}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('return-game')} navigate={navigate}/>}

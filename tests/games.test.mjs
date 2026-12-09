@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {flagPairs,newSpot,spotRound,spotScore,spotAnswer,spotNext,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldOptions,aroundTheWorldAnswer,aroundTheWorldNext,validGame,readGame,writeGame,clearGames} from '../src/engine/games.js';
+import {aroundPool,worldRegions,flagPairs,newSpot,spotRound,spotScore,spotAnswer,spotNext,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldOptions,aroundTheWorldAnswer,aroundTheWorldNext,validGame,readGame,writeGame,clearGames} from '../src/engine/games.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url)));
 test('spot has ten distinct valid pairs, one answer per round and a final score',()=>{
  const ids=new Set(countries.map(c=>c.id));
@@ -65,5 +65,16 @@ test('compact world view keeps every shipped country outline and representative 
    const y=Number(match[2]);assert.ok(y>=0&&y<=156,country.name+' outline y='+y);
   }
   assert.ok(country.point[1]>=0&&country.point[1]<=156,country.name+' representative point');
+ }
+});
+
+test('regional games contain exactly the selected countries and regional distractors, and finish independently',()=>{
+ for(const region of worldRegions){
+  const pool=aroundPool(countries,region),ids=new Set(pool.map(c=>c.id));let s=newAroundTheWorld(countries,()=>.25,region);
+  assert.equal(s.region,region);assert.deepEqual(new Set(s.queue),ids);assert.ok(validGame('aroundtheworld',s,countries));
+  s=aroundTheWorldMode(s,'choice',countries,()=>.25);
+  while(s.queue.length){assert.ok(s.options.every(id=>ids.has(id)));s=aroundTheWorldAnswer(s,s.queue[0],true,s.queue[0]);assert.ok(validGame('aroundtheworld',s,countries));s=aroundTheWorldNext(s,countries,()=>.25);}
+  assert.equal(s.claimed.length,pool.length);assert.ok(validGame('aroundtheworld',s,countries));
+  if(region!=='World')assert.equal(validGame('aroundtheworld',{...s,region:'World'},countries),false);
  }
 });

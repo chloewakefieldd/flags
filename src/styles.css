@@ -1179,3 +1179,8 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 @media(prefers-reduced-motion:no-preference){
  .secondary-screen,.completion-card,.game-complete {animation:clues-in 160ms ease-out;}
 }
+
+.world-region-configuration {min-width:0;display:grid;align-content:start;gap:8px;}
+.world-region-configuration .setting-region .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
+.world-region-configuration .setting-region .setting-option:first-child {grid-column:1/-1;}
+.world-region-configuration .game-mode-description {padding:0 0 4px;}
