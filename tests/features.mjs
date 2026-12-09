@@ -290,15 +290,17 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.keyboard.press('a');
     assert.ok(await page.locator('.game-feedback').isVisible());
     assert.equal(await page.locator('.game-correct').count(),1);
-    const spotMapRequests=[];
-    const trackSpotMapRequest=request=>{
-      const path=new URL(request.url()).pathname;
-      if(path.startsWith('/geography/'))spotMapRequests.push(path);
-    };
-    page.on('request',trackSpotMapRequest);
+    const comparisonMap=page.getByRole('region',{name:'Flag comparison map'});
+    await comparisonMap.waitFor();
+    assert.equal(await comparisonMap.locator('[data-claimed="true"]').count(),1);
+    assert.equal(await comparisonMap.locator('[data-alternative="true"]').count(),1);
     await page.reload();
     await page.getByRole('button',{name:'Next pair',exact:true}).click();
-    page.off('request',trackSpotMapRequest);
+    assert.equal(await comparisonMap.locator('[data-alternative="true"]').count(),0);
+    await page.getByRole('button',{name:'Flat map',exact:true}).click();
+    assert.equal(await comparisonMap.getAttribute('data-map-style'),'flat');
+    await page.getByRole('button',{name:'NASA map',exact:true}).click();
+    assert.equal(await comparisonMap.getAttribute('data-map-style'),'nasa');
     assert.equal(await page.locator('.game-content progress').count(),0,'endless comparisons have no finite progress bar');
     for(let i=1;i<12;i++){
       await page.getByRole('button',{name:'Flag A',exact:true}).click();
@@ -309,7 +311,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(spotState.answers.length,12);
     assert.ok(spotState.deck.length>=100);
     assert.equal(await page.locator('.practice').count(),0,'Spot does not mount the quiz');
-    assert.deepEqual(spotMapRequests,[],'Spot does not load Quiz map assets');
+    assert.equal(await comparisonMap.locator('.around-the-world-region-card').count(),0);
+    const beforeSkip=spotState.answers.filter(id=>id!==null).length;
+    await page.getByRole('button',{name:'Skip pair',exact:true}).click();
+    assert.ok(await page.getByRole('status').getByText('Skipped',{exact:true}).isVisible());
+    const skipped=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-game-spot-v1')).state);
+    assert.equal(skipped.answers.filter(id=>id!==null).length,beforeSkip);
+    await page.getByRole('button',{name:'Next pair',exact:true}).click();
     await page.getByRole('button',{name:'New game',exact:true}).click();
     await dialog.getByRole('tab',{name:'Around the world',exact:true}).click();
     assert.equal(await dialog.getByRole('tab').count(),3);

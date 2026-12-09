@@ -351,7 +351,7 @@ function App() {
   function restart(){
     startSession(settings,session.preferredMode??mode,{kind:session.kind,deck:session.deck,opponentScore:session.opponentScore});
   }
-  function startGame(game,next,worldRegion='World'){
+  function startGame(game,next,worldRegion='World',spotDifficulty='all',spotAdaptive=true){
     if(game==='quiz'){
       returnStack.current=[];startSession(next);navigate('practice');return;
     }
@@ -360,7 +360,7 @@ function App() {
       const result=spotResult(previous);
       if(result)saveGameResult(ledgerRef.current.epoch,result,countries);
     }
-     const state=game==='spot'?newSpot(countries):{...newAroundTheWorld(countries,Math.random,worldRegion),mapStyle:readGame('aroundtheworld',ledgerRef.current.epoch,countries)?.mapStyle??'nasa'};
+     const state=game==='spot'?{...newSpot(countries,Math.random,spotDifficulty,spotAdaptive),mapStyle:readGame('spot',ledgerRef.current.epoch,countries)?.mapStyle??'nasa'}:{...newAroundTheWorld(countries,Math.random,worldRegion),mapStyle:readGame('aroundtheworld',ledgerRef.current.epoch,countries)?.mapStyle??'nasa'};
     writeGame(game,ledgerRef.current.epoch,state);
     setGameVersion(version=>version+1);navigate(gameRoute(game));
   }

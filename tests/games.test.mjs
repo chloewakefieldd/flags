@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {aroundPool,worldRegions,flagPairs,newSpot,spotRound,spotScore,spotAnswered,spotAnswer,spotNext,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldOptions,aroundTheWorldAnswer,aroundTheWorldNext,validGame,readGame,writeGame,clearGames} from '../src/engine/games.js';
+import {aroundPool,worldRegions,flagPairs,newSpot,spotRound,spotScore,spotAnswered,spotStreaks,spotPool,spotAnswer,spotNext,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldOptions,aroundTheWorldAnswer,aroundTheWorldNext,validGame,readGame,writeGame,clearGames} from '../src/engine/games.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url)));
 test('similar flags covers every curated pair exactly once per cycle and continues indefinitely',()=>{
  const ids=new Set(countries.map(c=>c.id)),pairKeys=new Set();
@@ -10,7 +10,7 @@ test('similar flags covers every curated pair exactly once per cycle and continu
   const key=[a,b].sort().join(':');
   assert.ok(ids.has(a)&&ids.has(b)&&a!==b&&note.length>10&&!pairKeys.has(key));pairKeys.add(key);
  }
- let s=newSpot(countries,()=>.25),last=null;
+ let s=newSpot(countries,()=>.25,'all',false),last=null;
  for(let cycle=0;cycle<3;cycle++){
   assert.equal(s.deck.length,flagPairs.length);assert.ok(validGame('spot',s,countries));
   const seen=new Set(),runId=s.runId;
@@ -34,6 +34,18 @@ test('existing partial comparisons continue into the full catalogue',()=>{
  let s={deck:fresh.deck.slice(0,10),answers:[],review:false,runId:fresh.runId};
  for(let i=0;i<10;i++){s=spotAnswer(s,i,spotRound(s).target);assert.ok(validGame('spot',s,countries));s=spotNext(s,countries,()=>.25);}
  assert.equal(spotAnswered(s),10);assert.equal(spotScore(s),10);assert.equal(s.deck.length,flagPairs.length);
+});
+test('similar flags difficulty, skip, streaks and delayed retry',()=>{
+ assert.ok(spotPool('near').length>5&&spotPool('near').length<spotPool('close').length&&spotPool('close').length<spotPool('all').length);
+ let s=newSpot(countries,()=>.25,'near'),first=spotRound(s);
+ s=spotAnswer(s,0,first.choices.find(id=>id!==first.target));
+ assert.equal(s.deck[5].retry,true);assert.deepEqual(s.deck[5].choices,[...first.choices].reverse());
+ assert.ok(validGame('spot',s,countries));
+ s=spotNext(s,countries);s=spotAnswer(s,1,spotRound(s).target);
+ assert.deepEqual(spotStreaks(s),{streak:1,best:1});
+ s=spotNext(s,countries);s=spotAnswer(s,2,null);
+ assert.equal(spotAnswered(s),2);assert.equal(spotScore(s),1);
+ assert.deepEqual(spotStreaks(s),{streak:0,best:1});assert.ok(validGame('spot',s,countries));
 });
 test('around the world retries misses, counts countries once and completes all 195',()=>{
  let s=newAroundTheWorld(countries,()=>.25);const first=s.queue[0];

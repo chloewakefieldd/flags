@@ -10,7 +10,7 @@ import {flexibleMatch,regionOf} from '../learning';
 import {readLedger} from '../storage/ledger';
 import {newRunId,otherGameResult,readGameResults,saveGameResult,bestResult,missedCountries} from '../engine/game-results';
 import {useGameKeys} from '../hooks/useGameKeys';
-import {aroundTitle,aroundPool,GAME_KEYS,newSpot,spotRound,spotScore,spotAnswered,spotAnswer,spotNext,pairNote,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldAnswer,aroundTheWorldNext,readGame,writeGame} from '../engine/games';
+import {aroundTitle,aroundPool,GAME_KEYS,newSpot,spotRound,spotScore,spotAnswered,spotStreaks,spotAnswer,spotNext,pairNote,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldAnswer,aroundTheWorldNext,readGame,writeGame} from '../engine/games';
 
 const byId=new Map(countries.map(c=>[c.id,c]));
 const make={spot:()=>newSpot(countries),aroundtheworld:()=>newAroundTheWorld(countries)};
@@ -53,27 +53,35 @@ function GameHeader({children,help,actions}){
   </div></div>;
 }
 function GameFlag({id,alt=''}){return <div className="game-flag"><Flag country={byId.get(id)} alt={alt}/></div>;}
+function MapStyleSwitch({style,onChange}){
+ return <div className="mode-switch map-style-switch" role="group" aria-label="Map style">{[['nasa','NASA','globe'],['flat','Flat','map']].map(([id,label,icon])=><button key={id} type="button" aria-label={label+' map'} aria-pressed={style===id} onClick={()=>onChange(id)}><Icon name={icon} size={16}/>{label}</button>)}</div>;
+}
 function Spot({epoch}){
  const [state,update,warning]=useGame('spot',epoch);
  const round=spotRound(state),review=state.review,picked=review?state.answers.at(-1):null,correct=picked===round?.target;
- const answered=spotAnswered(state),score=spotScore(state),next=()=>update(s=>spotNext(s,countries));
- useGameKeys(key=>{if(!round)return false;if(review&&key==='enter'){next();return true;}const i=['a','b'].indexOf(key);if(!review&&i>=0){update(s=>spotAnswer(s,answered,round.choices[i]));return true;}return false;});
- return <div className="game-content">
-  <GameHeader help="Choose the correct flag with A or B. Press Enter to continue after reviewing the answer. Keep playing for as long as you like."><span className="around-the-world-count"><strong>{score}<small> / {answered}</small></strong><span>Correct answers</span></span><span className="around-the-world-metric"><strong>{answered?Math.round(score/answered*100)+'%':'—'}</strong><span>Accuracy</span></span></GameHeader>
+ const answered=spotAnswered(state),score=spotScore(state),{streak,best}=spotStreaks(state),mapStyle=state.mapStyle??'nasa';
+ const next=()=>update(s=>spotNext(s,countries));
+ const answer=id=>update(s=>s.runId===state.runId?spotAnswer(s,state.answers.length,id):s);
+ const other=round?.choices.find(id=>id!==round.target);
+ useGameKeys(key=>{if(!round)return false;if(review&&key==='enter'){next();return true;}const i=['a','b'].indexOf(key);if(!review&&i>=0){answer(round.choices[i]);return true;}return false;});
+ return <div className="game-content spot-content">
+  <GameHeader actions={<MapStyleSwitch style={mapStyle} onChange={style=>update(s=>({...s,mapStyle:style}))}/>} help="Choose the correct flag with A or B. Enter continues after reviewing the answer. Skipped pairs do not count towards accuracy. Keep playing as long as you like."><span className="around-the-world-count"><strong>{score}<small> / {answered}</small></strong><span>Correct answers</span></span><span className="around-the-world-metric"><strong>{answered?Math.round(score/answered*100)+'%':'—'}</strong><span>Accuracy</span></span><span className="around-the-world-metric"><strong>{streak}</strong><span>Streak</span></span><span className="around-the-world-metric"><strong>{best}</strong><span>Best streak</span></span></GameHeader>
   <GameWarning warning={warning}/>
-  {round&&<>
-   <section className="game-panel">
-    <h2 className="game-question">Which is the flag of {byId.get(round.target).name}?</h2>
+  {round&&<div className="spot-layout">
+   <section className="game-panel spot-question">
+    <h2 className="game-question"><span>Which is the flag of</span><strong>{byId.get(round.target).name}?</strong></h2>
     <div className="game-pair" role="group" aria-label="Choose the correct flag">
-     {round.choices.map((id,i)=><button key={id} className={'game-option'+(review?(id===round.target?' game-correct':id===picked?' game-incorrect':''):'')} disabled={review} aria-label={review?byId.get(id).name+(id===round.target?', correct answer':id===picked?', your answer':''):'Flag '+(i?'B':'A')} onClick={()=>update(s=>spotAnswer(s,answered,id))}>
-      <GameFlag id={id}/><span>{review?byId.get(id).name:'Flag '+(i?'B':'A')}{review&&(id===round.target||id===picked)&&<Icon name={id===round.target?'check':'close'} size={18}/>}</span>
+     {round.choices.map((id,i)=><button key={i} className={'game-option'+(review?(id===round.target?' game-correct':id===picked?' game-incorrect':''):'')} disabled={review} aria-label={review?byId.get(id).name+(id===round.target?', correct answer':id===picked?', your answer':''):'Flag '+(i?'B':'A')} onClick={()=>answer(id)}>
+      <GameFlag id={id}/><span className="spot-option-label"><span className="around-the-world-letter">{i?'B':'A'}</span><span>{review?byId.get(id).name:''}</span>{review&&(id===round.target||id===picked)&&<Icon name={id===round.target?'check':'close'} size={18}/>}</span>
      </button>)}
     </div>
-    {review&&<div className="game-feedback" role="status"><strong className={correct?'game-positive':'game-negative'}>{correct?'Correct!':'Not quite.'}</strong><p>{pairNote(round.choices)}</p></div>}
-    {review&&<button className="submit" onClick={next}>Next pair <Icon name="next" size={18}/></button>}
+    <div className="spot-review">
+     <div className="game-feedback" role="status" aria-atomic="true">{review?<><strong className={correct?'game-positive':picked===null?'':'game-negative'}>{correct?'Correct!':picked===null?'Skipped':'Not quite.'}</strong><p>{pairNote(round.choices)}</p></>:<p className="spot-prompt">Select a flag</p>}</div>
+     {review?<button className="submit" onClick={next}>Next pair <Icon name="next" size={18}/></button>:<button className="hint-button" onClick={()=>answer(null)}>Skip pair <Icon name="next" size={18}/></button>}
+    </div>
    </section>
-   <p className="game-caption">Pick the correct flag and learn how to tell similar designs apart.</p>
-  </>}
+   <AroundTheWorldMap claimed={[round.target]} comparison={true} alternative={review?other:null} mapStyle={mapStyle}/>
+  </div>}
  </div>;
 }
 const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
@@ -100,7 +108,7 @@ function RegionProgressMap({region,pool,paths,won}){
   </g>)}
  </svg>;
 }
-const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',mapStyle='nasa'}){
+const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',mapStyle='nasa',comparison=false,alternative=null}){
  const pool=React.useMemo(()=>aroundPool(countries,region),[region]);
  const regional=region!=='World';
  const frame=mapFrame(region),centre=frame[0]+frame[2]/2;
@@ -129,7 +137,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
  // Mount the foreground before paint. Keep every successful hit above
  // the base map for its entire animation, even if the next answer is quick.
  useLayoutEffect(()=>{
-  if(previousLatest.current===latest)return;
+  if(comparison||previousLatest.current===latest)return;
   previousLatest.current=latest;
   if(!latest){
    timers.current.forEach(timer=>clearTimeout(timer));timers.current.clear();
@@ -141,7 +149,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
   // reduced motion and interrupted animations.
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   timers.current.set(latest,setTimeout(()=>finishHighlight(latest),reduced?1650:2800));
- },[latest]);
+ },[latest,comparison]);
  useEffect(()=>()=>{timers.current.forEach(timer=>clearTimeout(timer));timers.current.clear();},[]);
  useEffect(()=>{
   let active=true;
@@ -152,10 +160,10 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
   return ()=>{active=false;};
  },[pool]);
  const won=new Set(claimed);
- return <section className="game-panel around-the-world-map" data-region={region} data-map-style={mapStyle} style={{'--overview-projected-height':projected[3],'--overview-projected-width':projected[2]}} aria-label={regional?region+' map and progress':'World map and regional progress'}>
+ return <section className="game-panel around-the-world-map" data-region={region} data-map-style={mapStyle} data-comparison={comparison||undefined} style={{'--overview-projected-height':projected[3],'--overview-projected-width':projected[2]}} aria-label={comparison?'Flag comparison map':regional?region+' map and progress':'World map and regional progress'}>
   <div className="around-the-world-map-visual" role="group" aria-label={regional?region+' map':'World map'}>
   <div className="around-the-world-map-frame">
-  <svg ref={svgRef} className="around-the-world-world-svg" viewBox={projected.join(' ')} width="360" height="210" preserveAspectRatio="xMidYMid meet" role="img" aria-label={claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
+  <svg ref={svgRef} className="around-the-world-world-svg" viewBox={projected.join(' ')} width="360" height="210" preserveAspectRatio="xMidYMid meet" role="img" aria-label={comparison?'Location of '+byId.get(latest)?.name+(alternative?' and '+byId.get(alternative)?.name:''):claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
    <defs>
     <clipPath id={clipId} clipPathUnits="userSpaceOnUse"><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} rx={mapStyle==='nasa'?4/scale:0} ry={mapStyle==='nasa'?4/(scale*stretch):0}/></clipPath>
     {region==='Europe'&&<><linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={edge-5} x2={edge} y1="0" y2="0"><stop offset="0" stopColor="white"/><stop offset="1" stopColor="black"/></linearGradient><mask id={fadeId} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]}><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} fill={'url(#'+gradientId+')'}/></mask></>}
@@ -164,8 +172,8 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
    {mapStyle==='nasa'&&<g data-nasa-imagery="" transform={projection} clipPath={clip} aria-hidden="true">
      {[-360,0,360].map(offset=><image key={offset} href="/geography/earth.webp" x={offset} y="0" width="360" height="180" preserveAspectRatio="none"/>)}
    </g>}
-   {pool.map(c=><g key={c.id} transform={projection} clipPath={clip} mask={c.id==='ru'?fade:undefined} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
-    <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
+   {pool.map(c=><g key={c.id} transform={projection} clipPath={clip} mask={c.id==='ru'?fade:undefined} data-country={c.id} data-claimed={won.has(c.id)} data-alternative={comparison&&c.id===alternative||undefined} fill={won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
+    <title>{c.name}: {comparison?(won.has(c.id)?'Target country':c.id===alternative?'Comparison country':''):won.has(c.id)?'Identified':'Remaining'}</title>
     <WorldCountryShapes country={c} path={paths[c.id]} centre={centre} scale={scale} stretch={stretch}/>
    </g>)}
    {/* The final SVG layer is painted over every country, including during
@@ -178,9 +186,9 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
   </svg>
   {mapStyle==='nasa'&&<span className="around-the-world-imagery-credit">NASA Blue Marble</span>}
   </div>
-  <div className="game-legend" aria-label="Map legend"><span><i className="identified-swatch" aria-hidden="true"/>Identified</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></div>
+  <div className="game-legend" aria-label="Map legend">{comparison?<><span><i className="identified-swatch" aria-hidden="true"/>{byId.get(latest)?.name}</span>{alternative&&<span><i className="spot-alternative-swatch" aria-hidden="true"/>{byId.get(alternative)?.name}</span>}</>:<><span><i className="identified-swatch" aria-hidden="true"/>Identified</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></>}</div>
   </div>
-  {!regional&&<div className="around-the-world-regional" role="group" aria-label="Regional progress">
+  {!regional&&!comparison&&<div className="around-the-world-regional" role="group" aria-label="Regional progress">
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
    return <div className="around-the-world-region-card setting-option-body" key={region} data-region={region} data-complete={count===pool.length} aria-label={region+': '+count+' of '+pool.length+' countries identified'}>
@@ -193,7 +201,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
  </section>;
 // Game state is read from storage before each update, so the same claims can
 // arrive as a new array. Only a change to the ordered claims affects the map.
-},(previous,next)=>previous.region===next.region&&previous.mapStyle===next.mapStyle&&previous.claimed.length===next.claimed.length&&previous.claimed.every((id,index)=>id===next.claimed[index]));
+},(previous,next)=>previous.region===next.region&&previous.mapStyle===next.mapStyle&&previous.comparison===next.comparison&&previous.alternative===next.alternative&&previous.claimed.length===next.claimed.length&&previous.claimed.every((id,index)=>id===next.claimed[index]));
 function AroundTheWorld({epoch}){
  const [state,update,warning]=useGame('aroundtheworld',epoch);
  const region=state.region??'World',pool=React.useMemo(()=>aroundPool(countries,region),[region]),title=aroundTitle(region);
@@ -208,7 +216,7 @@ function AroundTheWorld({epoch}){
  function next(){update(s=>aroundTheWorldNext(s,countries));}
  useGameKeys(key=>{if(finished)return false;if(state.result&&key==='enter'){next();return true;}const index=['a','b','c','d'].indexOf(key);if(!state.result&&mode==='choice'&&index>=0&&state.options?.[index]){answer(false,state.options[index]);return true;}return false;});
  return <div className="game-content around-the-world-content">
-  <GameHeader actions={<div className="mode-switch map-style-switch" role="group" aria-label="Map style">{[['nasa','NASA','globe'],['flat','Flat','map']].map(([style,label,icon])=><button key={style} type="button" aria-label={label+' map'} aria-pressed={mapStyle===style} onClick={()=>update(s=>(s.mapStyle??'nasa')===style?s:{...s,mapStyle:style})}><Icon name={icon} size={16}/>{label}</button>)}</div>} help={`Identify all ${pool.length} countries to colour in the map. Switch between the flat map and NASA satellite imagery using the map-style selector. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button.`}><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {pool.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
+  <GameHeader actions={<MapStyleSwitch style={mapStyle} onChange={style=>update(s=>(s.mapStyle??'nasa')===style?s:{...s,mapStyle:style})}/>} help={`Identify all ${pool.length} countries to colour in the map. Switch between the flat map and NASA satellite imagery using the map-style selector. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button.`}><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {pool.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
   <GameWarning warning={warning}/>
   <div className="around-the-world-layout" data-region={region}>
   {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>{title} complete!</h2><p>All {pool.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" data-mode={mode} aria-label="Name the country">
@@ -241,7 +249,7 @@ function GameResultDetails({kind,state,epoch}){
 }
 export default function Games({kind,epoch,navigate,onClose}){
  const titles={spot:'Similar flags',aroundtheworld:aroundTitle(readGame('aroundtheworld',epoch,countries)?.region)};
- return <Screen title={titles[kind]} screen="games" wide={kind==='aroundtheworld'} navigate={navigate} onClose={onClose}>
+ return <Screen title={titles[kind]} screen="games" wide={true} navigate={navigate} onClose={onClose}>
   {kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch}/>:<AroundTheWorld key={'aroundtheworld-'+epoch} epoch={epoch}/>}
  </Screen>;
 }

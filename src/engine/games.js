@@ -146,29 +146,48 @@ export function shuffle(items,random=Math.random){
  for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
  return out;
 }
-export function newSpot(countries,random=Math.random){
+export const spotDifficulties=[['all','All similarities'],['close','Close similarities'],['near','Near-identical flags']];
+const pairKey=choices=>[...choices].sort().join(':');
+// Explicitly curated subsets; broad colour/layout similarities remain in All.
+const nearPairs=new Set('ro:td id:mc at:lv lu:nl au:nz ci:ie co:ec ni:sv hn:ni hn:sv si:sk ru:sk ru:si ml:sn jo:ps eg:ye iq:ye ad:md md:ro mc:sg id:sg'.split(' '));
+const closePairs=new Set('qa:bh co:ve ec:ve it:mx fr:it ie:it ci:it gn:ml cm:sn cm:ml bo:gh gh:et eg:iq jo:sd ps:sd ps:ae kw:ps ae:kw cr:th py:nl lu:py hr:rs rs:sk hr:sk hr:si ad:ro ad:td md:td at:lb my:us lr:us lr:my tn:tr no:is dk:no fi:no fi:is fj:tv fj:nz au:fj au:tv nz:tv ar:sv ar:ni ar:uy gt:sv gt:hn bg:hu hu:ir ir:tj hu:tj bw:ee ga:sl ht:li cn:vn jp:bd bd:pw jp:pw fm:so'.split(' '));
+export function spotPool(difficulty='all'){
+ return flagPairs.filter(([a,b])=>difficulty==='all'||nearPairs.has(pairKey([a,b]))||(difficulty==='close'&&closePairs.has(pairKey([a,b]))));
+}
+export function newSpot(countries,random=Math.random,difficulty='all',adaptive=true){
  const ids=new Set(countries.map(c=>c.id));
- const deck=shuffle(flagPairs.filter(([a,b])=>ids.has(a)&&ids.has(b)),random).map(([a,b])=>({choices:shuffle([a,b],random),target:random()<.5?a:b}));
- return {deck,answers:[],review:false,previousAnswered:0,previousCorrect:0,runId:newRunId()};
+ const deck=shuffle(spotPool(difficulty).filter(([a,b])=>ids.has(a)&&ids.has(b)),random).map(([a,b])=>({choices:shuffle([a,b],random),target:random()<.5?a:b}));
+ return {deck,answers:[],review:false,previousAnswered:0,previousCorrect:0,previousStreak:0,previousBestStreak:0,difficulty,adaptive,mapStyle:'nasa',runId:newRunId()};
 }
 export function spotRound(s){return s.deck[s.answers.length-(s.review?1:0)]??null;}
-export function spotAnswered(s){return (s.previousAnswered??0)+s.answers.length;}
+export function spotAnswered(s){return (s.previousAnswered??0)+s.answers.filter(id=>id!==null).length;}
 export function spotScore(s){return (s.previousCorrect??0)+s.answers.filter((id,i)=>id===s.deck[i].target).length;}
+export function spotStreaks(s){
+ let streak=s.previousStreak??0,best=s.previousBestStreak??0;
+ s.answers.forEach((id,i)=>{streak=id===s.deck[i].target?streak+1:0;best=Math.max(best,streak);});
+ return {streak,best};
+}
 export function spotAnswer(s,index,id){
  const round=spotRound(s);
- if(s.review||index!==spotAnswered(s)||!round||!round.choices.includes(id))return s;
- return {...s,answers:[...s.answers,id],review:true};
+ if(s.review||index!==s.answers.length||!round||(id!==null&&!round.choices.includes(id)))return s;
+ const answers=[...s.answers,id],deck=[...s.deck];
+ // One delayed retry per original pair, with a bounded batch size compatible
+ // with the existing results ledger. Never repeat an already retried pair.
+ if(s.adaptive!==false&&id!==round.target&&!round.retry&&deck.length<195&&deck.length-answers.length>=4){
+  deck.splice(answers.length+4,0,{choices:[...round.choices].reverse(),target:round.target,retry:true});
+ }
+ return {...s,deck,answers,review:true};
 }
 export function spotNext(s,countries,random=Math.random){
  if(!s.review)return s;
  if(s.answers.length<s.deck.length)return {...s,review:false};
- const next=newSpot(countries,random);
- // Avoid repeating the last comparison immediately at a cycle boundary.
+ const next=newSpot(countries,random,s.difficulty??'all',s.adaptive!==false);
  const last=s.deck.at(-1).choices;
  if(next.deck.length>1&&next.deck[0].choices.every(id=>last.includes(id))){
   [next.deck[0],next.deck[1]]=[next.deck[1],next.deck[0]];
  }
- return {...next,previousAnswered:spotAnswered(s),previousCorrect:spotScore(s)};
+ const {streak,best}=spotStreaks(s);
+ return {...next,mapStyle:s.mapStyle??'nasa',previousAnswered:spotAnswered(s),previousCorrect:spotScore(s),previousStreak:streak,previousBestStreak:best};
 }
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
 export function newAroundTheWorld(countries,random=Math.random,region='World'){
@@ -201,15 +220,22 @@ export function validGame(kind,s,countries){
  const ids=new Set(countries.map(c=>c.id));
  if(s.runId!==undefined&&(typeof s.runId!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(s.runId)))return false;
  if(kind==='spot'){
-  if(!Array.isArray(s.deck)||!s.deck.length||s.deck.length>flagPairs.length||!Array.isArray(s.answers)||s.answers.length>s.deck.length||typeof s.review!=='boolean'||(s.review&&!s.answers.length)||(!s.review&&s.answers.length===s.deck.length))return false;
+  if(!Array.isArray(s.deck)||!s.deck.length||s.deck.length>195||!Array.isArray(s.answers)||s.answers.length>s.deck.length||typeof s.review!=='boolean'||(s.review&&!s.answers.length)||(!s.review&&s.answers.length===s.deck.length))return false;
   const priorAnswered=s.previousAnswered??0,priorCorrect=s.previousCorrect??0;
   if(!Number.isSafeInteger(priorAnswered)||priorAnswered<0||!Number.isSafeInteger(priorCorrect)||priorCorrect<0||priorCorrect>priorAnswered||!Number.isSafeInteger(priorAnswered+s.answers.length))return false;
-  const keys=new Set();
+  if(s.difficulty!==undefined&&!spotDifficulties.some(([id])=>id===s.difficulty))return false;
+  if(s.adaptive!==undefined&&typeof s.adaptive!=='boolean')return false;
+  if(s.mapStyle!==undefined&&!['flat','nasa'].includes(s.mapStyle))return false;
+  const streak=s.previousStreak??0,best=s.previousBestStreak??0;
+  if(!Number.isSafeInteger(streak)||!Number.isSafeInteger(best)||streak<0||best<streak||best>priorCorrect)return false;
+  const keys=new Set(),retries=new Set();
   for(const q of s.deck){
    if(!q||!Array.isArray(q.choices)||q.choices.length!==2||q.choices[0]===q.choices[1]||!q.choices.every(id=>ids.has(id))||!q.choices.includes(q.target)||!pairNote(q.choices))return false;
-   const key=[...q.choices].sort().join(':');if(keys.has(key))return false;keys.add(key);
+   const key=pairKey(q.choices);
+   if(q.retry===true){if(!keys.has(key)||retries.has(key))return false;retries.add(key);}
+   else {if(keys.has(key)||q.retry!==undefined)return false;keys.add(key);}
   }
-  return s.answers.every((id,i)=>s.deck[i].choices.includes(id));
+  return s.answers.every((id,i)=>id===null||s.deck[i].choices.includes(id));
  }
  if(kind!=='aroundtheworld'||!Array.isArray(s.queue)||!Array.isArray(s.claimed)||!Number.isSafeInteger(s.misses)||s.misses<0)return false;
  const region=s.region??'World';

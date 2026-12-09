@@ -3,7 +3,7 @@ import countries from '../countries.json';
 import {quizClues,normaliseSearch,forcedChoice,regionOf,regions,eligible,skillKey,summary,retentionLevel,isDue} from '../learning';
 import {Screen,useViewState,NavigationContext} from './Screen';
 import {readGameResults,bestResult,missedCountries,aroundResultRegion,spotResult} from '../engine/game-results';
-import {readGame,spotScore,spotAnswered,aroundTitle,aroundPool,worldRegions} from '../engine/games';
+import {readGame,spotScore,spotAnswered,flagPairs,aroundTitle,aroundPool,worldRegions} from '../engine/games';
 import {gameForRoute} from '../engine/routes';
 import {MasteryMap,History,ConfusionReview} from './LearningInsights';
 
@@ -97,6 +97,11 @@ function GameRecords({game,records,active}){
  const partial=game==='spot'?spotResult(active):null;
  const totals=partial&&!games.some(r=>r.id===partial.id)?[partial,...games]:games;
  const best=bestResult(games,game),missed=missedCountries(totals).slice(0,10);
+ const coverage=new Map();
+ if(game==='spot')for(const record of totals)for(const [key,targets] of Object.entries(record.pairProgress??{})){
+  const seen=coverage.get(key)??new Set();targets.forEach(id=>seen.add(id));coverage.set(key,seen);
+ }
+ const mastered=flagPairs.filter(([a,b])=>coverage.get([a,b].sort().join(':'))?.size===2).length;
  const number=game==='aroundtheworld'?totals.reduce((n,r)=>n+r.mistakes,0):totals.reduce((n,r)=>n+r.correct,0);
  const total=totals.reduce((n,r)=>n+r.total,0);
  return <section className="progress-card game-records">
@@ -107,6 +112,7 @@ function GameRecords({game,records,active}){
      <div className="progress-metric"><span>{game==='aroundtheworld'?'Fewest mistakes':'Highest recorded accuracy'}</span><strong>{best?(game==='aroundtheworld'?best.mistakes:Math.round(best.correct/best.total*100)+'%'):'—'}</strong></div>
      <div className="progress-metric"><span>{game==='aroundtheworld'?'Total mistakes':'Overall unassisted accuracy'}</span><strong>{game==='aroundtheworld'?number:total?Math.round(number/total*100)+'%':'—'}</strong></div>
    </div>
+   {game==='spot'&&<div className="progress-metric"><span>Pairs mastered (both flags answered correctly)</span><strong>{mastered} / {flagPairs.length}</strong><small>{coverage.size} pairs attempted since coverage tracking began</small></div>}
    {active&&(game!=='aroundtheworld'||(active.region??'World')===worldRegion)&&<p>Latest game: {game==='spot'?spotScore(active)+' correct of '+spotAnswered(active)+' answered':active.claimed.length+' of '+aroundPool(countries,active.region).length+' countries identified · '+active.misses+' mistakes'}</p>}
    {!games.length?<p>{game==='spot'?'Recorded comparison batches will appear here.':'Completed games will appear here. Earlier games without recorded results are not included.'}</p>:<>
      <h3>Recent results</h3><ul className="stats-list">{games.slice(0,5).map(r=><li key={r.id}><span>{new Date(r.at).toLocaleDateString('en-GB')}<small>{r.group}</small></span><strong>{game==='aroundtheworld'?r.mistakes+' mistakes':r.correct+' / '+r.total}</strong></li>)}</ul>
