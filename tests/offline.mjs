@@ -27,7 +27,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
   try{
     const context=await browser.newContext();
     const page=await context.newPage();
-    await page.goto(base);
+    await page.goto(base+'/#practice');
     await page.getByRole('button',{name:'Settings',exact:true}).click();
     await page.getByRole('tab',{name:'Preferences',exact:true}).click();
     await page.getByRole('button',{name:'Enable offline practice',exact:true}).click();

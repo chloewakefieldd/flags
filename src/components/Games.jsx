@@ -43,17 +43,17 @@ function useGame(kind,epoch){
  return [state,update,warning];
 }
 function GameWarning({warning}){return warning?<p role="alert" className="storage-warning">Game progress could not be saved on this device.</p>:null;}
-function GameHeader({children,onNewGame,help}){
+function GameHeader({children,help}){
  return <div className="game-header"><div className="game-metrics">{children}</div><div className="game-header-actions">
   {help&&<details className="game-help"><summary aria-label="How to play"><Icon name="help" size={18}/><span>How to play</span></summary><div className="game-help-content"><strong>How to play</strong><p>{help}</p></div></details>}
-  <button className="hint-button game-restart" aria-label="New game" onClick={onNewGame}><Icon name="repeat" size={18}/><span>New game</span></button></div></div>;
+  </div></div>;
 }
 function GameFlag({id,alt=''}){return <div className="game-flag"><Flag country={byId.get(id)} alt={alt}/></div>;}
-function Spot({epoch,onNewGame}){
+function Spot({epoch}){
  const [state,update,warning]=useGame('spot',epoch);
  const round=spotRound(state),review=state.review,picked=review?state.answers.at(-1):null,correct=picked===round?.target;
  return <div className="game-content">
-  <GameHeader onNewGame={onNewGame}><span className="around-the-world-count"><strong>{spotScore(state)}<small> / {state.deck.length}</small></strong><span>Correct answers</span></span><span className="around-the-world-metric"><strong>{Math.min(state.answers.length+(review?0:1),state.deck.length)} / {state.deck.length}</strong><span>Round</span></span></GameHeader>
+  <GameHeader><span className="around-the-world-count"><strong>{spotScore(state)}<small> / {state.deck.length}</small></strong><span>Correct answers</span></span><span className="around-the-world-metric"><strong>{Math.min(state.answers.length+(review?0:1),state.deck.length)} / {state.deck.length}</strong><span>Round</span></span></GameHeader>
   <progress className="around-the-world-progress" aria-label="Rounds answered" value={state.answers.length} max={state.deck.length}/>
   <GameWarning warning={warning}/>
   {!round?<section className="game-panel game-complete" aria-live="polite"><Icon name="check" size={32}/><h2>Comparison complete!</h2><p>You identified {spotScore(state)} of {state.deck.length} flags correctly.</p><button className="submit" onClick={()=>update(()=>make.spot())}>Play again <Icon name="next" size={18}/></button></section>:<>
@@ -150,7 +150,7 @@ function AroundTheWorldMap({claimed,latest}){
   </div>
  </section>;
 }
-function AroundTheWorld({epoch,onNewGame}){
+function AroundTheWorld({epoch}){
  const [state,update,warning]=useGame('aroundtheworld',epoch);
  const [guess,setGuess]=useState('');
  const id=state.result?.id??state.queue[0],country=byId.get(id),finished=!state.queue.length&&!state.result;
@@ -163,7 +163,7 @@ function AroundTheWorld({epoch,onNewGame}){
  function restart(){setGuess('');update(s=>aroundTheWorldMode(make.aroundtheworld(),s.mode??'type',countries));}
  function next(){update(s=>aroundTheWorldNext(s,countries));}
  return <div className="game-content around-the-world-content">
-  <GameHeader onNewGame={onNewGame} help="Identify all 195 countries to colour in the world. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible."><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {countries.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
+  <GameHeader help="Identify all 195 countries to colour in the world. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible."><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {countries.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
   <GameWarning warning={warning}/>
   <div className="around-the-world-layout">
   {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>Around the world complete!</h2><p>All {countries.length} countries with {state.misses} mistakes.</p><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">
@@ -189,9 +189,9 @@ function AroundTheWorld({epoch,onNewGame}){
   </div>
   </div>;
 }
-export default function Games({kind,epoch,navigate,onClose,onNewGame}){
+export default function Games({kind,epoch,navigate,onClose}){
  const titles={spot:'Spot the difference',aroundtheworld:'Around the world'};
  return <Screen title={titles[kind]} screen="games" wide={kind==='aroundtheworld'} navigate={navigate} onClose={onClose}>
-  {kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch} onNewGame={onNewGame}/>:<AroundTheWorld key={'aroundtheworld-'+epoch} epoch={epoch} onNewGame={onNewGame}/>}
+  {kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch}/>:<AroundTheWorld key={'aroundtheworld-'+epoch} epoch={epoch}/>}
  </Screen>;
 }

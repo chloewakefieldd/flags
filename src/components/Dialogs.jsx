@@ -69,7 +69,7 @@ const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Every countr
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
-export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',unfinishedGames={}}){
+export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',unfinishedGames={},required=false}){
   const locked=false;
   const prefix=newGame?'new-game':'settings';
   const [game,setGame]=useState(initialGame);
@@ -155,11 +155,11 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     selectView(tabs[next][0]);
     event.currentTarget.parentElement.children[next].focus();
   }
-  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-game={newGame?game:undefined} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(changed||confirmReset)event.preventDefault();}} onClick={event=>{if(event.target===dialog.current&&!changed&&!confirmReset)close();}}>
+  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-required={required} data-game={newGame?game:undefined} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(required||changed||confirmReset)event.preventDefault();}} onClick={event=>{if(!required&&event.target===dialog.current&&!changed&&!confirmReset)close();}}>
     <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(newGame)onApply(game,draft);close();}}>
       <header className="settings-header">
         <h2 id={prefix+'-title'} tabIndex={-1} autoFocus>{newGame?'New game':'Settings'}</h2>
-        <button type="button" className="icon-button" aria-label={newGame?'Close new game':'Close settings'} onClick={close}><Icon name="close"/></button>
+        {!required&&<button type="button" className="icon-button" aria-label={newGame?'Close new game':'Close settings'} onClick={close}><Icon name="close"/></button>}
       </header>
       {newGame&&<>
       <h3 className="new-game-section-label" id="new-game-mode-heading">Game mode</h3>
@@ -218,7 +218,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         </div></>:<>
         {newGame&&unfinishedGames[game]&&<p className="settings-note">Starting replaces your unfinished {game==='quiz'?'quiz':'game'}.</p>}
         <div className="settings-footer-actions">
-          <button type="button" className="hint-button" onClick={close}>{newGame?'Cancel':'Close'}</button>
+          {!required&&<button type="button" className="hint-button" onClick={close}>{newGame?'Cancel':'Close'}</button>}
           {newGame&&<button type="submit" className="submit">Start game</button>}
         </div></>}
       </footer>

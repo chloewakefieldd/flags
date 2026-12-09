@@ -1088,3 +1088,30 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
  .settings-dialog[data-kind="new-game"][data-game="quiz"] .settings-nav {padding-inline:14px;}
  .settings-dialog[data-kind="new-game"][data-game="quiz"] .settings-nav::after {inset-inline:14px;}
 }
+
+/* The root route has no game content until the player starts one. */
+.game-landing {min-height:100svh;}
+.settings-dialog[data-required=true] .settings-header {min-height:72px;}
+.utility-actions .new-game-nav span {display:inline;}
+.screen-navigation {grid-template-columns:repeat(4,minmax(0,1fr)) 44px;}
+.screen-navigation .new-game-nav {white-space:nowrap;}
+.screen-navigation .screen-settings {padding-inline:0;}
+@media(max-width:600px){
+ .utility-actions .new-game-nav {gap:4px;}
+ .utility-actions .new-game-nav span {display:inline;}
+}
+@media(max-width:480px){
+ .screen-navigation {grid-template-columns:repeat(4,minmax(0,1fr)) 36px;}
+ .screen-navigation .new-game-nav {gap:3px;font-size:.72rem;}
+ .screen-navigation .new-game-nav svg {width:14px;height:14px;}
+ .utility-actions button {min-width:32px;padding-inline:3px;gap:3px;}
+ .utility-actions .new-game-nav {font-size:.78rem;}
+ .settings-dialog[data-required=true] .settings-header {min-height:54px;}
+}
+@media(max-width:350px){
+ .screen-navigation {grid-template-columns:repeat(4,minmax(0,1fr)) 30px;gap:3px;}
+ .screen-navigation button {font-size:.65rem;gap:2px;}
+ .screen-navigation .new-game-nav {font-size:.65rem;gap:2px;}
+ .screen-navigation .new-game-nav svg {width:12px;height:12px;}
+ .utility-actions .new-game-nav {font-size:.72rem;}
+}

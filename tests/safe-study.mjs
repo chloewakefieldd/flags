@@ -20,7 +20,7 @@ export async function testSafeStudy(browser,name){
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base);
+  await page.goto(base+'/#practice');
   await configure(page,{Region:'Europe'});
   await btn(page,'Skip').click();await waitRound(page,2);
   await page.locator('#country-name').fill('unfinished Europe draft');
@@ -34,7 +34,7 @@ export async function testSafeStudy(browser,name){
   assert.equal(await page.locator('#country-name').inputValue(),'unfinished Europe draft');
   const second=await context.newPage();
   second.on('pageerror',e=>errors.push(e.message));
-  await second.goto(base);
+  await second.goto(base+'/#practice');
   await waitRound(second,2);
   await btn(page,'Skip').click();await waitRound(page,3);
   await btn(second,'Multiple choice').click();

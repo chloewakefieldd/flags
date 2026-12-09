@@ -18,8 +18,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     page.on('pageerror',error=>errors.push({message:error.message,screen:page.url()}));
     await page.goto(base);
     const settings=page.getByRole('button',{name:'New game',exact:true});
-    await settings.click();
     const dialog=page.getByRole('dialog',{name:'New game'});
+    await dialog.waitFor({state:'visible'});
+    assert.equal(await page.locator('.practice').count(),0,'landing has no quiz behind the modal');
+    assert.equal(await dialog.getByRole('button',{name:'Close new game'}).count(),0);
+    assert.equal(await dialog.getByRole('button',{name:'Cancel',exact:true}).count(),0);
+    await page.keyboard.press('Escape');
+    assert.ok(await dialog.isVisible(),'initial game selection cannot be dismissed');
+    await page.mouse.click(1,1);
+    assert.ok(await dialog.isVisible(),'backdrop cannot dismiss initial game selection');
     assert.ok(await dialog.getByRole('heading',{name:'Game mode',exact:true}).isVisible());
     assert.ok(await dialog.getByRole('heading',{name:'Quiz configuration',exact:true}).isVisible());
     const gameDescription=dialog.locator('#new-game-mode-description');
@@ -47,6 +54,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await selectSetting(page,'Spelling','flexible');
     await page.getByRole('button',{name:'Start game'}).click();
     await page.waitForFunction(()=>document.querySelector('.clues-flag .flag')?.dataset.fitted==='true');
+    assert.ok(page.url().endsWith('#practice'),'started quiz has a resumable route');
+    assert.equal(await settings.innerText(),'New Game');
+    assert.ok(await page.getByRole('button',{name:'Settings',exact:true}).isVisible());
     assert.equal(await page.locator('.world').count(),0);
     const ids=new Set(['au','fj','ki','mh','fm','nr','nz','pw','pg','ws','sb','to','tv','vu']);
     const visited=new Set();
@@ -526,16 +536,16 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         return innerWidth===width&&innerHeight===height&&screen&&getComputedStyle(screen).getPropertyValue('--narrow-density').trim()===density;
       },viewport);
       await page.waitForFunction(()=>{
-        const restart=document.querySelector('.around-the-world-content .game-restart span'),help=document.querySelector('.around-the-world-content .game-help summary span');
-        return restart&&help&&getComputedStyle(restart).display==='none'&&getComputedStyle(help).display==='none';
+        const help=document.querySelector('.around-the-world-content .game-help summary span');
+        return help&&getComputedStyle(help).display==='none';
       });
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await assertCardBars();
       const header=await page.locator('.around-the-world-content .game-header').evaluate(node=>{
         const a=node.querySelector('.game-metrics').getBoundingClientRect(),b=node.querySelector('.game-header-actions').getBoundingClientRect();
-        const restart=node.querySelector('.game-restart span'),help=node.querySelector('.game-help summary span');
+        const help=node.querySelector('.game-help summary span');
         const metricsEnd=Math.max(...[...node.querySelectorAll('.game-metrics>span')].map(el=>el.getBoundingClientRect().right));
-        return {metricsRight:a.right,metricsEnd,actionsLeft:b.left,overlapY:Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),height:node.getBoundingClientRect().height,iconsOnly:getComputedStyle(restart).display==='none'&&getComputedStyle(help).display==='none'};
+        return {metricsRight:a.right,metricsEnd,actionsLeft:b.left,overlapY:Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top),height:node.getBoundingClientRect().height,iconsOnly:getComputedStyle(help).display==='none'};
       });
       assert.ok(header.actionsLeft>=Math.max(header.metricsRight,header.metricsEnd)-1&&header.overlapY>0&&header.height<=65,'narrow header remains on one row: '+JSON.stringify({viewport,header}));
       assert.equal(header.iconsOnly,true,'narrow layouts use compact header actions');
