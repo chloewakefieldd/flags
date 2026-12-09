@@ -29,11 +29,16 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(await dialog.isVisible(),'backdrop cannot dismiss initial game selection');
     assert.ok(await dialog.getByRole('heading',{name:'Game mode',exact:true}).isVisible());
     assert.ok(await dialog.getByRole('heading',{name:'Quiz configuration',exact:true}).isVisible());
+    const configuration=dialog.locator('.quiz-configuration');
+    assert.equal(await configuration.getByRole('tab').count(),4);
+    assert.equal(await configuration.getByRole('tabpanel').count(),1);
+    assert.equal(await configuration.locator('.game-mode-picker').count(),0);
     const gameDescription=dialog.locator('#new-game-mode-description');
     assert.equal(await gameDescription.innerText(),'Practise identifying countries using your chosen question style.');
     assert.equal(await dialog.locator('.settings-note').count(),0,'fresh quiz has no replacement warning');
     await dialog.getByRole('radio',{name:'Around the world',exact:true}).locator('..').click();
     assert.equal(await dialog.getByRole('heading',{name:'Quiz configuration',exact:true}).count(),0);
+    assert.equal(await configuration.count(),0,'non-quiz games omit the whole configuration section');
     assert.equal(await gameDescription.innerText(),'Identify all 195 countries and colour in the world map.');
     assert.equal(await dialog.locator('.game-mode-description').count(),1,'all modes share the same description slot');
     await page.keyboard.press('Shift');
@@ -56,6 +61,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.waitForFunction(()=>document.querySelector('.clues-flag .flag')?.dataset.fitted==='true');
     assert.ok(page.url().endsWith('#practice'),'started quiz has a resumable route');
     assert.equal(await settings.innerText(),'New Game');
+    assert.ok(await settings.locator('span').isVisible(),'New Game text remains visible on mobile');
     assert.ok(await page.getByRole('button',{name:'Settings',exact:true}).isVisible());
     assert.equal(await page.locator('.world').count(),0);
     const ids=new Set(['au','fj','ki','mh','fm','nr','nz','pw','pg','ws','sb','to','tv','vu']);

@@ -457,9 +457,6 @@ dialog::backdrop { background: #101214c9; }
 @media (min-width: 480px) and (max-width: 767px) and (min-height: 900px) {
   .practice { padding-top: clamp(16px, 4svh, 42px); }
 }
-@media (max-width: 600px) {
-  .utility-actions button:first-child span { display: none; }
-}
 @media (max-width: 480px) {
   .letter-hint { gap: 8px; }
   #hint-spelling { height: 3.5rem; min-height: 3.5rem; }
@@ -1059,7 +1056,7 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   flex:none;margin:0 24px 10px;color:var(--muted);font-size:.94rem;
   font-weight:750;line-height:1.3;user-select:none;-webkit-user-select:none;
 }
-.quiz-configuration-heading {border-top:1px solid var(--line);padding-top:16px;margin-bottom:10px;}
+
 .settings-dialog[data-kind="new-game"] .game-mode-picker {padding-bottom:0;}
 .settings-dialog[data-kind="new-game"] .game-mode-picker .setting-option-body {min-height:86px;}
 .settings-dialog[data-kind="new-game"] .game-mode-description {
@@ -1067,12 +1064,25 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
   margin:8px 24px 10px;padding:0;font-size:.85rem;line-height:1.45;
 }
 .settings-dialog[data-kind="new-game"]:not([data-game="quiz"]) .game-mode-description {margin-bottom:14px;}
-.settings-dialog[data-kind="new-game"][data-game="quiz"] .settings-nav {
-  position:relative;padding-inline:24px;border-bottom-color:transparent;
+/* A single subordinate surface groups all of the selected game's controls.
+   Preserve the existing tile/selected styles and allow long panels to scroll. */
+.settings-dialog[data-kind="new-game"] #new-game-mode-heading {color:var(--ink);}
+.quiz-configuration {
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;
+  margin:0 24px 12px;border:1px solid var(--line);border-radius:var(--radius-lg);
+  background:color-mix(in srgb,var(--surface) 96%,var(--ink) 4%);
 }
-.settings-dialog[data-kind="new-game"][data-game="quiz"] .settings-nav::after {
-  content:'';position:absolute;inset-inline:24px;bottom:-1px;height:1px;background:var(--line);pointer-events:none;
+.quiz-configuration .quiz-configuration-heading {
+  margin:12px 12px 8px;font-size:.88rem;
 }
+.quiz-configuration .settings-nav {
+  margin:0 12px;padding:0 0 8px;
+}
+.quiz-configuration .settings-body {
+  padding:12px 12px 12px;
+  border-radius:0 0 var(--radius-lg) var(--radius-lg);
+}
+.settings-dialog[data-kind="new-game"]:is([data-view="question"],[data-view="session"],[data-view="answers"]) .quiz-configuration .settings-body {padding-bottom:8px;}
 /* Shift alone (including screenshot shortcuts) does not switch pointer focus
    into keyboard navigation. Keep visible focus for actual keyboard movement. */
 .settings-dialog[data-pointer-focus=true] .setting-option input:focus+.setting-option-body {outline:none;}
@@ -1081,12 +1091,14 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
  .settings-dialog[data-kind="new-game"] {--settings-top:10px;}
  .settings-dialog[data-kind="new-game"] .settings-header {padding-bottom:12px;}
  .new-game-section-label {margin-inline:14px;margin-bottom:8px;font-size:.86rem;}
- .quiz-configuration-heading {padding-top:12px;}
  .settings-dialog[data-kind="new-game"] .game-mode-picker .setting-option-body {min-height:70px;}
  .settings-dialog[data-kind="new-game"] .game-mode-description {margin:6px 14px 8px;font-size:.77rem;}
  .settings-dialog[data-kind="new-game"]:not([data-game="quiz"]) .game-mode-description {margin-bottom:12px;}
- .settings-dialog[data-kind="new-game"][data-game="quiz"] .settings-nav {padding-inline:14px;}
- .settings-dialog[data-kind="new-game"][data-game="quiz"] .settings-nav::after {inset-inline:14px;}
+ .quiz-configuration {margin:0 10px 8px;}
+ .quiz-configuration .quiz-configuration-heading {margin:9px 8px 6px;font-size:.8rem;}
+ .quiz-configuration .settings-nav {margin-inline:8px;padding-bottom:6px;}
+ .quiz-configuration .settings-body {padding:10px 8px 8px;}
+ .settings-dialog[data-kind="new-game"]:is([data-view="question"],[data-view="session"],[data-view="answers"]) .quiz-configuration .settings-body {padding-bottom:6px;}
 }
 
 /* The root route has no game content until the player starts one. */

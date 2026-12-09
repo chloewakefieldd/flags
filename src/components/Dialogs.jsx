@@ -155,25 +155,12 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     selectView(tabs[next][0]);
     event.currentTarget.parentElement.children[next].focus();
   }
-  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-required={required} data-game={newGame?game:undefined} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(required||changed||confirmReset)event.preventDefault();}} onClick={event=>{if(!required&&event.target===dialog.current&&!changed&&!confirmReset)close();}}>
-    <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(newGame)onApply(game,draft);close();}}>
-      <header className="settings-header">
-        <h2 id={prefix+'-title'} tabIndex={-1} autoFocus>{newGame?'New game':'Settings'}</h2>
-        {!required&&<button type="button" className="icon-button" aria-label={newGame?'Close new game':'Close settings'} onClick={close}><Icon name="close"/></button>}
-      </header>
-      {newGame&&<>
-      <h3 className="new-game-section-label" id="new-game-mode-heading">Game mode</h3>
-      <div className="game-mode-picker" role="radiogroup" aria-labelledby="new-game-mode-heading" aria-describedby="new-game-mode-description">
-        {[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Spot the difference']].map(([id,icon,label])=><label className="setting-option" key={id}><input type="radio" name="new-game-mode" value={id} aria-label={label} checked={game===id} onChange={()=>{captureHeight();setGame(id);}}/><span className="setting-option-body"><Icon name={icon} size={27}/><span className="setting-option-copy">{label}</span></span></label>)}
-      </div>
-      <p id="new-game-mode-description" className="game-mode-description">{gameDescriptions[game]}</p>
-      {game==='quiz'&&<h3 className="new-game-section-label quiz-configuration-heading">Quiz configuration</h3>}
-      </>}
-      <nav className="settings-nav" style={{'--tab-count':tabs.length}} role="tablist" aria-label={newGame?'Quiz categories':'Settings categories'} hidden={confirmReset||(newGame&&game!=='quiz')}>
+  const configuration=<>
+      <nav className="settings-nav" style={{'--tab-count':tabs.length}} role="tablist" aria-label={newGame?'Quiz categories':'Settings categories'} hidden={confirmReset}>
         {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={prefix+'-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={prefix+'-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectView(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
-      <div className="settings-body" key={confirmReset?'reset':view} hidden={newGame&&game!=='quiz'}>
-        {newGame&&game!=='quiz'?null:confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
+      <div className="settings-body" key={confirmReset?'reset':view}>
+        {confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
           <div className="settings-reset-warning"><Icon name="info" size={28}/><h3 id="reset-title">Start from scratch?</h3></div>
           <p>This permanently clears all learning progress, scores, history, unfinished quizzes, daily practice, flag fact history and settings on this device. Other open tabs will also start fresh.</p>
           <p>Your appearance and feedback preferences will return to their defaults. This cannot be undone unless you have exported a progress backup.</p>
@@ -211,6 +198,24 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           </>}
         </section>}
       </div>
+  </>;
+  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-required={required} data-game={newGame?game:undefined} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(required||changed||confirmReset)event.preventDefault();}} onClick={event=>{if(!required&&event.target===dialog.current&&!changed&&!confirmReset)close();}}>
+    <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(newGame)onApply(game,draft);close();}}>
+      <header className="settings-header">
+        <h2 id={prefix+'-title'} tabIndex={-1} autoFocus>{newGame?'New game':'Settings'}</h2>
+        {!required&&<button type="button" className="icon-button" aria-label={newGame?'Close new game':'Close settings'} onClick={close}><Icon name="close"/></button>}
+      </header>
+      {newGame&&<>
+      <h3 className="new-game-section-label" id="new-game-mode-heading">Game mode</h3>
+      <div className="game-mode-picker" role="radiogroup" aria-labelledby="new-game-mode-heading" aria-describedby="new-game-mode-description">
+        {[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Spot the difference']].map(([id,icon,label])=><label className="setting-option" key={id}><input type="radio" name="new-game-mode" value={id} aria-label={label} checked={game===id} onChange={()=>{captureHeight();setGame(id);}}/><span className="setting-option-body"><Icon name={icon} size={27}/><span className="setting-option-copy">{label}</span></span></label>)}
+      </div>
+      <p id="new-game-mode-description" className="game-mode-description">{gameDescriptions[game]}</p>
+      </>}
+      {newGame?(game==='quiz'&&<section className="quiz-configuration" aria-labelledby="quiz-configuration-heading">
+        <h3 className="new-game-section-label quiz-configuration-heading" id="quiz-configuration-heading">Quiz configuration</h3>
+        {configuration}
+      </section>):configuration}
       <footer className="settings-footer">
         {confirmReset?<><p className="settings-note">This removes all saved app data.</p><div className="settings-footer-actions">
           <button type="button" className="hint-button" onClick={()=>{selectReset(false);setResetError(false);}}>Cancel reset</button>

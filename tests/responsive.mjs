@@ -202,6 +202,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const roundBeforeTheme=await page.locator('.round').innerText();
           assert.equal(await newGameDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0,'reset is not a global footer action');
           assert.equal(await newGameDialog.getByRole('tab').count(),4);
+          assert.equal(await newGameDialog.locator('.quiz-configuration').getByRole('tab').count(),4);
           async function checkSettingsPanel(){
             const fit=await newGameDialog.evaluate(node=>{
               const body=node.querySelector('.settings-body'),tiles=[...body.querySelectorAll('.setting-option-body,.theme-option')];
@@ -294,6 +295,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok(await newGameDialog.getByRole('button',{name:'Start game'}).isEnabled());
           await newGameDialog.getByRole('radio',{name:'Around the world'}).locator('..').click();
           assert.equal(await newGameDialog.getByRole('tab').count(),0);
+          assert.equal(await newGameDialog.locator('.quiz-configuration').count(),0);
           await newGameDialog.getByRole('radio',{name:'Quiz'}).locator('..').click();
           assert.equal(await newGameDialog.getByRole('tab').count(),4);
           assert.equal(await newGameDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
