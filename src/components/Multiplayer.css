@@ -1,8 +1,9 @@
 /* Multiplayer uses the app's existing theme, spacing and settings tiles. */
-.friends-content{display:grid;gap:14px;width:100%;align-items:start}
+.friends-content{display:grid;gap:12px;width:min(100%,1160px);margin-inline:auto;align-items:start}
+.friends-content :is(h2,h3,.friends-eyebrow,.friends-clock,.friends-round-number,.friends-player-progress,.friends-player-status,.friends-podium,.friends-settings-editor,.friends-settings-summary){user-select:none;-webkit-user-select:none}
 .friends-content :is(h2,h3,p,figure){margin:0}
 .friends-content h2{font-size:clamp(1.15rem,2vw,1.45rem);line-height:1.2}
-.friends-entry,.friends-lobby,.friends-question,.friends-players{display:grid;gap:16px;align-content:start;min-width:0}
+.friends-entry,.friends-lobby,.friends-question,.friends-players{display:grid;gap:12px;align-content:start;min-width:0}
 .friends-entry{width:min(100%,480px);margin-inline:auto;gap:20px}
 .friends-entry form,.friends-entry label{display:grid;gap:8px}
 .friends-entry input,.friends-question .entry-row input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:var(--radius-md);padding:12px;min-height:var(--control-height);min-width:0;width:100%}
@@ -18,16 +19,21 @@
 .friends-eyebrow{font-size:.78rem;font-weight:750;color:var(--muted);letter-spacing:.045em;text-transform:uppercase}
 .friends-room-code strong{font-size:clamp(1.85rem,4vw,2.6rem);line-height:1.15;letter-spacing:.13em;font-variant-numeric:tabular-nums}
 .friends-room-code p,.friends-note{color:var(--muted);font-size:.85rem;line-height:1.4}
-.friends-copy{white-space:nowrap;flex-shrink:0}
+.friends-copy{white-space:nowrap;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:6px;width:128px;min-height:44px}
 .friends-row,.friends-actions,.friends-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.friends-settings-editor{display:grid;gap:12px;min-width:0}
-.friends-settings-editor .settings-panel{padding:0;gap:16px}
+.friends-settings-editor{display:grid;gap:8px;min-width:0}
+.friends-settings-editor .settings-nav{padding-bottom:6px}
+.friends-settings-editor .settings-panel{height:clamp(180px,32svh,290px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px;align-content:start}
+.friends-settings-editor .settings-panel{gap:12px}
 .friends-settings-editor .setting-field{gap:8px}
 .friends-settings-editor .setting-seconds .setting-bank{grid-template-columns:repeat(3,minmax(0,1fr))}
 .friends-settings-editor .setting-seconds .setting-option-body{grid-template-rows:27px auto;min-height:72px;padding:8px 4px;gap:3px}
 .friends-settings-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
 .friends-settings-summary>div,.friends-selected-tile,.setting-static-selected{display:grid;min-width:0;margin:0}
-.friends-settings-summary .setting-option-body{height:100%;min-height:104px;grid-template-rows:44px auto;gap:4px;padding:8px 4px}
+.friends-settings-summary>div{grid-template-rows:auto 1fr;gap:4px}
+.friends-settings-summary dt{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.2}
+.friends-settings-summary .setting-static-selected>.setting-option-body{background:var(--field);border-color:var(--line);box-shadow:none}
+.friends-settings-summary .setting-option-body{height:100%;min-height:92px;grid-template-rows:44px auto;gap:4px;padding:8px 4px}
 .friends-settings-summary .setting-region .region-icon{width:68px;height:44px;max-width:100%}
 .friends-settings-summary .setting-option-copy{font-size:.83rem}
 .friends-settings-summary .setting-option-body{cursor:default}
@@ -35,10 +41,11 @@
 .friends-lobby-footer .submit,.friends-result-hero>.submit{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:280px}
 .friends-wait{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:.9rem}
 .friends-status-dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:50%;background:var(--muted)}
-.friends-players{gap:12px}
+.friends-players{gap:8px}
+.friends-players ul{max-height:clamp(140px,36svh,320px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .friends-players-heading>span{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .friends-players ul,.friends-review{list-style:none;padding:0;margin:0;display:grid;gap:0}
-.friends-players li{border-top:1px solid var(--line);padding:10px 0;display:flex;align-items:center;gap:8px;min-width:0}
+.friends-players li{border-top:1px solid var(--line);padding:7px 0;display:flex;align-items:center;gap:8px;min-width:0}
 .friends-players li:last-child{padding-bottom:0}
 .friends-identity{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
 .friends-avatar{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--raised);border:1px solid var(--line);font-weight:800;font-size:.9rem}
@@ -50,39 +57,53 @@
 .friends-players [data-answered=true] .friends-player-status{color:var(--ink);font-weight:750}
 .friends-players [data-answered=true] .friends-status-dot{background:var(--ink)}
 .friends-players [data-connected=false] .friends-status-dot{background:transparent;border:1px solid var(--muted)}
-.friends-remove{display:grid;place-items:center;min-width:36px;min-height:36px;padding:0;background:transparent;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--muted)}
+.friends-remove{display:grid;place-items:center;min-width:36px;min-height:36px;padding:0;background:transparent;border:1px solid transparent;border-radius:var(--radius-sm);color:var(--muted)}
 .friends-remove:hover{color:var(--incorrect);border-color:var(--incorrect-line)}
-.friends-player-progress{display:grid;gap:6px;color:var(--muted);font-size:.8rem}
-.friends-player-progress progress{width:100%;height:5px;accent-color:var(--muted)}
-.friends-round-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
-.friends-round-number{font-size:.92rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.friends-timer{display:flex;align-items:center;gap:10px;color:var(--ink)}
-.friends-clock{font-size:1.5rem;font-weight:850;font-variant-numeric:tabular-nums;line-height:1}
-.friends-timer-track{width:clamp(55px,9vw,112px);height:5px;overflow:hidden;background:var(--raised);border-radius:999px}
-.friends-timer-track>span{height:100%;display:block;border-radius:inherit;background:currentColor}
-.friends-timer[data-urgent=true]{color:var(--incorrect)}
-.friends-question{gap:16px}
-.friends-question .clues{min-height:0;justify-self:center;width:100%;align-items:stretch;gap:clamp(10px,2vw,20px)}
-.friends-question .clues-both{width:min(100%,900px)}
-.friends-question .clue{min-height:0;margin:0}
-.friends-question .clues-both .flag-clue{height:auto;padding-bottom:48px}
-.friends-question .clues-both .flag-picture{height:100%;min-height:0}
+.friends-player-progress{color:var(--muted);font-size:.8rem;line-height:1.4;font-variant-numeric:tabular-nums}
+.friends-playing-layout{--round-height:clamp(430px,calc(100svh - 200px),590px);--round-height:clamp(430px,calc(100dvh - 200px),590px)}
+.friends-round{height:var(--round-height);min-height:0;gap:10px;grid-template-rows:44px minmax(0,1fr);overflow:visible}
+.friends-round-header{display:grid;grid-template-columns:1fr 3.8ch;grid-template-rows:32px 4px;align-items:center;gap:4px 12px;min-width:0}
+.friends-round-number{font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.friends-clock{font-size:1.65rem;font-weight:850;font-variant-numeric:tabular-nums;line-height:1;text-align:right;white-space:nowrap}
+.friends-timer-track{grid-column:1/-1;width:100%;height:4px;overflow:hidden;background:var(--raised);border-radius:999px}
+.friends-timer-track>span{height:100%;display:block;border-radius:inherit;background:var(--ink);transition:width 80ms linear}
+.friends-round-header[data-urgent=true] .friends-clock{color:var(--incorrect)}
+.friends-round-header[data-urgent=true] .friends-timer-track>span{background:var(--incorrect)}
+.friends-question{grid-template-rows:44px minmax(0,1fr) auto 44px;align-content:stretch}
+.friends-question[data-clue=locate]{grid-template-rows:44px minmax(0,1fr) 44px}
+.friends-question .clues{min-height:0;justify-self:center;width:100%;align-items:stretch;gap:clamp(10px,2vw,20px);animation:none}
+.friends-question .clues-both{width:min(100%,900px);grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.friends-question .clue{min-height:0;margin:0;display:grid;align-items:center}
+.friends-question .clues-both .flag-clue{height:auto;padding-bottom:44px;grid-template-rows:minmax(0,1fr)}
+.friends-question .flag-picture{height:100%;min-height:0}
 .friends-question .clues-flag{width:min(100%,660px)}
-.friends-question .clues-flag .flag-picture{height:clamp(140px,32svh,330px)}
-.friends-question .clues-map{width:min(100%,700px)}
+.friends-question .clues-flag .flag-clue{padding:0;grid-template-rows:minmax(0,1fr)}
+.friends-question .clues-map{width:min(100%,780px)}
+.friends-question .clues-both>.clue:not(.flag-clue),.friends-question .clues-map>.clue{container-type:size}
+.friends-question .map-shell{width:min(100%,max(120px,calc((100cqh - 46px) * 2)));margin-inline:auto}
+.friends-question .map-toolbar{height:44px;margin-top:2px}
 .friends-question .clues-reverse,.friends-question .clues-locate{grid-template-columns:minmax(0,1fr)}
-.friends-question .choices:not(.flag-choices){grid-template-columns:repeat(2,minmax(0,1fr))}
-.friends-question .choices button:disabled{opacity:.6}
+.friends-question .clues-reverse{align-items:center}
+.friends-question .reverse-prompt{padding:0;line-height:1.15}
+.friends-question .locate-clue{min-height:0;align-content:start;overflow:auto}
+.friends-question .choices{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+.friends-question .choices button{min-height:60px;padding:8px 10px}
+.friends-question .flag-choices button{min-height:94px}
+.friends-question .choice-flag{height:clamp(60px,13svh,115px)}
+.friends-question .choices button:disabled{opacity:.78}
 .friends-question .choices button[data-picked=true]{opacity:1;border-color:var(--selected-line);background:var(--selected);box-shadow:inset 0 0 0 1px var(--selected-line)}
-.friends-answer-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border-top:1px solid var(--line);padding-top:10px}
-.friends-answer-footer p{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.82rem;line-height:1.3}
+.friends-choice-tick{display:grid;place-items:center;width:18px;flex:none;color:var(--ink)}
+.friends-answer-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;border-top:1px solid var(--line);padding-top:4px}
+.friends-answer-footer p{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.8rem;line-height:1.2}
 .friends-answer-footer p svg{flex:none}
-.friends-answer-footer .hint-button{flex:none;min-height:44px}
-.friends-countdown{min-height:clamp(330px,48svh,490px);grid-template-rows:auto 1fr}
-.friends-countdown-body{display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:16px 0}
-.friends-countdown-body p{color:var(--muted);font-size:.9rem}
-.friends-countdown-ring{display:grid;place-items:center;width:112px;height:112px;border:3px solid var(--selected-line);border-radius:50%;background:var(--raised)}
-.friends-countdown .friends-clock{font-size:3.6rem}
+.friends-answer-footer .hint-button{flex:none;min-height:40px;margin-left:auto}
+.friends-countdown-body{display:grid;place-content:center;justify-items:center;text-align:center;gap:16px}
+.friends-countdown-ring{position:relative;display:grid;place-items:center;width:124px;height:124px}
+.friends-countdown-ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:4;stroke-linecap:round}
+.friends-ring-track{stroke:var(--line)}
+.friends-ring-progress{stroke:var(--muted);transition:stroke-dashoffset 80ms linear}
+.friends-countdown .friends-countdown-ring .friends-clock{font-size:3.6rem;text-align:center;animation:friends-count-pop 160ms ease-out}
+@keyframes friends-count-pop{from{transform:scale(.93);opacity:.75}to{transform:scale(1);opacity:1}}
 .friends-results{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--section-gap);align-items:start}
 .friends-result-hero,.friends-result-review{gap:16px}
 .friends-personal-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--raised);border-radius:var(--radius-md);padding:14px}
@@ -90,11 +111,21 @@
 .friends-personal-result>div+div{border-left:1px solid var(--line)}
 .friends-personal-result strong{font-size:clamp(1.6rem,3.2vw,2.25rem);line-height:1.2;font-variant-numeric:tabular-nums}
 .friends-personal-result small{font-size:.58em;color:var(--muted);font-weight:650}
+.friends-personal-result .friends-position{font-size:clamp(1.25rem,2.7vw,1.85rem);text-align:center;overflow-wrap:anywhere}
+.friends-position small{font-size:.64em}
 .friends-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:6px 0 0}
 .friends-podium-place{flex:1;max-width:160px;min-width:0;display:grid;text-align:center;gap:5px;overflow-wrap:anywhere}
 .friends-podium-names{display:grid;gap:2px;font-size:.88rem}
+.friends-podium-medal{height:27px;display:grid;place-items:center;color:var(--podium-ink)}
+.friends-podium-place{--podium-metal:#a5a8ad;--podium-ink:#656a73;animation:friends-podium-in 220ms ease-out both}
+.friends-podium-place[data-rank="1"]{--podium-metal:#d5ae3b;--podium-ink:#937013;animation-delay:60ms}
+.friends-podium-place[data-rank="3"]{--podium-metal:#b77945;--podium-ink:#995b31;animation-delay:110ms}
+:root[data-theme=dark] .friends-podium-place{--podium-ink:#c7c9ce}
+:root[data-theme=dark] .friends-podium-place[data-rank="1"]{--podium-ink:#e9c85e}
+:root[data-theme=dark] .friends-podium-place[data-rank="3"]{--podium-ink:#d49a6d}
+@keyframes friends-podium-in{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .friends-podium-place>span{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
-.friends-podium-place b{display:grid;place-items:center;min-height:64px;background:var(--raised);border:1px solid var(--line);border-top:3px solid #a5a8ad;border-radius:8px 8px 3px 3px;font-size:1.7rem}
+.friends-podium-place b{display:grid;place-items:center;min-height:64px;background:color-mix(in srgb,var(--podium-metal) 13%,var(--raised));border:1px solid color-mix(in srgb,var(--podium-metal) 48%,var(--line));border-top:3px solid var(--podium-metal);border-radius:8px 8px 3px 3px;font-size:1.7rem;color:var(--podium-ink)}
 .friends-podium-place[data-rank="1"] b{border-top-color:#d5ae3b;min-height:92px}
 .friends-podium-place[data-rank="3"] b{border-top-color:#b77945;min-height:48px}
 .friends-table-wrap{overflow-x:auto}
@@ -109,57 +140,72 @@
 .friends-review-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--raised);border-radius:var(--radius-md)}
 .friends-review-filters button{font:inherit;font-size:.85rem;font-weight:750;padding:8px 4px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:var(--radius-sm)}
 .friends-review-filters button[aria-pressed=true]{background:var(--selected);color:var(--ink);border-color:var(--selected-line)}
-.friends-review li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;align-items:center;gap:8px}
+.friends-review li{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:22px 40px minmax(0,1fr) 24px;align-items:center;gap:8px}
 .friends-review-number{color:var(--muted);font-size:.75rem;text-align:center;font-variant-numeric:tabular-nums}
 .friends-review li img{width:40px;max-height:32px;object-fit:contain}
 .friends-review-answer{min-width:0;overflow-wrap:anywhere}
 .friends-review-answer p{font-size:.82rem;color:var(--muted);margin-top:3px}
-.friends-review-status{font-size:.76rem;text-align:right}
-.friends-room-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.friends-review-status{display:grid;place-items:center;color:var(--muted)}
+.friends-review-status.friends-answered{color:var(--correct)}
+.friends-review-status.friends-incorrect{color:var(--incorrect)}
+.friends-room-actions{display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+.friends-room-actions .hint-button{border-color:transparent;color:var(--muted)}
+.friends-room-actions .hint-button:hover{color:var(--ink);border-color:var(--line)}
 .friends-room-actions .hint-button{font-size:.85rem}
 @media(max-width:800px){
  .friends-layout{grid-template-columns:minmax(0,1fr)}
- .friends-lobby-layout{grid-template-areas:"room" "players" "settings"}
- .friends-playing-layout{grid-template-areas:"players" "question";gap:8px}
+ .friends-lobby-layout{grid-template-areas:"room" "players" "settings";gap:8px}
+ .friends-playing-layout{grid-template-areas:"players" "question";gap:8px;--round-height:clamp(410px,calc(100svh - 184px),600px);--round-height:clamp(410px,calc(100dvh - 184px),600px)}
+ .friends-content{gap:8px}
+ .friends-room-code,.friends-lobby,.friends-players{padding:12px}
+ .friends-lobby-layout .friends-players ul{max-height:150px}
+ .friends-lobby-layout .friends-players li{padding-block:6px}
+ .friends-settings-editor .settings-panel{height:clamp(170px,30svh,250px)}
  .friends-results{grid-template-columns:minmax(0,1fr);width:min(100%,660px);margin-inline:auto}
- .friends-players-playing{gap:6px;padding:10px 12px}
+ .friends-players-playing{gap:4px;padding:6px 9px}
  .friends-players-playing .friends-players-heading{display:none}
- .friends-players-playing .friends-player-progress{display:flex;align-items:center;gap:10px}
- .friends-players-playing .friends-player-progress progress{flex:1}
- .friends-players-playing ul{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
- .friends-players-playing li{border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 8px;display:grid;gap:3px;flex:0 0 auto;max-width:170px;min-width:110px}
- .friends-players-playing li:last-child{padding-bottom:6px}
- .friends-players-playing .friends-avatar{width:20px;height:20px;font-size:.7rem}
+ .friends-players-playing .friends-player-progress{font-size:.72rem;line-height:1.2}
+ .friends-players-playing ul{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding-bottom:2px}
+ .friends-players-playing li{border:0;border-radius:0;padding:2px 8px 2px 0;display:flex;gap:4px;flex:0 0 auto;max-width:165px;min-width:0;height:28px}
+ .friends-players-playing li+li{border-left:1px solid var(--line);padding-left:8px}
+ .friends-players-playing li:last-child{padding-bottom:2px}
+ .friends-players-playing .friends-avatar{width:22px;height:22px;font-size:.7rem}
+ .friends-players-playing .friends-identity{gap:5px}
  .friends-players-playing .friends-name strong{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .friends-players-playing .friends-name small{font-size:.65rem}
- .friends-players-playing .friends-player-status{font-size:.68rem}
- .friends-question{gap:10px;padding:12px}
- .friends-question .clues-both{grid-template-columns:minmax(0,1fr);gap:8px}
+ .friends-players-playing .friends-player-status{width:16px;justify-content:center}
+ .friends-players-playing .friends-player-status-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .friends-round{gap:8px;padding:10px}
+ .friends-question .clues-both{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(65px,.75fr) minmax(100px,1.25fr);gap:6px}
  .friends-question .clues-both .flag-clue{padding:0}
- .friends-question .clues-both .flag-picture{height:clamp(90px,24vw,145px)}
- .friends-question .clues-both .map-shell,.friends-question .clues-map .map-shell{width:min(100%,440px);margin-inline:auto}
+ .friends-question .clues-both .flag-picture{height:100%}
  .friends-question .map-toolbar{height:40px;margin-top:2px}
- .friends-question .map-controls button{width:40px;height:38px}
- .friends-question .choices:not(.flag-choices) button{min-height:52px;padding:7px 8px}
- .friends-question .clues-flag .flag-picture{height:clamp(130px,25svh,235px)}
- .friends-countdown{min-height:360px}
+ .friends-question .map-shell{width:min(100%,max(120px,calc((100cqh - 42px) * 2)))}
+ .friends-question .map-controls button{width:40px;height:40px}
+ .friends-question .map-controls .region-reset{width:auto}
+ .friends-question .choices:not(.flag-choices) button{min-height:50px;padding:6px 8px}
+ .friends-question .flag-choices button{min-height:80px}
+ .friends-question .choice-flag{height:clamp(48px,10svh,92px)}
  .friends-room-actions{justify-content:center}
+ .friends-countdown-ring{width:112px;height:112px}
 }
 @media(max-width:420px){
- .friends-room-code{padding:12px;gap:8px}
+ .friends-room-code{gap:8px}
  .friends-room-code strong{font-size:1.8rem}
- .friends-room-code p{font-size:.75rem}
+ .friends-copy{width:112px;font-size:.82rem}
  .friends-settings-summary{gap:6px}
- .friends-settings-summary .setting-option-body{min-height:88px;grid-template-rows:34px auto}
- .friends-settings-summary .setting-region .region-icon{height:34px}
+ .friends-settings-summary .setting-option-body{min-height:76px;grid-template-rows:30px auto}
+ .friends-settings-summary .setting-region .region-icon{height:30px}
  .friends-settings-summary .setting-option-copy{font-size:.76rem}
  .friends-settings-editor .settings-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
- .friends-review li{grid-template-columns:16px 34px minmax(0,1fr) auto;gap:6px}
+ .friends-review li{grid-template-columns:16px 34px minmax(0,1fr) 24px;gap:6px}
  .friends-review li img{width:34px}
- .friends-review-status{font-size:.7rem}
 }
-@media(max-width:360px){.friends-question .choice-letter{padding:3px 5px}.friends-room-code strong{font-size:1.5rem}.friends-question .choices:not(.flag-choices) button{font-size:.9rem}}
+@media(max-width:360px){.friends-question .choice-letter{padding:3px 5px}.friends-room-code strong{font-size:1.5rem}.friends-question .choices:not(.flag-choices) button{font-size:.9rem}.friends-choice-tick{width:14px}}
 @media(max-width:800px) and (max-height:700px) and (orientation:portrait){
- .friends-question .clues-both .flag-picture{height:85px}
- .friends-question .clues-both .map-shell{width:min(100%,320px)}
+ .friends-question .clues-both{grid-template-rows:minmax(60px,.65fr) minmax(96px,1.35fr)}
+ .friends-question .choices:not(.flag-choices) button{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+ .friends-ring-progress,.friends-timer-track>span{transition:none}
+ .friends-countdown .friends-clock,.friends-podium-place{animation:none}
 }

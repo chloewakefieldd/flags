@@ -73,7 +73,7 @@ function groupNearby(items){
   return groups;
 }
 
-export function RegionalMap({target, other, selectedId, reveal=false, onPick, locked=false, world=false}) {
+export function RegionalMap({target, other, selectedId, reveal=false, onPick, locked=false, world=false, maxHeight=Infinity}) {
   const compare=Boolean(other);
   const region=world?'World':regionOf(target.id);
   const pool=useMemo(()=>compare?[target,other]:countries.filter(c=>world||regionOf(c.id)===region),[compare,other,compare?target:null,region]);
@@ -90,7 +90,7 @@ export function RegionalMap({target, other, selectedId, reveal=false, onPick, lo
     const observer=new ResizeObserver(measure);observer.observe(node);
     return ()=>observer.disconnect();
   },[]);
-  const height=Math.round(Math.min(compare?270:430,Math.max(compare?150:295,width*(compare ? .48 : .68))));
+  const height=Math.round(Math.min(maxHeight,compare?270:430,Math.max(compare?150:295,width*(compare ? .48 : .68))));
   const w=width*zoom,h=height*zoom;
   const scale=Math.max(.1,Math.min((width-48)/frame.w,(height-48)/frame.h))*zoom;
   const left=frame.x-w/(2*scale),top=frame.y-h/(2*scale);

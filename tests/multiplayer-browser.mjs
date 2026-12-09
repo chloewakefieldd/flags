@@ -52,7 +52,11 @@ try{
   assert.equal(await guest.locator('.friends-lobby select,.friends-lobby input,.friends-lobby [role="tab"]').count(),0);
   assert.ok(await host.getByRole('radio',{name:'30 seconds',exact:true}).isChecked());
   await Promise.all([capture(host,'desktop-lobby'),capture(guest,'mobile-lobby')]);
+  await guest.setViewportSize({width:390,height:700});
   await host.getByRole('button',{name:'Start game',exact:true}).click();
+  await guest.locator('.friends-countdown').waitFor();
+  const countdownRect=await guest.locator('.friends-round').boundingBox();
+  await capture(guest,'mobile-countdown');
   for(let i=1;i<=10;i++){
     const label='Question '+i+' / 10';
     await Promise.all([host.getByText(label,{exact:true}).waitFor(),guest.getByText(label,{exact:true}).waitFor()]);
@@ -64,6 +68,12 @@ try{
       const mobileLayout=await guest.evaluate(()=>({players:document.querySelector('.friends-players-playing').getBoundingClientRect().bottom,question:document.querySelector('.friends-question').getBoundingClientRect().top,answers:document.querySelector('.friends-question .choices').getBoundingClientRect().bottom,height:innerHeight}));
       assert.ok(mobileLayout.players<=mobileLayout.question,'player status above question on mobile');
       assert.ok(mobileLayout.answers<=mobileLayout.height,'answer choices fit in the mobile viewport');
+      const roundRect=await guest.locator('.friends-round').boundingBox();
+      assert.ok(Math.abs(roundRect.height-countdownRect.height)<=1,'round height remains stable');
+      assert.ok(Math.abs(roundRect.y-countdownRect.y)<=1,'round position remains stable');
+      const skipRect=await guest.getByRole('button',{name:'Skip',exact:true}).boundingBox();
+      assert.ok(skipRect.y+skipRect.height<=mobileLayout.height,'skip fits in compact mobile viewport');
+      assert.equal(await guest.locator('.friends-player-progress progress').count(),0);
       await Promise.all([capture(host,'desktop-question'),capture(guest,'mobile-question')]);
       const flagId=(await host.locator('.friends-question .flag').getAttribute('src')).split('/').at(-1).split('.')[0];
       const correctName=countries.find(c=>c.id===flagId).name;
@@ -71,6 +81,7 @@ try{
       await host.keyboard.press('abcd'[labels.findIndex(name=>name!==correctName)]);
       await host.getByText('Answer locked. Waiting for other players…',{exact:true}).waitFor();
       assert.ok(await host.locator('.friends-question .choices button').first().isDisabled());
+      assert.equal(await host.locator('.friends-question .choices button[data-picked=true] .friends-choice-tick svg').count(),1);
       await guest.reload();
       await guest.locator('.friends-question').waitFor();
     }else await host.getByRole('button',{name:'Skip',exact:true}).click();
