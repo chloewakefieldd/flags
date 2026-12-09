@@ -65,6 +65,7 @@ export async function testSafeStudy(browser,name){
   assert.ok((await page.locator('#prompt').innerText()).includes(byId.get(study.target).name));
   assert.equal(await page.getByRole('button',{name:'Check answer',exact:true}).count(),0);
   await btn(page,'Next country').click();await waitRound(page,2);
+  const studyStatsBeforeReload=(await tab(page)).stats;
   // Reload retains the previous sessionStorage until the React mount effect
   // persists the newly restored snapshot. Wait for the new document's commit.
   await page.reload();
@@ -75,6 +76,8 @@ export async function testSafeStudy(browser,name){
     throw error;
   }
   assert.equal(await rounds(page),4);
+  assert.deepEqual((await tab(page)).stats,studyStatsBeforeReload,'study reload must not mutate learning statistics');
+  assert.equal(await page.evaluate(()=>window.history.scrollRestoration),'manual','scroll restoration uses the browser History API');
   await configure(page,{'Question type':'flag',Region:'Oceania','Practice mode':'complete'});
   for(let i=1;i<=3;i++){await waitRound(page,i);await btn(page,'Skip').click();}
   await waitRound(page,4);assert.equal(await rounds(page),7);

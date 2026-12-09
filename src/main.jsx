@@ -195,7 +195,7 @@ function App() {
   const reverse=clue==='reverse';
   const [route,setRoute]=useState(()=>readRoute());
   const viewMemory=useRef({}),scrollPositions=useRef({}),currentRoute=useRef(route);
-  useEffect(()=>{const old=history.scrollRestoration;history.scrollRestoration='manual';return ()=>{history.scrollRestoration=old;};},[]);
+  useEffect(()=>{const old=window.history.scrollRestoration;window.history.scrollRestoration='manual';return ()=>{window.history.scrollRestoration=old;};},[]);
   const screen=route.split('/')[0];
   const canShowFacts=screen==='practice'&&showFacts&&!study&&(!exam||completed);
   useEffect(()=>{
@@ -237,9 +237,9 @@ function App() {
   const invitation=useMemo(()=>decodeChallenge(challengeCode,countries),[challengeCode]);
   const pool=eligible(countries,settings);
   const limit=session.deck?.length??sessionLimit(settings,pool);
-  const history=stats.skills[skillKey({...settings,clue},mode)]??{};
-  const dueCount=settings.practice==='adaptive'?pool.filter(c=>isDue(history[c.id])).length:0;
-  const newCount=settings.practice==='adaptive'?pool.filter(c=>!history[c.id]).length:0;
+  const skillHistory=stats.skills[skillKey({...settings,clue},mode)]??{};
+  const dueCount=settings.practice==='adaptive'?pool.filter(c=>isDue(skillHistory[c.id])).length:0;
+  const newCount=settings.practice==='adaptive'?pool.filter(c=>!skillHistory[c.id]).length:0;
   const nextRound=useRef(null);
   const timer=useRef();
   const advancing=useRef(null);
