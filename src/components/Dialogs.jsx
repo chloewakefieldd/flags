@@ -14,7 +14,7 @@ const helpTopics=[
 ];
 function HelpContent() {
   return <div className="settings-help-content">
-    <p className="help-intro">Identify countries by their flags, outlines or locations.</p>
+    <p className="help-intro">Identify countries by their flags or locations.</p>
     <div className="help-topic-grid">
       {helpTopics.map(([icon,title,description])=><section className="help-topic" key={title}>
         <Icon name={icon} size={23}/><div><h3>{title}</h3><p>{description}</p></div>
@@ -22,7 +22,7 @@ function HelpContent() {
     </div>
     <div className="help-resources">
       <details className="help-reference"><summary><span>Accepted country names (195)</span><Icon name="chevronDown" size={18}/></summary>
-        <p>193 UN members, Palestine and Vatican City. These are the exact spellings used by the app; spelling preferences are under Difficulty.</p>
+        <p>193 UN members, Palestine and Vatican City. These are the exact spellings used by the app; spelling preferences are under New game → Difficulty.</p>
         <ul className="country-list">{countries.map(c=><li key={c.id}>{c.name}</li>)}</ul>
       </details>
       <details className="help-reference"><summary><span>Sources and credits</span><Icon name="chevronDown" size={18}/></summary>
@@ -35,12 +35,8 @@ const clueDetails={
   both:['flagMap','Identify countries using both clues'],
   flag:['flag','Recognise the national flag'],
   map:['map','Identify the highlighted country'],
-  outline:['outline','Recognise the country’s shape'],
   reverse:['grid','Choose the matching flag'],
   locate:['locate','Find a country within its region'],
-  worldlocate:['globe','Find a country without a regional hint'],
-  mixed:['shuffle','Alternate between different clues'],
-  progressive:['stats','Progress from simpler clues to more demanding recognition'],
   study:['book','Explore without answering'],
 };
 const practiceDetails={
@@ -62,15 +58,18 @@ const settingsTabs=[
 ];
 // Short settings labels are contextual; retain the full names in the quiz,
  // help, progress summaries and shared challenge descriptions.
-const questionLabels={both:'Flag and map',flag:'Flag only',map:'Map only',outline:'Country outline',reverse:'Choose flag',locate:'Find on map',mixed:'Mixed clues',progressive:'Progressive',worldlocate:'Find on world map',study:'Study'};
+const questionLabels={both:'Flag and map',flag:'Flag only',map:'Map only',reverse:'Choose flag',locate:'Find on map',study:'Study'};
 const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Every country',mistakes:'Review mistakes',exam:'Exam',confusions:'Confused countries'};
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
-export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,locked,examActive}){
-  const tabs=examActive?settingsTabs.filter(([id])=>id!=='help'):settingsTabs;
+export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz'}){
+  const locked=false;
+  const prefix=newGame?'new-game':'settings';
+  const [game,setGame]=useState(initialGame);
+  const tabs=newGame?settingsTabs.slice(0,4):settingsTabs.slice(4).filter(([id])=>!examActive||id!=='help');
   const [draft,setDraft]=useState(settings);
-  const [view,setView]=useState('question');
+  const [view,setView]=useState(newGame?'question':'appearance');
   const [confirmReset,setConfirmReset]=useState(false);
   const [resetError,setResetError]=useState(false);
   const [pointerFocus,setPointerFocus]=useState(false);
@@ -103,14 +102,14 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     if(from===null||!form||!dialog.current?.open||window.matchMedia('(prefers-reduced-motion: reduce)').matches||!form.animate)return;
     const to=form.getBoundingClientRect().height;
     if(Math.abs(from-to)>1)heightAnimation.current=form.animate([{height:from+'px'},{height:to+'px'}],{duration:150,easing:'ease-out'});
-  },[view,confirmReset]);
+  },[view,confirmReset,game]);
   useEffect(()=>setDraft(settings),[settings]);
-  useEffect(()=>{if(examActive&&view==='help')setView('question');},[examActive,view]);
-  function resetDialog(){heightAnimation.current?.cancel();heightAnimation.current=null;previousHeight.current=null;setDraft(settings);setConfirmReset(false);setResetError(false);setPointerFocus(false);}
-  const changed=Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]);
-  const showApply=changed||!['appearance','help'].includes(view);
+  useEffect(()=>{if(!newGame&&examActive&&view==='help')setView('appearance');},[examActive,view,newGame]);
+  useEffect(()=>{if(newGame)setGame(initialGame);},[initialGame,newGame]);
+  function resetDialog(){heightAnimation.current?.cancel();heightAnimation.current=null;previousHeight.current=null;setDraft(settings);if(newGame){setGame(initialGame);setView('question');}setConfirmReset(false);setResetError(false);setPointerFocus(false);}
+  const changed=newGame&&(game!==initialGame||Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]));
   const pending={question:draft.clue!==settings.clue,region:draft.region!==settings.region,session:['practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
-  function resetQuiz(){if(onReset()){setView('question');close();}else setResetError(true);}
+  function resetQuiz(){if(onReset()){setView('appearance');close();}else setResetError(true);}
   const change=(key,value)=>setDraft(previous=>{
     const next={...previous,[key]:value};
     if(next.clue==='study'&&!['random','complete'].includes(next.practice))next.practice='random';
@@ -118,19 +117,19 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     if(next.practice!=='exam'||previous.practice!=='exam')next.length='all';
     return next;
   });
-  const mapLocation=['locate','worldlocate'].includes(draft.clue);
+  const mapLocation=draft.clue==='locate';
   const noGuess=draft.clue==='study';
 
   function field(key,label,options,{disabled=false,hideLabel=false}={}){
     const name=label;
     const detail=key==='clue'?clueDetails[draft[key]]?.[1]:key==='practice'?practiceDetails[draft[key]]:key==='difficulty'?(draft.difficulty==='similar'?'Alternatives have similar flags or nearby locations':'Alternatives are chosen from the region'):key==='spelling'?(draft.spelling==='exact'?'Use the exact spelling of the country name':'Case and accents do not matter'):null;
     return <div className={'setting-field setting-'+key} data-disabled={disabled||locked}>
-      <span id={'setting-label-'+key} className={'setting-label'+(hideLabel?' sr-only':'')}>{name}</span>
-      <div className="setting-bank" role="radiogroup" aria-labelledby={'setting-label-'+key}>
+      <span id={prefix+'-label-'+key} className={'setting-label'+(hideLabel?' sr-only':'')}>{name}</span>
+      <div className="setting-bank" role="radiogroup" aria-labelledby={prefix+'-label-'+key}>
         {options.map(([value,text,count])=>{
           const icon=key==='clue'?clueDetails[value][0]:key==='practice'?practiceIcons[value]:optionIcons[key]?.[value];
           return <label key={value} className="setting-option" data-value={value}>
-            <input type="radio" name={'setting-'+key} value={value} aria-label={text} checked={draft[key]===value} disabled={locked||disabled} onChange={()=>change(key,value)}/>
+            <input type="radio" name={prefix+'-field-'+key} value={value} aria-label={text} checked={draft[key]===value} disabled={locked||disabled} onChange={()=>change(key,value)}/>
             <span className="setting-option-body">
               {key==='region'?<RegionIcon region={value}/>:key==='length'?<span className="setting-number" aria-hidden="true">{value==='all'?'∞':value}</span>:<Icon name={icon} size={27}/>}
               <span className="setting-option-copy">{key==='length'&&value!=='all'?'countries':text}{count!==undefined&&<small>{count} countries</small>}</span>
@@ -150,22 +149,25 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     selectView(tabs[next][0]);
     event.currentTarget.parentElement.children[next].focus();
   }
-  return <dialog ref={dialog} className="settings-dialog" data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label="Practice settings" onClose={resetDialog} onCancel={event=>{if(changed||confirmReset)event.preventDefault();}} onClick={event=>{if(event.target===dialog.current&&!changed&&!confirmReset)close();}}>
-    <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(!locked&&changed)onApply(draft);close();}}>
+  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(changed||confirmReset)event.preventDefault();}} onClick={event=>{if(event.target===dialog.current&&!changed&&!confirmReset)close();}}>
+    <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(newGame)onApply(game,draft);close();}}>
       <header className="settings-header">
-        <h2 id="settings-title" tabIndex={-1} autoFocus>Settings</h2>
-        <button type="button" className="icon-button" aria-label="Close practice settings" onClick={close}><Icon name="close"/></button>
+        <h2 id={prefix+'-title'} tabIndex={-1} autoFocus>{newGame?'New game':'Settings'}</h2>
+        <button type="button" className="icon-button" aria-label={newGame?'Close new game':'Close settings'} onClick={close}><Icon name="close"/></button>
       </header>
-      <nav className="settings-nav" data-exam={examActive} role="tablist" aria-label="Settings categories" hidden={confirmReset}>
-        {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={'settings-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={'settings-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectView(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
+      {newGame&&<div className="game-mode-picker" role="radiogroup" aria-label="Game mode">
+        {[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Spot the difference']].map(([id,icon,label])=><label className="setting-option" key={id}><input type="radio" name="new-game-mode" value={id} aria-label={label} checked={game===id} onChange={()=>{captureHeight();setGame(id);}}/><span className="setting-option-body"><Icon name={icon} size={27}/><span className="setting-option-copy">{label}</span></span></label>)}
+      </div>}
+      <nav className="settings-nav" style={{'--tab-count':tabs.length}} role="tablist" aria-label={newGame?'Quiz categories':'Settings categories'} hidden={confirmReset||(newGame&&game!=='quiz')}>
+        {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={prefix+'-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={prefix+'-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectView(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
       <div className="settings-body" key={confirmReset?'reset':view}>
-        {confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
+        {newGame&&game!=='quiz'?<p className="game-mode-description">{game==='aroundtheworld'?'Identify all 195 countries and colour in the world map.':'Compare ten pairs of similar flags and learn their differences.'}</p>:confirmReset?<section className="settings-reset-confirm" aria-labelledby="reset-title">
           <div className="settings-reset-warning"><Icon name="info" size={28}/><h3 id="reset-title">Start from scratch?</h3></div>
           <p>This permanently clears all learning progress, scores, history, unfinished quizzes, daily practice, flag fact history and settings on this device. Other open tabs will also start fresh.</p>
           <p>Your appearance and feedback preferences will return to their defaults. This cannot be undone unless you have exported a progress backup.</p>
           {resetError&&<p role="alert">Could not reset saved data. Please try again.</p>}
-        </section>:<section role="tabpanel" id={'settings-panel-'+view} aria-labelledby={'settings-tab-'+view} className={'settings-panel settings-'+view}>
+        </section>:<section role="tabpanel" id={prefix+'-panel-'+view} aria-labelledby={prefix+'-tab-'+view} className={'settings-panel settings-'+view}>
           {view==='question'&&field('clue','Question type',Object.keys(clueNames).map(id=>[id,questionLabels[id]]),{hideLabel:true})}
           {view==='region'&&field('region','Region',['World',...Object.keys(regions)].map(region=>[region,region,region==='World'?countries.length:regions[region].split(' ').length]),{hideLabel:true})}
           {view==='session'&&<>
@@ -203,10 +205,10 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           <button type="button" className="hint-button" onClick={()=>{selectReset(false);setResetError(false);}}>Cancel reset</button>
           <button type="button" className="settings-confirm-reset" onClick={resetQuiz}>Confirm reset all data</button>
         </div></>:<>
-        <p className="settings-note">{locked?'Leave the challenge to change quiz settings.':changed?'Applying starts a new session.':''}</p>
+        <p className="settings-note">{newGame?'Starting replaces the selected game’s current session.':''}</p>
         <div className="settings-footer-actions">
-          <button type="button" className="hint-button" onClick={close}>{changed&&!locked?'Cancel':'Close'}</button>
-          {showApply&&<button type="submit" className="submit" disabled={locked||!changed}>Apply settings</button>}
+          <button type="button" className="hint-button" onClick={close}>{newGame?'Cancel':'Close'}</button>
+          {newGame&&<button type="submit" className="submit">Start game</button>}
         </div></>}
       </footer>
     </form>

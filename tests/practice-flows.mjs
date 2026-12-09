@@ -86,10 +86,10 @@ export async function testRegionalMap(browser,name){
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(base);
-    await button(page,'Practice settings').click();
+    await button(page,'New game').click();
     await selectSetting(page,'Question type','locate');
     await selectSetting(page,'Region','Europe');
-    await button(page,'Apply settings').click();
+    await button(page,'Start game').click();
     const target=(await snapshot(page)).target;
     const wrong=target==='va'?'mc':'va';
     await page.locator('.map-loading').waitFor({state:'hidden'});

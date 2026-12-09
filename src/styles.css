@@ -1037,3 +1037,17 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .game-entry input{min-width:0;flex:1;padding:10px;border:1px solid var(--field-line);border-radius:var(--radius-md);background:var(--field);color:var(--ink);}
 .around-the-world-question>.hint-button{justify-self:center;}
 @media(max-width:480px){.screen-navigation button{font-size:.73rem;gap:3px;padding:4px 2px;}.screen-navigation button svg{width:15px;height:15px;}.game-menu-card{padding:12px;gap:10px;}.game-menu-card>svg:first-child{width:28px;}.game-flag{height:clamp(82px,24vw,125px);}}
+
+/* Shared dialog shell; game selection and preferences have independent tabs. */
+.settings-nav {grid-template-columns:repeat(var(--tab-count,2),minmax(0,1fr));}
+.game-mode-picker {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 24px 12px;flex:none;}
+.game-mode-picker .setting-option-body {min-height:74px;}
+.game-mode-description {text-align:center;color:var(--muted);margin:0;padding:12px 0;}
+.setting-clue .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
+@media(max-width:767px),(max-height:599px){
+ .game-mode-picker {gap:6px;padding:0 14px 8px;}
+ .game-mode-picker .setting-option-body {min-height:60px;}
+ .game-mode-picker .setting-option-copy {font-size:.76rem;}
+ .settings-nav button {min-height:48px;}
+ .setting-clue .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
+}

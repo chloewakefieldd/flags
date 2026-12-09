@@ -2,7 +2,6 @@ import React,{useEffect,useState} from 'react';
 import countries from '../countries.json';
 import {preloadCountryOutline} from '../SatelliteMap';
 import {RegionalMap} from './RegionalMap';
-import {CountryOutline} from './Clues';
 import {missedResults} from '../engine/decks';
 import {isDue,retentionLevel,regionOf} from '../learning';
 const byId=new Map(countries.map(c=>[c.id,c]));
@@ -64,8 +63,7 @@ export function ClueComparison({target,otherIds=[],clue,onPair}){
   if(!others.length)return null;
   return <details className="flag-comparison" onToggle={e=>setOpen(e.currentTarget.open)}><summary>Compare with {others.length===1?others[0].name:'confused countries'}</summary>
     {open&&others.map(other=><div key={other.id}>
-      {(clue==='map'||clue==='locate'||clue==='worldlocate'||clue==='both')&&<RegionalMap target={target} other={other}/>}
-      {clue==='outline'&&<div className="comparison-grid">{[target,other].map(c=><figure key={c.id}><CountryOutline country={c}/><figcaption>{c.name}</figcaption></figure>)}</div>}
+      {(clue==='map'||clue==='locate'||clue==='both')&&<RegionalMap target={target} other={other}/>}
       {['flag','reverse','both'].includes(clue)&&<><div className="comparison-grid">{[target,other].map(c=><figure key={c.id}><img src={'/flags/'+c.id+'.svg'} alt={c.name+' flag'}/><figcaption>{c.name} · {regionOf(c.id)}</figcaption></figure>)}</div>
       <p>{pairNotes[target.id+'-'+other.id]??pairNotes[other.id+'-'+target.id]??'Look for differences in colours, stripe order, symbols and geographical region.'}</p></>}
       {onPair&&<button className="hint-button" onClick={()=>onPair(target.id,other.id,clue)}>Practise this pair</button>}

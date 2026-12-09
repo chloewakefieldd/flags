@@ -49,7 +49,7 @@ export default function Statistics({stats,settings,mode,activeSkill,onImport,onR
     <div className="progress-filter-bar">
       <label className="setting-field"><span id="statistics-skill-label">Skill</span>
         <select aria-labelledby="statistics-skill-label" value={skill} onChange={event=>{setSkill(event.target.value);setShowHistory(false);}}>
-          {quizClues().flatMap(([id,label])=>(forcedChoice(id)?['choice']:['type','choice']).map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {['locate','worldlocate'].includes(id)?'Map selection':method==='type'?'Typed':'Multiple choice'}</option>))}
+          {quizClues().flatMap(([id,label])=>(forcedChoice(id)?['choice']:['type','choice']).map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {id==='locate'?'Map selection':method==='type'?'Typed':'Multiple choice'}</option>))}
         </select>
       </label>
       <div className="progress-scope"><span>Region</span><strong>{settings.region==='World'?'All countries':settings.region}</strong><small>{pool.length} countries</small></div>

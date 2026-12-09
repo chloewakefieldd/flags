@@ -1,4 +1,4 @@
-import {defaultSettings, eligible, validSpec, loadSettings, nextPracticeRound, dynamicClue} from '../learning.js';
+import {defaultSettings, eligible, validSpec, loadSettings, nextPracticeRound} from '../learning.js';
 
 export const roundSpec = (round, mode) => ({
   target: round.target.id, choices: round.choices.map(country => country.id), mode,...(round.clue?{clue:round.clue}:{})
@@ -51,10 +51,8 @@ export function buildChallenge(session, countries) {
 
 // Stable ISO codes keep links independent of dataset order and of the scheduler.
 export function encodeChallenge({settings,deck,score}) {
-  const mixed=dynamicClue(settings.clue);
-  const codes={flag:'f',outline:'o',map:'m',reverse:'r',both:'b',locate:'l',worldlocate:'w'};
-  const rows = deck.map(row => row.target + row.choices.join('') + (row.mode==='type'?'t':'c')+(mixed?codes[row.clue]:''));
-  return btoa(JSON.stringify([mixed?3:1,settings.clue,settings.region,settings.spelling,rows,score??null]))
+  const rows = deck.map(row => row.target + row.choices.join('') + (row.mode==='type'?'t':'c'));
+  return btoa(JSON.stringify([1,settings.clue,settings.region,settings.spelling,rows,score??null]))
     .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 }
 
@@ -65,12 +63,12 @@ export function decodeChallenge(code, countries) {
     if (!Array.isArray(parts) || parts.length!==6) return null;
     const [version,clue,region,spelling,rows,score]=parts;
     const settings=loadSettings({...defaultSettings,clue,region,spelling,practice:'exam',length:'10'});
-    if(![1,2,3].includes(version) || (version!==1)!==dynamicClue(clue) || (version===2&&clue!=='mixed') || clue==='study' || settings.clue!==clue || settings.region!==region || settings.spelling!==spelling
+    if(version!==1 || clue==='study' || settings.clue!==clue || settings.region!==region || settings.spelling!==spelling
       || !Array.isArray(rows) || rows.length!==10 || (score!==null && !(Number.isInteger(score)&&score>=0&&score<=10))) return null;
     const ids=new Set(eligible(countries,settings).map(c=>c.id));
     const deck=rows.map(row=>{
-      if(typeof row!=='string'||!(version===3?/^[a-z]{10}[tc][fomrblw]$/:version===2?/^[a-z]{10}[tc][fom]$/:/^[a-z]{10}[tc]$/).test(row))throw Error();
-      return {target:row.slice(0,2), choices:row.slice(2,10).match(/../g), mode:row[10]==='t'?'type':'choice',...(version!==1?{clue:{f:'flag',o:'outline',m:'map',r:'reverse',b:'both',l:'locate',w:'worldlocate'}[row[11]]}:{})};
+      if(typeof row!=='string'||!/^[a-z]{10}[tc]$/.test(row))throw Error();
+      return {target:row.slice(0,2), choices:row.slice(2,10).match(/../g), mode:row[10]==='t'?'type':'choice'};
     });
     if(new Set(deck.map(row=>row.target)).size!==10 || !deck.every(row=>validSpec(row,ids,clue))) return null;
     return {settings,deck,score};

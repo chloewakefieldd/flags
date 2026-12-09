@@ -1,10 +1,10 @@
-export type Clue='both'|'flag'|'map'|'outline'|'reverse'|'locate'|'mixed'|'progressive'|'worldlocate'|'study';
+export type Clue='both'|'flag'|'map'|'reverse'|'locate'|'study';
 export type AnswerMode='type'|'choice';
 export type Practice='random'|'adaptive'|'complete'|'mistakes'|'exam'|'confusions';
 export type Outcome='correct'|'wrong'|'skip'|'reveal';
 export type Feedback='correct'|'incorrect'|'revealed'|'empty'|null;
 export interface Country {id:string; name:string; point:number[]; area:number}
-export type ConcreteClue=Exclude<Clue,'mixed'|'progressive'|'study'>;
+export type ConcreteClue=Exclude<Clue,'study'>;
 export interface Round {target:Country; choices:Country[];clue?:ConcreteClue;mode?:AnswerMode}
 export interface Settings {clue:Clue;region:string;practice:Practice;difficulty:'random'|'similar';spelling:'exact'|'flexible';length:'all'|'10'|'20'|'50'}
 export interface Entry {rounds:number;first:number;wrong:number;hints:number;skipped:number;revealed:number;level:number;due:number;lastOutcome:'clean'|'review';confusions?:Record<string,number>;retentionLevel?:number}

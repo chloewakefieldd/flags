@@ -182,12 +182,12 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             await page.getByRole('button',{name:'Show whole world',exact:true}).click();
           }
           assert.equal(await page.getByRole('button',{name:'How to play',exact:true}).count(),0,'help is no longer in the toolbar');
-          await page.getByRole('button',{name:'Practice settings',exact:true}).click();
-          const settingsDialog=page.getByRole('dialog',{name:'Practice settings'});
+          await page.getByRole('button',{name:'Settings',exact:true}).click();
+          const settingsDialog=page.getByRole('dialog',{name:'Settings'});
           await settingsDialog.getByRole('tab',{name:'How to play',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('heading',{name:'Type answer',exact:true}).isVisible());
           assert.equal(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).count(),0,'offline is in Preferences');
-          assert.equal(await settingsDialog.getByRole('button',{name:'Apply settings'}).count(),0,'help has no redundant Apply');
+          assert.equal(await settingsDialog.getByRole('button',{name:'Start game'}).count(),0,'help has no redundant Apply');
           assert.equal(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0);
           assert.equal(await settingsDialog.locator('.help-topic').count(),6);
           assert.equal(await settingsDialog.locator('.help-reference[open]').count(),0,'long reference material is collapsed');
@@ -195,12 +195,15 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const helpSelection=await settingsDialog.locator('.help-intro').evaluate(el=>{const style=getComputedStyle(el);return style.getPropertyValue('user-select')||style.getPropertyValue('-webkit-user-select');});
           assert.equal(helpSelection,'text','help remains selectable');
           assert.equal(await settingsDialog.locator('.settings-body').evaluate(body=>body.scrollWidth>body.clientWidth+1),false,'help fits horizontally');
-          await settingsDialog.getByRole('tab',{name:'Question style',exact:true}).click();
+          await settingsDialog.getByRole('button',{name:'Close settings'}).click();
+          await page.getByRole('button',{name:'New game',exact:true}).click();
+          const newGameDialog=page.getByRole('dialog',{name:'New game'});
+          await newGameDialog.getByRole('tab',{name:'Question style',exact:true}).click();
           const roundBeforeTheme=await page.locator('.round').innerText();
-          assert.equal(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0,'reset is not a global footer action');
-          assert.equal(await settingsDialog.getByRole('tab').count(),6);
+          assert.equal(await newGameDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0,'reset is not a global footer action');
+          assert.equal(await newGameDialog.getByRole('tab').count(),4);
           async function checkSettingsPanel(){
-            const fit=await settingsDialog.evaluate(node=>{
+            const fit=await newGameDialog.evaluate(node=>{
               const body=node.querySelector('.settings-body'),tiles=[...body.querySelectorAll('.setting-option-body,.theme-option')];
               const rects=tiles.map(el=>el.getBoundingClientRect());
               const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1));
@@ -227,32 +230,32 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             assert.deepEqual(fit.offCentreDescriptions,[],'descriptions are vertically centred within their reserved area');
             if(width>=1024&&height>=900)assert.ok(fit.required<=fit.available+2,'desktop settings fit without scrolling: '+JSON.stringify(fit));
           }
-          const settingsTop=(await settingsDialog.boundingBox()).y;
+          const settingsTop=(await newGameDialog.boundingBox()).y;
           if(await page.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)){
-            const selectedTab=settingsDialog.getByRole('tab',{name:'Question style',exact:true});
+            const selectedTab=newGameDialog.getByRole('tab',{name:'Question style',exact:true});
             await page.mouse.move(1,1);
             const selectedBackground=await selectedTab.evaluate(el=>getComputedStyle(el).backgroundColor);
             await selectedTab.hover();
             assert.equal(await selectedTab.evaluate(el=>getComputedStyle(el).backgroundColor),selectedBackground,'hover preserves selected tab background');
           }
-          const clueBank=settingsDialog.getByRole('radiogroup',{name:'Question type',exact:true});
+          const clueBank=newGameDialog.getByRole('radiogroup',{name:'Question type',exact:true});
           assert.ok(await clueBank.getByRole('radio',{name:'Flag and map',exact:true}).isChecked());
-          assert.equal(await clueBank.getByRole('radio').count(),10);
-          assert.equal(await settingsDialog.locator('.setting-option-check').count(),0,'no selection ticks');
+          assert.equal(await clueBank.getByRole('radio').count(),6);
+          assert.equal(await newGameDialog.locator('.setting-option-check').count(),0,'no selection ticks');
           await clueBank.getByText('Flag only',{exact:true}).click();
           assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
           await checkSettingsPanel();
-          assert.equal(await settingsDialog.getByRole('tab',{name:'Question style',exact:true}).getAttribute('data-pending'),'true');
+          assert.equal(await newGameDialog.getByRole('tab',{name:'Question style',exact:true}).getAttribute('data-pending'),'true');
           const optionSelection=await clueBank.locator('.setting-option').first().evaluate(el=>{const style=getComputedStyle(el);return style.getPropertyValue('user-select')||style.getPropertyValue('-webkit-user-select');});
           assert.equal(optionSelection,'none','option text cannot be highlighted');
           await page.mouse.click(1,1);
-          assert.ok(await settingsDialog.isVisible(),'backdrop cannot discard pending changes');
+          assert.ok(await newGameDialog.isVisible(),'backdrop cannot discard pending changes');
           assert.ok(await clueBank.getByRole('radio',{name:'Flag only',exact:true}).isChecked());
           await page.keyboard.press('Escape');
-          assert.ok(await settingsDialog.isVisible(),'Escape cannot discard pending changes');
-          await settingsDialog.getByRole('tab',{name:'Region',exact:true}).click();
-          assert.ok(Math.abs((await settingsDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary');
-          const regionBank=settingsDialog.getByRole('radiogroup',{name:'Region',exact:true});
+          assert.ok(await newGameDialog.isVisible(),'Escape cannot discard pending changes');
+          await newGameDialog.getByRole('tab',{name:'Region',exact:true}).click();
+          assert.ok(Math.abs((await newGameDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary');
+          const regionBank=newGameDialog.getByRole('radiogroup',{name:'Region',exact:true});
           assert.equal(await regionBank.getByRole('radio').count(),7);
           assert.equal(await regionBank.locator('svg.region-icon').count(),7);
           assert.equal(await regionBank.locator('[data-value="World"] svg').getAttribute('viewBox'),'0 4 80 46','world map uses a tighter undistorted frame');
@@ -262,18 +265,18 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           });
           assert.ok(regionLayout.worldSpans,'World spans the region grid');
           assert.equal(new Set(regionLayout.rows).size,2,'six continents occupy two balanced rows');
-          assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).count(),0,'Region is independent of session');
+          assert.equal(await newGameDialog.getByRole('radiogroup',{name:'Practice mode',exact:true}).count(),0,'Region is independent of session');
           await regionBank.getByRole('radio',{name:'Europe',exact:true}).locator('..').click();
           assert.ok(await regionBank.getByRole('radio',{name:'Europe',exact:true}).isChecked());
           await checkSettingsPanel();
-          assert.equal(await settingsDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
-          assert.equal(await settingsDialog.getByRole('tab',{name:'Practice mode',exact:true}).getAttribute('data-pending'),'false');
-          await settingsDialog.getByRole('tab',{name:'Practice mode',exact:true}).click();
-          const practiceBank=settingsDialog.getByRole('radiogroup',{name:'Practice mode',exact:true});
+          assert.equal(await newGameDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
+          assert.equal(await newGameDialog.getByRole('tab',{name:'Practice mode',exact:true}).getAttribute('data-pending'),'false');
+          await newGameDialog.getByRole('tab',{name:'Practice mode',exact:true}).click();
+          const practiceBank=newGameDialog.getByRole('radiogroup',{name:'Practice mode',exact:true});
           assert.equal(await practiceBank.getByRole('radio').count(),6);
           assert.ok(await practiceBank.getByRole('radio',{name:'Random',exact:true}).isChecked());
-          assert.equal(await settingsDialog.getByRole('radiogroup',{name:'Region',exact:true}).count(),0);
-          const lengthBank=settingsDialog.getByRole('radiogroup',{name:'Exam length',exact:true});
+          assert.equal(await newGameDialog.getByRole('radiogroup',{name:'Region',exact:true}).count(),0);
+          const lengthBank=newGameDialog.getByRole('radiogroup',{name:'Exam length',exact:true});
           assert.equal(await lengthBank.count(),0,'ordinary practice has no length control');
           await practiceBank.getByRole('radio',{name:'Exam',exact:true}).locator('..').click();
           await lengthBank.getByRole('radio',{name:'10 countries',exact:true}).locator('..').click();
@@ -284,10 +287,18 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok(await lengthBank.getByRole('radio',{name:'All',exact:true}).isChecked(),'old exam limit does not leak into a new mode');
           await lengthBank.getByRole('radio',{name:'10 countries',exact:true}).locator('..').click();
           await checkSettingsPanel();
-          await settingsDialog.getByRole('tab',{name:'Difficulty',exact:true}).click();
-          assert.ok(await settingsDialog.getByRole('radiogroup',{name:'Multiple choice',exact:true}).isVisible());
-          assert.deepEqual(await settingsDialog.locator('.settings-answers .setting-label').allTextContents(),['Spelling','Multiple choice'],'spelling precedes multiple-choice difficulty');
+          await newGameDialog.getByRole('tab',{name:'Difficulty',exact:true}).click();
+          assert.ok(await newGameDialog.getByRole('radiogroup',{name:'Multiple choice',exact:true}).isVisible());
+          assert.deepEqual(await newGameDialog.locator('.settings-answers .setting-label').allTextContents(),['Spelling','Multiple choice'],'spelling precedes multiple-choice difficulty');
           await checkSettingsPanel();
+          assert.ok(await newGameDialog.getByRole('button',{name:'Start game'}).isEnabled());
+          await newGameDialog.getByRole('radio',{name:'Around the world'}).locator('..').click();
+          assert.equal(await newGameDialog.getByRole('tab').count(),0);
+          await newGameDialog.getByRole('radio',{name:'Quiz'}).locator('..').click();
+          assert.equal(await newGameDialog.getByRole('tab').count(),4);
+          assert.equal(await newGameDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
+          await newGameDialog.getByRole('button',{name:'Cancel',exact:true}).click();
+          await page.getByRole('button',{name:'Settings',exact:true}).click();
           await settingsDialog.getByRole('tab',{name:'Preferences',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).isVisible());
           assert.ok(await settingsDialog.getByRole('heading',{name:'Data and progress',exact:true}).isVisible());
@@ -295,11 +306,6 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled());
           const dataButtons=await settingsDialog.locator('.preferences-data button').evaluateAll(buttons=>buttons.map(button=>({button:button.getBoundingClientRect().width,card:button.closest('section').clientWidth-parseFloat(getComputedStyle(button.closest('section')).paddingLeft)-parseFloat(getComputedStyle(button.closest('section')).paddingRight)})));
           assert.ok(dataButtons.every(({button,card})=>Math.abs(button-card)<=2),'data actions fill their cards');
-          assert.ok(Math.abs((await settingsDialog.boundingBox()).y-settingsTop)<=1,'settings header remains stationary across tabs');
-          assert.equal(await settingsDialog.getByRole('tab',{name:'Practice mode',exact:true}).getAttribute('data-pending'),'true');
-          assert.equal(await settingsDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
-          await checkSettingsPanel();
-          assert.ok(await settingsDialog.getByRole('button',{name:'Apply settings'}).isEnabled(),'draft survives tab changes');
           await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
           assert.equal(await page.locator('html').getAttribute('data-theme'),theme==='dark'?'light':'dark');
           const factsToggle=settingsDialog.getByRole('checkbox',{name:/Flag facts/});
@@ -312,12 +318,12 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await settingsDialog.getByRole('button',{name:'System',exact:true}).click();
           assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
           await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();
-          await settingsDialog.getByRole('button',{name:'Close practice settings'}).click();
+          await settingsDialog.getByRole('button',{name:'Close settings'}).click();
           assert.equal(await page.locator('.round').innerText(),roundBeforeTheme,'theme changes do not restart quiz');
-          await page.getByRole('button',{name:'Practice settings',exact:true}).click();
+          await page.getByRole('button',{name:'Settings',exact:true}).click();
           assert.equal(await settingsDialog.getByRole('tab',{name:'Preferences',exact:true}).getAttribute('aria-selected'),'true','reopens last visited tab');
-          assert.equal(await settingsDialog.getByRole('button',{name:'Apply settings'}).count(),0,'no Apply for unchanged preferences');
-          await settingsDialog.getByRole('button',{name:'Close practice settings'}).click();
+          assert.equal(await settingsDialog.getByRole('button',{name:'Start game'}).count(),0,'no Apply for unchanged preferences');
+          await settingsDialog.getByRole('button',{name:'Close settings'}).click();
           assert.deepEqual(errors,[]);
           console.log('PASS '+label);
         }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}

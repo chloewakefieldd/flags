@@ -1,6 +1,6 @@
 # flags
 
-Learn 195 countries using flags, satellite locations, country outlines and reverse flag questions. Regional, adaptive, exam, confusion and fixed-length sessions are available. Progress is stored on the device, with JSON export/import in Statistics.
+Learn 195 countries using flags, satellite locations and reverse flag questions. Regional, adaptive, exam, confusion and fixed-length sessions are available. Progress is stored on the device, with JSON export/import in Statistics.
 
 ## Development
 
@@ -59,7 +59,7 @@ Australia's outline uses the Natural Earth 1:50m admin-0 country feature selecte
 
 ### Progressive learning and world location
 
-Choose Progressive learning in Clues to progress independently for each country from flag/map recognition to typed recall, single clues and regional/world map selection. One unassisted retained success per prerequisite unlocks the next stage; spaced due reviews still take precedence and errors can return a country to an earlier stage. Mixed clues also includes reverse flag recognition. World map guessing is a separate skill from regional guessing. Distance feedback uses the dataset's representative country points, not distances between borders. New mixed/progressive challenge links use format 3 and older links remain readable. Pair drills use the confused skill and include the other country among the choices.
+Regional map guessing uses representative country points for distance feedback, not distances between borders. Pair drills use the confused skill and include the other country among the choices.
 
 ### Flag facts
 
@@ -67,4 +67,4 @@ After a correct answer, the feedback card shows the flag and a sourced education
 
 ## Games
 
-Games are optional independently saved challenges that leave the regular practice session and learning statistics unchanged. Spot the difference presents ten distinct pairs of similar flags with immediate visual comparison and explanations. Around the world is a 195-country flag recall challenge with typed or multiple-choice answers; correct answers colour the map and errors or skips return to the end of the queue. Both can be resumed after navigation or reload on the same device. Reset all data also clears game progress.
+New game selects Quiz, Around the world or Spot the difference. Quiz configuration is separate from global Settings. Other games are independently saved challenges that leave the regular practice session and learning statistics unchanged. Spot the difference presents ten distinct pairs of similar flags with immediate visual comparison and explanations. Around the world is a 195-country flag recall challenge with typed or multiple-choice answers; correct answers colour the map and errors or skips return to the end of the queue. Both can be resumed after navigation or reload on the same device. Reset all data also clears game progress.

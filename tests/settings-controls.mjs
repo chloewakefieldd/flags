@@ -1,6 +1,6 @@
 const tabs={'Question type':'Question style','Region':'Region','Practice mode':'Practice mode','Exam length':'Practice mode','Multiple choice':'Difficulty','Spelling':'Difficulty'};
 export async function selectSetting(page,label,value){
-  const dialog=page.getByRole('dialog',{name:'Practice settings'});
+  const dialog=page.getByRole('dialog',{name:'New game'});
   const tab=dialog.getByRole('tab',{name:tabs[label],exact:true});
   if(await tab.getAttribute('aria-selected')!=='true')await tab.click();
   const group=dialog.getByRole('radiogroup',{name:label,exact:true});
