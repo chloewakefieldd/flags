@@ -1,0 +1,13 @@
+# Quiz with Friends — backend foundation
+
+This feature branch is not deployed. The room state machine uses the existing quiz generator and country data, and the Cloudflare Worker uses SQLite-backed Durable Objects with hibernating WebSockets. No single-player files are changed.
+
+Run the pure state-machine tests using Node 22: `node --test tests/multiplayer.test.mjs`. For local Worker testing use Wrangler with the allowed origins variable overridden to the local Vite origin. Deployment requires a Cloudflare Workers Free account, a workers.dev subdomain, and deployment credentials. Do not upgrade to Workers Paid.
+
+Protocol: POST /rooms with {name} returns {code,token}; connect to /rooms/CODE?token=...&name=... with a WebSocket. Tokens are private session credentials; never share them or log request URLs. An initial state message identifies the player. For new guests generate a random UUID and retain it for reconnect. Messages are settings, start, answer (game/index/answer), kick, leave, return and abort. Null answer means skip.
+
+The client is enabled only when VITE_MULTIPLAYER_URL is configured at build time. For local development set it to http://127.0.0.1:8787 and add the Vite origin to ALLOWED_ORIGINS. Set a repository Actions variable with the deployed Worker URL when enabling the mode in production. Known follow-up: validate the Worker in local Wrangler and real browser sessions, test the 32-player load, and add abuse controls before public deployment. The current repository is public and flag asset IDs identify countries, so this is a trusted-friends quiz, not a cheat-proof exam. The server does not transmit scores or correctness during the game; the clue's country ID is needed to render the static assets. The host waits for connected players to return from results before beginning a rematch, while each can return individually. This avoids overwriting results while someone is reviewing them.
+
+Branch validation: the Multiplayer QA workflow runs the full unit suite, a Vite build with the mode enabled, Wrangler dry-run bundling and a real local WebSocket smoke test. It never deploys. The existing Pages build reads the VITE_MULTIPLAYER_URL repository variable; leave it unset until a tested Worker has been deployed.
+
+Abuse controls: Worker rate-limit bindings cap room creation at 12/minute and WebSocket upgrades at 120/minute per IP and Cloudflare location; each connected socket accepts at most 30 messages per 10 seconds. Invalid commands no longer cause room-wide broadcasts. This is basic quota protection, not a guarantee against distributed abuse. Typed answers are limited to 128 characters. The QA workflow also exercises a full 32-player game against both the local and deployed Worker.

@@ -1,8 +1,8 @@
 // Views are internal identifiers only. The browser address is always the root.
-const gameRoutes=['practice','games/aroundtheworld','games/spot'];
+const gameRoutes=['practice','games/aroundtheworld','games/spot','games/friends'];
 export const isGameRoute=route=>gameRoutes.includes(route);
 export const gameRoute=game=>game==='quiz'?'practice':'games/'+game;
-export const gameForRoute=route=>route==='games/aroundtheworld'?'aroundtheworld':route==='games/spot'?'spot':'quiz';
+export const gameForRoute=route=>route==='games/aroundtheworld'?'aroundtheworld':route==='games/spot'?'spot':route==='games/friends'?'friends':'quiz';
 export function readRoute(state=globalThis.history?.state,url=globalThis.location){
   // A shared invitation carries its payload once, then lives in history state.
   const code=new URLSearchParams(url?.search??'').get('code');
