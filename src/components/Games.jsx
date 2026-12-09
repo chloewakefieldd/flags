@@ -1,4 +1,4 @@
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{memo,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {Screen} from './Screen';
@@ -81,7 +81,8 @@ function WorldCountryShapes({country,path,identified,foreground=false}){
   {(!path||country.area<65000)&&<circle cx={country.point[0]} cy={country.point[1]} r={identified?1.55:1.05} vectorEffect={vectorEffect}/>}
  </>;
 }
-function AroundTheWorldMap({claimed,latest}){
+const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed}){
+ const latest=claimed.at(-1);
  const [paths,setPaths]=useState({});
  const previousLatest=useRef(latest);
  const [highlights,setHighlights]=useState([]);
@@ -149,7 +150,9 @@ function AroundTheWorldMap({claimed,latest}){
   })}</div>
   </div>
  </section>;
-}
+// Game state is read from storage before each update, so the same claims can
+// arrive as a new array. Only a change to the ordered claims affects the map.
+},(previous,next)=>previous.claimed.length===next.claimed.length&&previous.claimed.every((id,index)=>id===next.claimed[index]));
 function AroundTheWorld({epoch}){
  const [state,update,warning]=useGame('aroundtheworld',epoch);
  const guess=state.guess??'';
@@ -184,7 +187,7 @@ function AroundTheWorld({epoch}){
    <div className="around-the-world-actions">{state.result?<button className="submit around-the-world-next" onClick={next}>{state.queue.length?'Next country':'See results'} <Icon name="next" size={18}/></button>:<button className="hint-button around-the-world-skip" onClick={()=>answer(true)}>Skip country <Icon name="next" size={18}/></button>}</div>
    </div>
   </section>}
-  <AroundTheWorldMap claimed={state.claimed} latest={state.claimed.at(-1)}/>
+  <AroundTheWorldMap claimed={state.claimed}/>
   </div>
   </div>;
 }
