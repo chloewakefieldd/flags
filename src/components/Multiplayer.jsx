@@ -85,19 +85,33 @@ function useRoom(){
   }
   return {session,view,status,error,busy,enter,leave,send,offset};
 }
+const entryTabs=[['create','Create room','plus'],['join','Join room','enter']];
 function Entry({room,inviteCode}){
   const [name,setName]=useState(()=>stored(localStorage,nameKey,'')),[code,setCode]=useState(inviteCode??''),[avatar,setAvatar]=useState(()=>normaliseAvatar(stored(localStorage,avatarKey,'')));
-  const [editing,setEditing]=useState(false),joining=code.length===6,disabled=!name.trim()||room.busy;
+  const [mode,setMode]=useState(()=>inviteCode?'join':'create'),[editing,setEditing]=useState(false);
+  const joining=mode==='join',disabled=!name.trim()||room.busy||(joining&&code.length!==6);
+  function navigate(event,index){
+    if(room.busy)return;
+    const next=event.key==='Home'?0:event.key==='End'?entryTabs.length-1:['ArrowLeft','ArrowRight'].includes(event.key)?1-index:null;
+    if(next===null)return;
+    event.preventDefault();setMode(entryTabs[next][0]);event.currentTarget.parentElement.children[next].focus();
+  }
   return <section className="game-panel friends-entry">
-    <h2>Play with friends</h2><p>Create a room or enter a friend's six-character code.</p>
-    <form onSubmit={e=>{e.preventDefault();if(!disabled&&(joining||!code))room.enter(name,joining?code:'',avatar);}}>
-      <div className="friends-profile"><PlayerAvatar avatar={avatar}/><div><label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required/></label><button type="button" className="hint-button friends-avatar-toggle" aria-expanded={editing} aria-controls="friends-avatar-options" onClick={()=>setEditing(v=>!v)}><Icon name={editing?'check':'sliders'} size={16}/>{editing?'Done customising':'Customise avatar'}</button></div></div>
-      {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar} onDone={()=>setEditing(false)}/></div>}
-      <label>Room code (optional)<input className="friends-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6))} placeholder="Enter a friend’s room code" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"/></label>
-      <div className="friends-actions"><button type="button" className={code?'hint-button':'submit'} disabled={disabled} onClick={()=>room.enter(name,'',avatar)}>Create room</button><button type="submit" className={joining?'submit':'hint-button'} disabled={disabled||!joining}>Join room</button></div>
-    </form>
+    <nav className="settings-nav friends-entry-tabs" role="tablist" aria-label="Room action" style={{'--tab-count':2}}>
+      {entryTabs.map(([id,label,icon],i)=><button type="button" key={id} id={'friends-entry-tab-'+id} role="tab" aria-selected={mode===id} aria-controls={'friends-entry-panel-'+id} tabIndex={mode===id?0:-1} disabled={room.busy} onClick={()=>setMode(id)} onKeyDown={e=>navigate(e,i)}><Icon name={icon} size={20}/><span>{label}</span></button>)}
+    </nav>
+    <section className="friends-entry-panel" role="tabpanel" id={'friends-entry-panel-'+mode} aria-labelledby={'friends-entry-tab-'+mode}>
+      <p className="friends-note">{joining?"Enter the six-character room code shared by your friend.":"Create a room and share an invite with your friends."}</p>
+      <form onSubmit={e=>{e.preventDefault();if(!disabled)room.enter(name,joining?code:'',avatar);}}>
+        <div className="friends-profile"><PlayerAvatar avatar={avatar}/><div><label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label><button type="button" className="hint-button friends-avatar-toggle" aria-expanded={editing} aria-controls={editing?'friends-avatar-options':undefined} disabled={room.busy} onClick={()=>setEditing(v=>!v)}><Icon name={editing?'check':'sliders'} size={16}/>{editing?'Done customising':'Customise avatar'}</button></div></div>
+        {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar} onDone={()=>setEditing(false)}/></div>}
+        {joining&&<label>Room code<input className="friends-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6))} placeholder="Enter a friend’s room code" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" required disabled={room.busy}/></label>}
+        <div className="friends-actions"><button type="submit" className="submit" disabled={disabled}>{joining?'Join room':'Create room'}<Icon name="next" size={18}/></button></div>
+      </form>
+    </section>
   </section>;
 }
+
 const questionLabels={both:'Flag and map',flag:'Flag only',map:'Map only',reverse:'Choose flag',locate:'Find on map',mixed:'Mixed'};
 const fields=[
   ['clue','Question style',Object.entries(questionLabels)],

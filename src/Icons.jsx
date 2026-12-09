@@ -19,6 +19,7 @@ const paths = {
   outline: <path d="m3 8 5-5 4 3 5-1 4 6-3 3-1 5-6 2-3-5-4-2z"/>,
   shuffle: <><path d="M3 6h3c4 0 6 12 11 12h4m-4-4 4 4-4 4M3 18h3c2 0 4-3 5-6m3-4c1-1 2-2 3-2h4m-4-4 4 4-4 4"/></>,
   game: <><path d="M7 7h10a4 4 0 0 1 4 4l1 5a2 2 0 0 1-3 2l-4-3H9l-4 3a2 2 0 0 1-3-2l1-5a4 4 0 0 1 4-4zM6 11h5m-2.5-2.5v5m7-2.5h.01m3 2h.01"/></>,
+  friends: <><g transform="translate(0 -1) scale(.65)" strokeWidth="2.15"><><path d="M7 7h10a4 4 0 0 1 4 4l1 5a2 2 0 0 1-3 2l-4-3H9l-4 3a2 2 0 0 1-3-2l1-5a4 4 0 0 1 4-4zM6 11h5m-2.5-2.5v5m7-2.5h.01m3 2h.01"/></></g><g transform="translate(8 9) scale(.65)" strokeWidth="2.15"><><path d="M7 7h10a4 4 0 0 1 4 4l1 5a2 2 0 0 1-3 2l-4-3H9l-4 3a2 2 0 0 1-3-2l1-5a4 4 0 0 1 4-4zM6 11h5m-2.5-2.5v5m7-2.5h.01m3 2h.01"/></></g></>,
   sliders: <><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></>,
   chevronDown: <path d="m6 9 6 6 6-6"/>,
   monitor: <><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></>,

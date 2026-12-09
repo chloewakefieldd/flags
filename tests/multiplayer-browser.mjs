@@ -29,6 +29,19 @@ try{
     await page.screenshot({path:'multiplayer-screenshots/'+engine.name()+'-'+label+'.png',fullPage:true});
   }
   await open(host,'Host');
+  const createTab=host.getByRole('tab',{name:'Create room',exact:true}),joinTab=host.getByRole('tab',{name:'Join room',exact:true});
+  assert.equal(await createTab.getAttribute('aria-selected'),'true');
+  assert.equal(await host.getByLabel('Room code').count(),0);
+  assert.equal(await host.getByRole('button',{name:'Join room',exact:true}).count(),0);
+  await capture(host,'create-room-tab');
+  await createTab.focus();await host.keyboard.press('ArrowRight');
+  assert.equal(await joinTab.getAttribute('aria-selected'),'true');
+  assert.ok(await host.getByRole('button',{name:'Join room',exact:true}).isDisabled());
+  await host.getByLabel('Room code').fill('ABC234');
+  await createTab.click();assert.equal(await host.getByLabel('Room code').count(),0);
+  await joinTab.click();assert.equal(await host.getByLabel('Room code').inputValue(),'ABC234');
+  assert.equal(await host.getByLabel('Display name').inputValue(),'Host');
+  await createTab.click();
   await host.getByRole('button',{name:'Customise avatar'}).click();
   assert.equal(await host.locator('.friends-avatar-preview').count(),0);
   assert.equal(await host.locator('.friends-profile > .friends-avatar').count(),1);
@@ -44,7 +57,10 @@ try{
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
   await guest.goto(base+'/?room='+code);
   await guest.getByLabel('Display name').fill('Guest');
+  assert.equal(await guest.getByRole('tab',{name:'Join room',exact:true}).getAttribute('aria-selected'),'true');
+  assert.equal(await guest.getByRole('button',{name:'Create room',exact:true}).count(),0);
   assert.equal(await guest.getByRole('button',{name:'Join room'}).getAttribute('class'),'submit');
+  await capture(guest,'join-room-tab');
   await guest.getByRole('button',{name:'Customise avatar'}).click();
   await guest.getByRole('button',{name:'mint colour'}).click();
   await capture(guest,'mobile-avatar-editor-expanded');

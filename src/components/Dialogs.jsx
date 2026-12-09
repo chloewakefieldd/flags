@@ -52,7 +52,7 @@ const practiceDetails={
   confusions:'Revisit countries you have confused with one another',
 };
 
-const gameTabs=[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Similar flags'],...(import.meta.env.VITE_MULTIPLAYER_URL?[['friends','game','Quiz with Friends']]:[])];
+const gameTabs=[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Similar flags'],...(import.meta.env.VITE_MULTIPLAYER_URL?[['friends','friends','Quiz with Friends']]:[])];
 const gameDescriptions={
   aroundtheworld:'Identify all 195 countries to complete the map.',
   spot:'Identify the correct flag from similar designs. Play for as long as you like.',

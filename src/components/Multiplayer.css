@@ -330,7 +330,7 @@
 .friends-profile>.friends-avatar{width:72px;height:72px}
 .friends-profile>div{min-width:0}
 .friends-avatar-toggle{min-height:44px;padding:0;border-color:transparent;color:var(--muted);font-size:.84rem}
-.friends-entry .friends-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.friends-entry .friends-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:6px}
 .friends-entry .friends-actions button{width:100%;min-height:44px}
 .friends-avatar-colours{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .friends-avatar-colours button,.friends-avatar-colours button[aria-pressed=true]{border:0;background:transparent;box-shadow:none;padding:0;min-width:0}
@@ -441,3 +441,13 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
  .friends-position[data-joint=true] .friends-joint-prefix{display:block;line-height:1.15}
  .friends-personal-result .friends-position[data-joint=true]{font-size:1.5rem;line-height:1.15}
 }
+
+/* Separate the host and guest journeys without duplicating the profile. */
+.friends-entry{gap:14px}
+.friends-entry-tabs{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 0 10px;gap:6px}
+.friends-entry-tabs button{flex-direction:row;gap:8px;min-height:48px;font-size:.95rem;padding:10px 6px}
+.friends-entry-tabs button>span{min-height:0}
+.friends-entry-panel{display:grid;gap:16px;min-width:0}
+.friends-entry-panel form{gap:12px}
+.friends-entry .friends-actions .submit{display:flex;align-items:center;justify-content:center;gap:8px}
+.friends-entry .friends-actions .submit:disabled{background:var(--raised);border-color:var(--line);color:var(--muted);cursor:default;opacity:1;filter:none}
