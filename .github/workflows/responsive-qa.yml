@@ -118,8 +118,9 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: bash scripts/validate-pages-qa.sh
   browser-qa:
-    # Start container/dependency preparation in parallel with the build.
-    # A successful build and its exact artifact are still required before testing.
+    # Use the native dependency and its exact artifact output, including
+    # when GitHub retains a successful build during a failed-job retry.
+    needs: build
     strategy:
       fail-fast: false
       matrix:
@@ -217,12 +218,6 @@ jobs:
         run: |
           nohup bash scripts/prepare-browser-environment.sh > "$RUNNER_TEMP/qa-browser-preparation.log" 2>&1 </dev/null &
           echo "Browser preparation started"
-      - name: Wait for shared production artifact
-        id: artifact
-        timeout-minutes: 2
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/wait-for-qa-build.mjs --pages-artifact
       # GitHub can report an upload step successful before the artifact
       # download service has propagated it to all runners. Retry transfer
       # only, never the browser assertions; always use the same named artifact.
@@ -231,7 +226,7 @@ jobs:
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: ${{ steps.artifact.outputs.name }}
+          name: ${{ needs.build.outputs.pages_artifact }}
           path: qa-artifact
       - name: Wait for artifact propagation
         if: steps.download.outcome == 'failure'
@@ -245,7 +240,7 @@ jobs:
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: ${{ steps.artifact.outputs.name }}
+          name: ${{ needs.build.outputs.pages_artifact }}
           path: qa-artifact
       - name: Wait for final artifact transfer attempt
         if: steps.retry-download.outcome == 'failure'
@@ -257,7 +252,7 @@ jobs:
         if: steps.retry-download.outcome == 'failure'
         uses: actions/download-artifact@v4
         with:
-          name: ${{ steps.artifact.outputs.name }}
+          name: ${{ needs.build.outputs.pages_artifact }}
           path: qa-artifact
       - name: Extract exact Pages production files
         shell: bash
