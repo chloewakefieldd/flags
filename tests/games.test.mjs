@@ -78,3 +78,18 @@ test('regional games contain exactly the selected countries and regional distrac
   if(region!=='World')assert.equal(validGame('aroundtheworld',{...s,region:'World'},countries),false);
  }
 });
+
+import {mapFrame,wrapLongitude,markerRadius} from '../src/engine/game-map.js';
+import {outlineMetrics} from '../src/engine/geography.js';
+test('regional overview cameras include every country reference point without loading-dependent changes',()=>{
+ for(const region of worldRegions){const [x,y,w,h]=mapFrame(region);for(const country of aroundPool(countries,region)){const px=wrapLongitude(country.point[0],x+w/2);assert.ok(px>=x&&px<=x+w&&country.point[1]>=y&&country.point[1]<=y+h,region+': '+country.id);}}
+ assert.ok(mapFrame('Europe')[2]<120,'Europe does not extend to Pacific Russia');
+});
+test('only sub-pixel geography or missing outlines need markers, at stable screen size',()=>{
+ const normal='M0,0 5,0 5,5 0,5Z',tiny='M0,0 0.1,0 0.1,0.1 0,0.1Z';
+ assert.equal(markerRadius(normal,[0,0],1,outlineMetrics),0);
+ assert.equal(markerRadius(undefined,[0,0],1,outlineMetrics),0);
+ assert.equal(markerRadius(tiny,[0,0],2,outlineMetrics)*2,1.6);
+ assert.equal(markerRadius('',[0,0],4,outlineMetrics)*4,1.6);
+ assert.equal(markerRadius(tiny,[0,0],30,outlineMetrics),0);
+});

@@ -283,7 +283,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound,'Back restores the same quiz country');
     assert.equal(await draft.inputValue(),'Unsubmitted answer','Back restores the typed draft');
     await settings.click();
-    await dialog.getByRole('tab',{name:'Spot the difference',exact:true}).click();
+    await dialog.getByRole('tab',{name:'Similar flags',exact:true}).click();
     assert.equal(await dialog.getByRole('tab').count(),3);
     await dialog.getByRole('button',{name:'Start game'}).click();
     await page.getByRole('button',{name:'Flag A',exact:true}).waitFor();
@@ -419,7 +419,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(wide.map.left>=wide.quiz.right-1&&Math.abs(wide.map.top-wide.quiz.top)<2,'wide layout keeps the map next to the question: '+JSON.stringify(wide));
     assert.ok(Math.abs(wide.quiz.bottom-wide.map.bottom)<2,'desktop panels have equal height: '+JSON.stringify(wide));
     assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('viewBox'),'0 0 360 156','complete original map bounds retained');
-    assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('preserveAspectRatio'),'none','intentional overview-only vertical scaling');
+    assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('preserveAspectRatio'),'xMidYMid meet','map uses uniform geographic scaling');
     assert.equal(await page.locator('.around-the-world-choices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length),1,'desktop choices remain in a single column');
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await page.locator('.around-the-world-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).animationName),'none','resting map does not animate');
@@ -635,7 +635,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.goBack();
     await page.locator('.around-the-world-map').waitFor({state:'visible'});
     await page.goBack();
-    await page.getByRole('heading',{name:'Spot the difference',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Similar flags',exact:true}).waitFor();
     await page.goBack();
     await page.waitForFunction(()=>document.querySelector('.practice .flag')?.dataset.fitted==='true');
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -643,7 +643,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats),originalStats);
     assert.equal(page.url(),new URL('/',base).href);
     await page.goForward();
-    await page.getByRole('heading',{name:'Spot the difference',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Similar flags',exact:true}).waitFor();
     assert.equal(page.url(),new URL('/',base).href);
     // Region variants use the same game and root URL, with their own pool and map.
     await page.getByRole('button',{name:'New game',exact:true}).click();
@@ -654,7 +654,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const europeanMap=page.locator('.around-the-world-map');
     assert.equal(await europeanMap.getAttribute('data-region'),'Europe');
     assert.equal(await europeanMap.locator('[data-country]').count(),44);
-    assert.equal(await europeanMap.locator('.around-the-world-region-card').count(),1);
+    assert.equal(await europeanMap.locator('.around-the-world-region-card').count(),0,'single-region map does not repeat progress');
+    assert.equal(await europeanMap.locator('svg.around-the-world-world-svg').getAttribute('viewBox'),'142 6 102 55');
+    await page.waitForFunction(()=>document.querySelector('.around-the-world-world-svg g[data-country="be"] path'));
+    assert.equal(await europeanMap.locator('[data-country="be"] circle').count(),0,'Belgium uses its actual outline');
+    const transform=await europeanMap.locator('svg.around-the-world-world-svg').evaluate(svg=>{const m=svg.getScreenCTM();return [Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)];});
+    assert.ok(Math.abs(transform[0]-transform[1])<.001,'map does not distort shapes');
     await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
     const regionalGame=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('flags-game-aroundtheworld-v1')).state);
     const firstRegional=await regionalGame();

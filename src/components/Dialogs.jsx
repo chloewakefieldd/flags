@@ -13,7 +13,7 @@ const helpTopics=[
   ['next','Keep practising','Try again, skip or reveal the answer. Correct answers usually advance automatically.'],
   ['target','Practice modes','Use Adaptive for reviews, Study to explore without scoring, or Exam for a single attempt per country.'],
   ['game','Daily & challenges','Practise ten countries, pause and resume, or share a ten-country challenge.'],
-  ['compare','Other games','Use A–B in Spot the difference or A–D in Around the world. Enter continues after a reviewed answer.'],
+  ['compare','Other games','Use A–B in Similar flags or A–D in Around the world. Enter continues after a reviewed answer.'],
 ];
 function HelpContent() {
   return <div className="settings-help-content">
@@ -51,7 +51,7 @@ const practiceDetails={
   confusions:'Revisit countries you have confused with one another',
 };
 
-const gameTabs=[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Spot the difference']];
+const gameTabs=[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Similar flags']];
 const gameDescriptions={
   aroundtheworld:'Identify all 195 countries to complete the map.',
   spot:'Identify the correct flag from ten similar pairs.',

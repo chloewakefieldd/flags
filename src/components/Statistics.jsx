@@ -8,7 +8,7 @@ import {gameForRoute} from '../engine/routes';
 import {MasteryMap,History,ConfusionReview} from './LearningInsights';
 
 const sections=[['overview','Overview'],['countries','Countries'],['review','Review']];
-const gameLabels={quiz:'Quiz',aroundtheworld:'Around the world',spot:'Spot the difference'};
+const gameLabels={quiz:'Quiz',aroundtheworld:'Around the world',spot:'Similar flags'};
 const countryStatus=entry=>!entry?'unseen':entry.lastOutcome==='review'?'review':retentionLevel(entry)>=4?'mastered':'learning';
 const statusLabels={unseen:'Not practised',review:'Needs review',mastered:'Mastered',learning:'Learning'};
 

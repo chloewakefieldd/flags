@@ -423,6 +423,22 @@
  .games-screen .around-the-world-region-card>.region-icon{height:clamp(30px,8svh - 34px,42px);width:clamp(56px,14svh - 57px,76px);}
 }
 
-/* Regional variants use the same map and highlight, but only one progress tile. */
-.games-screen .around-the-world-map[data-region]:not([data-region="World"]) .game-regions {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
-.games-screen .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-regional {min-height:0;}
+/* True aspect ratio for all geography. Keep borders legible at every zoom. */
+.around-the-world-world-svg > g[data-country] {stroke-width:.65px;}
+.around-the-world-world-svg {overflow:hidden;}
+/* A single region needs no duplicate progress card. Give its map the entire
+   right column, and allow the answer panel to determine the minimum height. */
+@media(min-width:760px){
+ .games-screen .around-the-world-map[data-region]:not([data-region="World"]) {grid-template-rows:minmax(0,1fr);min-height:clamp(340px,56svh,680px);}
+ .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-map-visual {grid-template-rows:minmax(0,1fr) 22px;align-self:stretch;align-content:stretch;min-height:0;}
+ .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-map-frame {align-self:stretch;}
+}
+@media(max-width:759px){
+ .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-world-svg {width:100%;aspect-ratio:360/220;max-height:clamp(130px,29svh,275px);}
+}
+@media(max-width:480px){
+ .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-world-svg {width:100%;height:clamp(90px,19svh,175px);max-height:none;}
+}
+@media(max-width:375px) and (max-height:700px){
+ .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-world-svg {height:clamp(72px,15svh,110px);}
+}
