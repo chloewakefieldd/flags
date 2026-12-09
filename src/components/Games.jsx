@@ -89,7 +89,9 @@ function WorldCountryShapes({country,path,centre,scale,stretch}){
 // Reuse the already loaded country outlines for the mini maps, not an
 // approximate percentage fill. Their dimensions match the old region icons.
 function RegionProgressMap({region,pool,paths,won}){
- const frame=mapFrame(region),offsets=region==='North America'||region==='Oceania'?[-360,0,360]:[0];
+ // Focus the small European icon on the mainland and Iceland, avoiding
+ // the remote Arctic islands that make the silhouette look fragmented.
+ const frame=region==='Europe'?[153,15,91,47]:mapFrame(region),offsets=region==='North America'||region==='Oceania'?[-360,0,360]:[0];
  const id=React.useId(),fadeId=id+'-fade',gradientId=id+'-gradient',edge=frame[0]+frame[2];
  return <svg className="region-icon region-progress-map" viewBox={frame.join(' ')} width="64" height="44" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
   {region==='Europe'&&<defs><linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={edge-5} x2={edge} y1="0" y2="0"><stop offset="0" stopColor="white"/><stop offset="1" stopColor="black"/></linearGradient><mask id={fadeId} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]}><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} fill={'url(#'+gradientId+')'}/></mask></defs>}

@@ -91,10 +91,11 @@
 .around-the-world-answer{display:grid;gap:8px;min-width:0;container-type:inline-size;}
 /* Explicit line budgets avoid WebKit's content-dependent fractional grid
    track sizing. Reserve enough room for long country names at each width. */
-.around-the-world-choices{--choice-pad-x:12px;--choice-pad-y:7px;--choice-gap:9px;--choice-font:1.04rem;--choice-lines:2;--choice-row:max(48px,calc(max(26px, var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:var(--choice-row);gap:6px;}
+.around-the-world-choices,.around-the-world-answer>.game-entry{--choice-pad-x:12px;--choice-pad-y:7px;--choice-gap:9px;--choice-font:1.04rem;--choice-lines:2;--choice-row:max(48px,calc(max(26px, var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));}
+.around-the-world-choices{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:var(--choice-row);gap:6px;}
 .around-the-world-choices button{display:flex;align-items:center;gap:var(--choice-gap);min-height:0;height:100%;padding:var(--choice-pad-y) var(--choice-pad-x);background:var(--field);color:var(--ink);border:1px solid var(--field-line);border-radius:var(--radius-md);text-align:left;font-family:inherit;font-weight:650;font-size:var(--choice-font);line-height:1.25;min-width:0;}
-@container(min-width:430px){.around-the-world-choices{--choice-lines:1;}}
-@container(max-width:245px){.around-the-world-choices{--choice-lines:3;}}
+@container(min-width:430px){.around-the-world-choices,.around-the-world-answer>.game-entry{--choice-lines:1;}}
+@container(max-width:245px){.around-the-world-choices,.around-the-world-answer>.game-entry{--choice-lines:3;}}
 .around-the-world-choices button>span:nth-child(2){flex:1;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none;}
 .around-the-world-choice-result{width:18px;flex:none;display:grid;place-items:center;}
 .around-the-world-letter{display:grid;place-items:center;width:26px;height:26px;flex:none;border:1px solid var(--line);border-radius:var(--radius-sm);font-size:.81rem;color:var(--muted);}
@@ -132,7 +133,7 @@
  .around-the-world-answer{align-self:stretch;grid-template-rows:auto minmax(min-content,1fr);}
  .around-the-world-feedback{align-self:center;}
  .around-the-world-actions{align-self:end;}
- .around-the-world-choices{--choice-min-height:56px;--choice-row:max(var(--choice-min-height),calc(max(26px,var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));}
+ .around-the-world-choices,.around-the-world-answer>.game-entry{--choice-min-height:56px;--choice-row:max(var(--choice-min-height),calc(max(26px,var(--choice-lines) * 1.25 * var(--choice-font)) + 2 * var(--choice-pad-y) + 2px));}
  /* The world is an explicitly proportioned overview, not a flexible
     background. Stretch the region rows to match the question panel instead. */
  .games-screen .around-the-world-map{display:grid;container-type:inline-size;align-self:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(224px,1fr);align-content:stretch;gap:12px;}
@@ -159,7 +160,7 @@
 @media(min-width:760px) and (max-width:960px){
  .around-the-world-question .mode-switch button{font-size:.84rem;gap:4px;padding-inline:3px;}
  .around-the-world-question .mode-switch button svg{width:17px;height:17px;}
- .around-the-world-choices{--choice-min-height:54px;--choice-font:.94rem;--choice-pad-x:8px;--choice-pad-y:5px;--choice-gap:6px;}
+ .around-the-world-choices,.around-the-world-answer>.game-entry{--choice-min-height:54px;--choice-font:.94rem;--choice-pad-x:8px;--choice-pad-y:5px;--choice-gap:6px;}
  .around-the-world-letter{width:24px;height:24px;}
 }
 @media(max-width:759px){
@@ -485,8 +486,8 @@
 .around-the-world-choices .game-incorrect .around-the-world-letter {background:var(--incorrect-bg);color:var(--incorrect);border-color:var(--incorrect-line);}
 .around-the-world-choices .game-correct,.around-the-world-choices .game-incorrect {box-shadow:inset 0 0 0 1px currentColor;}
 @media(min-width:760px){
- .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:72px auto auto;gap:4px;padding:3px;font-size:.96rem;min-height:132px;}
- .games-screen .around-the-world-region-card>.region-icon {width:132px;height:72px;}
+ .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:64px auto auto;gap:5px;padding:3px;font-size:.96rem;min-height:122px;}
+ .games-screen .around-the-world-region-card>.region-icon {width:132px;height:64px;}
  .around-the-world-region-count {font-size:1.16rem;}
  /* A single outer panel frames the map. Retain the precise SVG aspect ratio. */
  .around-the-world-map-visual {gap:8px;grid-template-rows:calc(100cqw * var(--overview-projected-height) / var(--overview-projected-width)) 20px;}
@@ -505,16 +506,13 @@
  .around-the-world-content .game-header-actions {gap:8px;}
  .around-the-world-content .game-help summary {padding-right:0;}
  .around-the-world-content .game-metrics>span+span {padding-left:clamp(12px,1.5vw,20px);}
- /* Keep the flag and answer controls together. The remaining space
-    sits beneath the group, with feedback and action anchored at the foot. */
- .games-screen .around-the-world-layout>.around-the-world-question[data-mode="type"] {padding-top:clamp(20px,2.2vw,32px);}
- .around-the-world-controls[data-mode="type"] {grid-template-rows:auto auto minmax(0,1fr) auto auto;}
- .around-the-world-controls[data-mode="type"]>.mode-switch {grid-row:1;}
- .around-the-world-controls[data-mode="type"]>.around-the-world-answer {display:contents;}
- .around-the-world-controls[data-mode="type"] .game-entry {grid-row:2;}
- .around-the-world-controls[data-mode="type"] .game-entry input {min-height:54px;}
- .around-the-world-controls[data-mode="type"] .around-the-world-feedback {grid-row:4;}
- .around-the-world-controls[data-mode="type"] .around-the-world-actions {grid-row:5;}
+ /* Both modes occupy the same grid. Typing reserves exactly the height
+    of the four choice rows, but its controls sit at the top of that slot.
+    This avoids moving the flag, selector, feedback or footer on a switch. */
+ .around-the-world-answer>.game-entry {min-height:calc(4 * var(--choice-row) + 3 * 8px);align-items:flex-start;}
+ .around-the-world-answer>.game-entry input,.around-the-world-answer>.game-entry .submit {box-sizing:border-box;min-height:54px;height:54px;}
+ .around-the-world-question .mode-switch button[aria-pressed="true"] {background:color-mix(in srgb,var(--selected) 88%,var(--ink));border-color:color-mix(in srgb,var(--selected-line) 85%,var(--ink));}
+ .around-the-world-letter {width:30px;height:30px;font-size:.9rem;font-weight:750;color:color-mix(in srgb,var(--muted) 72%,var(--ink));background:var(--raised);}
  .around-the-world-count>strong,.around-the-world-metric>strong {font-size:clamp(1.75rem,2.8vw,2.15rem);font-variant-numeric:tabular-nums;}
  .around-the-world-count>span,.around-the-world-metric>span {font-weight:550;}
  .around-the-world-choices {gap:8px;}
@@ -531,15 +529,15 @@
 }
 @media(min-width:760px){
  @container (min-width:481px) {
-  .around-the-world-regional {min-height:288px;}
-  .games-screen .around-the-world-map .game-regions {grid-template-rows:repeat(2,minmax(140px,1fr));}
-  .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:80px auto auto;min-height:140px;}
-  .games-screen .around-the-world-region-card:is([data-region="Oceania"],[data-region="South America"])>.region-icon {width:146px;height:80px;}
+  .around-the-world-regional {min-height:264px;}
+  .games-screen .around-the-world-map .game-regions {grid-template-rows:repeat(2,minmax(128px,1fr));}
+  .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:72px auto auto;min-height:128px;}
+  .games-screen .around-the-world-region-card:is([data-region="Oceania"],[data-region="South America"])>.region-icon {width:146px;height:72px;}
  }
  @container (max-width:480px) {
-  .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:68px auto auto;padding:3px 2px;gap:3px;min-height:122px;}
+  .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:64px auto auto;padding:3px 2px;gap:5px;min-height:116px;}
   .games-screen .around-the-world-region-card>.region-icon {width:110px;height:62px;}
-  .games-screen .around-the-world-region-card:is([data-region="Oceania"],[data-region="South America"])>.region-icon {width:120px;height:68px;}
+  .games-screen .around-the-world-region-card:is([data-region="Oceania"],[data-region="South America"])>.region-icon {width:120px;height:64px;}
   .around-the-world-region-count {font-size:1.06rem;}
  }
 }
@@ -558,4 +556,8 @@
 .games-screen .around-the-world-question .game-entry .submit:not(:disabled) {background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
 @media(hover:hover) and (pointer:fine){
  .games-screen .around-the-world-question .game-entry .submit:not(:disabled):hover {background:var(--accent-hover);border-color:var(--accent-hover);}
+}
+
+@media(min-width:760px) and (max-width:960px){
+ .around-the-world-letter {width:26px;height:26px;font-size:.85rem;}
 }

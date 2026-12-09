@@ -323,7 +323,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const entryBounds=await page.locator('.game-entry').boundingBox();
     assert.ok(flagBounds.y+flagBounds.height<=entryBounds.y+1,'flag is contained above the answer controls');
     const geometry=()=>page.locator('.around-the-world-layout').evaluate(node=>{
-      const selectors=['.around-the-world-layout','.around-the-world-flag-panel','.around-the-world-controls','.around-the-world-actions','.around-the-world-feedback','.around-the-world-map-visual','.around-the-world-map-frame','.around-the-world-regional'];
+      const selectors=['.around-the-world-layout','.around-the-world-flag-panel','.around-the-world-controls','.around-the-world-controls>.mode-switch','.around-the-world-actions','.around-the-world-feedback','.around-the-world-map-visual','.around-the-world-map-frame','.around-the-world-regional'];
       return Object.fromEntries(selectors.map(selector=>{
         const element=selector==='.around-the-world-layout'?node:node.querySelector(selector);
         const b=element.getBoundingClientRect();return [selector,[b.x+scrollX,b.y+scrollY,b.width,b.height]];
@@ -494,6 +494,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const regionCards=page.locator('.around-the-world-region-card');
     assert.equal(await regionCards.count(),6);
     assert.ok(await regionCards.locator('[data-region-country="ru"]').getAttribute('mask'),'Europe mini map fades Russia at its eastern cutoff');
+    assert.equal(await regionCards.locator('[data-region="Europe"] .region-progress-map').getAttribute('viewBox'),'153 15 91 47','Europe miniature focuses on mainland and Iceland');
     const assertRegionCards=async()=>{
       const cards=await regionCards.evaluateAll(cards=>cards.map(card=>{
         const b=card.getBoundingClientRect(),icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.around-the-world-region-name').getBoundingClientRect(),count=card.querySelector('.around-the-world-region-count').getBoundingClientRect();
@@ -525,7 +526,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assertStable(reviewedDesktop,await geometry(),'desktop next round does not move layout');
     const skipStyle=await page.getByRole('button',{name:'Skip country',exact:true}).evaluate(node=>{const b=node.getBoundingClientRect(),p=node.parentElement.getBoundingClientRect(),s=getComputedStyle(node);return {width:b.width,parentWidth:p.width,height:b.height,border:s.borderTopWidth,background:s.backgroundColor};});
     assert.ok(Math.abs(skipStyle.width-skipStyle.parentWidth)<1&&parseFloat(skipStyle.border)>0&&skipStyle.background!=='rgba(0, 0, 0, 0)','Skip country is a full-width secondary button');
+    const flagBeforeSwitch=await flagImage.boundingBox();
+    const choiceBeforeSwitch=await geometry();
     await page.getByRole('button',{name:'Type answer',exact:true}).click();
+    assertStable(choiceBeforeSwitch,await geometry(),'switching to typing preserves the flag slot, selector, map and footer');
+    const flagAfterSwitch=await flagImage.boundingBox();
+    assert.ok(['x','y','width','height'].every(key=>Math.abs(flagBeforeSwitch[key]-flagAfterSwitch[key])<2),'the flag image itself stays stationary across answer modes');
     const typingLayout=await page.locator('.around-the-world-controls').evaluate(node=>{
       const box=selector=>node.querySelector(selector).getBoundingClientRect();
       const controls=node.getBoundingClientRect(),mode=box('.mode-switch'),entry=box('.game-entry'),feedback=box('.around-the-world-feedback'),actions=box('.around-the-world-actions');
