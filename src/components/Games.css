@@ -118,7 +118,7 @@
 .games-screen .game-caption{font-size:.82rem;line-height:1.4;margin:0;}
 .games-screen .game-option{padding:12px;gap:10px;}
 .games-screen .game-menu-card{min-height:112px;}
-@media(min-width:760px){
+@media(min-width:900px){
  .around-the-world-layout{grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px;align-items:stretch;}
  /* Leave a deliberate gutter after the flag, even for a full-height
     3:2 flag. Match the spacing of the map panel rather than crowding
@@ -157,13 +157,13 @@
 }
 /* Fit long answers and the mode selector comfortably in the narrower
    two-panel layout without forcing a disproportionately tall map. */
-@media(min-width:760px) and (max-width:960px){
+@media(min-width:900px) and (max-width:960px){
  .around-the-world-question .mode-switch button{font-size:.84rem;gap:4px;padding-inline:3px;}
  .around-the-world-question .mode-switch button svg{width:17px;height:17px;}
  .around-the-world-choices,.around-the-world-answer>.game-entry{--choice-min-height:54px;--choice-font:.94rem;--choice-pad-x:8px;--choice-pad-y:5px;--choice-gap:6px;}
  .around-the-world-letter{width:24px;height:24px;}
 }
-@media(max-width:759px){
+@media(max-width:899px){
  /* Keep the flag, compact map, answers and regional tiles in one panel. */
  .around-the-world-layout:not(:has(.game-complete)){grid-template-columns:minmax(0,1fr);gap:12px;padding:10px;border:1px solid var(--panel-border);border-radius:var(--radius-lg);background:var(--surface);}
  .games-screen .around-the-world-question:not(.game-complete),.games-screen .around-the-world-layout:not(:has(.game-complete)) .around-the-world-map{display:contents;}
@@ -171,8 +171,7 @@
  .around-the-world-flag-panel{grid-row:1;max-height:clamp(112px,23svh,235px);}
  .games-screen .around-the-world-question .game-flag{inset:0;}
  .around-the-world-layout:not(:has(.game-complete)) .around-the-world-map-visual{grid-row:2;gap:6px;}
- .around-the-world-map .around-the-world-world-svg{aspect-ratio:360/200;max-height:clamp(130px,29svh,275px);}
- .around-the-world-map-frame{padding:4px;}
+ .around-the-world-map-frame{--compact-map-height:clamp(130px,29svh,275px);}
  @media(min-width:540px){.games-screen .game-regions{grid-template-columns:repeat(3,minmax(0,1fr));}}
  .around-the-world-controls{grid-row:3;gap:8px;}
  .around-the-world-layout:not(:has(.game-complete)) .around-the-world-regional{grid-row:4;gap:10px;}
@@ -236,8 +235,7 @@
  .around-the-world-layout:not(:has(.game-complete)){grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:6px;padding:7px;}
  .around-the-world-flag-panel{grid-row:1;grid-column:1;aspect-ratio:auto;height:100%;max-height:none;min-height:0;}
  .around-the-world-layout:not(:has(.game-complete)) .around-the-world-map-visual{grid-row:1;grid-column:2;gap:4px;}
- .around-the-world-map-frame{padding:2px;}
- .around-the-world-map .around-the-world-world-svg{aspect-ratio:360/200;width:min(100%,calc(clamp(82px,25svh - 75px,170px) * 360 / 200));max-height:none;}
+ .around-the-world-map-frame{--compact-map-height:clamp(82px,25svh - 75px,170px);}
  .games-screen .game-legend{font-size:.7rem;gap:9px;}
  .games-screen .game-legend span{gap:3px;}
  .games-screen .game-legend i{width:9px;height:9px;}
@@ -297,8 +295,7 @@
    squashing the geography. Cards retain every region, label and count. */
 @media(max-width:375px), (max-width:480px) and (max-height:700px){
  .games-screen.wide-screen .screen-navigation button{min-height:36px;padding-block:2px;}
- .around-the-world-map .around-the-world-world-svg{width:min(100%,calc(92px * 360 / 200));height:auto;max-height:none;}
- .around-the-world-map-frame{padding:2px;}
+ .around-the-world-map-frame{--compact-map-height:92px;}
  .around-the-world-choices{--choice-row:52px;}
  .around-the-world-feedback{height:calc(2 * 1.15em);}
  .games-screen .game-regions>.around-the-world-region-card{grid-template-rows:22px auto auto;min-height:57px;padding:2px 2px 7px;gap:1px;}
@@ -308,7 +305,7 @@
  .games-screen.wide-screen{--phone-density:short;gap:3px;padding-block:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-bottom));}
  .games-screen.wide-screen .game-content{gap:3px;}
  .around-the-world-layout:not(:has(.game-complete)){gap:4px;padding:5px;}
- .around-the-world-map .around-the-world-world-svg{width:min(100%,calc(70px * 360 / 200));}
+ .around-the-world-map-frame{--compact-map-height:70px;}
  .around-the-world-choices{--choice-row:54px;}
  .around-the-world-question .mode-switch button{min-height:34px;}
  /* Use one stable feedback/action row on the shortest phones. This saves
@@ -329,7 +326,7 @@
 
 /* Intermediate narrow windows: bound the height of every section while
    keeping the two clues, full-size controls and all six cards visible. */
-@media(min-width:481px) and (max-width:759px){
+@media(min-width:481px) and (max-width:899px){
  .games-screen.wide-screen{--narrow-density:regular;padding-block:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom));gap:6px;}
  .games-screen.wide-screen .help-title{padding-bottom:6px;}
  .games-screen.wide-screen .help-title h1{font-size:1.6rem;}
@@ -338,7 +335,7 @@
  .around-the-world-layout:not(:has(.game-complete)){grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:6px;padding:8px;}
  .around-the-world-flag-panel{grid-row:1;grid-column:1;aspect-ratio:auto;height:100%;max-height:none;}
  .around-the-world-layout:not(:has(.game-complete)) .around-the-world-map-visual{grid-row:1;grid-column:2;gap:4px;}
- .around-the-world-map .around-the-world-world-svg{width:min(100%,calc(clamp(96px,15svh,140px) * 360 / 200));aspect-ratio:360/200;max-height:none;}
+ .around-the-world-map-frame{--compact-map-height:clamp(96px,19svh,165px);}
  .around-the-world-controls{grid-row:2;grid-column:1/-1;gap:5px;}
  .around-the-world-choices{grid-template-columns:repeat(2,minmax(0,1fr));--choice-row:52px;}
  .around-the-world-feedback{font-size:.96rem;line-height:1.15;height:calc(2 * 1.15em);}
@@ -351,7 +348,7 @@
  .games-screen .game-legend i{width:11px;height:11px;}
 }
 /* Width fallback handles WebKit's delayed height media-query updates. */
-@media(min-width:481px) and (max-width:560px), (min-width:481px) and (max-width:759px) and (max-height:790px){
+@media(min-width:481px) and (max-width:560px), (min-width:481px) and (max-width:899px) and (max-height:790px){
  .games-screen.wide-screen{--narrow-density:compact;gap:4px;padding-block:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom));}
  /* Match phone header: reserve the action width and let metrics share
     the remaining space, rather than wrapping the entire action group. */
@@ -369,7 +366,7 @@
  .games-screen.wide-screen .game-back{min-height:32px;}
  .games-screen.wide-screen .game-content{gap:4px;}
  .around-the-world-layout:not(:has(.game-complete)){gap:5px;padding:6px;}
- .around-the-world-map .around-the-world-world-svg{width:min(100%,calc(100px * 360 / 200));}
+ .around-the-world-map-frame{--compact-map-height:100px;}
  .around-the-world-controls{gap:4px;}
  .around-the-world-choices{--choice-row:48px;gap:4px;}
  .games-screen .game-regions>.around-the-world-region-card{grid-template-rows:30px auto auto;min-height:74px;padding:3px 3px 8px;gap:1px;}
@@ -386,13 +383,13 @@
  .around-the-world-layout:not(:has(.game-complete)){gap:5px;padding:6px;}
  .around-the-world-controls{gap:4px;}
  .around-the-world-choices{--choice-row:48px;gap:4px;}
- .around-the-world-map .around-the-world-world-svg{width:min(100%,calc(clamp(82px,40svh - 191px,112px) * 360 / 200));}
+ .around-the-world-map-frame{--compact-map-height:clamp(82px,40svh - 191px,112px);}
  .games-screen .game-regions>.around-the-world-region-card{padding-block:3px 8px;}
 }
 
 /* Align the flag to the map frame, not to the map plus its caption.
    A fixed legend track also prevents the clue row from moving between rounds. */
-@media(max-width:759px){
+@media(max-width:899px){
  .around-the-world-layout:not(:has(.game-complete)){--clue-legend-height:20px;--clue-legend-gap:4px;}
  .around-the-world-layout:not(:has(.game-complete)) .around-the-world-map-visual{grid-template-rows:auto var(--clue-legend-height);gap:var(--clue-legend-gap);}
  .around-the-world-map-visual>.game-legend{height:var(--clue-legend-height);line-height:1;align-items:center;}
@@ -407,13 +404,13 @@
  .games-screen .game-regions>.around-the-world-region-card{min-height:clamp(76px,16svh - 52px,94px);grid-template-rows:clamp(32px,9svh - 41px,42px) auto auto;}
  .games-screen .around-the-world-region-card>.region-icon{height:clamp(32px,9svh - 41px,42px);width:clamp(60px,16svh - 72px,78px);}
 }
-@media(min-width:561px) and (max-width:759px) and (min-height:850px){
- .around-the-world-map .around-the-world-world-svg{width:min(100%,calc(clamp(127px,20svh - 34px,205px) * 360 / 200));}
+@media(min-width:561px) and (max-width:899px) and (min-height:850px){
+ .around-the-world-map-frame{--compact-map-height:clamp(127px,25svh - 30px,220px);}
  .games-screen .game-regions>.around-the-world-region-card{min-height:clamp(80px,12svh - 18px,112px);grid-template-rows:clamp(34px,8svh - 30px,48px) auto auto;}
  .games-screen .around-the-world-region-card>.region-icon{height:clamp(34px,8svh - 30px,48px);width:clamp(62px,14svh - 50px,86px);}
 }
 @media(min-width:481px) and (max-width:560px) and (min-height:850px){
- .around-the-world-map .around-the-world-world-svg{width:min(100%,calc(clamp(100px,20svh - 45px,155px) * 360 / 200));}
+ .around-the-world-map-frame{--compact-map-height:clamp(100px,22svh - 40px,165px);}
  .games-screen .game-regions>.around-the-world-region-card{min-height:clamp(74px,12svh - 22px,102px);grid-template-rows:clamp(30px,8svh - 34px,42px) auto auto;}
  .games-screen .around-the-world-region-card>.region-icon{height:clamp(30px,8svh - 34px,42px);width:clamp(56px,14svh - 57px,76px);}
 }
@@ -424,20 +421,12 @@
 .around-the-world-world-svg {overflow:hidden;}
 /* A single region needs no duplicate progress card. Give its map the entire
    right column, and allow the answer panel to determine the minimum height. */
-@media(min-width:760px){
+@media(min-width:900px){
  .games-screen .around-the-world-map[data-region]:not([data-region="World"]) {grid-template-rows:minmax(0,1fr);min-height:clamp(340px,56svh,680px);}
  .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-map-visual {grid-template-rows:minmax(0,1fr) 22px;align-self:stretch;align-content:stretch;min-height:0;}
  .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-map-frame {align-self:stretch;}
 }
-@media(max-width:759px){
- .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-world-svg {width:100%;aspect-ratio:360/220;max-height:clamp(130px,29svh,275px);}
-}
-@media(max-width:480px){
- .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-world-svg {width:100%;height:clamp(90px,19svh,175px);max-height:none;}
-}
-@media(max-width:375px) and (max-height:700px){
- .around-the-world-map[data-region]:not([data-region="World"]) .around-the-world-world-svg {height:clamp(72px,15svh,110px);}
-}
+
 
 /* Soften only the photographic base; preserve the existing green overlays
    and the independent gold/white hit animation. */
@@ -462,7 +451,7 @@
 .around-the-world-imagery-credit{position:absolute;bottom:6px;right:6px;pointer-events:none;padding:2px 5px;border-radius:3px;color:#fff;background:#15191cdb;font-size:.69rem;line-height:1.2;white-space:nowrap;}
 .games-screen .map-style-switch{width:auto;flex:none;gap:2px;padding:2px;}
 .games-screen .map-style-switch button{min-height:30px;min-width:64px;padding:3px 8px;font-size:.84rem;white-space:nowrap;gap:5px;}
-@media(max-width:759px){
+@media(max-width:899px){
  .games-screen .map-style-switch button{min-width:44px;min-height:28px;padding:3px 4px;font-size:.75rem;}
  .games-screen .map-style-switch svg{display:none;}
  .around-the-world-imagery-credit{font-size:.6rem;bottom:3px;right:3px;padding:1px 3px;}
@@ -485,7 +474,7 @@
 .around-the-world-choices .game-correct .around-the-world-letter {background:var(--correct-bg);color:var(--correct);border-color:var(--correct-line);}
 .around-the-world-choices .game-incorrect .around-the-world-letter {background:var(--incorrect-bg);color:var(--incorrect);border-color:var(--incorrect-line);}
 .around-the-world-choices .game-correct,.around-the-world-choices .game-incorrect {box-shadow:inset 0 0 0 1px currentColor;}
-@media(min-width:760px){
+@media(min-width:900px){
  .games-screen .game-regions>.around-the-world-region-card {grid-template-rows:64px auto auto;gap:5px;padding:3px;font-size:.96rem;min-height:122px;}
  .games-screen .around-the-world-region-card>.region-icon {width:132px;height:64px;}
  .around-the-world-region-count {font-size:1.16rem;}
@@ -527,7 +516,7 @@
  .around-the-world-flag-panel {height:calc(100cqw / 1.5);min-height:calc(100cqw / 1.5);}
  .around-the-world-content .game-metrics {grid-template-columns:10.5rem 8rem 7rem;}
 }
-@media(min-width:760px){
+@media(min-width:900px){
  @container (min-width:481px) {
   .around-the-world-regional {min-height:264px;}
   .games-screen .around-the-world-map .game-regions {grid-template-rows:repeat(2,minmax(128px,1fr));}
@@ -541,11 +530,11 @@
   .around-the-world-region-count {font-size:1.06rem;}
  }
 }
-@media(max-width:759px){
+@media(max-width:899px){
  /* Compact phone layouts retain the tested dimensions and line budgets. */
  .around-the-world-feedback-message strong svg {width:14px;height:14px;}
 }
-@media(max-width:759px) and (max-height:700px){
+@media(max-width:899px) and (max-height:700px){
  .around-the-world-feedback-message strong svg {display:none;}
 }
 @container(max-width:270px){.around-the-world-feedback-message strong svg{display:none;}}
@@ -558,6 +547,51 @@
  .games-screen .around-the-world-question .game-entry .submit:not(:disabled):hover {background:var(--accent-hover);border-color:var(--accent-hover);}
 }
 
-@media(min-width:760px) and (max-width:960px){
+@media(min-width:900px) and (max-width:960px){
  .around-the-world-letter {width:26px;height:26px;font-size:.85rem;}
+}
+
+/* Responsive overview: the image and its frame share the actual projected
+   aspect ratio. A short viewport can reduce the entire map, never letterbox
+   it inside a wider dark box. Desktop uses its existing full-width geometry. */
+@media(max-width:899px){
+ .around-the-world-map-frame {
+  width:min(100%,calc(var(--compact-map-height,170px) * var(--overview-projected-width) / var(--overview-projected-height)));
+  justify-self:center;align-self:center;display:block;padding:0;border:0;background:transparent;
+ }
+ .around-the-world-map .around-the-world-world-svg {
+  display:block;width:100%;height:auto;max-height:none;
+  aspect-ratio:var(--overview-projected-width) / var(--overview-projected-height);
+  border-radius:var(--radius-sm);
+ }
+ .around-the-world-answer {gap:3px;}
+ .around-the-world-feedback {padding-inline:0;}
+ .games-screen .game-regions>.around-the-world-region-card {padding-bottom:4px;}
+ .games-screen .around-the-world-region-card[data-region="Oceania"]>.region-icon {width:100%;max-width:100%;}
+ .games-screen .around-the-world-region-card[data-region="South America"]>.region-icon {width:100%;}
+ .around-the-world-region-count {font-size:.88rem;}
+}
+@media(max-width:480px){
+ .around-the-world-region-count {font-size:.8rem;}
+ .around-the-world-controls {gap:4px;}
+}
+@media(max-width:375px), (max-width:480px) and (max-height:700px){
+ .around-the-world-region-count {font-size:.73rem;}
+}
+@media(max-width:330px), (max-width:480px) and (max-height:600px){
+ .around-the-world-region-count {font-size:.7rem;}
+}
+@media(min-width:900px) and (max-width:1199px){
+ /* At intermediate widths the question column sets the panel height.
+    Give any extra card space to geography instead of empty padding. */
+ .games-screen .game-regions>.around-the-world-region-card {
+  grid-template-rows:minmax(48px,1fr) auto auto;align-content:stretch;
+  min-height:clamp(100px,28cqw,126px);gap:4px;padding:5px 3px;
+ }
+ .games-screen .around-the-world-map .game-regions {grid-template-rows:repeat(2,minmax(clamp(100px,28cqw,126px),1fr));}
+ .games-screen .around-the-world-map .around-the-world-regional {min-height:0;}
+ .games-screen .around-the-world-region-card>.region-icon {
+  width:100%;height:100%;max-height:84px;align-self:center;
+ }
+ .games-screen .around-the-world-region-card:is([data-region="Oceania"],[data-region="South America"])>.region-icon {width:100%;height:100%;max-height:92px;}
 }

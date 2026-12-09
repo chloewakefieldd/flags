@@ -438,7 +438,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     // styled display:contents. Wait for the actual desktop boxes, not just MQ.
     const waitDesktopLayout=()=>page.waitForFunction(()=>{
       const q=document.querySelector('.around-the-world-question'),m=document.querySelector('.around-the-world-map');
-      if(!q||!m||!matchMedia('(min-width:760px)').matches)return false;
+      if(!q||!m||!matchMedia('(min-width:900px)').matches)return false;
       const a=q.getBoundingClientRect(),b=m.getBoundingClientRect();
       return getComputedStyle(q).display==='grid'&&getComputedStyle(m).display==='grid'&&a.width>0&&b.width>0&&a.height>0&&b.height>0&&b.left>=a.right-1;
     });
@@ -587,9 +587,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       return {width,viewport:innerWidth,offenders};
     });
     assert.ok(desktopOverflow.width<=desktopOverflow.viewport,'desktop has no horizontal overflow: '+JSON.stringify(desktopOverflow));
-    // The original wide checks did not exercise the awkward 760–900px
-    // two-panel range. Test the actual SVG, not the surrounding panel.
-    for(const width of [960,800,760]){
+    // Exercise the narrow end of the two-panel layout, including the breakpoint.
+    for(const width of [960,920,900]){
       await page.setViewportSize({width,height:900});
       await waitDesktopLayout();
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -605,12 +604,14 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         const layout=document.querySelector('.around-the-world-layout'),r=layout.getBoundingClientRect();
         const cards=[...document.querySelectorAll('.around-the-world-region-card')];
         const flag=layout.querySelector('.around-the-world-question .flag-picture').getBoundingClientRect(),map=layout.querySelector('.around-the-world-map-frame').getBoundingClientRect(),svg=layout.querySelector('.around-the-world-world-svg').getBoundingClientRect();
-        const clues={centreDelta:Math.abs((flag.top+flag.bottom-map.top-map.bottom)/2),aspect:svg.width/svg.height};
+        const graphic=layout.querySelector('.around-the-world-world-svg'),v=graphic.viewBox.baseVal,m=graphic.getScreenCTM();
+        const start=new DOMPoint(v.x,v.y).matrixTransform(m),end=new DOMPoint(v.x+v.width,v.y+v.height).matrixTransform(m);
+        const clues={centreDelta:Math.abs((flag.top+flag.bottom-map.top-map.bottom)/2),aspect:svg.width/svg.height,coverage:Math.max(Math.abs(start.x-map.left),Math.abs(end.x-map.right),Math.abs(start.y-map.top),Math.abs(end.y-map.bottom))};
         const sections=Object.fromEntries(['.screen-navigation','.help-title','.game-header','.around-the-world-map-visual','.around-the-world-controls','.around-the-world-regional','.around-the-world-feedback','.around-the-world-choices','.around-the-world-actions'].map(selector=>{const node=document.querySelector(selector);const b=node?.getBoundingClientRect();return [selector,b?[b.top+scrollY,b.height]:null];}));
         return {viewport:[innerWidth,innerHeight],layoutViewport:[document.documentElement.clientWidth,document.documentElement.clientHeight],visualViewport:[visualViewport?.width,visualViewport?.height],density:getComputedStyle(document.querySelector('.games-screen')).getPropertyValue('--phone-density').trim(),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,clues,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
       });
       assert.ok(bounds.scroll[0]<=bounds.viewport[0]+1&&bounds.scroll[1]<=bounds.viewport[1]+1&&bounds.bottom<=bounds.viewport[1]+1&&bounds.cards.every(card=>card.bottom<=bounds.viewport[1]+1),label+' fits without scrolling: '+JSON.stringify(bounds));
-      assert.ok(bounds.clues.centreDelta<2&&Math.abs(bounds.clues.aspect-360/200)<.035,'flag and world map align without distorting geography: '+JSON.stringify(bounds.clues));
+      assert.ok(bounds.clues.centreDelta<2&&Math.abs(bounds.clues.aspect-360/215.28)<.035&&bounds.clues.coverage<1.5,'flag and world map align without letterboxing or distorting geography: '+JSON.stringify(bounds.clues));
       if(bounds.viewport[0]===416&&bounds.viewport[1]===715){
         assert.ok(bounds.bottom<=bounds.viewport[1]-8,'real-phone approximation retains at least 8px of bottom clearance: '+JSON.stringify(bounds));
       }
@@ -639,7 +640,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       assertStable(reviewed,await geometry(),'phone skip stays stable');
       await assertPhoneFits('skipped '+viewport.width+'x'+viewport.height);
     }
-    for(const viewport of [{width:740,height:850},{width:680,height:850},{width:641,height:850},{width:600,height:850},{width:561,height:850},{width:520,height:760}]){
+    for(const viewport of [{width:899,height:850},{width:840,height:850},{width:760,height:850},{width:740,height:850},{width:680,height:850},{width:641,height:850},{width:600,height:850},{width:561,height:850},{width:520,height:760}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(({width,height})=>{
         const screen=document.querySelector('.games-screen.wide-screen');
@@ -662,6 +663,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       assert.equal(header.iconsOnly,true,'narrow layouts use compact header actions');
       await assertPhoneFits('narrow window '+viewport.width+'x'+viewport.height);
       const reviewed=await geometry();
+      assert.ok(Math.abs(reviewed['.around-the-world-map-visual'][1]-reviewed['.around-the-world-flag-panel'][1])<2&&reviewed['.around-the-world-controls'][1]>=reviewed['.around-the-world-map-visual'][1]+reviewed['.around-the-world-map-visual'][3]-1,'compact layout keeps the clues side by side and answers below');
+
       await page.getByRole('button',{name:'Next country',exact:true}).click();
       assertStable(reviewed,await geometry(),'narrow window next round stays stable');
       await page.getByRole('button',{name:'Skip country',exact:true}).click();
