@@ -1,24 +1,29 @@
-import React,{useEffect,useState} from 'react';
+import React,{useContext} from 'react';
 import countries from '../countries.json';
-import {quizClues,normaliseSearch,forcedChoice,regionOf,eligible,skillKey,summary,progressBackup,parseProgressBackup,retentionLevel,isDue} from '../learning';
-import {Screen} from './Screen';
+import {quizClues,normaliseSearch,forcedChoice,regionOf,regions,eligible,skillKey,summary,retentionLevel,isDue} from '../learning';
+import {Screen,useViewState,NavigationContext} from './Screen';
+import {readGameResults,bestResult,missedCountries} from '../engine/game-results';
+import {readGame,spotScore} from '../engine/games';
+import {gameForRoute} from '../engine/routes';
 import {MasteryMap,History,ConfusionReview} from './LearningInsights';
 
-const sections=[['overview','Overview'],['countries','Countries'],['review','Review'],['data','Data']];
+const sections=[['overview','Overview'],['countries','Countries'],['review','Review']];
+const gameLabels={quiz:'Quiz',aroundtheworld:'Around the world',spot:'Spot the difference'};
 const countryStatus=entry=>!entry?'unseen':entry.lastOutcome==='review'?'review':retentionLevel(entry)>=4?'mastered':'learning';
 const statusLabels={unseen:'Not practised',review:'Needs review',mastered:'Mastered',learning:'Learning'};
 
-export default function Statistics({stats,settings,mode,activeSkill,onImport,onReset,onPair,onClose,navigate,onDaily,dailyCount}){
-  const [skill,setSkill]=useState(activeSkill??skillKey(settings,mode));
-  const [section,setSection]=useState('overview');
-  const [filter,setFilter]=useState('');
-  const [statusFilter,setStatusFilter]=useState('seen');
-  const [showMap,setShowMap]=useState(false);
-  const [showHistory,setShowHistory]=useState(false);
-  const [backupMessage,setBackupMessage]=useState('');
-  const [pendingBackup,setPendingBackup]=useState(null);
-  const [confirmReset,setConfirmReset]=useState(false);
-  const pool=eligible(countries,settings),values=summary(stats,skill,pool);
+export default function Statistics({stats,settings,mode,activeSkill,onPair,navigate,onDaily,dailyCount,epoch}){
+  const {activeGame}=useContext(NavigationContext);
+  const [game,setGame]=useViewState('statistics','game',gameForRoute(activeGame));
+  const [region,setRegion]=useViewState('statistics','region','World');
+  const [skill,setSkill]=useViewState('statistics','skill',activeSkill??skillKey(settings,mode));
+  const [section,setSection]=useViewState('statistics','section','overview');
+  const [filter,setFilter]=useViewState('statistics','filter','');
+  const [statusFilter,setStatusFilter]=useViewState('statistics','statusFilter','seen');
+  const [showMap,setShowMap]=useViewState('statistics','showMap',false);
+  const [showHistory,setShowHistory]=useViewState('statistics','showHistory',false);
+  const pool=eligible(countries,{region}),values=summary(stats,skill,pool);
+  const records=readGameResults(epoch,countries);
   const entries=stats.skills[skill]??{};
   const rows=pool.filter(c=>{
     const entry=entries[c.id],status=countryStatus(entry);
@@ -28,15 +33,11 @@ export default function Statistics({stats,settings,mode,activeSkill,onImport,onR
   const reviewRows=pool.filter(c=>isDue(entries[c.id])||entries[c.id]?.lastOutcome==='review').sort((a,b)=>Number(isDue(entries[b.id]))-Number(isDue(entries[a.id]))||retentionLevel(entries[a.id])-retentionLevel(entries[b.id])||a.name.localeCompare(b.name));
   const confusionEntries=Object.fromEntries(pool.filter(c=>Object.keys(entries[c.id]?.confusions??{}).length).map(c=>[c.id,entries[c.id]]));
   const confusionCount=Object.keys(confusionEntries).length;
-  const savedDaily=dailyCount(skill);
-  const startDaily=()=>onDaily(skill);
+  const savedDaily=dailyCount(skill,region);
+  const startDaily=()=>onDaily(skill,region);
   const dailyLabel=savedDaily!==null?'Continue daily practice · '+savedDaily+'/10':'Start daily practice';
   const dates=Object.keys(stats.history?.[skill]??{}).length;
-  useEffect(()=>setSkill(activeSkill??skillKey(settings,mode)),[activeSkill,settings,mode]);
-  function changeSection(next){
-    setSection(next);setConfirmReset(false);
-    if(next!=='data'){setPendingBackup(null);setBackupMessage('');}
-  }
+  function changeSection(next){setSection(next);}
   function showCountries(status='seen'){setStatusFilter(status);setFilter('');changeSection('countries');}
   const renderCountry=c=>{
     const entry=entries[c.id],status=countryStatus(entry);
@@ -45,14 +46,16 @@ export default function Statistics({stats,settings,mode,activeSkill,onImport,onR
       <span className="progress-country-result"><span className={'progress-status status-'+status}>{statusLabels[status]}{isDue(entry)?' · Due':''}</span><small>Retention {retentionLevel(entry)}/5 · Familiarity {entry?.level??0}/5</small></span>
     </li>;
   };
-  return <Screen title="Statistics" onClose={onClose} navigate={navigate} screen="progress">
+  return <Screen title="Statistics" screen="progress">
+    <nav className="progress-sections statistics-games" aria-label="Game statistics">{Object.entries(gameLabels).map(([id,label])=><button type="button" key={id} aria-pressed={game===id} onClick={()=>setGame(id)}>{label}</button>)}</nav>
+    {game==='quiz'?<>
     <div className="progress-filter-bar">
       <label className="setting-field"><span id="statistics-skill-label">Skill</span>
         <select aria-labelledby="statistics-skill-label" value={skill} onChange={event=>{setSkill(event.target.value);setShowHistory(false);}}>
           {quizClues().flatMap(([id,label])=>(forcedChoice(id)?['choice']:['type','choice']).map(method=><option key={id+'-'+method} value={id+'-'+method}>{label} · {id==='locate'?'Map selection':method==='type'?'Typed':'Multiple choice'}</option>))}
         </select>
       </label>
-      <div className="progress-scope"><span>Region</span><strong>{settings.region==='World'?'All countries':settings.region}</strong><small>{pool.length} countries</small></div>
+      <label className="setting-field"><span>Region</span><select aria-label="Statistics region" value={region} onChange={e=>setRegion(e.target.value)}>{['World',...Object.keys(regions)].map(r=><option key={r} value={r}>{r==='World'?'All countries':r}</option>)}</select></label>
     </div>
     <nav className="progress-sections" aria-label="Progress sections">
       {sections.map(([id,label])=><button key={id} type="button" aria-pressed={section===id} onClick={()=>changeSection(id)}>{label}</button>)}
@@ -70,6 +73,7 @@ export default function Statistics({stats,settings,mode,activeSkill,onImport,onR
           <div className="progress-inline-actions"><button className="hint-button" onClick={()=>showCountries()}>Country progress</button><button className="hint-button" onClick={()=>changeSection('review')}>Review countries{reviewRows.length?' · '+reviewRows.length:''}</button></div>
           <details className="progress-explanation"><summary>How mastery is measured</summary><p>Mastery requires four successful unassisted reviews spaced over at least 11 days. Early repeat answers improve familiarity, not retention. Existing practice counts are preserved; older mastery needs confirmation through spaced reviews.</p></details>
         </section>
+        <GameRecords game="quiz" records={records}/>
         <section className="progress-card"><h2>Practice history</h2><History days={stats.history?.[skill]} limit={showHistory?14:3}/>{dates>3&&<button className="hint-button" aria-expanded={showHistory} onClick={()=>setShowHistory(v=>!v)}>{showHistory?'Show less history':'Show more history'}</button>}</section>
       </>}
       {section==='countries'&&<>
@@ -83,30 +87,25 @@ export default function Statistics({stats,settings,mode,activeSkill,onImport,onR
         <section className="progress-card"><div className="progress-section-heading"><h2>Review queue</h2><small>{reviewRows.length} countries</small></div><p>{values.due} due now · {values.review} needing further practice. A country can count in both groups.</p><button className="hint-button" onClick={startDaily}>{dailyLabel}</button>{reviewRows.length?<ul className="stats-list progress-country-list">{reviewRows.map(renderCountry)}</ul>:<p>Nothing to review for this skill yet.</p>}</section>
         <section className="progress-card progress-confusions">{confusionCount?<ConfusionReview onPair={(a,b,clue)=>onPair(a,b,clue,skill.split('-')[1])} clue={skill.split('-')[0]} entries={confusionEntries}/>:<><h2>Frequently confused countries</h2><p>No recorded confusions for this skill yet.</p></>}</section>
       </>}
-      {section==='data'&&<section className="progress-card progress-data">
-    <h3>Progress backup</h3>
-    <div className="backup-actions">
-      <button className="hint-button" onClick={()=>{
-        const url=URL.createObjectURL(new Blob([JSON.stringify(progressBackup(stats),null,2)],{type:'application/json'}));
-        const a=document.createElement('a');a.href=url;a.download='flags-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      }}>Export progress</button>
-      <label className="backup-import">Import progress<input type="file" accept=".json,application/json" aria-label="Import progress file" onChange={async event=>{
-        const file=event.target.files?.[0];event.target.value='';setPendingBackup(null);
-        if(!file)return;
-        try{
-          if(file.size>2000000)throw Error('Progress file is too large.');
-          setPendingBackup(parseProgressBackup(JSON.parse(await file.text()),countries));setBackupMessage('Valid backup. Replace current learning history?');
-        }catch(error){setBackupMessage(error.message||'Unable to read progress file.');}
-      }}/></label>
     </div>
-    {backupMessage&&<p role="status">{backupMessage}</p>}
-    {pendingBackup&&<div className="backup-actions"><button className="hint-button" onClick={()=>{if(onImport(pendingBackup)){setPendingBackup(null);setBackupMessage('Progress imported.');}else setBackupMessage('Could not save imported progress.')}}>Replace progress</button><button className="hint-button" onClick={()=>{setPendingBackup(null);setBackupMessage('Import cancelled.')}}>Cancel</button></div>}
-    <section className="reset-progress"><h3>Reset all learning data</h3>
-      <p>Clear all mastery, history, streaks, quiz sessions, daily practice and practice settings on this browser. Your theme and downloaded offline assets stay available.</p>
-      {!confirmReset?<button className="hint-button" onClick={()=>setConfirmReset(true)}>Reset all data</button>:<div className="backup-actions"><p role="alert">This cannot be undone. Export a backup first if you want to keep your progress.</p><button className="hint-button" onClick={()=>{if(!onReset())setBackupMessage('Reset failed. Your progress has not been cleared.');}}>Confirm reset all data</button><button className="hint-button" onClick={()=>setConfirmReset(false)}>Cancel reset</button></div>}
-    </section>
-
-      </section>}
-    </div>
+    </>:<GameRecords game={game} records={records} active={readGame(game,epoch,countries)}/>}
   </Screen>;
+}
+function GameRecords({game,records,active}){
+ const games=records.filter(r=>r.game===game),best=bestResult(games,game),missed=missedCountries(games).slice(0,10);
+ const number=game==='aroundtheworld'?games.reduce((n,r)=>n+r.mistakes,0):games.reduce((n,r)=>n+r.correct,0);
+ const total=games.reduce((n,r)=>n+r.total,0);
+ return <section className="progress-card game-records">
+   <h2>{game==='quiz'?'Completed quizzes':'Game history'}</h2>
+   <div className="game-record-metrics">
+     <div className="progress-metric"><span>Completed games</span><strong>{games.length}</strong></div>
+     <div className="progress-metric"><span>{game==='aroundtheworld'?'Fewest mistakes':'Highest recorded accuracy'}</span><strong>{best?(game==='aroundtheworld'?best.mistakes:Math.round(best.correct/best.total*100)+'%'):'—'}</strong></div>
+     <div className="progress-metric"><span>{game==='aroundtheworld'?'Total mistakes':'Overall unassisted accuracy'}</span><strong>{game==='aroundtheworld'?number:total?Math.round(number/total*100)+'%':'—'}</strong></div>
+   </div>
+   {active&&<p>Latest game: {game==='spot'?spotScore(active)+' correct of '+active.answers.length+' answered':active.claimed.length+' of '+countries.length+' countries identified · '+active.misses+' mistakes'}</p>}
+   {!games.length?<p>Completed games will appear here. Earlier games without recorded results are not included.</p>:<>
+     <h3>Recent results</h3><ul className="stats-list">{games.slice(0,5).map(r=><li key={r.id}><span>{new Date(r.at).toLocaleDateString('en-GB')}<small>{r.group}</small></span><strong>{game==='aroundtheworld'?r.mistakes+' mistakes':r.correct+' / '+r.total}</strong></li>)}</ul>
+     {missed.length>0&&<><h3>Countries to review</h3><ul className="stats-list">{missed.map(([id,n])=><li key={id}><span>{countries.find(c=>c.id===id)?.name}</span><strong>{n}</strong></li>)}</ul></>}
+   </>}
+ </section>;
 }

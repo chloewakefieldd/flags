@@ -8,6 +8,8 @@ import './Games.css';
 import {preloadCountryOutline} from '../SatelliteMap';
 import {flexibleMatch,regionOf} from '../learning';
 import {readLedger} from '../storage/ledger';
+import {newRunId,otherGameResult,readGameResults,saveGameResult,bestResult,missedCountries} from '../engine/game-results';
+import {useGameKeys} from '../hooks/useGameKeys';
 import {GAME_KEYS,newSpot,spotRound,spotScore,spotAnswer,spotNext,pairNote,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldAnswer,aroundTheWorldNext,readGame,writeGame} from '../engine/games';
 
 const byId=new Map(countries.map(c=>[c.id,c]));
@@ -20,11 +22,12 @@ function useGame(kind,epoch){
  function save(next){
   const active=readLedger();
   if(active&&active.epoch!==epoch)return;
-  const ok=writeGame(kind,epoch,next);failed.current=!ok;setWarning(!ok);
+  const result=otherGameResult(kind,next);
+  const ok=writeGame(kind,epoch,next)&&(!result||saveGameResult(epoch,result,countries));failed.current=!ok;setWarning(!ok);
  }
  useEffect(()=>{
   const existing=readGame(kind,epoch,countries);
-  if(existing)publish(existing);else save(current.current);
+  if(existing){const next=existing.runId?existing:{...existing,runId:newRunId()};publish(next);if(!existing.runId)save(next);}else save(current.current);
   const sync=e=>{
    if(e.key!==GAME_KEYS[kind])return;
    const latest=readGame(kind,epoch,countries);
@@ -52,11 +55,12 @@ function GameFlag({id,alt=''}){return <div className="game-flag"><Flag country={
 function Spot({epoch}){
  const [state,update,warning]=useGame('spot',epoch);
  const round=spotRound(state),review=state.review,picked=review?state.answers.at(-1):null,correct=picked===round?.target;
+ useGameKeys(key=>{if(!round)return false;if(review&&key==='enter'){update(spotNext);return true;}const i=['a','b'].indexOf(key);if(!review&&i>=0){update(s=>spotAnswer(s,state.answers.length,round.choices[i]));return true;}return false;});
  return <div className="game-content">
-  <GameHeader><span className="around-the-world-count"><strong>{spotScore(state)}<small> / {state.deck.length}</small></strong><span>Correct answers</span></span><span className="around-the-world-metric"><strong>{Math.min(state.answers.length+(review?0:1),state.deck.length)} / {state.deck.length}</strong><span>Round</span></span></GameHeader>
+  <GameHeader help="Choose the correct flag with A or B. Press Enter to continue after reviewing the answer."><span className="around-the-world-count"><strong>{spotScore(state)}<small> / {state.deck.length}</small></strong><span>Correct answers</span></span><span className="around-the-world-metric"><strong>{Math.min(state.answers.length+(review?0:1),state.deck.length)} / {state.deck.length}</strong><span>Round</span></span></GameHeader>
   <progress className="around-the-world-progress" aria-label="Rounds answered" value={state.answers.length} max={state.deck.length}/>
   <GameWarning warning={warning}/>
-  {!round?<section className="game-panel game-complete" aria-live="polite"><Icon name="check" size={32}/><h2>Comparison complete!</h2><p>You identified {spotScore(state)} of {state.deck.length} flags correctly.</p><button className="submit" onClick={()=>update(()=>make.spot())}>Play again <Icon name="next" size={18}/></button></section>:<>
+  {!round?<section className="game-panel game-complete" aria-live="polite"><Icon name="check" size={32}/><h2>Comparison complete!</h2><p>You identified {spotScore(state)} of {state.deck.length} flags correctly.</p><GameResultDetails kind="spot" state={state} epoch={epoch}/><button className="submit" onClick={()=>update(()=>make.spot())}>Play again <Icon name="next" size={18}/></button></section>:<>
    <section className="game-panel">
     <h2 className="game-question">Which is the flag of {byId.get(round.target).name}?</h2>
     <div className="game-pair" role="group" aria-label="Choose the correct flag">
@@ -164,11 +168,12 @@ function AroundTheWorld({epoch}){
  }
  function restart(){update(s=>aroundTheWorldMode(make.aroundtheworld(),s.mode??'type',countries));}
  function next(){update(s=>aroundTheWorldNext(s,countries));}
+ useGameKeys(key=>{if(finished)return false;if(state.result&&key==='enter'){next();return true;}const index=['a','b','c','d'].indexOf(key);if(!state.result&&mode==='choice'&&index>=0&&state.options?.[index]){answer(false,state.options[index]);return true;}return false;});
  return <div className="game-content around-the-world-content">
-  <GameHeader help="Identify all 195 countries to colour in the world. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible."><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {countries.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
+  <GameHeader help="Identify all 195 countries to colour in the world. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button."><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {countries.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
   <GameWarning warning={warning}/>
   <div className="around-the-world-layout">
-  {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>Around the world complete!</h2><p>All {countries.length} countries with {state.misses} mistakes.</p><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">
+  {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>Around the world complete!</h2><p>All {countries.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">
    <div className="around-the-world-flag-panel"><GameFlag id={id} alt={state.result?'Flag of '+country.name:'National flag to identify'}/></div>
    <div className="around-the-world-controls" role="group" aria-label="Answer controls">
    <div className="mode-switch" role="group" aria-label="Around the world answer mode">
@@ -179,7 +184,7 @@ function AroundTheWorld({epoch}){
     {mode==='choice'&&<div className="around-the-world-choices" role="group" aria-label="Country choices">
      {(state.options??[]).map((option,index)=><button key={option} data-choice={option} disabled={!!state.result} className={state.result?(option===id?'game-correct':option===state.result.picked?'game-incorrect':''):''} onClick={()=>answer(false,option)}><span className="around-the-world-letter">{'ABCD'[index]}</span><span>{byId.get(option).name}</span><span className="around-the-world-choice-result" aria-hidden="true">{state.result&&(option===id||option===state.result.picked)&&<Icon name={option===id?'check':'close'} size={17}/>}</span></button>)}
     </div>}
-    {mode==='type'&&<form className="game-entry" onSubmit={event=>{event.preventDefault();if(!event.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={state.result?country.name:guess} readOnly={!!state.result} className={state.result?(state.result.correct?'game-correct':'game-incorrect'):''} onChange={event=>{const guess=event.target.value;update(s=>s.result?s:{...s,guess});}} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!!state.result||!guess.trim()}>Check</button></form>}
+    {mode==='type'&&<form className="game-entry" onSubmit={event=>{event.preventDefault();if(!event.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={state.result?country.name:guess} readOnly={!!state.result} onKeyDown={event=>{if(state.result&&event.key==='Enter'&&!event.isComposing){event.preventDefault();next();}}} className={state.result?(state.result.correct?'game-correct':'game-incorrect'):''} onChange={event=>{const guess=event.target.value;update(s=>s.result?s:{...s,guess});}} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!!state.result||!guess.trim()}>Check</button></form>}
     <div className="game-feedback around-the-world-feedback">
      <div className="around-the-world-feedback-message" role="status" aria-atomic="true">{state.result&&<strong className={state.result.correct?'game-positive':'game-negative'}>{state.result.correct?'Correct!':'Answer: '+country.name}</strong>}</div>
     </div>
@@ -190,6 +195,11 @@ function AroundTheWorld({epoch}){
   <AroundTheWorldMap claimed={state.claimed}/>
   </div>
   </div>;
+}
+function GameResultDetails({kind,state,epoch}){
+ const current=otherGameResult(kind,state),best=bestResult(readGameResults(epoch,countries),kind,current?.group);
+ const missed=missedCountries(current?[current]:[]);
+ return <><div className="result-summary"><span>{kind==='spot'?'Personal best':'Fewest mistakes (same answer mode)'} <strong>{kind==='spot'?Math.max(spotScore(state),best?.correct??0)+'/'+state.deck.length:Math.min(state.misses,best?.mistakes??state.misses)}</strong></span><span>Needs review <strong>{missed.length}</strong></span></div>{missed.length>0&&<details className="result-mistakes"><summary>Review mistakes</summary><ul className="stats-list">{missed.map(([id,n])=><li key={id}><span>{byId.get(id)?.name}</span><strong>{n}</strong></li>)}</ul></details>}</>;
 }
 export default function Games({kind,epoch,navigate,onClose}){
  const titles={spot:'Spot the difference',aroundtheworld:'Around the world'};

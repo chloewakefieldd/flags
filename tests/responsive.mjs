@@ -341,6 +341,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok(await settingsDialog.getByRole('heading',{name:'Data and progress',exact:true}).isVisible());
           assert.equal(await settingsDialog.getByText('Preferences take effect immediately.',{exact:true}).count(),0,'no redundant preferences notice');
           assert.ok(await settingsDialog.getByRole('button',{name:'Reset all data',exact:true}).isEnabled());
+          assert.ok(await settingsDialog.getByRole('button',{name:'Export progress',exact:true}).isVisible());
           const dataButtons=await settingsDialog.locator('.preferences-data button').evaluateAll(buttons=>buttons.map(button=>({button:button.getBoundingClientRect().width,card:button.closest('section').clientWidth-parseFloat(getComputedStyle(button.closest('section')).paddingLeft)-parseFloat(getComputedStyle(button.closest('section')).paddingRight)})));
           assert.ok(dataButtons.every(({button,card})=>Math.abs(button-card)<=2),'data actions fill their cards');
           await settingsDialog.getByRole('button',{name:theme==='dark'?'Light':'Dark',exact:true}).click();

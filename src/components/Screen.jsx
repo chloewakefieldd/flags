@@ -1,7 +1,14 @@
-import React,{createContext,useContext,useEffect,useRef} from 'react';
+import React,{createContext,useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Icon} from '../Icons';
 
 export const NavigationContext=createContext(null);
+// Keep small UI preferences across lazy screen unmounts, not in permanent storage.
+export function useViewState(namespace,key,initial){
+  const {viewMemory}=useContext(NavigationContext);
+  const [value,setValue]=useState(()=>viewMemory.current[namespace]?.[key]??initial);
+  useLayoutEffect(()=>{(viewMemory.current[namespace]??={})[key]=value;},[namespace,key,value,viewMemory]);
+  return [value,setValue];
+}
 export function MainNavigation(){
   const {navigate,screen,hasGame,exam}=useContext(NavigationContext);
   const secondary=!['practice','games'].includes(screen);
@@ -15,7 +22,12 @@ export function MainNavigation(){
 }
 export function Screen({title,screen,children,headerAction,wide=false}){
   const heading=useRef(null);
-  useEffect(()=>{heading.current?.focus({preventScroll:true});},[screen,title]);
+  const {route,scrollPositions}=useContext(NavigationContext);
+  useLayoutEffect(()=>{
+    heading.current?.focus({preventScroll:true});
+    window.scrollTo(0,scrollPositions.current[route]??0);
+  },[route,scrollPositions]);
+  useEffect(()=>{document.title=title+' · flags';return ()=>{document.title='flags · Country practice';};},[title]);
   return <main className={"secondary-screen help-body"+(screen==='progress'?' progress-screen':'')+(screen==='games'?' games-screen':'')+(wide?' wide-screen':'')} aria-labelledby="screen-title">
     <MainNavigation/>
     <div className="help-title"><h1 id="screen-title" ref={heading} tabIndex={-1}>{title}</h1>{headerAction}</div>

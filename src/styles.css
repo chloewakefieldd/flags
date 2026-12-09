@@ -1147,3 +1147,35 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
    pointer-events:none;
  }
 }
+
+/* Shared results, game previews and data management. */
+.statistics-games,.progress-sections {grid-template-columns:repeat(3,minmax(0,1fr));}
+.progress-filter-bar {grid-template-columns:minmax(0,1fr) minmax(0,.75fr);}
+.game-records {display:grid;gap:12px;min-width:0;}
+.game-record-metrics,.result-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:8px;width:100%;min-width:0;}
+.result-summary>span {display:grid;gap:5px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-md);font-size:.83rem;color:var(--muted);text-align:center;}
+.result-summary strong {color:var(--ink);font-size:1.3rem;font-variant-numeric:tabular-nums;}
+.game-record-metrics .progress-metric {border:1px solid var(--line);border-radius:var(--radius-md);padding:10px;}
+.result-mistakes {width:100%;text-align:left;max-height:260px;overflow:auto;}
+.progress-backup {display:grid;gap:8px;width:100%;min-width:0;}
+.preferences-reset .progress-backup .hint-button {width:100%;min-height:44px;font-size:.84rem;}
+.progress-backup .backup-actions {display:grid;grid-template-columns:1fr;}
+.progress-backup .backup-import {width:100%;min-width:0;}
+.game-preview {display:grid;justify-items:center;align-content:center;gap:8px;flex:1;min-width:0;text-align:center;padding:8px 4px;}
+.game-preview-art {display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%;height:75px;color:var(--correct);}
+.game-preview-art .region-icon {width:156px;height:75px;max-width:100%;}
+.game-preview-art img {width:min(90px,35%);height:auto;max-height:60px;object-fit:contain;border-radius:4px;}
+.game-preview>strong {font-size:1.2rem;font-weight:800;}
+.game-preview .game-mode-description {padding:0;margin:0;}
+.explorer-country-facts {display:grid;gap:12px;}
+.explorer-country-facts>div {display:grid;gap:4px;padding-top:10px;border-top:1px solid var(--line);}
+.explorer-country-facts a {color:var(--muted);text-underline-offset:3px;}
+@media(max-width:600px){
+ .progress-filter-bar {grid-template-columns:minmax(0,1fr);}
+ .game-preview-art {height:52px;}
+ .game-preview-art .region-icon {height:52px;}
+ .game-preview-art img {max-height:40px;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .secondary-screen,.completion-card,.game-complete {animation:clues-in 160ms ease-out;}
+}

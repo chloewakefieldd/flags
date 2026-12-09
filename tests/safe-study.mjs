@@ -94,7 +94,8 @@ export async function testSafeStudy(browser,name){
   }
   await page.getByRole('heading',{name:'Pair practice results'}).waitFor();
   await btn(page,'Statistics').click();
-  await btn(page,'Data').click();
+  await btn(page,'Settings').click();
+  await page.getByRole('tab',{name:'Preferences',exact:true}).click();
   await btn(page,'Reset all data').click();await btn(page,'Cancel reset').click();
   assert.ok(await rounds(page)>0);
   await btn(page,'Reset all data').click();await btn(page,'Confirm reset all data').click();

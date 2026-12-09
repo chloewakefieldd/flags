@@ -1,5 +1,6 @@
 import React, {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Offline} from './Offline';
+import {ProgressBackup} from './ProgressBackup';
 import countries from '../countries.json';
 import {Icon} from '../Icons';
 import {RegionIcon} from './RegionIcon';
@@ -11,6 +12,7 @@ const helpTopics=[
   ['next','Keep practising','Try again, skip or reveal the answer. Correct answers usually advance automatically.'],
   ['target','Practice modes','Use Adaptive for reviews, Study to explore without scoring, or Exam for a single attempt per country.'],
   ['game','Daily & challenges','Practise ten countries, pause and resume, or share a ten-country challenge.'],
+  ['compare','Other games','Use A–B in Spot the difference or A–D in Around the world. Enter continues after a reviewed answer.'],
 ];
 function HelpContent() {
   return <div className="settings-help-content">
@@ -69,7 +71,7 @@ const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Every countr
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
-export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',unfinishedGames={},required=false}){
+export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',unfinishedGames={},required=false}){
   const locked=false;
   const prefix=newGame?'new-game':'settings';
   const [game,setGame]=useState(initialGame);
@@ -211,7 +213,8 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
             <div className="preferences-data">
               <Offline/>
               <section className="preferences-reset">
-                <div><h3>Data and progress</h3><p>Clear your progress, history and saved quizzes, and restore default settings.</p></div>
+                <div><h3>Data and progress</h3><p>Back up learning history and completed game results, or clear all data and restore defaults.</p></div>
+                <ProgressBackup stats={stats} epoch={epoch} onImport={onImport}/>
                 <button type="button" className="settings-reset" onClick={()=>selectReset(true)}>Reset all data</button>
               </section>
             </div>
@@ -231,7 +234,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
         {gameTabs.map(([id,icon,label],index)=><button type="button" key={id} role="tab" id={'game-mode-tab-'+id} aria-selected={game===id} aria-controls={'game-mode-panel-'+id} tabIndex={game===id?0:-1} onKeyDown={event=>navigateGameTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectGame(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
       {gameTabs.map(([id])=><section key={id} className="game-configuration" role="tabpanel" id={'game-mode-panel-'+id} aria-labelledby={'game-mode-tab-'+id} hidden={game!==id}>
-        {game===id&&(id==='quiz'?<div className="quiz-configuration">{configuration}</div>:<p id="new-game-mode-description" className="game-mode-description">{gameDescriptions[id]}</p>)}
+        {game===id&&(id==='quiz'?<div className="quiz-configuration">{configuration}</div>:<div className="game-preview"><div className="game-preview-art" aria-hidden="true">{id==='aroundtheworld'?<RegionIcon region="World"/>:<><img src="/flags/ie.svg" alt=""/><img src="/flags/ci.svg" alt=""/></>}</div><strong>{id==='aroundtheworld'?'195 countries':'10 flag pairs'}</strong><p id="new-game-mode-description" className="game-mode-description">{gameDescriptions[id]}</p></div>)}
       </section>)}
       </>}
       {!newGame&&configuration}

@@ -108,6 +108,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok((await page.locator('.completion-card').innerText()).includes('13 skipped'));
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
+    await page.getByLabel('Statistics region').selectOption('Oceania');
     assert.ok((await page.locator('.stats-grid').innerText()).includes('14/14'));
     await page.getByRole('button',{name:'Return to game'}).click();
     await page.getByRole('button',{name:'Start again'}).click();
@@ -122,6 +123,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     await page.getByLabel('Skill',{exact:true}).selectOption('flag-type');
+    await page.getByLabel('Statistics region').selectOption('Oceania');
     assert.ok((await page.locator('.stats-grid').innerText()).includes('14/14'));
     await page.getByRole('button',{name:'Return to game'}).click();
     await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
@@ -130,6 +132,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(overflow,false);
     await page.getByRole('button',{name:'Country explorer',exact:true}).click();
     await page.getByRole('textbox',{name:'Search countries'}).fill('Ghana');
+    await page.getByRole('button',{name:/Ghana/}).click();
+    await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
+    await page.getByText(/Population: approximately/).waitFor();
+    await page.getByText(/The national capital of Ghana is Accra/).waitFor();
+    await page.getByRole('button',{name:'Back to countries',exact:true}).click();
+    assert.equal(await page.getByRole('textbox',{name:'Search countries'}).inputValue(),'Ghana');
     await page.getByRole('button',{name:/Ghana/}).click();
     await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
     assert.equal(page.url(),new URL('/',base).href,'country detail keeps the root URL');
@@ -192,7 +200,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     assert.equal(await page.getByRole('button',{name:'Overview',exact:true}).getAttribute('aria-pressed'),'true');
     assert.equal(await page.getByLabel('Import progress file').count(),0);
-    await page.getByRole('button',{name:'Data',exact:true}).click();
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    await page.getByRole('tab',{name:'Preferences',exact:true}).click();
     const backup=await page.evaluate(()=>JSON.stringify({format:'flags-progress',version:1,stats:JSON.parse(localStorage.getItem('flags-app-v2')).stats}));
     await page.getByLabel('Import progress file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
     await page.getByText('Unrecognised progress file.').waitFor();
@@ -200,6 +209,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByLabel('Import progress file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(backup)});
     await page.getByRole('button',{name:'Replace progress',exact:true}).click();
     await page.getByText('Progress imported.').waitFor();
+    await page.getByRole('button',{name:'Close settings',exact:true}).click();
     await page.getByRole('button',{name:'Return to game'}).click();
     for(let i=2;i<=14;i++){
       await page.waitForFunction(n=>document.querySelector('.round').textContent.includes(String(n).padStart(2,'0')),i);
@@ -268,7 +278,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await dialog.getByRole('tab',{name:'Spot the difference',exact:true}).click();
     assert.equal(await dialog.getByRole('tab').count(),3);
     await dialog.getByRole('button',{name:'Start game'}).click();
-    await page.getByRole('button',{name:'Flag A',exact:true}).click();
+    await page.getByRole('button',{name:'Flag A',exact:true}).waitFor();
+    await page.keyboard.press('a');
     assert.ok(await page.locator('.game-feedback').isVisible());
     assert.equal(await page.locator('.game-correct').count(),1);
     const spotMapRequests=[];

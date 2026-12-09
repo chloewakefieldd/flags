@@ -1,4 +1,5 @@
 // Keep game scores separate from the spaced-repetition ledger.
+import {newRunId} from './game-results.js';
 export const flagPairs=[
  ['ie','ci','Ireland has green on the left; Côte d’Ivoire has orange on the left.'],
  ['au','nz','Australia has a large Commonwealth Star below the Union Jack and white stars. New Zealand has four red stars edged in white.'],
@@ -34,7 +35,7 @@ export function shuffle(items,random=Math.random){
 export function newSpot(countries,random=Math.random){
  const ids=new Set(countries.map(c=>c.id));
  const deck=shuffle(flagPairs.filter(([a,b])=>ids.has(a)&&ids.has(b)),random).slice(0,10).map(([a,b])=>({choices:shuffle([a,b],random),target:random()<.5?a:b}));
- return {deck,answers:[],review:false};
+ return {deck,answers:[],review:false,runId:newRunId()};
 }
 export function spotRound(s){return s.deck[s.answers.length-(s.review?1:0)]??null;}
 export function spotScore(s){return s.answers.filter((id,i)=>id===s.deck[i].target).length;}
@@ -46,7 +47,7 @@ export function spotAnswer(s,index,id){
 export function spotNext(s){return s.review?{...s,review:false}:s;}
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
 export function newAroundTheWorld(countries,random=Math.random){
- return {queue:shuffle(countries.map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null,guess:''};
+ return {queue:shuffle(countries.map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null,guess:'',runId:newRunId(),missed:{},usedModes:[]};
 }
 // Prefer known similar flags, then fill with random distinct distractors.
 export function aroundTheWorldOptions(id,countries,random=Math.random){
@@ -64,7 +65,7 @@ export function aroundTheWorldMode(s,mode,countries,random=Math.random){
 export function aroundTheWorldAnswer(s,id,correct,picked=null){
  if(s.result||!s.queue.length||s.queue[0]!==id)return s;
  const rest=s.queue.slice(1);
- return {...s,queue:correct?rest:[...rest,id],claimed:correct?[...s.claimed,id]:s.claimed,misses:s.misses+(correct?0:1),result:{id,correct,picked},guess:''};
+ return {...s,queue:correct?rest:[...rest,id],claimed:correct?[...s.claimed,id]:s.claimed,misses:s.misses+(correct?0:1),result:{id,correct,picked},guess:'',missed:correct?(s.missed??{}):{...s.missed,[id]:(s.missed?.[id]??0)+1},usedModes:[...new Set([...(s.usedModes??[]),s.mode??'type'])]};
 }
 export function aroundTheWorldNext(s,countries=[],random=Math.random){
  return s.result?{...s,result:null,options:s.mode==='choice'&&s.queue.length?aroundTheWorldOptions(s.queue[0],countries,random):null}:s;
@@ -72,6 +73,7 @@ export function aroundTheWorldNext(s,countries=[],random=Math.random){
 export function validGame(kind,s,countries){
  if(!s||typeof s!=='object')return false;
  const ids=new Set(countries.map(c=>c.id));
+ if(s.runId!==undefined&&(typeof s.runId!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(s.runId)))return false;
  if(kind==='spot'){
   if(!Array.isArray(s.deck)||!s.deck.length||s.deck.length>10||!Array.isArray(s.answers)||s.answers.length>s.deck.length||typeof s.review!=='boolean'||(s.review&&!s.answers.length))return false;
   const keys=new Set();
@@ -85,6 +87,8 @@ export function validGame(kind,s,countries){
  const all=[...s.queue,...s.claimed];
  if(all.length!==ids.size||new Set(all).size!==ids.size||!all.every(id=>ids.has(id)))return false;
  if(s.mode!==undefined&&!['type','choice'].includes(s.mode))return false;
+ if(s.missed!==undefined&&(!s.missed||typeof s.missed!=='object'||Array.isArray(s.missed)||Object.entries(s.missed).some(([id,n])=>!ids.has(id)||!Number.isSafeInteger(n)||n<1)||Object.values(s.missed).reduce((a,b)=>a+b,0)>s.misses))return false;
+ if(s.usedModes!==undefined&&(!Array.isArray(s.usedModes)||s.usedModes.length>2||new Set(s.usedModes).size!==s.usedModes.length||s.usedModes.some(m=>!['type','choice'].includes(m))))return false;
  if(s.guess!==undefined&&(typeof s.guess!=='string'||s.guess.length>120))return false;
  if(s.options!=null&&(!Array.isArray(s.options)||s.options.length!==4||new Set(s.options).size!==4||!s.options.every(id=>ids.has(id))||!s.options.includes(s.result?.id??s.queue[0])))return false;
  if(s.mode==='choice'&&(s.result||s.queue.length)&&!s.options)return false;
