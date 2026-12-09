@@ -52,7 +52,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await gameTabs.getByRole('tab',{name:'Around the world',exact:true}).focus();
     await page.keyboard.press('ArrowLeft');
     assert.equal(await gameTabs.getByRole('tab',{name:'Quiz',exact:true}).getAttribute('aria-selected'),'true');
-    assert.equal(await gameTabs.getByRole('tab',{name:'Quiz',exact:true}).evaluate(el=>getComputedStyle(el).outlineStyle),'solid','keyboard selection retains visible focus');
+    const keyboardTab=gameTabs.getByRole('tab',{name:'Quiz',exact:true});
+    assert.ok(await keyboardTab.evaluate(el=>document.activeElement===el),'arrow navigation moves actual focus to the selected tab');
+    assert.equal(await keyboardTab.evaluate(el=>getComputedStyle(el).outlineStyle),'solid','keyboard selection retains visible focus');
     const fits=await dialog.evaluate(node=>{const body=node.querySelector('.new-game-content');return body.scrollHeight<=body.clientHeight+1;});
     assert.ok(fits,'settings fit without scrolling on mobile');
     assert.equal(await dialog.evaluate(el=>getComputedStyle(el).animationName),'none','reduced motion disables opening animation');

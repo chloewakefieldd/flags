@@ -877,7 +877,9 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .setting-option:has(input:disabled) {cursor:default;}
 .setting-option input:focus-visible+.setting-option-body,.settings-dialog button:focus-visible,.settings-facts-toggle input:focus-visible+.settings-switch {outline:2px solid var(--focus);outline-offset:2px;}
 .settings-dialog[data-pointer-focus=true] .settings-nav button:focus-visible {outline:none;}
-.settings-dialog[data-pointer-focus=false] .settings-nav button:focus-visible {outline:2px solid var(--focus);outline-offset:2px;}
+/* Arrow-key tab navigation moves focus programmatically. WebKit may not
+   match :focus-visible in that case; input modality is tracked by the dialog. */
+.settings-dialog[data-pointer-focus=false] .settings-nav button:focus {outline:2px solid var(--focus);outline-offset:2px;}
 .setting-description {margin:0;color:var(--muted);font-size:.85rem;line-height:1.4;font-weight:500;min-height:1.4em;}
 /* Match the gap before the description with the space after it. Reserve
    two lines, centring the actual text within that space. */
