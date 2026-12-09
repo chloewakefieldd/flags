@@ -11,8 +11,8 @@ import {Settings} from './components/Dialogs';
 const Statistics=lazy(()=>import('./components/Statistics'));
 const Explorer=lazy(()=>import('./components/Explorer'));
 const Games=lazy(()=>import('./components/Games'));
-import {readGameResults,saveGameResult,clearGameResults,quizResult} from './engine/game-results';
-import {clearGames,newSpot,newAroundTheWorld,readGame,writeGame} from './engine/games';
+import {readGameResults,saveGameResult,clearGameResults,quizResult,spotResult} from './engine/game-results';
+import {clearGames,newSpot,newAroundTheWorld,readGame,writeGame,spotAnswered} from './engine/games';
 import {Flag,LetterHint} from './components/Clues';
 import {createFlagFactRotation,factsPerCountry} from './engine/flag-fact-rotation';
 import {MainNavigation,NavigationContext} from './components/Screen';
@@ -256,7 +256,7 @@ function App() {
     const world=readGame('aroundtheworld',ledgerRef.current.epoch,countries);
     setUnfinishedGames({
       quiz:quizStarted.current&&!quiz.completed&&Boolean(quiz.roundNumber>1||quiz.outcome||quiz.guess.trim()||quiz.attempts.wrong||quiz.attempts.hints),
-      spot:Boolean(spot?.answers.length&&(spot.answers.length<spot.deck.length||spot.review)),
+      spot:Boolean(spot&&spotAnswered(spot)),
       aroundtheworld:Boolean(world&&(world.claimed.length||world.misses||world.result||world.guess)&&(world.queue.length||world.result))
     });
     if(!newGameDialog.current.open)newGameDialog.current.showModal();newGameDialog.current.querySelector('h2')?.focus({preventScroll:true});
@@ -354,6 +354,11 @@ function App() {
   function startGame(game,next,worldRegion='World'){
     if(game==='quiz'){
       returnStack.current=[];startSession(next);navigate('practice');return;
+    }
+    if(game==='spot'){
+      const previous=readGame('spot',ledgerRef.current.epoch,countries);
+      const result=spotResult(previous);
+      if(result)saveGameResult(ledgerRef.current.epoch,result,countries);
     }
      const state=game==='spot'?newSpot(countries):{...newAroundTheWorld(countries,Math.random,worldRegion),mapStyle:readGame('aroundtheworld',ledgerRef.current.epoch,countries)?.mapStyle??'nasa'};
     writeGame(game,ledgerRef.current.epoch,state);

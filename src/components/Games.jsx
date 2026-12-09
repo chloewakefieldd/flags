@@ -10,7 +10,7 @@ import {flexibleMatch,regionOf} from '../learning';
 import {readLedger} from '../storage/ledger';
 import {newRunId,otherGameResult,readGameResults,saveGameResult,bestResult,missedCountries} from '../engine/game-results';
 import {useGameKeys} from '../hooks/useGameKeys';
-import {aroundTitle,aroundPool,GAME_KEYS,newSpot,spotRound,spotScore,spotAnswer,spotNext,pairNote,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldAnswer,aroundTheWorldNext,readGame,writeGame} from '../engine/games';
+import {aroundTitle,aroundPool,GAME_KEYS,newSpot,spotRound,spotScore,spotAnswered,spotAnswer,spotNext,pairNote,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldAnswer,aroundTheWorldNext,readGame,writeGame} from '../engine/games';
 
 const byId=new Map(countries.map(c=>[c.id,c]));
 const make={spot:()=>newSpot(countries),aroundtheworld:()=>newAroundTheWorld(countries)};
@@ -56,23 +56,23 @@ function GameFlag({id,alt=''}){return <div className="game-flag"><Flag country={
 function Spot({epoch}){
  const [state,update,warning]=useGame('spot',epoch);
  const round=spotRound(state),review=state.review,picked=review?state.answers.at(-1):null,correct=picked===round?.target;
- useGameKeys(key=>{if(!round)return false;if(review&&key==='enter'){update(spotNext);return true;}const i=['a','b'].indexOf(key);if(!review&&i>=0){update(s=>spotAnswer(s,state.answers.length,round.choices[i]));return true;}return false;});
+ const answered=spotAnswered(state),score=spotScore(state),next=()=>update(s=>spotNext(s,countries));
+ useGameKeys(key=>{if(!round)return false;if(review&&key==='enter'){next();return true;}const i=['a','b'].indexOf(key);if(!review&&i>=0){update(s=>spotAnswer(s,answered,round.choices[i]));return true;}return false;});
  return <div className="game-content">
-  <GameHeader help="Choose the correct flag with A or B. Press Enter to continue after reviewing the answer."><span className="around-the-world-count"><strong>{spotScore(state)}<small> / {state.deck.length}</small></strong><span>Correct answers</span></span><span className="around-the-world-metric"><strong>{Math.min(state.answers.length+(review?0:1),state.deck.length)} / {state.deck.length}</strong><span>Round</span></span></GameHeader>
-  <progress className="around-the-world-progress" aria-label="Rounds answered" value={state.answers.length} max={state.deck.length}/>
+  <GameHeader help="Choose the correct flag with A or B. Press Enter to continue after reviewing the answer. Keep playing for as long as you like."><span className="around-the-world-count"><strong>{score}<small> / {answered}</small></strong><span>Correct answers</span></span><span className="around-the-world-metric"><strong>{answered?Math.round(score/answered*100)+'%':'—'}</strong><span>Accuracy</span></span></GameHeader>
   <GameWarning warning={warning}/>
-  {!round?<section className="game-panel game-complete" aria-live="polite"><Icon name="check" size={32}/><h2>Comparison complete!</h2><p>You identified {spotScore(state)} of {state.deck.length} flags correctly.</p><GameResultDetails kind="spot" state={state} epoch={epoch}/><button className="submit" onClick={()=>update(()=>make.spot())}>Play again <Icon name="next" size={18}/></button></section>:<>
+  {round&&<>
    <section className="game-panel">
     <h2 className="game-question">Which is the flag of {byId.get(round.target).name}?</h2>
     <div className="game-pair" role="group" aria-label="Choose the correct flag">
-     {round.choices.map((id,i)=><button key={id} className={'game-option'+(review?(id===round.target?' game-correct':id===picked?' game-incorrect':''):'')} disabled={review} aria-label={review?byId.get(id).name+(id===round.target?', correct answer':id===picked?', your answer':''):'Flag '+(i?'B':'A')} onClick={()=>update(s=>spotAnswer(s,state.answers.length,id))}>
+     {round.choices.map((id,i)=><button key={id} className={'game-option'+(review?(id===round.target?' game-correct':id===picked?' game-incorrect':''):'')} disabled={review} aria-label={review?byId.get(id).name+(id===round.target?', correct answer':id===picked?', your answer':''):'Flag '+(i?'B':'A')} onClick={()=>update(s=>spotAnswer(s,answered,id))}>
       <GameFlag id={id}/><span>{review?byId.get(id).name:'Flag '+(i?'B':'A')}{review&&(id===round.target||id===picked)&&<Icon name={id===round.target?'check':'close'} size={18}/>}</span>
      </button>)}
     </div>
     {review&&<div className="game-feedback" role="status"><strong className={correct?'game-positive':'game-negative'}>{correct?'Correct!':'Not quite.'}</strong><p>{pairNote(round.choices)}</p></div>}
-    {review&&<button className="submit" onClick={()=>update(spotNext)}>{state.answers.length===state.deck.length?'See results':'Next pair'} <Icon name="next" size={18}/></button>}
+    {review&&<button className="submit" onClick={next}>Next pair <Icon name="next" size={18}/></button>}
    </section>
-   <p className="game-caption">Ten pairs of similar flags. Pick the correct design and learn how to tell them apart.</p>
+   <p className="game-caption">Pick the correct flag and learn how to tell similar designs apart.</p>
   </>}
  </div>;
 }

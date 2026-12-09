@@ -2,8 +2,8 @@ import React,{useContext} from 'react';
 import countries from '../countries.json';
 import {quizClues,normaliseSearch,forcedChoice,regionOf,regions,eligible,skillKey,summary,retentionLevel,isDue} from '../learning';
 import {Screen,useViewState,NavigationContext} from './Screen';
-import {readGameResults,bestResult,missedCountries,aroundResultRegion} from '../engine/game-results';
-import {readGame,spotScore,aroundTitle,aroundPool,worldRegions} from '../engine/games';
+import {readGameResults,bestResult,missedCountries,aroundResultRegion,spotResult} from '../engine/game-results';
+import {readGame,spotScore,spotAnswered,aroundTitle,aroundPool,worldRegions} from '../engine/games';
 import {gameForRoute} from '../engine/routes';
 import {MasteryMap,History,ConfusionReview} from './LearningInsights';
 
@@ -93,19 +93,22 @@ export default function Statistics({stats,settings,mode,activeSkill,onPair,navig
 }
 function GameRecords({game,records,active}){
  const [worldRegion,setWorldRegion]=useViewState('statistics','worldRegion',active?.region??'World');
- const games=records.filter(r=>r.game===game&&(game!=='aroundtheworld'||aroundResultRegion(r)===worldRegion)),best=bestResult(games,game),missed=missedCountries(games).slice(0,10);
- const number=game==='aroundtheworld'?games.reduce((n,r)=>n+r.mistakes,0):games.reduce((n,r)=>n+r.correct,0);
- const total=games.reduce((n,r)=>n+r.total,0);
+ const games=records.filter(r=>r.game===game&&(game!=='aroundtheworld'||aroundResultRegion(r)===worldRegion));
+ const partial=game==='spot'?spotResult(active):null;
+ const totals=partial&&!games.some(r=>r.id===partial.id)?[partial,...games]:games;
+ const best=bestResult(games,game),missed=missedCountries(totals).slice(0,10);
+ const number=game==='aroundtheworld'?totals.reduce((n,r)=>n+r.mistakes,0):totals.reduce((n,r)=>n+r.correct,0);
+ const total=totals.reduce((n,r)=>n+r.total,0);
  return <section className="progress-card game-records">
-   <h2>{game==='quiz'?'Completed quizzes':'Game history'}</h2>
+   <h2>{game==='quiz'?'Completed quizzes':game==='spot'?'Similar flags history':'Game history'}</h2>
    {game==='aroundtheworld'&&<label className="setting-field"><span>Region</span><select aria-label="Around the world statistics region" value={worldRegion} onChange={e=>setWorldRegion(e.target.value)}>{worldRegions.map(r=><option key={r} value={r}>{aroundTitle(r)}</option>)}</select></label>}
    <div className="game-record-metrics">
-     <div className="progress-metric"><span>Completed games</span><strong>{games.length}</strong></div>
+     <div className="progress-metric"><span>{game==='spot'?'Pairs answered':'Completed games'}</span><strong>{game==='spot'?total:games.length}</strong></div>
      <div className="progress-metric"><span>{game==='aroundtheworld'?'Fewest mistakes':'Highest recorded accuracy'}</span><strong>{best?(game==='aroundtheworld'?best.mistakes:Math.round(best.correct/best.total*100)+'%'):'—'}</strong></div>
      <div className="progress-metric"><span>{game==='aroundtheworld'?'Total mistakes':'Overall unassisted accuracy'}</span><strong>{game==='aroundtheworld'?number:total?Math.round(number/total*100)+'%':'—'}</strong></div>
    </div>
-   {active&&(game!=='aroundtheworld'||(active.region??'World')===worldRegion)&&<p>Latest game: {game==='spot'?spotScore(active)+' correct of '+active.answers.length+' answered':active.claimed.length+' of '+aroundPool(countries,active.region).length+' countries identified · '+active.misses+' mistakes'}</p>}
-   {!games.length?<p>Completed games will appear here. Earlier games without recorded results are not included.</p>:<>
+   {active&&(game!=='aroundtheworld'||(active.region??'World')===worldRegion)&&<p>Latest game: {game==='spot'?spotScore(active)+' correct of '+spotAnswered(active)+' answered':active.claimed.length+' of '+aroundPool(countries,active.region).length+' countries identified · '+active.misses+' mistakes'}</p>}
+   {!games.length?<p>{game==='spot'?'Recorded comparison batches will appear here.':'Completed games will appear here. Earlier games without recorded results are not included.'}</p>:<>
      <h3>Recent results</h3><ul className="stats-list">{games.slice(0,5).map(r=><li key={r.id}><span>{new Date(r.at).toLocaleDateString('en-GB')}<small>{r.group}</small></span><strong>{game==='aroundtheworld'?r.mistakes+' mistakes':r.correct+' / '+r.total}</strong></li>)}</ul>
      {missed.length>0&&<><h3>Countries to review</h3><ul className="stats-list">{missed.map(([id,n])=><li key={id}><span>{countries.find(c=>c.id===id)?.name}</span><strong>{n}</strong></li>)}</ul></>}
    </>}

@@ -34,12 +34,17 @@ export function quizResult(session,at=Date.now()){
  const group=[session.settings.region,session.settings.clue,session.settings.practice,session.settings.difficulty,session.settings.spelling,modes.length===1?modes[0]:'mixed',session.kind??'quiz',total].join(' · ');
  return {id:session.roundToken,game:'quiz',group,at,total,correct,mistakes:total-correct,missed};
 }
+// Record only the answered portion of a comparison batch. Completed
+// batches are saved at the final answer, before the next batch is generated.
+export function spotResult(s,at=Date.now()){
+ if(!s?.runId||!s.answers.length)return null;
+ const missed={};let correct=0;
+ s.answers.forEach((answer,i)=>{const q=s.deck[i];if(q.target===answer)correct++;else missed[q.target]=(missed[q.target]??0)+1;});
+ return {id:s.runId,game:'spot',group:'Flag pairs',at,total:s.answers.length,correct,mistakes:s.answers.length-correct,missed};
+}
 export function otherGameResult(kind,s,at=Date.now()){
  if(!s.runId)return null;
- if(kind==='spot'&&s.answers.length===s.deck.length&&!s.review){
-  const missed={};let correct=0;s.deck.forEach((q,i)=>{if(q.target===s.answers[i])correct++;else missed[q.target]=(missed[q.target]??0)+1;});
-  return {id:s.runId,game:kind,group:'Flag pairs',at,total:s.deck.length,correct,mistakes:s.deck.length-correct,missed};
- }
+ if(kind==='spot'&&s.answers.length===s.deck.length)return spotResult(s,at);
  if(kind==='aroundtheworld'&&!s.queue.length&&!s.result){
   return {id:s.runId,game:kind,group:[s.region??'World',s.usedModes?.length===1?s.usedModes[0]:'Mixed answer modes'].join(' · '),at,total:s.claimed.length,correct:s.claimed.length,mistakes:s.misses,missed:s.missed??{}};
  }

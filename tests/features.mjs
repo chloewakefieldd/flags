@@ -299,6 +299,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.reload();
     await page.getByRole('button',{name:'Next pair',exact:true}).click();
     page.off('request',trackSpotMapRequest);
+    assert.equal(await page.locator('.game-content progress').count(),0,'endless comparisons have no finite progress bar');
+    for(let i=1;i<12;i++){
+      await page.getByRole('button',{name:'Flag A',exact:true}).click();
+      await page.getByRole('button',{name:'Next pair',exact:true}).click();
+    }
+    assert.ok(await page.getByRole('button',{name:'Flag A',exact:true}).isVisible(),'Similar flags continues beyond the old ten-round limit');
+    const spotState=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-game-spot-v1')).state);
+    assert.equal(spotState.answers.length,12);
+    assert.ok(spotState.deck.length>=100);
     assert.equal(await page.locator('.practice').count(),0,'Spot does not mount the quiz');
     assert.deepEqual(spotMapRequests,[],'Spot does not load Quiz map assets');
     await page.getByRole('button',{name:'New game',exact:true}).click();

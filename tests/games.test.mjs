@@ -1,19 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {aroundPool,worldRegions,flagPairs,newSpot,spotRound,spotScore,spotAnswer,spotNext,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldOptions,aroundTheWorldAnswer,aroundTheWorldNext,validGame,readGame,writeGame,clearGames} from '../src/engine/games.js';
+import {aroundPool,worldRegions,flagPairs,newSpot,spotRound,spotScore,spotAnswered,spotAnswer,spotNext,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldOptions,aroundTheWorldAnswer,aroundTheWorldNext,validGame,readGame,writeGame,clearGames} from '../src/engine/games.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url)));
-test('spot has ten distinct valid pairs, one answer per round and a final score',()=>{
- const ids=new Set(countries.map(c=>c.id));
- for(const [a,b,note] of flagPairs){assert.ok(ids.has(a)&&ids.has(b)&&a!==b&&note.length>10);}
- let s=newSpot(countries,()=>.25);
- assert.equal(s.deck.length,10);assert.ok(validGame('spot',s,countries));
- for(let i=0;i<10;i++){
-  const round=spotRound(s),picked=i%2?round.choices.find(id=>id!==round.target):round.target;
-  s=spotAnswer(s,i,picked);assert.equal(spotAnswer(s,i,picked),s);
-  assert.ok(validGame('spot',s,countries));s=spotNext(s);
+test('similar flags covers every curated pair exactly once per cycle and continues indefinitely',()=>{
+ const ids=new Set(countries.map(c=>c.id)),pairKeys=new Set();
+ assert.ok(flagPairs.length>=100&&flagPairs.length<=195);
+ for(const [a,b,note] of flagPairs){
+  const key=[a,b].sort().join(':');
+  assert.ok(ids.has(a)&&ids.has(b)&&a!==b&&note.length>10&&!pairKeys.has(key));pairKeys.add(key);
  }
- assert.equal(spotRound(s),null);assert.equal(spotScore(s),5);
+ let s=newSpot(countries,()=>.25),last=null;
+ for(let cycle=0;cycle<3;cycle++){
+  assert.equal(s.deck.length,flagPairs.length);assert.ok(validGame('spot',s,countries));
+  const seen=new Set(),runId=s.runId;
+  for(let i=0;i<flagPairs.length;i++){
+   const round=spotRound(s),key=[...round.choices].sort().join(':');
+   assert.ok(!seen.has(key));if(i===0)assert.notEqual(key,last);
+   seen.add(key);last=key;
+   const index=spotAnswered(s),picked=index%2?round.choices.find(id=>id!==round.target):round.target;
+   s=spotAnswer(s,index,picked);assert.equal(spotAnswer(s,index,picked),s);
+   assert.ok(validGame('spot',s,countries));s=spotNext(s,countries,()=>.25);
+   assert.ok(validGame('spot',s,countries));
+  }
+  assert.deepEqual(seen,pairKeys);assert.notEqual(s.runId,runId);assert.equal(s.answers.length,0);
+  assert.equal(spotAnswered(s),(cycle+1)*flagPairs.length);
+  assert.equal(spotScore(s),Math.ceil(spotAnswered(s)/2));
+  assert.ok(spotRound(s));
+ }
+});
+test('existing partial comparisons continue into the full catalogue',()=>{
+ const fresh=newSpot(countries,()=>.25);
+ let s={deck:fresh.deck.slice(0,10),answers:[],review:false,runId:fresh.runId};
+ for(let i=0;i<10;i++){s=spotAnswer(s,i,spotRound(s).target);assert.ok(validGame('spot',s,countries));s=spotNext(s,countries,()=>.25);}
+ assert.equal(spotAnswered(s),10);assert.equal(spotScore(s),10);assert.equal(s.deck.length,flagPairs.length);
 });
 test('around the world retries misses, counts countries once and completes all 195',()=>{
  let s=newAroundTheWorld(countries,()=>.25);const first=s.queue[0];
