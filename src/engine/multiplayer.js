@@ -34,9 +34,10 @@ export function makeDeck(countries,settings,random=Math.random){
   return deck;
 }
 export function newRoom(code,host,now){
-  return {code,host:host.id,players:[{...host,name:displayName(host.name),connected:false,left:false,returned:true}],settings:{...defaultMultiplayerSettings},phase:'lobby',game:null,emptySince:now};
+  return {code,host:host.id,players:[{...host,name:displayName(host.name),connected:false,left:false,returned:true}],settings:{...defaultMultiplayerSettings},phase:'lobby',game:null,blockedTokens:[],emptySince:now};
 }
 export function connect(room,identity,now){
+  if(room.blockedTokens.includes(identity.token))throw Error('You were removed from this room.');
   let player=room.players.find(p=>p.token===identity.token&&!p.left);
   if(!player){
     if(room.phase!=='lobby')throw Error('This game has already started.');
@@ -53,7 +54,7 @@ export function settlePresence(room,now){
   const connected=room.players.filter(p=>p.connected&&!p.left);
   if(!connected.some(p=>p.id===room.host)&&connected.length)room.host=connected[0].id;
   room.emptySince=connected.length?null:room.emptySince??now;
-  if(room.phase==='results'&&connected.every(p=>p.returned)){
+  if(room.phase==='results'&&connected.length>0&&connected.every(p=>p.returned)){
     room.phase='lobby';room.game=null;
     room.players=room.players.filter(p=>!p.left);
   }
@@ -97,10 +98,12 @@ export function command(room,id,message,now,countries,random=Math.random,newId=(
   switch(message.type){
     case 'settings':
       requireHost(room,id);if(room.phase!=='lobby'&&!(room.phase==='results'&&player.returned))throw Error('Game already started.');
-      room.settings=validateSettings(message.settings);break;
+      room.settings=validateSettings(message.key===undefined?message.settings:{...room.settings,[message.key]:message.value});break;
     case 'kick':{
       requireHost(room,id);if(room.phase!=='lobby'||message.id===id)throw Error('Cannot remove this player.');
-      disconnect(room,message.id,now,true);break;
+      const removed=room.players.find(p=>p.id===message.id);
+      if(!removed)throw Error('Player not found.');
+      room.blockedTokens.push(removed.token);disconnect(room,message.id,now,true);break;
     }
     case 'start':{
       requireHost(room,id);if(room.phase!=='lobby')throw Error('Wait for players to return to the lobby.');
@@ -109,6 +112,7 @@ export function command(room,id,message,now,countries,random=Math.random,newId=(
       const deck=makeDeck(countries,room.settings,random);
       if(!deck.length)throw Error('No questions available.');
       room.players=players;
+      for(const p of players)p.returned=false;
       room.game={id:newId(),deck,index:0,participants:players.map(p=>p.id),answers:Object.fromEntries(players.map(p=>[p.id,{}])),orders:Object.fromEntries(players.map(p=>[p.id,deck.map(q=>shuffle(q.choices,random))])),deadline:null,startedAt:null};
       beginCountdown(room,now);break;
     }

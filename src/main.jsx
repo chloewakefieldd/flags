@@ -352,6 +352,7 @@ function App() {
     startSession(settings,session.preferredMode??mode,{kind:session.kind,deck:session.deck,opponentScore:session.opponentScore});
   }
   function startGame(game,next,worldRegion='World',spotDifficulty='all',spotAdaptive=true){
+    if(game==='friends'){navigate(gameRoute(game));return;}
     if(game==='quiz'){
       returnStack.current=[];startSession(next);navigate('practice');return;
     }

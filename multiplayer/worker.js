@@ -5,6 +5,11 @@ import {newRoom,connect,disconnect,command,tick,nextDeadline,viewFor,displayName
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const tokenPattern=/^[a-zA-Z0-9_-]{32,128}$/;
 const json=(value,status=200)=>Response.json(value,{status});
+function rejectSocket(message){
+  const [client,server]=Object.values(new WebSocketPair());
+  server.accept();server.send(JSON.stringify({type:'error',message,fatal:true}));server.close(4003,'Cannot join room');
+  return new Response(null,{status:101,webSocket:client});
+}
 const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>alphabet[n%alphabet.length]).join('');
 const cors=(response,origin)=>{const headers=new Headers(response.headers);headers.set('Access-Control-Allow-Origin',origin);headers.set('Vary','Origin');headers.set('Access-Control-Allow-Methods','POST, OPTIONS');headers.set('Access-Control-Allow-Headers','Content-Type');return new Response(response.body,{status:response.status,headers});};
 export default {
@@ -74,18 +79,16 @@ export class QuizRoom extends DurableObject {
       const {code,token,name,id}=await request.json();
       this.room=newRoom(code,{token,name,id},now);await this.persist();return json({code,token},201);
     }
-    if(!this.room)return json({error:'Room not found.'},404);
+    if(!this.room)return rejectSocket('Room not found or expired.');
     if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'WebSocket required.'},426);
     const url=new URL(request.url),token=url.searchParams.get('token');
     if(!tokenPattern.test(token??''))return json({error:'Invalid session.'},400);
-    const pair=new WebSocketPair(),[client,server]=Object.values(pair);
     let id;
     try{id=connect(this.room,{token,name:url.searchParams.get('name'),id:crypto.randomUUID()},now);}
     catch(e){
-      // Send a readable error to the browser rather than an opaque failed upgrade.
-      server.accept();server.send(JSON.stringify({type:'error',message:e.message,fatal:true}));server.close(4003,'Cannot join room');
-      return new Response(null,{status:101,webSocket:client});
+      return rejectSocket(e.message);
     }
+    const [client,server]=Object.values(new WebSocketPair());
     for(const previous of this.ctx.getWebSockets(id))try{previous.close(4001,'Reconnected elsewhere');}catch{}
     this.ctx.acceptWebSocket(server,[id]);server.serializeAttachment({id});
     await this.persist();this.broadcast();
