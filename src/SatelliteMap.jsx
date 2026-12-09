@@ -36,7 +36,7 @@ export function preloadCountryOutline(id) {
   return outlineCache.get(id);
 }
 
-export function SatelliteMap({country}) {
+export function SatelliteMap({country,autoFrame=false}) {
   const frame = useRef(null);
   const drag = useRef(null);
   const [size,setSize] = useState({w:540,h:270});
@@ -48,9 +48,11 @@ export function SatelliteMap({country}) {
   dimensions.current = size;
   const zoomed = camera.zoom > 1.001;
   const [outline,setOutline] = useState(()=>resolvedOutlines.get(country.id) ?? '');
+  const [outlineReady,setOutlineReady]=useState(()=>resolvedOutlines.has(country.id));
+  const autoFramed=useRef(false);
   useEffect(() => {
     let active = true;
-    preloadCountryOutline(country.id).then(path=>{if(active) setOutline(path);});
+    preloadCountryOutline(country.id).then(path=>{if(active){setOutline(path);setOutlineReady(true);}});
     return ()=>{active = false;};
   }, [country.id]);
   useLayoutEffect(() => {
@@ -114,6 +116,7 @@ export function SatelliteMap({country}) {
     destination.current=current.current;
   }
   function move(next,animate=false) {
+    autoFramed.current=true;
     stop();
     destination.current=next;
     if(!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -130,6 +133,14 @@ export function SatelliteMap({country}) {
     }
     animation.current=requestAnimationFrame(tick);
   }
+  // A new Similar flags question starts with the same geographic fit used
+  // by the Quiz's locate button, backed off slightly to retain context.
+  // Do not refit after an answer, a resize, or a manual camera movement.
+  useLayoutEffect(()=>{
+    if(!autoFrame||autoFramed.current||!outlineReady)return;
+    const fitted=fitOutline(metrics,dimensions.current,country.point);
+    move(constrain(Math.max(1.05,fitted.zoom*.72),fitted.centre));
+  },[autoFrame,outlineReady,metrics,size]);
   function changeLevel(direction) {
     const old=destination.current;
     const limit=mapZoomLimit(metrics,dimensions.current);
@@ -222,7 +233,7 @@ export function SatelliteMap({country}) {
   },[]);
   return <div className="map-shell">
     <div ref={frame} className={'map-picture'+(zoomed?' zoomed':'')}>
-    <svg className="world" data-zoom={camera.zoom} viewBox={[left,top,width,height].join(' ')} preserveAspectRatio="none"
+    <svg className="world" data-country={country.id} data-zoom={camera.zoom} viewBox={[left,top,width,height].join(' ')} preserveAspectRatio="none"
       role="img" aria-label="Unlabelled satellite world map. The target country is highlighted in amber."
       onPointerDown={startPan} onPointerMove={pan} onPointerUp={event=>{if(event.pointerType!=='touch')drag.current=null;}} onPointerCancel={event=>{if(event.pointerType!=='touch')drag.current=null;}} onLostPointerCapture={event=>{if(event.pointerType!=='touch')drag.current=null;}}>
       {[-360,0,360].map(offset=><g key={offset} transform={'translate('+offset+' 0)'}>

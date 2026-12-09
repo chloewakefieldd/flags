@@ -157,7 +157,7 @@ export function spotPool(difficulty='all'){
 export function newSpot(countries,random=Math.random,difficulty='all',adaptive=true){
  const ids=new Set(countries.map(c=>c.id));
  const deck=shuffle(spotPool(difficulty).filter(([a,b])=>ids.has(a)&&ids.has(b)),random).map(([a,b])=>({choices:shuffle([a,b],random),target:random()<.5?a:b}));
- return {deck,answers:[],review:false,previousAnswered:0,previousCorrect:0,previousStreak:0,previousBestStreak:0,difficulty,adaptive,mapStyle:'nasa',runId:newRunId()};
+ return {deck,answers:[],review:false,previousAnswered:0,previousCorrect:0,previousStreak:0,previousBestStreak:0,difficulty,adaptive,runId:newRunId()};
 }
 export function spotRound(s){return s.deck[s.answers.length-(s.review?1:0)]??null;}
 export function spotAnswered(s){return (s.previousAnswered??0)+s.answers.filter(id=>id!==null).length;}
@@ -187,7 +187,7 @@ export function spotNext(s,countries,random=Math.random){
   [next.deck[0],next.deck[1]]=[next.deck[1],next.deck[0]];
  }
  const {streak,best}=spotStreaks(s);
- return {...next,mapStyle:s.mapStyle??'nasa',previousAnswered:spotAnswered(s),previousCorrect:spotScore(s),previousStreak:streak,previousBestStreak:best};
+ return {...next,previousAnswered:spotAnswered(s),previousCorrect:spotScore(s),previousStreak:streak,previousBestStreak:best};
 }
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
 export function newAroundTheWorld(countries,random=Math.random,region='World'){
@@ -225,7 +225,6 @@ export function validGame(kind,s,countries){
   if(!Number.isSafeInteger(priorAnswered)||priorAnswered<0||!Number.isSafeInteger(priorCorrect)||priorCorrect<0||priorCorrect>priorAnswered||!Number.isSafeInteger(priorAnswered+s.answers.length))return false;
   if(s.difficulty!==undefined&&!spotDifficulties.some(([id])=>id===s.difficulty))return false;
   if(s.adaptive!==undefined&&typeof s.adaptive!=='boolean')return false;
-  if(s.mapStyle!==undefined&&!['flat','nasa'].includes(s.mapStyle))return false;
   const streak=s.previousStreak??0,best=s.previousBestStreak??0;
   if(!Number.isSafeInteger(streak)||!Number.isSafeInteger(best)||streak<0||best<streak||best>priorCorrect)return false;
   const keys=new Set(),retries=new Set();

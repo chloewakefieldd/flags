@@ -600,8 +600,7 @@
  .games-screen .around-the-world-region-card:is([data-region="Oceania"],[data-region="South America"])>.region-icon {width:100%;height:100%;max-height:92px;}
 }
 
-/* Similar flags uses the same map renderer and visual language as the world
-   game, with a stable comparison/reveal slot and no regional progress grid. */
+/* Similar flags uses the Quiz satellite locator, not a progress map. */
 .spot-content .game-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,max-content));gap:0;}
 .spot-content .game-metrics>span{padding-inline:clamp(8px,1.6vw,24px);min-width:0;}
 .spot-content .game-metrics>span:first-child{padding-left:0;}
@@ -622,15 +621,14 @@
 .spot-review .game-feedback p{margin:0;}
 .spot-prompt{color:var(--muted);}
 .spot-review button{width:100%;min-height:44px;justify-content:center;}
-.games-screen .spot-layout>.around-the-world-map{display:grid;grid-template-rows:auto;align-content:center;align-self:stretch;container-type:normal;padding:clamp(8px,1.2vw,13px);min-width:0;}
-.spot-layout .around-the-world-map-visual{display:grid;grid-template-rows:auto minmax(3em,auto);align-content:center;align-self:center;gap:8px;min-width:0;}
-.spot-layout .around-the-world-map-frame{position:relative;display:block;width:100%;max-width:100%;height:auto;aspect-ratio:var(--overview-projected-width)/var(--overview-projected-height);padding:0;border:0;background:transparent;}
-.spot-layout .around-the-world-map .around-the-world-world-svg{position:static;display:block;width:100%;height:100%;max-height:none;aspect-ratio:var(--overview-projected-width)/var(--overview-projected-height);border-radius:var(--radius-md);}
-.spot-layout .game-legend{align-content:center;justify-content:center;flex-wrap:wrap;gap:5px 16px;min-height:3em;font-size:.85rem;}
-.spot-layout .game-legend>span{overflow-wrap:anywhere;min-width:0;}
-.spot-alternative-swatch{background:#e7b967;}
-.around-the-world-map[data-comparison=true] .around-the-world-world-svg>g[data-alternative=true]>path{fill:#e7b967;fill-opacity:.94;stroke:#a98447;stroke-opacity:.9;}
-.around-the-world-map[data-comparison=true] .around-the-world-world-svg>g[data-alternative=true]>.country-marker{fill:#e7b967;}
+.games-screen .spot-layout>.spot-map{display:grid;grid-template-rows:minmax(0,1fr);align-self:stretch;min-height:0;min-width:0;padding:clamp(8px,1.2vw,13px);}
+.spot-map .map-shell{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;}
+.spot-map .map-picture{aspect-ratio:1.65;min-height:0;}
+.spot-map .world{position:absolute;inset:0;}
+.spot-map .map-toolbar{margin-top:6px;}
+@media(min-width:900px){
+ .spot-map .map-picture{aspect-ratio:auto;}
+}
 @media(min-width:900px){
  .spot-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch;}
  .spot-question .game-question{min-height:4.5em;}
@@ -646,7 +644,6 @@
  .spot-content .game-metrics>span>span{font-size:.72rem;}
  .spot-question .game-question{min-height:3.4em;}
  .spot-review{grid-template-rows:minmax(7.5em,1fr) auto;}
- .spot-layout .around-the-world-map-frame{max-width:620px;}
 }
 
 /* Reserve space for the longest revealed country names in compact cards. */
