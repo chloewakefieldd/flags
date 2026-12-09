@@ -31,6 +31,7 @@ try{
   await open(host,'Host');
   const createTab=host.getByRole('tab',{name:'Create room',exact:true}),joinTab=host.getByRole('tab',{name:'Join room',exact:true});
   assert.equal(await createTab.getAttribute('aria-selected'),'true');
+  assert.equal(await host.locator('.friends-entry-panel > .friends-note').count(),0);
   assert.equal(await host.getByLabel('Room code').count(),0);
   assert.equal(await host.getByRole('button',{name:'Join room',exact:true}).count(),0);
   await capture(host,'create-room-tab');
@@ -54,6 +55,7 @@ try{
   await host.getByRole('button',{name:'Create room'}).click();
   const code=await host.locator('.friends-room-code strong').innerText();
   assert.ok(await host.getByRole('button',{name:'Start game',exact:true}).isDisabled());
+  assert.match(await host.locator('.friends-recap-primary').innerText(),/World · 20 questions · 20s per question/);
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
   await guest.goto(base+'/?room='+code);
   await guest.getByLabel('Display name').fill('Guest');
