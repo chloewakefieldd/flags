@@ -20,6 +20,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const settings=page.getByRole('button',{name:'New game',exact:true});
     await settings.click();
     const dialog=page.getByRole('dialog',{name:'New game'});
+    assert.ok(await dialog.getByRole('heading',{name:'Game mode',exact:true}).isVisible());
+    assert.ok(await dialog.getByRole('heading',{name:'Quiz configuration',exact:true}).isVisible());
+    assert.equal(await dialog.locator('.settings-note').count(),0,'fresh quiz has no replacement warning');
+    await dialog.getByRole('radio',{name:'Around the world',exact:true}).locator('..').click();
+    assert.equal(await dialog.getByRole('heading',{name:'Quiz configuration',exact:true}).count(),0);
+    assert.equal(await dialog.locator('.settings-note').count(),0,'fresh world game has no replacement warning');
+    await dialog.getByRole('radio',{name:'Quiz',exact:true}).locator('..').click();
     const fits=await dialog.evaluate(node=>{const body=node.querySelector('.settings-body');return body.scrollHeight<=body.clientHeight+1;});
     assert.ok(fits,'settings fit without scrolling on mobile');
     assert.equal(await dialog.evaluate(el=>getComputedStyle(el).animationName),'none','reduced motion disables opening animation');
@@ -51,6 +58,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
     assert.ok(await page.locator('.revealed-answer').isVisible());
     await settings.click();
+    assert.ok(await dialog.getByText('Starting replaces your unfinished quiz.',{exact:true}).isVisible());
     await selectSetting(page,'Practice mode','random');
     assert.ok(await dialog.getByRole('button',{name:'Start game'}).isEnabled(),'settings remain editable after reveal');
     await dialog.getByRole('button',{name:'Cancel',exact:true}).click();

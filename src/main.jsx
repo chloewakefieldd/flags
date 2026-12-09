@@ -11,7 +11,7 @@ import {Settings} from './components/Dialogs';
 const Statistics=lazy(()=>import('./components/Statistics'));
 const Explorer=lazy(()=>import('./components/Explorer'));
 const Games=lazy(()=>import('./components/Games'));
-import {clearGames,newSpot,newAroundTheWorld,writeGame} from './engine/games';
+import {clearGames,newSpot,newAroundTheWorld,readGame,writeGame} from './engine/games';
 import {Flag,LetterHint} from './components/Clues';
 import {FlagFacts} from './components/FlagFacts';
 import flagFacts from './flag-facts.json';
@@ -212,8 +212,19 @@ function App() {
   const firstChoice=useRef(null);
   const settingsDialog=useRef(null),newGameDialog=useRef(null);
   const [gameVersion,setGameVersion]=useState(0);
+  const [unfinishedGames,setUnfinishedGames]=useState({});
   function openSettings(){settingsDialog.current.showModal();settingsDialog.current.querySelector('h2')?.focus({preventScroll:true});}
-  function openNewGame(){newGameDialog.current.showModal();newGameDialog.current.querySelector('h2')?.focus({preventScroll:true});}
+  function openNewGame(){
+    const quiz=current.current;
+    const spot=readGame('spot',ledgerRef.current.epoch,countries);
+    const world=readGame('aroundtheworld',ledgerRef.current.epoch,countries);
+    setUnfinishedGames({
+      quiz:!quiz.completed&&Boolean(quiz.roundNumber>1||quiz.outcome||quiz.guess.trim()||quiz.attempts.wrong||quiz.attempts.hints),
+      spot:Boolean(spot?.answers.length&&(spot.answers.length<spot.deck.length||spot.review)),
+      aroundtheworld:Boolean(world&&(world.claimed.length||world.misses||world.result)&&(world.queue.length||world.result))
+    });
+    newGameDialog.current.showModal();newGameDialog.current.querySelector('h2')?.focus({preventScroll:true});
+  }
   const modalOpen=()=>routeRef.current!=='practice'||settingsDialog.current?.open||newGameDialog.current?.open;
   const shouldFocus=useRef(false);
   function selectNext(s){
@@ -448,7 +459,7 @@ function App() {
       </section>}</>}
       {showFacts&&!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
     </main>
-    <Settings newGame dialog={newGameDialog} settings={settings} initialGame={screen==='games'?route.split('/')[1]:'quiz'} onApply={startGame}/>
+    <Settings newGame dialog={newGameDialog} settings={settings} initialGame={screen==='games'?route.split('/')[1]:'quiz'} unfinishedGames={unfinishedGames} onApply={startGame}/>
     <Settings dialog={settingsDialog} settings={settings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={exam&&!completed}/>
     {screen!=='practice'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
       {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:screen==='games'?<Games key={gameVersion} kind={route.split('/')[1]} epoch={ledgerRef.current.epoch} navigate={navigate} onNewGame={openNewGame} onClose={()=>navigate('practice')}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}

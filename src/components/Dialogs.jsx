@@ -63,7 +63,7 @@ const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Every countr
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
-export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz'}){
+export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',unfinishedGames={}}){
   const locked=false;
   const prefix=newGame?'new-game':'settings';
   const [game,setGame]=useState(initialGame);
@@ -149,15 +149,19 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     selectView(tabs[next][0]);
     event.currentTarget.parentElement.children[next].focus();
   }
-  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(changed||confirmReset)event.preventDefault();}} onClick={event=>{if(event.target===dialog.current&&!changed&&!confirmReset)close();}}>
+  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-game={newGame?game:undefined} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(changed||confirmReset)event.preventDefault();}} onClick={event=>{if(event.target===dialog.current&&!changed&&!confirmReset)close();}}>
     <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(newGame)onApply(game,draft);close();}}>
       <header className="settings-header">
         <h2 id={prefix+'-title'} tabIndex={-1} autoFocus>{newGame?'New game':'Settings'}</h2>
         <button type="button" className="icon-button" aria-label={newGame?'Close new game':'Close settings'} onClick={close}><Icon name="close"/></button>
       </header>
-      {newGame&&<div className="game-mode-picker" role="radiogroup" aria-label="Game mode">
+      {newGame&&<>
+      <h3 className="new-game-section-label" id="new-game-mode-heading">Game mode</h3>
+      <div className="game-mode-picker" role="radiogroup" aria-labelledby="new-game-mode-heading">
         {[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Spot the difference']].map(([id,icon,label])=><label className="setting-option" key={id}><input type="radio" name="new-game-mode" value={id} aria-label={label} checked={game===id} onChange={()=>{captureHeight();setGame(id);}}/><span className="setting-option-body"><Icon name={icon} size={27}/><span className="setting-option-copy">{label}</span></span></label>)}
-      </div>}
+      </div>
+      {game==='quiz'&&<h3 className="new-game-section-label quiz-configuration-heading">Quiz configuration</h3>}
+      </>}
       <nav className="settings-nav" style={{'--tab-count':tabs.length}} role="tablist" aria-label={newGame?'Quiz categories':'Settings categories'} hidden={confirmReset||(newGame&&game!=='quiz')}>
         {tabs.map(([id,label,icon],index)=><button type="button" key={id} role="tab" id={prefix+'-tab-'+id} aria-selected={view===id} data-pending={!!pending[id]} aria-description={pending[id]?'Unapplied changes':undefined} aria-controls={prefix+'-panel-'+id} tabIndex={view===id?0:-1} onKeyDown={event=>navigateTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectView(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
@@ -205,7 +209,7 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
           <button type="button" className="hint-button" onClick={()=>{selectReset(false);setResetError(false);}}>Cancel reset</button>
           <button type="button" className="settings-confirm-reset" onClick={resetQuiz}>Confirm reset all data</button>
         </div></>:<>
-        <p className="settings-note">{newGame?'Starting replaces the selected game’s current session.':''}</p>
+        {newGame&&unfinishedGames[game]&&<p className="settings-note">Starting replaces your unfinished {game==='quiz'?'quiz':'game'}.</p>}
         <div className="settings-footer-actions">
           <button type="button" className="hint-button" onClick={close}>{newGame?'Cancel':'Close'}</button>
           {newGame&&<button type="submit" className="submit">Start game</button>}
