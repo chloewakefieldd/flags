@@ -201,7 +201,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await newGameDialog.getByRole('tab',{name:'Question style',exact:true}).click();
           const roundBeforeTheme=await page.locator('.round').innerText();
           assert.equal(await newGameDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0,'reset is not a global footer action');
-          assert.equal(await newGameDialog.getByRole('tab').count(),4);
+          assert.equal(await newGameDialog.getByRole('tab').count(),7);
           assert.equal(await newGameDialog.locator('.quiz-configuration').getByRole('tab').count(),4);
           const gameLayout=await newGameDialog.evaluate(node=>{
             const picker=node.querySelector('.game-mode-picker'),pane=node.querySelector('.game-configuration'),a=picker.getBoundingClientRect(),b=pane.getBoundingClientRect();
@@ -209,6 +209,14 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           });
           assert.equal(gameLayout.overflow,false,'game selection fits horizontally');
           assert.ok(width>=768?gameLayout.sideBySide:gameLayout.stacked,'game selector layout adapts to viewport');
+          const gameTabs=newGameDialog.getByRole('tablist',{name:'Game mode',exact:true});
+          assert.equal(await gameTabs.getAttribute('aria-orientation'),width>=768?'vertical':'horizontal');
+          assert.equal(await gameTabs.getByRole('tab',{name:'Quiz',exact:true}).getAttribute('aria-selected'),'true');
+          assert.equal(await newGameDialog.getByRole('heading',{name:'Quiz',exact:true}).count(),0);
+          if(width>=768){
+            const first=await gameTabs.getByRole('tab',{name:'Quiz',exact:true}).boundingBox(),second=await newGameDialog.getByRole('tab',{name:'Question style',exact:true}).boundingBox();
+            assert.ok(Math.abs(first.y-second.y)<=1,'primary and secondary tabs share their top edge');
+          }
           async function checkSettingsPanel(){
             const fit=await newGameDialog.evaluate(node=>{
               const body=node.querySelector('.settings-body'),tiles=[...body.querySelectorAll('.setting-option-body,.theme-option')];
@@ -310,11 +318,11 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.deepEqual(await newGameDialog.locator('.settings-answers .setting-label').allTextContents(),['Spelling','Multiple choice'],'spelling precedes multiple-choice difficulty');
           await checkSettingsPanel();
           assert.ok(await newGameDialog.getByRole('button',{name:'Start game'}).isEnabled());
-          await newGameDialog.getByRole('radio',{name:'Around the world'}).locator('..').click();
-          assert.equal(await newGameDialog.getByRole('tab').count(),0);
+          await newGameDialog.getByRole('tab',{name:'Around the world',exact:true}).click();
+          assert.equal(await newGameDialog.getByRole('tab').count(),3);
           assert.equal(await newGameDialog.locator('.quiz-configuration').count(),0);
-          await newGameDialog.getByRole('radio',{name:'Quiz'}).locator('..').click();
-          assert.equal(await newGameDialog.getByRole('tab').count(),4);
+          await newGameDialog.getByRole('tab',{name:'Quiz',exact:true}).click();
+          assert.equal(await newGameDialog.getByRole('tab').count(),7);
           assert.equal(await newGameDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
           await newGameDialog.getByRole('button',{name:'Cancel',exact:true}).click();
           await page.getByRole('button',{name:'Settings',exact:true}).click();

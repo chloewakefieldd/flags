@@ -48,7 +48,7 @@ const practiceDetails={
   confusions:'Revisit countries you have confused with one another',
 };
 
-const gameLabels={quiz:'Quiz',aroundtheworld:'Around the world',spot:'Spot the difference'};
+const gameTabs=[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Spot the difference']];
 const gameDescriptions={
   aroundtheworld:'Identify all 195 countries to complete the map.',
   spot:'Identify the correct flag from ten similar pairs.',
@@ -73,6 +73,14 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
   const locked=false;
   const prefix=newGame?'new-game':'settings';
   const [game,setGame]=useState(initialGame);
+  const [verticalGameTabs,setVerticalGameTabs]=useState(()=>window.matchMedia('(min-width:768px)').matches);
+  useEffect(()=>{
+    if(!newGame)return;
+    const media=window.matchMedia('(min-width:768px)');
+    const update=()=>setVerticalGameTabs(media.matches);
+    update();media.addEventListener('change',update);
+    return ()=>media.removeEventListener('change',update);
+  },[newGame]);
   const tabs=newGame?settingsTabs.slice(0,4):settingsTabs.slice(4).filter(([id])=>!examActive||id!=='help');
   const [draft,setDraft]=useState(settings);
   const [view,setView]=useState(newGame?'question':'appearance');
@@ -147,6 +155,18 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
     </div>;
   }
   function close(){dialog.current.close();}
+  function selectGame(next){
+    if(next===game)return;
+    captureHeight();setGame(next);
+  }
+  function navigateGameTabs(event,index){
+    const moves=verticalGameTabs?{ArrowUp:-1,ArrowDown:1}:{ArrowLeft:-1,ArrowRight:1};
+    const next=event.key==='Home'?0:event.key==='End'?gameTabs.length-1:event.key in moves?(index+moves[event.key]+gameTabs.length)%gameTabs.length:null;
+    if(next===null)return;
+    event.preventDefault();
+    selectGame(gameTabs[next][0]);
+    event.currentTarget.parentElement.children[next].focus();
+  }
   function navigateTabs(event,index){
     const moves={ArrowLeft:-1,ArrowRight:1,Home:-index,End:tabs.length-1-index};
     if(!(event.key in moves))return;
@@ -207,13 +227,12 @@ export function Settings({dialog,settings,onApply,theme,onTheme,showFacts,onShow
       </header>
       <div className={newGame?'new-game-content':'settings-content'}>
       {newGame&&<>
-      <div className="game-mode-picker" role="radiogroup" aria-label="Game mode">
-        {[['quiz','flag','Quiz'],['aroundtheworld','globe','Around the world'],['spot','compare','Spot the difference']].map(([id,icon,label])=><label className="setting-option" key={id}><input type="radio" name="new-game-mode" value={id} aria-label={label} checked={game===id} onChange={()=>{captureHeight();setGame(id);}}/><span className="setting-option-body"><Icon name={icon} size={27}/><span className="setting-option-copy">{label}</span></span></label>)}
-      </div>
-      <section className="game-configuration" aria-labelledby="game-configuration-heading">
-        <h3 className="game-configuration-heading" id="game-configuration-heading">{gameLabels[game]}</h3>
-        {game==='quiz'?<div className="quiz-configuration">{configuration}</div>:<p id="new-game-mode-description" className="game-mode-description">{gameDescriptions[game]}</p>}
-      </section>
+      <nav className="settings-nav game-mode-picker" role="tablist" aria-label="Game mode" aria-orientation={verticalGameTabs?'vertical':'horizontal'}>
+        {gameTabs.map(([id,icon,label],index)=><button type="button" key={id} role="tab" id={'game-mode-tab-'+id} aria-selected={game===id} aria-controls={'game-mode-panel-'+id} tabIndex={game===id?0:-1} onKeyDown={event=>navigateGameTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectGame(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
+      </nav>
+      {gameTabs.map(([id])=><section key={id} className="game-configuration" role="tabpanel" id={'game-mode-panel-'+id} aria-labelledby={'game-mode-tab-'+id} hidden={game!==id}>
+        {game===id&&(id==='quiz'?<div className="quiz-configuration">{configuration}</div>:<p id="new-game-mode-description" className="game-mode-description">{gameDescriptions[id]}</p>)}
+      </section>)}
       </>}
       {!newGame&&configuration}
       </div>
