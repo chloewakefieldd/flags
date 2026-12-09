@@ -287,7 +287,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await dialog.getByRole('tab').count(),3);
     await dialog.getByRole('button',{name:'Start game'}).click();
     await page.getByRole('button',{name:'Flag A',exact:true}).waitFor();
+    const targetBefore=await page.locator('.spot-layout [data-claimed="true"]').getAttribute('data-country');
+    assert.equal(await page.locator('.spot-layout [data-alternative="true"]').count(),0,'the alternative country is hidden before answering');
+    assert.ok(await page.getByText('Best streak',{exact:true}).isVisible());
     await page.keyboard.press('a');
+    assert.equal(await page.locator('.spot-layout [data-claimed="true"]').getAttribute('data-country'),targetBefore);
     assert.ok(await page.locator('.game-feedback').isVisible());
     assert.equal(await page.locator('.game-correct').count(),1);
     const comparisonMap=page.getByRole('region',{name:'Flag comparison map'});
@@ -314,7 +318,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await comparisonMap.locator('.around-the-world-region-card').count(),0);
     const beforeSkip=spotState.answers.filter(id=>id!==null).length;
     await page.getByRole('button',{name:'Skip pair',exact:true}).click();
-    assert.ok(await page.getByRole('status').getByText('Skipped',{exact:true}).isVisible());
+    assert.ok(await page.locator('.spot-review').getByRole('status').getByText('Skipped',{exact:true}).isVisible());
     const skipped=await page.evaluate(()=>JSON.parse(localStorage.getItem('flags-game-spot-v1')).state);
     assert.equal(skipped.answers.filter(id=>id!==null).length,beforeSkip);
     await page.getByRole('button',{name:'Next pair',exact:true}).click();

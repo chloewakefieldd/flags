@@ -18,7 +18,7 @@ test('similar flags covers every curated pair exactly once per cycle and continu
    const round=spotRound(s),key=[...round.choices].sort().join(':');
    assert.ok(!seen.has(key));if(i===0)assert.notEqual(key,last);
    seen.add(key);last=key;
-   const index=spotAnswered(s),picked=index%2?round.choices.find(id=>id!==round.target):round.target;
+   const index=s.answers.length,picked=spotAnswered(s)%2?round.choices.find(id=>id!==round.target):round.target;
    s=spotAnswer(s,index,picked);assert.equal(spotAnswer(s,index,picked),s);
    assert.ok(validGame('spot',s,countries));s=spotNext(s,countries,()=>.25);
    assert.ok(validGame('spot',s,countries));

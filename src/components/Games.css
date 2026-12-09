@@ -648,3 +648,9 @@
  .spot-review{grid-template-rows:minmax(7.5em,1fr) auto;}
  .spot-layout .around-the-world-map-frame{max-width:620px;}
 }
+
+/* Reserve space for the longest revealed country names in compact cards. */
+@media(max-width:480px){
+ .spot-question .spot-option-label{min-height:4.8em;}
+ .spot-review{grid-template-rows:minmax(9em,1fr) auto;}
+}

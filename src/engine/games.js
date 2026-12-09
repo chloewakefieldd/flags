@@ -29,7 +29,7 @@ export const flagPairs=[
  ['eg','ye','Egypt has a golden eagle in the white stripe; Yemen has no emblem.'],
  ['ro','ad','Andorra has a coat of arms on the yellow stripe; Romania has plain stripes.'],
  ['hr','py','Croatia has a red-and-white chequered shield; Paraguay has a circular emblem on its white stripe.'],
- ["td","ro","Chad and Romania both use blue, yellow and red vertical stripes; Chad generally uses a darker blue."],
+ ["td","ro","Chad and Romania use almost identical blue, yellow and red vertical stripes. Chad generally uses a darker blue, but shades vary between reproductions."],
  ["id","mc","Both use red above white; Monaco's flag is proportionally shorter (4:5 rather than Indonesia's 2:3)."],
  ["at","lv","Austria has three equal red-white-red stripes; Latvia has a narrower white stripe and darker carmine red."],
  ["at","lb","Lebanon has a green cedar in its broad white stripe; Austria has three equal plain stripes."],

@@ -6,7 +6,7 @@ import {otherGameResult,spotResult,readGameResults,saveGameResult,clearGameResul
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url)));
 function storage(){const m=new Map();return {get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};}
 test('comparison batches are recorded once before endless play continues, and reset epochs isolate results',()=>{
- let s=newSpot(countries,()=>.25);const store=storage();assert.equal(otherGameResult('spot',s),null);
+ let s=newSpot(countries,()=>.25,'all',false);const store=storage();assert.equal(otherGameResult('spot',s),null);
  const total=s.deck.length;
  for(let i=0;i<total;i++){
   const q=s.deck[i];s=spotAnswer(s,i,i===0?q.choices.find(id=>id!==q.target):q.target);
@@ -17,8 +17,18 @@ test('comparison batches are recorded once before endless play continues, and re
  assert.deepEqual(readGameResults('a',countries,store),[r]);assert.deepEqual(readGameResults('b',countries,store),[]);
  assert.deepEqual(bestResult([r],'spot'),r);assert.equal(missedCountries([r])[0][1],1);assert.deepEqual(parseGameResults([r],countries),[r]);
  s=spotNext(s,countries);assert.equal(spotAnswered(s),total);assert.equal(otherGameResult('spot',s),null);
- s=spotAnswer(s,total,s.deck[0].target);const partial=spotResult(s,300);assert.equal(partial.total,1);assert.equal(partial.correct,1);assert.notEqual(partial.id,r.id);
+ s=spotAnswer(s,0,s.deck[0].target);const partial=spotResult(s,300);assert.equal(partial.total,1);assert.equal(partial.correct,1);assert.notEqual(partial.id,r.id);
  assert.throws(()=>parseGameResults([r,r],countries));clearGameResults('b',store);assert.equal(store.length,0);
+});
+test('comparison coverage survives export and skips do not affect accuracy',()=>{
+ let s=newSpot(countries,()=>.25,'all',false);
+ const q=s.deck[0],key=[...q.choices].sort().join(':');
+ s=spotAnswer(s,0,q.target);s=spotNext(s,countries);
+ s=spotAnswer(s,1,null);
+ const record=spotResult(s,100);
+ assert.equal(record.total,1);assert.equal(record.correct,1);assert.equal(record.mistakes,0);
+ assert.deepEqual(record.pairProgress,{[key]:[q.target]});
+ assert.deepEqual(parseGameResults([record],countries),[record]);
 });
 test('around the world records retries and mistakes by country',()=>{
  let s=newAroundTheWorld(countries,()=>.25),id=s.queue[0];s=aroundTheWorldAnswer(s,id,false);s=aroundTheWorldNext(s,countries);
