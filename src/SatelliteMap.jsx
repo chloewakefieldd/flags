@@ -1,6 +1,6 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Icon} from './Icons';
-import {outlineMetrics,fitOutline,mapZoomLimit,focusOutline,fitFocusedOutline} from './engine/geography';
+import {outlineMetrics,fitOutline,mapZoomLimit,focusOutline,fitFocusedOutline,focusedZoomLimit,focusedViewHeight} from './engine/geography';
 
 const levels = [1, 1.6, 2.7, 4.5, 8, 14, 24, 40, 64, 100, 160, 240];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
@@ -49,7 +49,7 @@ export function SatelliteMap({country,autoFrame=false}) {
   const zoomed = camera.zoom > 1.001;
   const [outline,setOutline] = useState(()=>resolvedOutlines.get(country.id) ?? '');
   const [outlineReady,setOutlineReady]=useState(()=>resolvedOutlines.has(country.id));
-  const autoFramed=useRef(false);
+  const manuallyFramed=useRef(false);
   useEffect(() => {
     let active = true;
     preloadCountryOutline(country.id).then(path=>{if(active){setOutline(path);setOutlineReady(true);}});
@@ -84,7 +84,8 @@ export function SatelliteMap({country,autoFrame=false}) {
 
   function bounds(cam, measured = dimensions.current) {
     const scale = Math.max(.001,Math.min(measured.w/360,measured.h/180))*cam.zoom;
-    const width = measured.w/scale, height = measured.h/scale;
+    const width = measured.w/scale, naturalHeight = measured.h/scale;
+    const height = autoFrame?focusedViewHeight(naturalHeight,cam.zoom):naturalHeight;
     const [cx,cy] = cam.centre;
     return {scale,width,height,left:cx-width/2,top:height>=180?(180-height)/2:clamp(cy-height/2,0,180-height)};
   }
@@ -93,12 +94,13 @@ export function SatelliteMap({country,autoFrame=false}) {
   const metrics=useMemo(()=>outlineMetrics(outline,country.point[0]),[outline,country.id]);
   const focusedMetrics=useMemo(()=>autoFrame?focusOutline(outline,country.point):null,[autoFrame,outline,country.id]);
   const fitCountry=()=>autoFrame?fitFocusedOutline(focusedMetrics,dimensions.current,country.point):fitOutline(metrics,dimensions.current,country.point);
-  const small=metrics?metrics.largest*scale<6:country.area<65000;
+  const small=metrics?metrics.largest*scale<(autoFrame?16:6):country.area<65000;
   // Keep the locator centred on the actual geometry for compact countries.
   // For dispersed islands, retain the representative country location.
-  const markerPoint=metrics&&Math.max(metrics.width,metrics.height)<1?metrics.centre:country.point;
+  const markerMetrics=autoFrame?focusedMetrics:metrics;
+  const markerPoint=markerMetrics&&Math.max(markerMetrics.width,markerMetrics.height)<1?markerMetrics.centre:country.point;
   const [markerX,markerY]=markerPoint;
-  const zoomLimit=autoFrame?Math.min(240,Math.max(mapZoomLimit(metrics,size),fitFocusedOutline(focusedMetrics,size,country.point).zoom*1.8)):mapZoomLimit(metrics,size);
+  const zoomLimit=autoFrame?focusedZoomLimit(size,true):mapZoomLimit(metrics,size);
   const zoomLimitRef=useRef(zoomLimit);
   zoomLimitRef.current=zoomLimit;
   const markerRadius = (zoomed ? 9 : 11) * px;
@@ -117,8 +119,8 @@ export function SatelliteMap({country,autoFrame=false}) {
     animation.current=0;
     destination.current=current.current;
   }
-  function move(next,animate=false) {
-    autoFramed.current=true;
+  function move(next,animate=false,automatic=false) {
+    if(!automatic)manuallyFramed.current=true;
     stop();
     destination.current=next;
     if(!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -139,9 +141,9 @@ export function SatelliteMap({country,autoFrame=false}) {
   // outline remains available at every zoom. Do not reset a manually moved
   // camera or change it when the answer is revealed.
   useLayoutEffect(()=>{
-    if(!autoFrame||autoFramed.current||!outlineReady)return;
+    if(!autoFrame||manuallyFramed.current||!outlineReady)return;
     const fitted=fitCountry();
-    move(constrain(fitted.zoom,fitted.centre));
+    move(constrain(fitted.zoom,fitted.centre),false,true);
   },[autoFrame,outlineReady,focusedMetrics,size]);
   function changeLevel(direction) {
     const old=destination.current;
@@ -166,8 +168,9 @@ export function SatelliteMap({country,autoFrame=false}) {
   function dragTo(clientX,clientY) {
     const d=drag.current;
     if(!d)return;
-    const s=bounds(d.cam).scale;
-    move(constrain(d.cam.zoom,[d.centre[0]-(clientX-d.x)/s,d.centre[1]-(clientY-d.y)/s]));
+    const box=bounds(d.cam);
+    const sy=dimensions.current.h/box.height;
+    move(constrain(d.cam.zoom,[d.centre[0]-(clientX-d.x)/box.scale,d.centre[1]-(clientY-d.y)/sy]));
   }
   function startPan(event) {
     if(event.pointerType==='touch' || current.current.zoom<=1 || event.button!==0)return;
@@ -198,8 +201,8 @@ export function SatelliteMap({country,autoFrame=false}) {
         const next=points(event.touches);
         if(pinch) {
           const cam=current.current, zoom=clamp(cam.zoom*next.distance/pinch.distance,1,zoomLimitRef.current);
-          const anchored=atPoint(cam,zoom,pinch.x,pinch.y), s=bounds(anchored).scale;
-          move(constrain(zoom,[anchored.centre[0]-(next.x-pinch.x)/s,anchored.centre[1]-(next.y-pinch.y)/s]));
+          const anchored=atPoint(cam,zoom,pinch.x,pinch.y), box=bounds(anchored);
+          move(constrain(zoom,[anchored.centre[0]-(next.x-pinch.x)/box.scale,anchored.centre[1]-(next.y-pinch.y)/(dimensions.current.h/box.height)]));
         }
         pinch=next;
       } else if(drag.current && current.current.zoom>1.001) {
@@ -247,7 +250,7 @@ export function SatelliteMap({country,autoFrame=false}) {
         </g>}
         {outline && <g data-country-outline="" strokeLinejoin="round" fillRule="evenodd">
           <path d={outline} fill="none" stroke="#252820" strokeWidth={3.6*px} strokeOpacity=".78"/>
-          <path d={outline} fill="#ffaf55" fillOpacity=".85" stroke="#ffd29a" strokeWidth={small?1.1*px:1.65*px}/>
+          <path d={outline} fill="#ffaf55" fillOpacity={autoFrame?.68:.85} stroke="#ffd29a" strokeWidth={small?1.1*px:1.65*px}/>
         </g>}
       </g>)}
     </svg>

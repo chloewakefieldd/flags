@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {outlineMetrics,fitOutline,mapZoomLimit,focusOutline,fitFocusedOutline} from '../src/engine/geography.js';
+import {outlineMetrics,fitOutline,mapZoomLimit,focusOutline,fitFocusedOutline,focusedZoomLimit,focusedViewHeight} from '../src/engine/geography.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url),'utf8'));
 const outlines=await Promise.all(countries.map(async c=>[c,JSON.parse(await readFile(new URL('../public/geography/'+c.id+'.json',import.meta.url),'utf8'))]));
 function areaKm2(path){
@@ -67,7 +67,8 @@ test('focused satellite clues fill most of the map without framing distant overs
    const fit=fitFocusedOutline(metrics,size,country.point);
    const scale=Math.min(size.w/360,size.h/180)*fit.zoom;
    const coverage=Math.max(metrics.width*scale/size.w,metrics.height*scale/size.h);
-   assert.ok(coverage>=.83&&coverage<=.85,id+': '+coverage);
+   const expected=Math.min(.82,Math.max(metrics.width*37.5/size.w,metrics.height*37.5/size.h));
+   assert.ok(Math.abs(coverage-expected)<.011,id+': '+coverage);
   }
  }
  const [fr,path]=outlines.find(([c])=>c.id==='fr');
@@ -79,5 +80,28 @@ test('focused satellite clues fill most of the map without framing distant overs
 test('focused country camera retains dateline neighbours and caps tiny-country magnification',()=>{
  const m=focusOutline('M358,90L360,90L360,92L358,92Z M0,90L2,90L2,92L0,92Z',[359,91]);
  assert.equal(m.width,4);
- assert.equal(fitFocusedOutline({width:.001,height:.001,largest:.001,centre:[180,90]},{w:400,h:400},[180,90]).zoom,240);
+ const size={w:400,h:400};
+ assert.equal(fitFocusedOutline({width:.001,height:.001,largest:.001,centre:[180,90]},size,[180,90]).zoom,focusedZoomLimit(size));
+ assert.ok(focusedZoomLimit(size,true)>focusedZoomLimit(size));
+ assert.equal(focusedViewHeight(250,2),180);
+ assert.equal(focusedViewHeight(120,2),120);
+ assert.equal(focusedViewHeight(250,1),250);
+});
+
+test('focused island maps preserve context at the raster resolution limit',()=>{
+ for(const id of ['pw','tv','ps','lv','cu','ru']){
+  const [country,path]=outlines.find(([c])=>c.id===id);
+  const metrics=focusOutline(path,country.point);
+  for(const size of [{w:400,h:420},{w:280,h:350},{w:320,h:200}]){
+   const fitted=fitFocusedOutline(metrics,size,country.point);
+   const scale=Math.min(size.w/360,size.h/180)*fitted.zoom;
+   assert.ok(scale<=37.5+1e-8,id);
+   if(id==='pw'||id==='tv')assert.ok(metrics.largest*scale<16,id+' needs a locator');
+   const height=focusedViewHeight(size.h/scale,fitted.zoom);
+   assert.ok(height<=180+1e-8,id);
+  }
+ }
+ const [ps,path]=outlines.find(([c])=>c.id==='ps');
+ const focused=focusOutline(path,ps.point),all=outlineMetrics(path,ps.point[0]);
+ assert.deepEqual(focused,all,'both separated Palestinian territories are framed');
 });

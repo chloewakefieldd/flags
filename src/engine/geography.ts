@@ -36,7 +36,8 @@ export function focusOutline(path:string,point:number[]):OutlineMetrics|null{
  if(!parts.length)return null;
  const extent=(m:OutlineMetrics)=>m.width*m.height;
  const main=parts.reduce((a,b)=>extent(a.metrics)>=extent(b.metrics)?a:b);
- const margin=Math.max(.12,Math.max(main.metrics.width,main.metrics.height)*.28);
+ // Keep nearby separated territories (e.g. the West Bank and Gaza).
+ const margin=Math.max(1.5,Math.max(main.metrics.width,main.metrics.height)*.28);
  const selected=new Set([main]);
  function distance(a:OutlineMetrics,b:OutlineMetrics){
   const dx=Math.max(0,Math.abs(a.centre[0]-b.centre[0])-(a.width+b.width)/2);
@@ -57,9 +58,24 @@ export function focusOutline(path:string,point:number[]):OutlineMetrics|null{
  }
  return outlineMetrics([...selected].map(part=>part.piece).join(''),point[0]);
 }
-export function fitFocusedOutline(metrics:OutlineMetrics|null,size:{w:number;h:number},point:number[]):{zoom:number;centre:number[]}{
- if(!metrics)return fitOutline(null,size,point);
+// earth.webp is 5400 × 2700 (15 source pixels per degree). Limit
+// automatic framing to 2.5 CSS pixels per source pixel, and deliberate
+// manual zoom to 4. This keeps a useful regional view for microstates.
+const satellitePixelsPerDegree=5400/360;
+export function focusedZoomLimit(size:{w:number;h:number},manual=false):number{
  const scale=Math.max(.001,Math.min(size.w/360,size.h/180));
- const z=Math.min(size.w*.84/Math.max(metrics.width,.001),size.h*.84/Math.max(metrics.height,.001))/scale;
- return {zoom:Math.max(1.05,Math.min(240,z)),centre:metrics.centre};
+ return Math.max(1.05,Math.min(240,satellitePixelsPerDegree*(manual?4:2.5)/scale));
+}
+export function fitFocusedOutline(metrics:OutlineMetrics|null,size:{w:number;h:number},point:number[]):{zoom:number;centre:number[]}{
+ if(!metrics)return {zoom:Math.min(4.5,focusedZoomLimit(size)),centre:point};
+ const scale=Math.max(.001,Math.min(size.w/360,size.h/180));
+ const z=Math.min(size.w*.82/Math.max(metrics.width,.001),size.h*.82/Math.max(metrics.height,.001))/scale;
+ return {zoom:Math.max(1.05,Math.min(focusedZoomLimit(size),z)),centre:metrics.centre};
+}
+// A focused viewport must stay inside the raster vertically. In unusually
+// tall frames, keep the full horizontal extent and compress only the
+// otherwise off-image latitude span. The explicit whole-world view retains
+// its original aspect ratio.
+export function focusedViewHeight(height:number,zoom:number):number{
+ return zoom>1.001?Math.min(180,height):height;
 }

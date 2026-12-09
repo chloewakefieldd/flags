@@ -300,7 +300,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       return {overlay:toolbar.left>=map.left&&toolbar.top>=map.top&&toolbar.right<=map.right&&toolbar.bottom<=map.bottom,filter:getComputedStyle(el.querySelector('.world image')).filter};
     });
     assert.ok(spotBounds.overlay,'map controls overlay the map rather than occupying a separate row');
-    assert.notEqual(spotBounds.filter,'none','only the satellite image is subdued');
+    assert.equal(spotBounds.filter,'none','comparison map retains natural satellite colours');
+    const [,mapTop,,mapHeight]=cameraBefore.split(' ').map(Number);
+    assert.ok(mapTop>=-1e-7&&mapTop+mapHeight<=180+1e-7,'focused map stays inside satellite latitude bounds');
     assert.equal(await page.getByRole('group',{name:'Map style'}).count(),0);
     assert.equal(await comparisonMap.getByLabel('Map legend').count(),0);
     assert.equal(await page.locator('.spot-layout [data-claimed], .spot-layout [data-alternative]').count(),0);
