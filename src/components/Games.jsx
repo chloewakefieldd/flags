@@ -7,7 +7,7 @@ import {RegionIcon} from './RegionIcon';
 import './Games.css';
 import {preloadCountryOutline} from '../SatelliteMap';
 import {outlineMetrics} from '../engine/geography';
-import {mapFrame,wrapLongitude,markerRadius} from '../engine/game-map';
+import {mapFrame,projectedFrame,mapVerticalStretch,wrapLongitude,markerRadius} from '../engine/game-map';
 import {flexibleMatch,regionOf} from '../learning';
 import {readLedger} from '../storage/ledger';
 import {newRunId,otherGameResult,readGameResults,saveGameResult,bestResult,missedCountries} from '../engine/game-results';
@@ -79,24 +79,30 @@ function Spot({epoch}){
 }
 const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
 // The resting and animated foreground layers share identical geography.
-function WorldCountryShapes({country,path,centre,scale}){
- const marker=markerRadius(path,country.point,scale,outlineMetrics);
+function WorldCountryShapes({country,path,centre,scale,stretch}){
+ const marker=React.useMemo(()=>markerRadius(path,country.point,scale,outlineMetrics),[path,country,scale]);
+ const cx=wrapLongitude(country.point[0],centre),cy=country.point[1];
  return <>
   {path&&[-360,0,360].map(x=><path key={x} d={path} transform={'translate('+x+' 0)'} vectorEffect="non-scaling-stroke"/>)}
-  {marker>0&&<circle className="country-marker" cx={wrapLongitude(country.point[0],centre)} cy={country.point[1]} r={marker} vectorEffect="non-scaling-stroke"/>}
+  {marker>0&&<circle className="country-marker" cx={cx} cy={cy} r={marker} transform={stretch===1?undefined:'translate('+cx+' '+cy+') scale(1 '+(1/stretch)+') translate('+(-cx)+' '+(-cy)+')'} vectorEffect="non-scaling-stroke"/>}
  </>;
 }
 const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World'}){
  const pool=React.useMemo(()=>aroundPool(countries,region),[region]);
  const regional=region!=='World';
  const frame=mapFrame(region),centre=frame[0]+frame[2]/2;
+ const projected=React.useMemo(()=>projectedFrame(region),[region]),stretch=mapVerticalStretch(region);
+ const projection=stretch===1?undefined:'translate(0 '+(frame[1]*(1-stretch))+') scale(1 '+stretch+')';
+ const mapId=React.useId(),clipId=mapId+'-clip',fadeId=mapId+'-fade',gradientId=mapId+'-gradient';
+ const clip='url(#'+clipId+')',fade=region==='Europe'?'url(#'+fadeId+')':undefined;
+ const edge=frame[0]+frame[2];
  const svgRef=useRef(null);
  const [scale,setScale]=useState(1);
  useLayoutEffect(()=>{
   const svg=svgRef.current;
-  const measure=()=>{const {width,height}=svg.getBoundingClientRect();const next=Math.min(width/frame[2],height/frame[3]);if(next>0)setScale(next);};
+  const measure=()=>{const {width,height}=svg.getBoundingClientRect();const next=Math.min(width/projected[2],height/projected[3]);if(next>0)setScale(next);};
   measure();const observer=new ResizeObserver(measure);observer.observe(svg);return ()=>observer.disconnect();
- },[frame]);
+ },[projected]);
  const latest=claimed.at(-1);
  const [paths,setPaths]=useState({});
  const previousLatest=useRef(latest);
@@ -136,17 +142,21 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World'}
  return <section className="game-panel around-the-world-map" data-region={region} aria-label={regional?region+' map and progress':'World map and regional progress'}>
   <div className="around-the-world-map-visual" role="group" aria-label={regional?region+' map':'World map'}>
   <div className="around-the-world-map-frame">
-  <svg ref={svgRef} className="around-the-world-world-svg" viewBox={frame.join(' ')} width="360" height="210" preserveAspectRatio="xMidYMid meet" role="img" aria-label={claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
-   <rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} fill="var(--raised)"/>
-   {pool.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
+  <svg ref={svgRef} className="around-the-world-world-svg" viewBox={projected.join(' ')} width="360" height="210" preserveAspectRatio="xMidYMid meet" role="img" aria-label={claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
+   <defs>
+    <clipPath id={clipId} clipPathUnits="userSpaceOnUse"><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]}/></clipPath>
+    {region==='Europe'&&<><linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={edge-5} x2={edge} y1="0" y2="0"><stop offset="0" stopColor="white"/><stop offset="1" stopColor="black"/></linearGradient><mask id={fadeId} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]}><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} fill={'url(#'+gradientId+')'}/></mask></>}
+   </defs>
+   <rect x={projected[0]} y={projected[1]} width={projected[2]} height={projected[3]} fill="var(--raised)"/>
+   {pool.map(c=><g key={c.id} transform={projection} clipPath={clip} mask={c.id==='ru'?fade:undefined} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
-    <WorldCountryShapes country={c} path={paths[c.id]} centre={centre} scale={scale}/>
+    <WorldCountryShapes country={c} path={paths[c.id]} centre={centre} scale={scale} stretch={stretch}/>
    </g>)}
    {/* The final SVG layer is painted over every country, including during
        fade-out. No duplicate semantic country nodes or hit targets. */}
-   <g className="around-the-world-hit-layer" aria-hidden="true" pointerEvents="none">
-    {highlights.filter(id=>won.has(id)).map(id=><g key={id} data-highlight-country={id} data-highlighted="true" className="around-the-world-hit" fillRule="evenodd" strokeLinejoin="round" strokeLinecap="round" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='around-the-world-hit')finishHighlight(id);}}>
-     <WorldCountryShapes country={byId.get(id)} path={paths[id]} centre={centre} scale={scale}/>
+   <g className="around-the-world-hit-layer" transform={projection} clipPath={clip} aria-hidden="true" pointerEvents="none">
+    {highlights.filter(id=>won.has(id)).map(id=><g key={id} mask={id==='ru'?fade:undefined} data-highlight-country={id} data-highlighted="true" className="around-the-world-hit" fillRule="evenodd" strokeLinejoin="round" strokeLinecap="round" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='around-the-world-hit')finishHighlight(id);}}>
+     <WorldCountryShapes country={byId.get(id)} path={paths[id]} centre={centre} scale={scale} stretch={stretch}/>
     </g>)}
    </g>
   </svg>

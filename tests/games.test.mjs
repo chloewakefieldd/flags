@@ -79,7 +79,7 @@ test('regional games contain exactly the selected countries and regional distrac
  }
 });
 
-import {mapFrame,wrapLongitude,markerRadius} from '../src/engine/game-map.js';
+import {mapFrame,projectedFrame,mapVerticalStretch,wrapLongitude,markerRadius} from '../src/engine/game-map.js';
 import {outlineMetrics} from '../src/engine/geography.js';
 test('regional overview cameras include every country reference point without loading-dependent changes',()=>{
  for(const region of worldRegions){const [x,y,w,h]=mapFrame(region);for(const country of aroundPool(countries,region)){const px=wrapLongitude(country.point[0],x+w/2);assert.ok(px>=x&&px<=x+w&&country.point[1]>=y&&country.point[1]<=y+h,region+': '+country.id);}}
@@ -89,7 +89,12 @@ test('only sub-pixel geography or missing outlines need markers, at stable scree
  const normal='M0,0 5,0 5,5 0,5Z',tiny='M0,0 0.1,0 0.1,0.1 0,0.1Z';
  assert.equal(markerRadius(normal,[0,0],1,outlineMetrics),0);
  assert.equal(markerRadius(undefined,[0,0],1,outlineMetrics),0);
- assert.equal(markerRadius(tiny,[0,0],2,outlineMetrics)*2,1.6);
- assert.equal(markerRadius('',[0,0],4,outlineMetrics)*4,1.6);
+ assert.equal(markerRadius(tiny,[0,0],2,outlineMetrics)*2,2.2);
+ assert.equal(markerRadius('',[0,0],4,outlineMetrics)*4,2.2);
  assert.equal(markerRadius(tiny,[0,0],30,outlineMetrics),0);
+});
+
+test('only world, Europe and North America use deliberate vertical enlargement',()=>{
+ const expected={World:1.15,Europe:1.12,'North America':1.15};
+ for(const region of worldRegions){const original=mapFrame(region),projection=projectedFrame(region),stretch=expected[region]??1;assert.equal(mapVerticalStretch(region),stretch);assert.deepEqual(projection.slice(0,3),original.slice(0,3));assert.ok(Math.abs(projection[3]/original[3]-stretch)<1e-6);}
 });

@@ -1,6 +1,6 @@
 /* Game-specific styling, using the same theme tokens as practice and settings. */
-.games-screen{--around-the-world-won:#3c8050;--around-the-world-unwon:#a1aaa6;--around-the-world-border:#58655e;--around-the-world-flash:#ffca28;--around-the-world-latest:#ffffff;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);}
-:root[data-theme=dark] .games-screen{--around-the-world-won:#519b68;--around-the-world-unwon:#74797c;--around-the-world-border:#2c2e30;--around-the-world-latest:#ffffff;}
+.games-screen{--around-the-world-won:#3c8050;--around-the-world-unwon:#a1aaa6;--around-the-world-border:#505d56;--around-the-world-flash:#ffca28;--around-the-world-latest:#ffffff;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);}
+:root[data-theme=dark] .games-screen{--around-the-world-won:#519b68;--around-the-world-unwon:#74797c;--around-the-world-border:#242628;--around-the-world-latest:#ffffff;}
 .games-screen.wide-screen{max-width:var(--content-max-width,1440px);}
 .games-screen .screen-navigation{margin-bottom:0;}
 .games-screen .screen-navigation [aria-current=page]{background:var(--selected);border-color:var(--selected-line);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--selected-line) 30%,transparent);}
@@ -423,8 +423,9 @@
  .games-screen .around-the-world-region-card>.region-icon{height:clamp(30px,8svh - 34px,42px);width:clamp(56px,14svh - 57px,76px);}
 }
 
-/* True aspect ratio for all geography. Keep borders legible at every zoom. */
-.around-the-world-world-svg > g[data-country] {stroke-width:.65px;}
+/* Deliberate optical map projections retain crisp, non-scaling borders. */
+.around-the-world-world-svg > g[data-country] {stroke-width:.85px;}
+.around-the-world-world-svg > g[data-country] .country-marker {stroke-width:.5px;}
 .around-the-world-world-svg {overflow:hidden;}
 /* A single region needs no duplicate progress card. Give its map the entire
    right column, and allow the answer panel to determine the minimum height. */
