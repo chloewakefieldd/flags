@@ -649,12 +649,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       assertStable(reviewed,await geometry(),'phone skip stays stable');
       await assertPhoneFits('skipped '+viewport.width+'x'+viewport.height);
     }
-    for(const viewport of [{width:899,height:850},{width:840,height:850},{width:760,height:850},{width:740,height:850},{width:680,height:850},{width:641,height:850},{width:600,height:850},{width:561,height:850},{width:520,height:760}]){
+    for(const viewport of [{width:899,height:850},{width:840,height:850},{width:768,height:850},{width:767,height:850},{width:760,height:850},{width:740,height:850},{width:680,height:850},{width:641,height:850},{width:600,height:850},{width:561,height:850},{width:520,height:760}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(({width,height})=>{
         const screen=document.querySelector('.games-screen.wide-screen');
         const density=width<=560||height<=790?'compact':'regular';
-        return innerWidth===width&&innerHeight===height&&screen&&getComputedStyle(screen).getPropertyValue('--narrow-density').trim()===density;
+        if(!screen||innerWidth!==width||innerHeight!==height||getComputedStyle(screen).getPropertyValue('--narrow-density').trim()!==density)return false;
+        const gutter=Math.min(20,Math.max(12,width*.026));
+        const selector=screen.querySelector('.around-the-world-controls>.mode-switch');
+        return Math.abs(parseFloat(getComputedStyle(screen).paddingLeft)-gutter)<.1&&selector&&parseFloat(getComputedStyle(selector).paddingTop)===2;
       },viewport);
       await page.waitForFunction(()=>{
         const help=document.querySelector('.around-the-world-content .game-help summary span');

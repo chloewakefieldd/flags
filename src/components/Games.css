@@ -327,7 +327,11 @@
 /* Intermediate narrow windows: bound the height of every section while
    keeping the two clues, full-size controls and all six cards visible. */
 @media(min-width:481px) and (max-width:899px){
- .games-screen.wide-screen{--narrow-density:regular;padding-block:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom));gap:6px;}
+ /* The compact game has its own 900px breakpoint. Do not inherit the
+    quiz's 767px gutter or mode-switch padding, which WebKit can apply
+    late after a resize and shift an otherwise stationary round. */
+ .games-screen.wide-screen{--narrow-density:regular;--page-gutter:clamp(12px,2.6vw,20px);padding-block:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom));gap:6px;}
+ .around-the-world-controls>.mode-switch{padding:2px;gap:2px;}
  .games-screen.wide-screen .help-title{padding-bottom:6px;}
  .games-screen.wide-screen .help-title h1{font-size:1.6rem;}
  .games-screen.wide-screen .game-back{min-height:36px;}
