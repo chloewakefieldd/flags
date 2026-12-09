@@ -52,7 +52,7 @@ export function spotNext(s){return s.review?{...s,review:false}:s;}
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
 export function newAroundTheWorld(countries,random=Math.random,region='World'){
  if(!worldRegions.includes(region))throw Error('Invalid region');
- return {region,queue:shuffle(aroundPool(countries,region).map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null,guess:'',runId:newRunId(),missed:{},usedModes:[]};
+ return {region,queue:shuffle(aroundPool(countries,region).map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',mapStyle:'flat',options:null,guess:'',runId:newRunId(),missed:{},usedModes:[]};
 }
 // Prefer known similar flags, then fill with random distinct distractors.
 export function aroundTheWorldOptions(id,countries,random=Math.random){
@@ -95,6 +95,7 @@ export function validGame(kind,s,countries){
  const all=[...s.queue,...s.claimed];
  if(all.length!==regionIds.size||new Set(all).size!==regionIds.size||!all.every(id=>regionIds.has(id)))return false;
  if(s.mode!==undefined&&!['type','choice'].includes(s.mode))return false;
+ if(s.mapStyle!==undefined&&!['flat','nasa'].includes(s.mapStyle))return false;
  if(s.missed!==undefined&&(!s.missed||typeof s.missed!=='object'||Array.isArray(s.missed)||Object.entries(s.missed).some(([id,n])=>!regionIds.has(id)||!Number.isSafeInteger(n)||n<1)||Object.values(s.missed).reduce((a,b)=>a+b,0)>s.misses))return false;
  if(s.usedModes!==undefined&&(!Array.isArray(s.usedModes)||s.usedModes.length>2||new Set(s.usedModes).size!==s.usedModes.length||s.usedModes.some(m=>!['type','choice'].includes(m))))return false;
  if(s.guess!==undefined&&(typeof s.guess!=='string'||s.guess.length>120))return false;

@@ -102,3 +102,11 @@ test('wide maps use controlled vertical enlargement while tall maps retain their
 test('regional framing uses compact but safe reference-point padding',()=>{
  for(const region of worldRegions){const [x,y,w,h]=mapFrame(region);for(const c of aroundPool(countries,region)){const px=wrapLongitude(c.point[0],x+w/2);if(region==='World')continue;assert.ok(Math.min(px-x,x+w-px,c.point[1]-y,y+h-c.point[1])>=1,region+': '+c.id+' has room for its marker');}}
 });
+
+test('map appearance is valid independently of progress and remains backwards compatible',()=>{
+ const s=newAroundTheWorld(countries,()=>.25,'Europe');assert.equal(s.mapStyle,'flat');
+ const {mapStyle,...old}=s;assert.ok(validGame('aroundtheworld',old,countries));
+ assert.ok(validGame('aroundtheworld',{...s,mapStyle:'nasa'},countries));
+ assert.equal(validGame('aroundtheworld',{...s,mapStyle:'invalid'},countries),false);
+ const answer=aroundTheWorldAnswer({...s,mapStyle:'nasa'},s.queue[0],true);assert.equal(answer.mapStyle,'nasa');assert.equal(aroundTheWorldNext(answer,countries).mapStyle,'nasa');
+});
