@@ -66,8 +66,11 @@ export function focusedZoomLimit(size:{w:number;h:number},manual=false):number{
  const scale=Math.max(.001,Math.min(size.w/360,size.h/180));
  return Math.max(1.05,Math.min(240,satellitePixelsPerDegree*(manual?4:2.5)/scale));
 }
+// Back off the automatic camera uniformly for a clearer satellite clue.
+// Manual zoom remains available at its existing resolution limit.
+const clueZoomFactor=.85;
 export function fitFocusedOutline(metrics:OutlineMetrics|null,size:{w:number;h:number},point:number[]):{zoom:number;centre:number[]}{
- if(!metrics)return {zoom:Math.min(4.5,focusedZoomLimit(size)),centre:point};
+ if(!metrics)return {zoom:Math.max(1.05,Math.min(4.5,focusedZoomLimit(size))*clueZoomFactor),centre:point};
  const scale=Math.max(.001,Math.min(size.w/360,size.h/180));
  // A geographic clue needs its surroundings as much as its outline.
  // Ordinary countries occupy about half the limiting dimension; very
@@ -79,7 +82,7 @@ export function fitFocusedOutline(metrics:OutlineMetrics|null,size:{w:number;h:n
  // outlines receive more context even when raster resolution permits zoom.
  const contextSpan=10+12/(1+span/2);
  const context=Math.min(size.w,size.h)/contextSpan/scale;
- return {zoom:Math.max(1.05,Math.min(focusedZoomLimit(size),fit,context)),centre:metrics.centre};
+ return {zoom:Math.max(1.05,Math.min(focusedZoomLimit(size),fit,context)*clueZoomFactor),centre:metrics.centre};
 }
 // A focused viewport must stay inside the raster vertically. In unusually
 // tall frames, keep the full horizontal extent and compress only the

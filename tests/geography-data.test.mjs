@@ -67,8 +67,8 @@ test('focused satellite clues balance country coverage and context without frami
    const fit=fitFocusedOutline(metrics,size,country.point);
    const scale=Math.min(size.w/360,size.h/180)*fit.zoom;
    const coverage=Math.max(metrics.width*scale/size.w,metrics.height*scale/size.h);
-   assert.ok(coverage<=.83,id+': '+coverage);
-   assert.ok(coverage>=.40,id+': country remains prominent: '+coverage);
+   assert.ok(coverage<=.71,id+': '+coverage);
+   assert.ok(coverage>=.34-1e-8,id+': country remains prominent: '+coverage);
    assert.ok(scale<=37.5+1e-8,id+': respects raster resolution');
   }
  }
@@ -123,10 +123,10 @@ test('general framing retains geographic context across country sizes and viewpo
  for(const id of ['bw','se']){
   const view=measure(id);
   assert.ok(view.contextGain>1.25,id+' has substantially more surrounding geography');
-  assert.ok(view.coverage>=.45&&view.coverage<=.60,id+' remains prominent');
+  assert.ok(view.coverage>=.38&&view.coverage<=.51,id+' remains prominent');
  }
- assert.ok(measure('dk').contextGain<1.10,'existing regional framing is retained where resolution already provides context');
- assert.ok(Math.abs(measure('ru').contextGain-1)<.01,'continental-scale countries retain their previous framing');
+ assert.ok(measure('dk').contextGain>1.17&&measure('dk').contextGain<1.30,'regional framing is modestly wider where resolution already provides context');
+ assert.ok(Math.abs(measure('ru').contextGain-1/.85)<.01,'continental-scale countries receive the same zoom reduction');
  for(const id of ['pw','tv']){
   assert.ok(measure(id).contextGain>1.40,id+' shows a wider island region');
  }
@@ -136,7 +136,14 @@ test('general framing retains geographic context across country sizes and viewpo
    const fit=fitFocusedOutline(metrics,viewport,country.point);
    const scale=Math.min(viewport.w/360,viewport.h/180)*fit.zoom;
    assert.ok(Number.isFinite(fit.zoom)&&fit.zoom>1&&fit.zoom<=focusedZoomLimit(viewport)+1e-8,country.id);
-   assert.ok(scale<=37.5+1e-8,country.id);
+   assert.ok(scale<=31.875+1e-8,country.id);
+   const span=Math.max(metrics.width,metrics.height);
+   const previousCoverage=.52+.30*Math.max(0,Math.min(1,(span-15)/105));
+   const previousFit=Math.min(viewport.w*previousCoverage/Math.max(metrics.width,.001),viewport.h*previousCoverage/Math.max(metrics.height,.001));
+   const previousContext=Math.min(viewport.w,viewport.h)/(10+12/(1+span/2));
+   const base=Math.min(viewport.w/360,viewport.h/180);
+   const previousZoom=Math.max(1.05,Math.min(focusedZoomLimit(viewport),previousFit/base,previousContext/base));
+   assert.ok(Math.abs(fit.zoom-Math.max(1.05,previousZoom*.85))<1e-8,country.id+' receives the uniform zoom reduction');
    assert.ok(Math.min(viewport.w,viewport.h)/scale>=10-1e-8,country.id+' retains regional context');
    assert.deepEqual(fit.centre,metrics.centre,country.id+' retains its geographic centre');
   }
