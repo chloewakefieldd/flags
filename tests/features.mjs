@@ -647,10 +647,29 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     };
     const settlePhone=async viewport=>{
       const density=viewport.width<=330||viewport.height<=600?'short':viewport.width<=375||viewport.height<=700?'compact':'regular';
-      await page.waitForFunction(({viewport,density})=>{
+      const ready=()=>page.waitForFunction(({viewport,density})=>{
         const screen=document.querySelector('.games-screen.wide-screen');
         return screen&&innerWidth===viewport.width&&innerHeight===viewport.height&&getComputedStyle(screen).getPropertyValue('--phone-density').trim()===density;
-      },{viewport,density});
+      },{viewport,density},{timeout:3500,polling:100});
+      try{
+        await ready();
+      }catch(error){
+        if(name!=='WebKit'||error.name!=='TimeoutError')throw error;
+        // Mobile WebKit occasionally retains the preceding layout viewport
+        // after a desktop-to-phone resize. Request a distinct size before
+        // retrying, rather than accepting stale geometry or skipping checks.
+        const observed=await page.evaluate(()=>({
+          inner:[innerWidth,innerHeight],
+          layout:[document.documentElement.clientWidth,document.documentElement.clientHeight],
+          visual:[visualViewport?.width,visualViewport?.height,visualViewport?.scale],
+          density:getComputedStyle(document.querySelector('.games-screen.wide-screen')).getPropertyValue('--phone-density').trim()
+        }));
+        console.warn('Retrying WebKit phone viewport:',JSON.stringify({viewport,density,observed}));
+        await page.setViewportSize({width:viewport.width+1,height:viewport.height+1});
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        await page.setViewportSize(viewport);
+        await ready();
+      }
       await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.scrollTo(0,0);});
     };
     for(const viewport of [{width:440,height:740},{width:416,height:715},{width:390,height:844},{width:360,height:640},{width:320,height:568}]){
