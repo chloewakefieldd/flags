@@ -1135,3 +1135,15 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
  .main-navigation .return-game-nav span {max-width:58px;white-space:normal;line-height:1.1;}
  .main-navigation .hint-button {min-width:32px;}
 }
+
+/* Desktop quiz: share the navigation row with non-interactive round metadata.
+   Keep the New Game and Settings positions identical to the other games. */
+@media(min-width:1024px){
+ .practice .intro {grid-template-columns:minmax(0,1fr);}
+ .practice .intro .main-navigation {grid-row:1;grid-column:1;min-width:0;}
+ .practice .intro .round-bar {
+   grid-row:1;grid-column:1;justify-self:center;align-self:center;
+   justify-content:center;gap:24px;width:max-content;padding-top:0;
+   pointer-events:none;
+ }
+}

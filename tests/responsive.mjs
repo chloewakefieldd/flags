@@ -100,6 +100,14 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return Math.abs(image.getBoundingClientRect().width/image.getBoundingClientRect().height-image.naturalWidth/image.naturalHeight)<.04;});
           await noOverflow(page,label);
+          if(width>=1024){
+            const navLayout=await page.evaluate(()=>{
+              const nav=document.querySelector('.practice .main-navigation'),metadata=document.querySelector('.round-bar');
+              const left=nav.querySelector('.new-game-nav').getBoundingClientRect(),right=nav.querySelector('[aria-label="Statistics"]').getBoundingClientRect(),m=metadata.getBoundingClientRect(),n=nav.getBoundingClientRect();
+              return {contained:m.top>=n.top-1&&m.bottom<=n.bottom+1,clear:m.left>=left.right+4&&m.right<=right.left-4};
+            });
+            assert.ok(navLayout.contained&&navLayout.clear,'round metadata shares the navigation row without obscuring controls');
+          }
           const currentId=await page.locator('.flag').getAttribute('src');
           assert.equal(currentId,'/flags/'+target.id+'.svg');
           await checkLayout(page,width,height,target.id);
