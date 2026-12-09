@@ -70,13 +70,13 @@ function Spot({epoch}){
   {round&&<div className="spot-layout">
    <section className="game-panel spot-question">
     <h2 className="game-question"><span>Which is the flag of</span><strong>{byId.get(round.target).name}?</strong></h2>
-    <div className="game-pair" role="group" aria-label="Choose the correct flag">
+    <div className="game-pair" data-review={review} role="group" aria-label="Choose the correct flag">
      {round.choices.map((id,i)=><button key={i} className={'game-option'+(review?(id===round.target?' game-correct':id===picked?' game-incorrect':''):'')} disabled={review} aria-label={review?byId.get(id).name+(id===round.target?', correct answer':id===picked?', your answer':''):'Flag '+(i?'B':'A')} onClick={()=>answer(id)}>
-      <GameFlag id={id}/><span className="spot-option-label"><span className="around-the-world-letter">{i?'B':'A'}</span><span>{review?byId.get(id).name:''}</span>{review&&(id===round.target||id===picked)&&<Icon name={id===round.target?'check':'close'} size={18}/>}</span>
+      <GameFlag id={id}/><span className="spot-option-label"><span className="around-the-world-letter">{i?'B':'A'}</span><span className="spot-reveal-name" aria-hidden={!review}>{byId.get(id).name}</span>{review&&(id===round.target||id===picked)&&<Icon name={id===round.target?'check':'close'} size={18}/>}</span>
      </button>)}
     </div>
     <div className="spot-review">
-     <div className="game-feedback" role="status" aria-atomic="true">{review?<><strong className={correct?'game-positive':picked===null?'':'game-negative'}>{correct?'Correct!':picked===null?'Skipped':'Not quite.'}</strong><p>{pairNote(round.choices)}</p></>:<p className="spot-prompt">Select a flag</p>}</div>
+     <div className="game-feedback" role="status" aria-atomic="true"><div className="spot-reveal-feedback" data-visible={review} aria-hidden={!review}><strong className={correct?'game-positive':picked===null?'':'game-negative'}>{correct?'Correct!':picked===null?'Skipped':'Not quite.'}</strong><p>{pairNote(round.choices)}</p></div></div>
      {review?<button className="submit" onClick={next}>Next pair <Icon name="next" size={18}/></button>:<button className="hint-button" onClick={()=>answer(null)}>Skip pair <Icon name="next" size={18}/></button>}
     </div>
    </section>

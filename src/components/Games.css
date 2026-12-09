@@ -600,39 +600,43 @@
  .games-screen .around-the-world-region-card:is([data-region="Oceania"],[data-region="South America"])>.region-icon {width:100%;height:100%;max-height:92px;}
 }
 
-/* Similar flags uses the Quiz satellite locator, not a progress map. */
+/* Similar flags: compact comparison cards and an edge-to-edge country clue. */
 .spot-content .game-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,max-content));gap:0;}
 .spot-content .game-metrics>span{padding-inline:clamp(8px,1.6vw,24px);min-width:0;}
 .spot-content .game-metrics>span:first-child{padding-left:0;}
 .spot-content .game-metrics>span+span{border-left:1px solid var(--line);}
 .spot-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;}
-.games-screen .spot-question{grid-template-rows:auto auto minmax(0,1fr);gap:12px;padding:clamp(8px,1.2vw,16px);}
-.spot-question .game-question{display:grid;gap:3px;margin:0;line-height:1.2;min-height:4.2em;align-content:center;}
+.games-screen .spot-question{grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:clamp(8px,1.2vw,16px);}
+.spot-question .game-question{display:grid;gap:3px;margin:0;line-height:1.2;padding:4px 0;align-content:center;}
 .spot-question .game-question>span{font-size:.75em;font-weight:600;color:var(--muted);}
 .spot-question .game-question>strong{font-size:1.25em;overflow-wrap:anywhere;}
 .spot-question .game-pair{gap:8px;}
-.spot-question .game-option{padding:clamp(5px,1vw,12px);grid-template-rows:auto auto;gap:8px;align-content:start;}
+.games-screen .spot-question .game-option{padding:clamp(4px,.65vw,8px);grid-template-rows:auto auto;gap:5px;align-content:start;}
 .spot-question .game-flag{height:auto;aspect-ratio:3/2;}
-.spot-question .spot-option-label{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;min-height:3em;font-size:clamp(.8rem,1.2vw,1rem);}
-.spot-option-label .around-the-world-letter{display:inline-grid;place-items:center;flex:none;}
-.spot-option-label>span:empty{display:none;}
-.spot-review{display:grid;grid-template-rows:minmax(7.5em,1fr) auto;gap:8px;min-width:0;}
-.spot-review .game-feedback{display:grid;align-content:center;gap:4px;padding:4px 6px;font-size:.9rem;line-height:1.4;overflow-wrap:anywhere;}
+.games-screen .spot-question .spot-option-label{display:grid;grid-template-columns:1fr;justify-items:center;align-content:start;gap:3px;position:relative;min-height:0;font-size:clamp(.8rem,1.2vw,1rem);line-height:1.25;}
+.spot-option-label .around-the-world-letter{display:inline-grid;place-items:center;width:26px;height:26px;}
+.spot-reveal-name{max-width:100%;overflow-wrap:anywhere;text-align:center;padding-inline:16px;}
+.game-pair[data-review=false] .spot-reveal-name{visibility:hidden;}
+.spot-option-label>svg{position:absolute;right:0;bottom:0;}
+.spot-review{display:grid;grid-template-rows:minmax(4.2em,1fr) auto;gap:8px;min-width:0;}
+.spot-review .game-feedback{display:grid;align-content:center;padding:2px 4px;font-size:.9rem;line-height:1.35;overflow-wrap:anywhere;}
+.spot-reveal-feedback{display:grid;gap:3px;}
+.spot-reveal-feedback[data-visible=false]{visibility:hidden;}
 .spot-review .game-feedback p{margin:0;}
-.spot-prompt{color:var(--muted);}
-.spot-review button{width:100%;min-height:44px;justify-content:center;}
-.games-screen .spot-layout>.spot-map{display:grid;grid-template-rows:minmax(0,1fr);align-self:stretch;min-height:0;min-width:0;padding:clamp(8px,1.2vw,13px);}
-.spot-map .map-shell{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;}
+.games-screen .spot-review button{width:100%;height:54px;min-height:54px;justify-content:center;border-radius:var(--radius-md);}
+.games-screen .spot-layout>.spot-map{display:grid;grid-template-rows:minmax(0,1fr);align-self:stretch;min-height:0;min-width:0;padding:clamp(6px,.9vw,10px);}
+.spot-map .map-shell{display:grid;grid-template-rows:minmax(0,1fr);position:relative;min-height:0;}
 .spot-map .map-picture{aspect-ratio:1.65;min-height:0;}
 .spot-map .world{position:absolute;inset:0;}
-.spot-map .map-toolbar{margin-top:6px;}
+.spot-map .world image{filter:contrast(.84) brightness(.77) saturate(.42);}
+.spot-map .map-toolbar{position:absolute;inset:auto 6px 6px;z-index:2;height:auto;margin:0;gap:4px;align-items:end;pointer-events:none;}
+.spot-map .map-controls{pointer-events:auto;}
+.spot-map .map-controls button{background:#202428ed;color:#eceeed;}
+.spot-map .map-controls button:disabled{background:#202428ed;color:#858b90;}
+.spot-map .imagery-credit{padding:2px 4px;border-radius:3px;background:#15191cdb;color:#fff;font-size:.65rem;}
 @media(min-width:900px){
+ .spot-layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch;}
  .spot-map .map-picture{aspect-ratio:auto;}
-}
-@media(min-width:900px){
- .spot-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch;}
- .spot-question .game-question{min-height:4.5em;}
- .spot-review .game-feedback{min-height:8em;}
 }
 @media(max-width:899px){
  .spot-content .game-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;}
@@ -642,12 +646,5 @@
  .spot-content .game-metrics>span:first-child{padding-left:0;}
  .spot-content .game-metrics>span>strong{font-size:clamp(1.25rem,4vw,1.8rem);}
  .spot-content .game-metrics>span>span{font-size:.72rem;}
- .spot-question .game-question{min-height:3.4em;}
- .spot-review{grid-template-rows:minmax(7.5em,1fr) auto;}
-}
-
-/* Reserve space for the longest revealed country names in compact cards. */
-@media(max-width:480px){
- .spot-question .spot-option-label{min-height:4.8em;}
- .spot-review{grid-template-rows:minmax(9em,1fr) auto;}
+ .games-screen .spot-review button{height:44px;min-height:44px;}
 }

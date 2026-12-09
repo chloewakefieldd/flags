@@ -1,6 +1,6 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Icon} from './Icons';
-import {outlineMetrics,fitOutline,mapZoomLimit} from './engine/geography';
+import {outlineMetrics,fitOutline,mapZoomLimit,focusOutline,fitFocusedOutline} from './engine/geography';
 
 const levels = [1, 1.6, 2.7, 4.5, 8, 14, 24, 40, 64, 100, 160, 240];
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
@@ -91,12 +91,14 @@ export function SatelliteMap({country,autoFrame=false}) {
   const {scale,width,height,left,top} = bounds(camera,size);
   const px = 1/scale;
   const metrics=useMemo(()=>outlineMetrics(outline,country.point[0]),[outline,country.id]);
+  const focusedMetrics=useMemo(()=>autoFrame?focusOutline(outline,country.point):null,[autoFrame,outline,country.id]);
+  const fitCountry=()=>autoFrame?fitFocusedOutline(focusedMetrics,dimensions.current,country.point):fitOutline(metrics,dimensions.current,country.point);
   const small=metrics?metrics.largest*scale<6:country.area<65000;
   // Keep the locator centred on the actual geometry for compact countries.
   // For dispersed islands, retain the representative country location.
   const markerPoint=metrics&&Math.max(metrics.width,metrics.height)<1?metrics.centre:country.point;
   const [markerX,markerY]=markerPoint;
-  const zoomLimit=mapZoomLimit(metrics,size);
+  const zoomLimit=autoFrame?Math.min(240,Math.max(mapZoomLimit(metrics,size),fitFocusedOutline(focusedMetrics,size,country.point).zoom*1.8)):mapZoomLimit(metrics,size);
   const zoomLimitRef=useRef(zoomLimit);
   zoomLimitRef.current=zoomLimit;
   const markerRadius = (zoomed ? 9 : 11) * px;
@@ -133,17 +135,17 @@ export function SatelliteMap({country,autoFrame=false}) {
     }
     animation.current=requestAnimationFrame(tick);
   }
-  // A new Similar flags question starts with the same geographic fit used
-  // by the Quiz's locate button, backed off slightly to retain context.
-  // Do not refit after an answer, a resize, or a manual camera movement.
+  // Similar flags focuses tightly on the main geographic cluster. The full
+  // outline remains available at every zoom. Do not reset a manually moved
+  // camera or change it when the answer is revealed.
   useLayoutEffect(()=>{
     if(!autoFrame||autoFramed.current||!outlineReady)return;
-    const fitted=fitOutline(metrics,dimensions.current,country.point);
-    move(constrain(Math.max(1.05,fitted.zoom*.72),fitted.centre));
-  },[autoFrame,outlineReady,metrics,size]);
+    const fitted=fitCountry();
+    move(constrain(fitted.zoom,fitted.centre));
+  },[autoFrame,outlineReady,focusedMetrics,size]);
   function changeLevel(direction) {
     const old=destination.current;
-    const limit=mapZoomLimit(metrics,dimensions.current);
+    const limit=zoomLimitRef.current;
     const available=[...levels.filter(z=>z<limit-.001),limit];
     const zoom=direction>0 ? (available.find(z=>z>old.zoom+.001)??limit) :
       ([...available].reverse().find(z=>z<old.zoom-.001)??1);
@@ -255,7 +257,7 @@ export function SatelliteMap({country,autoFrame=false}) {
     <div className="map-controls" role="group" aria-label="Map controls">
       <button type="button" title="Zoom in" aria-label="Zoom in" disabled={camera.zoom>=zoomLimit-.001} onClick={()=>changeLevel(1)}><Icon name="plus" size={18}/></button>
       <button type="button" title="Zoom out" aria-label="Zoom out" disabled={!zoomed} onClick={()=>changeLevel(-1)}><Icon name="minus" size={18}/></button>
-      <button type="button" aria-label={zoomed?'Show whole world':'Zoom to highlighted country'} title={zoomed?'Show whole world':'Zoom to highlighted country'} onClick={()=>move(zoomed?{zoom:1,centre:[180,90]}:(()=>{const fitted=fitOutline(metrics,dimensions.current,country.point);return constrain(fitted.zoom,fitted.centre);})(),true)}><Icon name={zoomed?'globe':'locate'} size={18}/></button>
+      <button type="button" aria-label={zoomed?'Show whole world':'Zoom to highlighted country'} title={zoomed?'Show whole world':'Zoom to highlighted country'} onClick={()=>move(zoomed?{zoom:1,centre:[180,90]}:(()=>{const fitted=fitCountry();return constrain(fitted.zoom,fitted.centre);})(),true)}><Icon name={zoomed?'globe':'locate'} size={18}/></button>
     </div>
     </div>
   </div>;

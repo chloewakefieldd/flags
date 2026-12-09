@@ -28,3 +28,38 @@ export function fitOutline(metrics:OutlineMetrics|null,size:{w:number;h:number},
   const z=Math.min(size.w*.8/Math.max(metrics.width,.001),size.h*.8/Math.max(metrics.height,.001))/Math.max(scale,.001);
   return {zoom:Math.max(1.05,Math.min(mapZoomLimit(metrics,size),z)),centre:metrics.centre};
 }
+
+ // Fit the principal geographic cluster rather than distant overseas
+ // territories. Keep nearby islands and connected dateline pieces.
+export function focusOutline(path:string,point:number[]):OutlineMetrics|null{
+ const parts=(path.match(/M[^M]+/g)??[]).map(piece=>({piece,metrics:outlineMetrics(piece,point[0])})).filter((part):part is {piece:string;metrics:OutlineMetrics}=>part.metrics!==null);
+ if(!parts.length)return null;
+ const extent=(m:OutlineMetrics)=>m.width*m.height;
+ const main=parts.reduce((a,b)=>extent(a.metrics)>=extent(b.metrics)?a:b);
+ const margin=Math.max(.12,Math.max(main.metrics.width,main.metrics.height)*.28);
+ const selected=new Set([main]);
+ function distance(a:OutlineMetrics,b:OutlineMetrics){
+  const dx=Math.max(0,Math.abs(a.centre[0]-b.centre[0])-(a.width+b.width)/2);
+  const dy=Math.max(0,Math.abs(a.centre[1]-b.centre[1])-(a.height+b.height)/2);
+  return Math.hypot(dx,dy);
+ }
+ // Join neighbouring substantial islands without letting chains of tiny
+ // remote islands expand the camera to the whole ocean.
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const part of parts){
+   if(selected.has(part))continue;
+   if([...selected].some(anchor=>distance(anchor.metrics,part.metrics)<=margin&&(anchor===main||extent(anchor.metrics)>=extent(main.metrics)*.02))){
+    selected.add(part);changed=true;
+   }
+  }
+ }
+ return outlineMetrics([...selected].map(part=>part.piece).join(''),point[0]);
+}
+export function fitFocusedOutline(metrics:OutlineMetrics|null,size:{w:number;h:number},point:number[]):{zoom:number;centre:number[]}{
+ if(!metrics)return fitOutline(null,size,point);
+ const scale=Math.max(.001,Math.min(size.w/360,size.h/180));
+ const z=Math.min(size.w*.84/Math.max(metrics.width,.001),size.h*.84/Math.max(metrics.height,.001))/scale;
+ return {zoom:Math.max(1.05,Math.min(240,z)),centre:metrics.centre};
+}

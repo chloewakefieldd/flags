@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {outlineMetrics,fitOutline,mapZoomLimit} from '../src/engine/geography.js';
+import {outlineMetrics,fitOutline,mapZoomLimit,focusOutline,fitFocusedOutline} from '../src/engine/geography.js';
 const countries=JSON.parse(await readFile(new URL('../src/countries.json',import.meta.url),'utf8'));
 const outlines=await Promise.all(countries.map(async c=>[c,JSON.parse(await readFile(new URL('../public/geography/'+c.id+'.json',import.meta.url),'utf8'))]));
 function areaKm2(path){
@@ -56,4 +56,28 @@ test('small countries can zoom beyond the normal limit to show their real outlin
   assert.deepEqual(fitted.centre,metrics.centre);
   const [australia,ausPath]=outlines.find(([c])=>c.id==='au');
   assert.equal(mapZoomLimit(outlineMetrics(ausPath,australia.point[0]),size),40);
+});
+
+test('focused satellite clues fill most of the map without framing distant overseas territories',()=>{
+ for(const id of ['fr','us','no','au','gb','jp','it','ro']){
+  const [country,path]=outlines.find(([c])=>c.id===id);
+  const metrics=focusOutline(path,country.point);
+  assert.ok(metrics&&metrics.width>0&&metrics.height>0,id);
+  for(const size of [{w:480,h:420},{w:320,h:200}]){
+   const fit=fitFocusedOutline(metrics,size,country.point);
+   const scale=Math.min(size.w/360,size.h/180)*fit.zoom;
+   const coverage=Math.max(metrics.width*scale/size.w,metrics.height*scale/size.h);
+   assert.ok(coverage>=.83&&coverage<=.85,id+': '+coverage);
+  }
+ }
+ const [fr,path]=outlines.find(([c])=>c.id==='fr');
+ const focused=focusOutline(path,fr.point),all=outlineMetrics(path,fr.point[0]);
+ assert.ok(focused.width<all.width/2&&focused.height<all.height/2);
+ assert.ok(focused.centre[0]>175&&focused.centre[0]<195);
+ assert.ok(focused.centre[1]>35&&focused.centre[1]<52);
+});
+test('focused country camera retains dateline neighbours and caps tiny-country magnification',()=>{
+ const m=focusOutline('M358,90L360,90L360,92L358,92Z M0,90L2,90L2,92L0,92Z',[359,91]);
+ assert.equal(m.width,4);
+ assert.equal(fitFocusedOutline({width:.001,height:.001,largest:.001,centre:[180,90]},{w:400,h:400},[180,90]).zoom,240);
 });
