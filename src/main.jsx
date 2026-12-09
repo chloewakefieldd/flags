@@ -408,7 +408,8 @@ function App() {
   const savedCount=homeDaily?.visited.length??null;
   const comparisonReady=!locate&&!exam&&waitsForNext(session)&&attempts.confusions.length>0;
   return <NavigationContext.Provider value={{navigate,screen,hasGame:!!activeGame,exam:activeGame==='practice'&&exam&&!completed}}>
-    {screen==='home'?<main className="game-landing" aria-label="Game selection"/>:<main className="practice" hidden={screen!=='practice'}>
+    {screen==='home'&&<main className="game-landing" aria-label="Game selection"/>}
+    {screen==='practice'&&<main className="practice">
       <section className="intro" aria-labelledby="prompt">
         <MainNavigation/>
         <div className="round-bar">

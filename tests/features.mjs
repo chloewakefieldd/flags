@@ -256,6 +256,14 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.locator('.practice .flag').waitFor({state:'visible'});
     const originalRound=await page.locator('.practice .flag').getAttribute('src');
     const originalStats=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats);
+    const draft=page.locator('#country-name');
+    await draft.fill('Unsubmitted answer');
+    await page.getByRole('button',{name:'Country explorer',exact:true}).click();
+    await page.getByRole('textbox',{name:'Search countries'}).waitFor();
+    await page.goBack();
+    await draft.waitFor();
+    assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound,'Back restores the same quiz country');
+    assert.equal(await draft.inputValue(),'Unsubmitted answer','Back restores the typed draft');
     await settings.click();
     await dialog.getByRole('tab',{name:'Spot the difference',exact:true}).click();
     assert.equal(await dialog.getByRole('tab').count(),3);
@@ -263,8 +271,17 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Flag A',exact:true}).click();
     assert.ok(await page.locator('.game-feedback').isVisible());
     assert.equal(await page.locator('.game-correct').count(),1);
+    const spotMapRequests=[];
+    const trackSpotMapRequest=request=>{
+      const path=new URL(request.url()).pathname;
+      if(path.startsWith('/geography/'))spotMapRequests.push(path);
+    };
+    page.on('request',trackSpotMapRequest);
     await page.reload();
     await page.getByRole('button',{name:'Next pair',exact:true}).click();
+    page.off('request',trackSpotMapRequest);
+    assert.equal(await page.locator('.practice').count(),0,'Spot does not mount the quiz');
+    assert.deepEqual(spotMapRequests,[],'Spot does not load Quiz map assets');
     await page.getByRole('button',{name:'New game',exact:true}).click();
     await dialog.getByRole('tab',{name:'Around the world',exact:true}).click();
     assert.equal(await dialog.getByRole('tab').count(),3);
