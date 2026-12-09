@@ -494,7 +494,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const regionCards=page.locator('.around-the-world-region-card');
     assert.equal(await regionCards.count(),6);
     assert.ok(await regionCards.locator('[data-region-country="ru"]').getAttribute('mask'),'Europe mini map fades Russia at its eastern cutoff');
-    assert.equal(await regionCards.locator('[data-region="Europe"] .region-progress-map').getAttribute('viewBox'),'153 15 91 47','Europe miniature focuses on mainland and Iceland');
+    assert.equal(await regionCards.and(page.locator('[data-region="Europe"]')).locator('.region-progress-map').getAttribute('viewBox'),'153 15 91 47','Europe miniature focuses on mainland and Iceland');
     const assertRegionCards=async()=>{
       const cards=await regionCards.evaluateAll(cards=>cards.map(card=>{
         const b=card.getBoundingClientRect(),icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.around-the-world-region-name').getBoundingClientRect(),count=card.querySelector('.around-the-world-region-count').getBoundingClientRect();
