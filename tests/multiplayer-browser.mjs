@@ -35,11 +35,11 @@ try{
   await guest.getByLabel('Room code').fill(code);
   await guest.getByRole('button',{name:'Join room'}).click();
   await guest.getByText('2 / 32',{exact:true}).waitFor();
-  await host.getByRole('radio',{name:'Flag only',exact:true}).check();
+  await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="both"]').click();
   await host.getByRole('tab',{name:'Game length',exact:true}).click();
-  await host.getByRole('radio',{name:'10 countries',exact:true}).check();
-  await host.getByRole('radio',{name:'30 seconds',exact:true}).check();
-  await guest.waitForFunction(()=>document.querySelector('[data-setting="clue"] dd')?.textContent==='Flag only'&&document.querySelector('[data-setting="length"] dd')?.textContent==='10 countries'&&document.querySelector('[data-setting="seconds"] dd')?.textContent==='30 seconds');
+  await host.locator('.friends-settings-editor .setting-length .setting-option[data-value="10"]').click();
+  await host.locator('.friends-settings-editor .setting-seconds .setting-option[data-value="30"]').click();
+  await guest.waitForFunction(()=>document.querySelector('[data-setting="clue"] dd')?.textContent==='Flag and map'&&document.querySelector('[data-setting="length"] dd')?.textContent==='10 countries'&&document.querySelector('[data-setting="seconds"] dd')?.textContent==='30 seconds');
   assert.equal(await guest.locator('.friends-lobby select,.friends-lobby input,.friends-lobby [role="tab"]').count(),0);
   assert.ok(await host.getByRole('radio',{name:'30 seconds',exact:true}).isChecked());
   await Promise.all([capture(host,'desktop-lobby'),capture(guest,'mobile-lobby')]);
@@ -52,6 +52,9 @@ try{
     assert.equal(await host.locator('.friends-results').count(),0);
     assert.match(await host.getByLabel('Time remaining').innerText(),/^\d+s$/);
     if(i===1){
+      const mobileLayout=await guest.evaluate(()=>({players:document.querySelector('.friends-players-playing').getBoundingClientRect().bottom,question:document.querySelector('.friends-question').getBoundingClientRect().top,answers:document.querySelector('.friends-question .choices').getBoundingClientRect().bottom,height:innerHeight}));
+      assert.ok(mobileLayout.players<=mobileLayout.question,'player status above question on mobile');
+      assert.ok(mobileLayout.answers<=mobileLayout.height,'answer choices fit in the mobile viewport');
       await Promise.all([capture(host,'desktop-question'),capture(guest,'mobile-question')]);
       const flagId=(await host.locator('.friends-question .flag').getAttribute('src')).split('/').at(-1).split('.')[0];
       const correctName=countries.find(c=>c.id===flagId).name;
@@ -70,6 +73,11 @@ try{
   assert.equal(await host.locator('.friends-results tbody tr').count(),2);
   assert.deepEqual(await host.locator('.friends-results th').allTextContents(),['Rank','Player','Correct']);
   assert.equal(await host.locator('.friends-review .friends-incorrect').count(),1);
+  await host.getByRole('button',{name:'Missed',exact:true}).click();
+  assert.equal(await host.locator('.friends-review li').count(),10);
+  await host.getByRole('button',{name:'Correct',exact:true}).click();
+  assert.equal(await host.locator('.friends-review li').count(),0);
+  await host.getByRole('button',{name:'All',exact:true}).click();
   await Promise.all([capture(host,'desktop-results'),capture(guest,'mobile-results')]);
   await host.getByRole('button',{name:'Return to lobby'}).click();
   await host.locator('.friends-lobby').waitFor();

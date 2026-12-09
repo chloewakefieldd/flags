@@ -136,25 +136,55 @@ function LobbySettings({settings,host,connected,send}){
     </section>
   </div>;
 }
-function Players({view,send,canKick=false}){
-  return <aside className="game-panel friends-players"><div className="friends-row"><h2>Players</h2><span>{view.players.length} / 32</span></div>
-    <ul>{view.players.map(p=><li key={p.id}><span className="friends-player-name">{p.name}{p.id===view.self?' (you)':''}{p.id===view.host?' · Host':''}</span>
-      <span className={p.answered?'friends-answered':''}>{!p.connected?'Disconnected':view.phase==='question'?(p.answered?'Answered':'Thinking…'):view.phase==='lobby'&&!p.returned?'Reviewing results':''}</span>
-      {canKick&&p.id!==view.self&&<button className="hint-button" onClick={()=>send({type:'kick',id:p.id})} aria-label={'Remove '+p.name}>Remove</button>}</li>)}</ul>
+function PlayerName({player,view}){
+  return <div className="friends-identity"><span className="friends-avatar" aria-hidden="true">{Array.from(player.name.trim())[0]?.toUpperCase()}</span><div className="friends-name"><strong>{player.name}{player.id===view.self?' (you)':''}</strong>{player.id===view.host&&<small>Host</small>}</div></div>;
+}
+function Players({view,send,canKick=false,playing=false}){
+  const players=[...view.players].sort((a,b)=>Number(b.id===view.host)-Number(a.id===view.host)||Number(b.id===view.self)-Number(a.id===view.self));
+  const answered=players.filter(p=>p.answered).length;
+  const active=view.phase==='question';
+  return <aside className={'game-panel friends-players'+(playing?' friends-players-playing':'')} aria-label="Players">
+    <div className="friends-row friends-players-heading"><h2>Players</h2><span>{players.length} / 32</span></div>
+    {playing&&<div className="friends-player-progress"><span>{active?answered+' of '+players.length+' answered':'Next round'}</span>{active&&<progress value={answered} max={players.length||1} aria-label="Players answered"/>}</div>}
+    <ul>{players.map(p=>{
+      const status=!p.connected?'Disconnected':active?(p.answered?'Answered':'Thinking…'):view.phase==='lobby'&&!p.returned?'Reviewing results':'';
+      return <li key={p.id} data-answered={active&&p.answered} data-connected={p.connected}>
+        <PlayerName player={p} view={view}/>
+        {status&&<span className="friends-player-status"><span aria-hidden="true" className="friends-status-dot"/>{status}</span>}
+        {canKick&&p.id!==view.self&&<button type="button" className="friends-remove" onClick={()=>send({type:'kick',id:p.id})} title={'Remove '+p.name} aria-label={'Remove '+p.name}><Icon name="close" size={18}/></button>}
+      </li>;
+    })}</ul>
   </aside>;
+}
+function RoomCode({code}){
+  const [copyStatus,setCopyStatus]=useState('');
+  async function copy(){
+    try{await navigator.clipboard.writeText(code);setCopyStatus('Copied');}catch{setCopyStatus('Select the code to copy it');}
+  }
+  return <section className="game-panel friends-room-code"><div><span className="friends-eyebrow">Room code</span><strong>{code}</strong><p>Share this code with your friends.</p></div><button type="button" className="hint-button friends-copy" onClick={copy}>{copyStatus==='Copied'?<Icon name="check" size={18}/>:null}{copyStatus==='Copied'?'Copied':'Copy code'}</button><span role="status" className="sr-only">{copyStatus}</span></section>;
 }
 function Lobby({view,send,connected}){
   const host=view.self===view.host;
-  return <div className="friends-layout"><section className="game-panel friends-lobby"><div className="friends-room-code"><span>Room code</span><strong>{view.code}</strong><p>Friends enter this code to join.</p></div>
-    <h2>Quiz settings</h2><LobbySettings settings={view.settings} host={host} connected={connected} send={send}/>
-    {host?<><button className="submit" disabled={!view.canStart||!connected} onClick={()=>send({type:'start'})}>Start game</button>{!view.canStart&&<p className="friends-note">At least two connected players are required, and players must finish reviewing the previous game.</p>}</>:<p className="friends-note">Waiting for the host to start the game.</p>}
-  </section><Players view={view} send={send} canKick={host&&view.canKick&&connected}/></div>;
+  return <div className="friends-layout friends-lobby-layout">
+    <RoomCode code={view.code}/>
+    <Players view={view} send={send} canKick={host&&view.canKick&&connected}/>
+    <section className="game-panel friends-lobby">
+      <div className="friends-section-heading"><h2>Quiz settings</h2><span className="friends-note">{host?'You’re the host':'Set by the host'}</span></div>
+      <LobbySettings settings={view.settings} host={host} connected={connected} send={send}/>
+      <div className="friends-lobby-footer">
+        {host?<><button className="submit" disabled={!view.canStart||!connected} onClick={()=>send({type:'start'})}>Start game <Icon name="next" size={19}/></button>{!view.canStart&&<p className="friends-note">At least two connected players are required, and players must finish reviewing the previous game.</p>}</>:<p className="friends-wait" role="status"><span aria-hidden="true" className="friends-status-dot"/>Waiting for the host to start the game.</p>}
+      </div>
+    </section>
+  </div>;
 }
-function Clock({deadline,offset,countdown=false}){
+function Clock({deadline,offset,countdown=false,seconds}){
   const [now,setNow]=useState(()=>Date.now()+offset.current);
   useEffect(()=>{const update=()=>setNow(Date.now()+offset.current);update();const timer=setInterval(update,100);return ()=>clearInterval(timer);},[deadline,offset]);
-  const left=Math.max(0,deadline-now);
-  return <span className="friends-clock" aria-label={countdown?'Seconds until next question':'Time remaining'}>{countdown?Math.ceil(left/1000):Math.ceil(left/1000)+'s'}</span>;
+  const left=Math.max(0,deadline-now),whole=Math.ceil(left/1000);
+  return countdown?<span className="friends-clock" aria-label="Seconds until next question">{whole}</span>:<div className="friends-timer" data-urgent={whole<=5}><span className="friends-clock" aria-label="Time remaining">{whole}s</span><span className="friends-timer-track" aria-hidden="true"><span style={{width:Math.min(100,left/(seconds*10))+'%'}}/></span></div>;
+}
+function RoundHeader({view,offset,countdown=false}){
+  return <div className="friends-round-header"><strong className="friends-round-number">Question {view.index+1} / {view.total}</strong>{!countdown&&<Clock deadline={view.deadline} offset={offset} seconds={view.settings.seconds}/>}</div>;
 }
 function Question({view,send,connected,offset,error}){
   const q=view.question,country=countryById.get(q.target);
@@ -169,7 +199,7 @@ function Question({view,send,connected,offset,error}){
     answer(q.choices[index]);return true;
   });
   return <section className="game-panel friends-question">
-    <div className="friends-row"><strong>Question {view.index+1} / {view.total}</strong><Clock deadline={view.deadline} offset={offset}/></div>
+    <RoundHeader view={view} offset={offset}/>
     <div className={'clues clues-'+q.clue}>
       {['both','flag'].includes(q.clue)&&<figure className="clue flag-clue"><Flag country={country}/></figure>}
       {['both','map'].includes(q.clue)&&<figure className="clue"><SatelliteMap country={country}/></figure>}
@@ -177,24 +207,39 @@ function Question({view,send,connected,offset,error}){
       {q.clue==='reverse'&&<div className="reverse-prompt">{country.name}</div>}
     </div>
     {q.clue!=='locate'&&(q.mode==='type'?<form className="entry-row" onSubmit={e=>{e.preventDefault();if(guess.trim()&&!e.nativeEvent.isComposing)answer(guess);}}><input aria-label="Country name" value={guess} onChange={e=>setGuess(e.target.value)} disabled={locked} placeholder="Enter the country name…" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={128}/><button className="submit" disabled={locked||!guess.trim()}>Submit</button></form>:<div className={'choices'+(q.clue==='reverse'?' flag-choices':'')}>{q.choices.map((id,i)=><button key={id} type="button" disabled={locked} aria-pressed={picked===id} data-picked={picked===id} aria-keyshortcuts={'ABCD'[i]} aria-label={q.clue==='reverse'?'Flag '+'ABCD'[i]:undefined} onClick={()=>answer(id)}><span className="choice-letter">{'ABCD'[i]}</span><span className="choice-name">{q.clue==='reverse'?<img className="choice-flag" src={'/flags/'+id+'.svg'} alt="" draggable={false}/>:countryById.get(id).name}</span></button>)}</div>)}
-    <div className="friends-actions"><button className="hint-button" disabled={locked} onClick={()=>answer(null)}>Skip</button><p role="status">{view.submitted?'Answer locked. Waiting for other players…':pending?'Submitting…':''}</p></div>
+    <div className="friends-answer-footer"><p role="status">{view.submitted?<><Icon name="check" size={18}/>Answer locked. Waiting for other players…</>:pending?'Submitting…':'Choose your answer before time runs out.'}</p><button className="hint-button" disabled={locked} onClick={()=>answer(null)}>Skip</button></div>
   </section>;
 }
 function Playing({view,room}){
-  const connected=room.status==='connected',host=view.host===view.self;
-  return <><div className="friends-layout">
-    {view.phase==='countdown'?<section className="game-panel friends-countdown"><h2>{view.index===0?'Get ready':'Next question'}</h2><Clock deadline={view.deadline} offset={room.offset} countdown/><p>Question {view.index+1} / {view.total}</p></section>:<Question key={view.game+':'+view.index} view={view} send={room.send} connected={connected} offset={room.offset} error={room.error}/>}
-    <Players view={view}/></div>{host&&<button className="hint-button" disabled={!connected} onClick={()=>{if(window.confirm('End the game and return everyone to the lobby?'))room.send({type:'abort'});}}>Abandon game</button>}</>;
+  const connected=room.status==='connected';
+  return <div className="friends-layout friends-playing-layout">
+    <Players view={view} playing/>
+    {view.phase==='countdown'?<section className="game-panel friends-countdown"><RoundHeader view={view} offset={room.offset} countdown/><div className="friends-countdown-body"><h2>{view.index===0?'Get ready':'Next question'}</h2><div className="friends-countdown-ring"><Clock deadline={view.deadline} offset={room.offset} countdown/></div><p>{view.index===0?'The quiz is about to begin.':'Take a moment before the next round.'}</p></div></section>:<Question key={view.game+':'+view.index} view={view} send={room.send} connected={connected} offset={room.offset} error={room.error}/>}
+  </div>;
 }
 function Results({view,room}){
-  const top=view.rankings.filter(p=>p.rank<=3);
-  return <section className="game-panel friends-results"><h2>Game complete!</h2>
-    <div className="friends-podium">{[2,1,3].map(rank=>{const group=top.filter(p=>p.rank===rank);return group.length>0&&<div key={rank} className="friends-podium-place" data-rank={rank}><strong>{group.map(p=>p.name).join(' / ')}</strong><span>{group[0].correct} / {view.total}</span><b>{rank}</b></div>;})}</div>
-    <div className="friends-table-wrap"><table><thead><tr><th>Rank</th><th>Player</th><th>Correct</th></tr></thead><tbody>{view.rankings.map(p=><tr key={p.id}><td>{p.rank}</td><td>{p.name}{p.left?' (left)':''}{p.id===view.self?' (you)':''}</td><td>{p.correct}/{view.total}</td></tr>)}</tbody></table></div>
-    <h3>Your answers</h3><ol className="friends-review">{view.review.map((q,i)=>{
-      const a=q.response,name=countryById.get(q.target).name,answer=a?.answer==null?(a?'Skipped':'No answer'):q.mode==='type'?a.answer:countryById.get(a.answer)?.name??a.answer;
-      return <li key={i}><img src={'/flags/'+q.target+'.svg'} alt=""/><div><strong>{name}</strong><p>Your answer: {answer}</p></div><span className={a?.correct?'friends-answered':a?.answer!=null?'friends-incorrect':''}>{a?.correct?'Correct':a?.answer!=null?'Incorrect':'Unanswered'}</span></li>;
-    })}</ol><button className="submit" disabled={room.status!=='connected'} onClick={()=>room.send({type:'return'})}>Return to lobby</button>
+  const top=view.rankings.filter(p=>p.rank<=3),self=view.rankings.find(p=>p.id===view.self);
+  const tied=view.rankings.some(p=>p.id!==self?.id&&p.correct===self?.correct);
+  const [filter,setFilter]=useState('all');
+  const review=view.review.map((q,i)=>({q,i})).filter(({q})=>filter==='all'||(filter==='correct'?q.response?.correct:!q.response?.correct));
+  const correct=view.review.filter(q=>q.response?.correct).length,incorrect=view.review.filter(q=>q.response?.answer!=null&&!q.response.correct).length,unanswered=view.total-correct-incorrect;
+  return <section className="friends-results">
+    <div className="game-panel friends-result-hero"><div className="friends-section-heading"><h2>Game complete!</h2><span className="friends-note">{view.rankings.length} players</span></div>
+      <div className="friends-personal-result"><div><span className="friends-eyebrow">Your score</span><strong>{self?.correct??0}<small> / {view.total}</small></strong></div><div><span className="friends-eyebrow">Your position</span><strong>{self?.rank??'–'}<small> / {view.rankings.length}</small></strong></div></div>
+      <div className="friends-podium" data-places={new Set(top.map(p=>p.rank)).size}>{[2,1,3].map(rank=>{const group=top.filter(p=>p.rank===rank);return group.length>0&&<div key={rank} className="friends-podium-place" data-rank={rank}><div className="friends-podium-names">{group.map(p=><strong key={p.id}>{p.name}</strong>)}</div><span>{group[0].correct} / {view.total}</span><b>{rank}</b></div>;})}</div>
+      <div className="friends-table-wrap"><table><thead><tr><th>Rank</th><th>Player</th><th>Correct</th></tr></thead><tbody>{view.rankings.map(p=><tr key={p.id} data-self={p.id===view.self}><td>{p.rank}</td><td>{p.name}{p.left?' (left)':''}{p.id===view.self?' (you)':''}</td><td>{p.correct}/{view.total}</td></tr>)}</tbody></table></div>
+      {tied&&<p className="friends-note">Players with the same score are ranked by how quickly they answered correctly.</p>}
+      <button className="submit" disabled={room.status!=='connected'} onClick={()=>room.send({type:'return'})}>Return to lobby <Icon name="next" size={18}/></button>
+    </div>
+    <div className="game-panel friends-result-review"><div className="friends-section-heading"><h2>Your answers</h2><span className="friends-note">{view.total} questions</span></div>
+      <div className="friends-review-totals"><span className="friends-answered">{correct} correct</span><span className="friends-incorrect">{incorrect} incorrect</span><span>{unanswered} unanswered</span></div>
+      <div className="friends-review-filters" role="group" aria-label="Filter answers">{[['all','All'],['correct','Correct'],['missed','Missed']].map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}</div>
+      <ol className="friends-review">{review.map(({q,i})=>{
+        const a=q.response,name=countryById.get(q.target).name,answer=a?.answer==null?(a?'Skipped':'No answer'):q.mode==='type'?a.answer:countryById.get(a.answer)?.name??a.answer;
+        const status=a?.correct?'Correct':a?.answer!=null?'Incorrect':'Unanswered';
+        return <li key={i}><span className="friends-review-number">{i+1}</span><img src={'/flags/'+q.target+'.svg'} alt=""/><div className="friends-review-answer"><strong>{name}</strong><p>{a?.correct?'Your answer was correct':'Your answer: '+answer}</p></div><span className={'friends-review-status '+(a?.correct?'friends-answered':a?.answer!=null?'friends-incorrect':'')}>{status}</span></li>;
+      })}</ol>{review.length===0&&<p className="friends-note">No answers in this category.</p>}
+    </div>
   </section>;
 }
 export function Multiplayer(){
@@ -204,6 +249,6 @@ export function Multiplayer(){
     {room.error&&<p role="alert" className="storage-warning">{room.error}</p>}
     {room.session&&room.status!=='connected'&&<p role="status">{room.status==='reconnecting'?'Connection lost. Reconnecting…':'Connecting to room…'}</p>}
     {!room.session?<Entry room={room}/>:view?.phase==='lobby'?<Lobby view={view} send={room.send} connected={room.status==='connected'}/>:view?.phase==='results'?<Results view={view} room={room}/>:view?<Playing view={view} room={room}/>:null}
-    {room.session&&<button className="hint-button friends-leave" onClick={()=>{if(!view||view.phase==='lobby'||window.confirm('Leave this game? Your existing results will be retained.'))room.leave();}}>Leave room</button>}
+    {room.session&&<div className="friends-room-actions">{view?.host===view?.self&&['question','countdown'].includes(view?.phase)&&<button className="hint-button" disabled={room.status!=='connected'} onClick={()=>{if(window.confirm('End the game and return everyone to the lobby?'))room.send({type:'abort'});}}>Abandon game</button>}<button className="hint-button friends-leave" onClick={()=>{if(!view||view.phase==='lobby'||window.confirm('Leave this game? Your existing results will be retained.'))room.leave();}}>Leave room</button></div>}
   </div>;
 }
