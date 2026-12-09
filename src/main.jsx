@@ -355,7 +355,7 @@ function App() {
     if(game==='quiz'){
       returnStack.current=[];startSession(next);navigate('practice');return;
     }
-     const state=game==='spot'?newSpot(countries):{...newAroundTheWorld(countries,Math.random,worldRegion),mapStyle:readGame('aroundtheworld',ledgerRef.current.epoch,countries)?.mapStyle??'flat'};
+     const state=game==='spot'?newSpot(countries):{...newAroundTheWorld(countries,Math.random,worldRegion),mapStyle:readGame('aroundtheworld',ledgerRef.current.epoch,countries)?.mapStyle??'nasa'};
     writeGame(game,ledgerRef.current.epoch,state);
     setGameVersion(version=>version+1);navigate(gameRoute(game));
   }

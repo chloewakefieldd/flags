@@ -23,11 +23,9 @@ export function projectedFrame(region){
  return [x,y,w,Number((h*mapVerticalStretch(region)).toFixed(4))];
 }
 export const wrapLongitude=(x,centre)=>x+360*Math.round((centre-x)/360);
-// Only supplement outlines whose largest polygon is effectively invisible.
-// Keep markers round and constant in screen pixels, not geographic degrees.
+// Use genuine outlines whenever available. A point marker is only a fallback
+// for absent geometry, not a substitute for a geographically small country.
 // Undefined means the outline is still loading; do not flash placeholder dots.
-export function markerRadius(path,point,scale,metrics){
- if(path===undefined||!(scale>0))return 0;
- const size=path?metrics(path,point[0])?.largest??0:0;
- return size*scale<2.4?2.2/scale:0;
+export function markerRadius(path,scale){
+ return path===''&&scale>0?2.2/scale:0;
 }

@@ -80,18 +80,18 @@ test('regional games contain exactly the selected countries and regional distrac
 });
 
 import {mapFrame,projectedFrame,mapVerticalStretch,wrapLongitude,markerRadius} from '../src/engine/game-map.js';
-import {outlineMetrics} from '../src/engine/geography.js';
 test('regional overview cameras include every country reference point without loading-dependent changes',()=>{
  for(const region of worldRegions){const [x,y,w,h]=mapFrame(region);for(const country of aroundPool(countries,region)){const px=wrapLongitude(country.point[0],x+w/2);assert.ok(px>=x&&px<=x+w&&country.point[1]>=y&&country.point[1]<=y+h,region+': '+country.id);}}
  assert.ok(mapFrame('Europe')[2]<120,'Europe does not extend to Pacific Russia');
 });
-test('only sub-pixel geography or missing outlines need markers, at stable screen size',()=>{
+test('only missing outlines need fallback markers, at stable screen size',()=>{
  const normal='M0,0 5,0 5,5 0,5Z',tiny='M0,0 0.1,0 0.1,0.1 0,0.1Z';
- assert.equal(markerRadius(normal,[0,0],1,outlineMetrics),0);
- assert.equal(markerRadius(undefined,[0,0],1,outlineMetrics),0);
- assert.equal(markerRadius(tiny,[0,0],2,outlineMetrics)*2,2.2);
- assert.equal(markerRadius('',[0,0],4,outlineMetrics)*4,2.2);
- assert.equal(markerRadius(tiny,[0,0],30,outlineMetrics),0);
+ assert.equal(markerRadius(normal,1),0);
+ assert.equal(markerRadius(undefined,1),0);
+ assert.equal(markerRadius(tiny,2),0);
+ assert.equal(markerRadius('',4)*4,2.2);
+ assert.equal(markerRadius(tiny,30),0);
+ assert.equal(markerRadius('',0),0);
 });
 
 test('wide maps use controlled vertical enlargement while tall maps retain their proportions',()=>{
@@ -104,9 +104,9 @@ test('regional framing uses compact but safe reference-point padding',()=>{
 });
 
 test('map appearance is valid independently of progress and remains backwards compatible',()=>{
- const s=newAroundTheWorld(countries,()=>.25,'Europe');assert.equal(s.mapStyle,'flat');
+ const s=newAroundTheWorld(countries,()=>.25,'Europe');assert.equal(s.mapStyle,'nasa');
  const {mapStyle,...old}=s;assert.ok(validGame('aroundtheworld',old,countries));
- assert.ok(validGame('aroundtheworld',{...s,mapStyle:'nasa'},countries));
+ assert.ok(validGame('aroundtheworld',{...s,mapStyle:'flat'},countries));
  assert.equal(validGame('aroundtheworld',{...s,mapStyle:'invalid'},countries),false);
  const answer=aroundTheWorldAnswer({...s,mapStyle:'nasa'},s.queue[0],true);assert.equal(answer.mapStyle,'nasa');assert.equal(aroundTheWorldNext(answer,countries).mapStyle,'nasa');
 });

@@ -6,7 +6,6 @@ import {Flag} from './Clues';
 import {RegionIcon} from './RegionIcon';
 import './Games.css';
 import {preloadCountryOutline} from '../SatelliteMap';
-import {outlineMetrics} from '../engine/geography';
 import {mapFrame,projectedFrame,mapVerticalStretch,wrapLongitude,markerRadius} from '../engine/game-map';
 import {flexibleMatch,regionOf} from '../learning';
 import {readLedger} from '../storage/ledger';
@@ -81,14 +80,14 @@ function Spot({epoch}){
 const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
 // The resting and animated foreground layers share identical geography.
 function WorldCountryShapes({country,path,centre,scale,stretch}){
- const marker=React.useMemo(()=>markerRadius(path,country.point,scale,outlineMetrics),[path,country,scale]);
+ const marker=markerRadius(path,scale);
  const cx=wrapLongitude(country.point[0],centre),cy=country.point[1];
  return <>
   {path&&[-360,0,360].map(x=><path key={x} d={path} transform={'translate('+x+' 0)'} vectorEffect="non-scaling-stroke"/>)}
   {marker>0&&<circle className="country-marker" cx={cx} cy={cy} r={marker} transform={stretch===1?undefined:'translate('+cx+' '+cy+') scale(1 '+(1/stretch)+') translate('+(-cx)+' '+(-cy)+')'} vectorEffect="non-scaling-stroke"/>}
  </>;
 }
-const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',mapStyle='flat'}){
+const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',mapStyle='nasa'}){
  const pool=React.useMemo(()=>aroundPool(countries,region),[region]);
  const regional=region!=='World';
  const frame=mapFrame(region),centre=frame[0]+frame[2]/2;
@@ -145,7 +144,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
   <div className="around-the-world-map-frame">
   <svg ref={svgRef} className="around-the-world-world-svg" viewBox={projected.join(' ')} width="360" height="210" preserveAspectRatio="xMidYMid meet" role="img" aria-label={claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
    <defs>
-    <clipPath id={clipId} clipPathUnits="userSpaceOnUse"><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]}/></clipPath>
+    <clipPath id={clipId} clipPathUnits="userSpaceOnUse"><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} rx={mapStyle==='nasa'?4/scale:0} ry={mapStyle==='nasa'?4/(scale*stretch):0}/></clipPath>
     {region==='Europe'&&<><linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={edge-5} x2={edge} y1="0" y2="0"><stop offset="0" stopColor="white"/><stop offset="1" stopColor="black"/></linearGradient><mask id={fadeId} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]}><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} fill={'url(#'+gradientId+')'}/></mask></>}
    </defs>
    <rect x={projected[0]} y={projected[1]} width={projected[2]} height={projected[3]} fill="var(--raised)"/>
@@ -172,7 +171,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
   <div className="game-regions">{regions.map(region=>{
    const pool=countries.filter(c=>regionOf(c.id)===region),count=pool.filter(c=>won.has(c.id)).length;
    return <div className="around-the-world-region-card setting-option-body" key={region} data-region={region} data-complete={count===pool.length}>
-    <RegionIcon region={region}/>
+    <RegionIcon region={region} progress={count/pool.length}/>
     <span className="around-the-world-region-name">{region}</span>
     <strong className="around-the-world-region-count">{count}<span> / {pool.length} countries</span></strong>
     <progress aria-label={region+' identified'} value={count} max={pool.length}/>
@@ -186,18 +185,18 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
 function AroundTheWorld({epoch}){
  const [state,update,warning]=useGame('aroundtheworld',epoch);
  const region=state.region??'World',pool=React.useMemo(()=>aroundPool(countries,region),[region]),title=aroundTitle(region);
- const guess=state.guess??'',mapStyle=state.mapStyle??'flat';
+ const guess=state.guess??'',mapStyle=state.mapStyle??'nasa';
  const id=state.result?.id??state.queue[0],country=byId.get(id),finished=!state.queue.length&&!state.result;
  const mode=state.mode??'type',percent=state.claimed.length===pool.length?'100':(state.claimed.length/pool.length*100).toFixed(1);
  function answer(skip=false,picked=null){
   if(!country||state.result||(!skip&&!picked&&!guess.trim()))return;
   update(s=>aroundTheWorldAnswer(s,id,!skip&&(picked?picked===id:flexibleMatch(guess,country.name)),picked));
  }
- function restart(){update(s=>aroundTheWorldMode({...newAroundTheWorld(countries,Math.random,s.region??'World'),mapStyle:s.mapStyle??'flat'},s.mode??'type',countries));}
+ function restart(){update(s=>aroundTheWorldMode({...newAroundTheWorld(countries,Math.random,s.region??'World'),mapStyle:s.mapStyle??'nasa'},s.mode??'type',countries));}
  function next(){update(s=>aroundTheWorldNext(s,countries));}
  useGameKeys(key=>{if(finished)return false;if(state.result&&key==='enter'){next();return true;}const index=['a','b','c','d'].indexOf(key);if(!state.result&&mode==='choice'&&index>=0&&state.options?.[index]){answer(false,state.options[index]);return true;}return false;});
  return <div className="game-content around-the-world-content">
-  <GameHeader actions={<button type="button" className="hint-button map-style-toggle" aria-label="NASA map" aria-pressed={mapStyle==='nasa'} title={mapStyle==='nasa'?'Switch to flat map':'Switch to NASA satellite map'} onClick={()=>update(s=>({...s,mapStyle:(s.mapStyle??'flat')==='nasa'?'flat':'nasa'}))}><Icon name="layers" size={18}/><span>{mapStyle==='nasa'?'NASA':'Flat'}<span className="map-style-suffix"> map</span></span></button>} help={`Identify all ${pool.length} countries to colour in the map. Switch between the flat map and NASA satellite imagery using the map-style button. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button.`}><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {pool.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
+  <GameHeader actions={<div className="mode-switch map-style-switch" role="group" aria-label="Map style">{[['flat','Flat','map'],['nasa','NASA','globe']].map(([style,label,icon])=><button key={style} type="button" aria-label={label+' map'} aria-pressed={mapStyle===style} onClick={()=>update(s=>(s.mapStyle??'nasa')===style?s:{...s,mapStyle:style})}><Icon name={icon} size={16}/>{label}</button>)}</div>} help={`Identify all ${pool.length} countries to colour in the map. Switch between the flat map and NASA satellite imagery using the map-style selector. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button.`}><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {pool.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
   <GameWarning warning={warning}/>
   <div className="around-the-world-layout" data-region={region}>
   {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>{title} complete!</h2><p>All {pool.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">

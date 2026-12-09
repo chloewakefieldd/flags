@@ -52,7 +52,7 @@ export function spotNext(s){return s.review?{...s,review:false}:s;}
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
 export function newAroundTheWorld(countries,random=Math.random,region='World'){
  if(!worldRegions.includes(region))throw Error('Invalid region');
- return {region,queue:shuffle(aroundPool(countries,region).map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',mapStyle:'flat',options:null,guess:'',runId:newRunId(),missed:{},usedModes:[]};
+ return {region,queue:shuffle(aroundPool(countries,region).map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',mapStyle:'nasa',options:null,guess:'',runId:newRunId(),missed:{},usedModes:[]};
 }
 // Prefer known similar flags, then fill with random distinct distractors.
 export function aroundTheWorldOptions(id,countries,random=Math.random){
