@@ -1,3 +1,4 @@
+import {openPractice} from './open-practice.mjs';
 import {selectSetting} from './settings-controls.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -21,7 +22,7 @@ export async function testSafeStudy(browser,name){
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'/practice');
+  await openPractice(page,base);
   await configure(page,{Region:'Europe'});
   await btn(page,'Skip').click();await waitRound(page,2);
   await page.locator('#country-name').fill('unfinished Europe draft');
@@ -35,7 +36,7 @@ export async function testSafeStudy(browser,name){
   assert.equal(await page.locator('#country-name').inputValue(),'unfinished Europe draft');
   const second=await context.newPage();
   second.on('pageerror',e=>errors.push(e.message));
-  await second.goto(base+'/practice');
+  await openPractice(second,base);
   await waitRound(second,2);
   await btn(page,'Skip').click();await waitRound(page,3);
   await btn(second,'Multiple choice').click();
@@ -46,7 +47,10 @@ export async function testSafeStudy(browser,name){
   const link=await page.getByLabel('Challenge link').inputValue();
   await btn(page,'Return to game').click();
   const beforeChallenge=(await tab(second)).session;
-  await second.goto(link);await btn(second,'Play challenge').click();
+  assert.equal(new URL(link).pathname,'/','challenge links use the root');
+  await second.goto(link);await btn(second,'Play challenge').waitFor();
+  await second.waitForURL(new URL('/',base).href);
+  await btn(second,'Play challenge').click();
   await btn(second,'Skip').click();await waitRound(second,2);
   await waitTotal(page,4);
   await btn(second,'Leave challenge').click();await waitRound(second,beforeChallenge.roundNumber);

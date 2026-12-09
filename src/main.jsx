@@ -17,7 +17,7 @@ import {FlagFacts} from './components/FlagFacts';
 import flagFacts from './flag-facts.json';
 import {createFlagFactRotation} from './engine/flag-fact-rotation';
 import {MainNavigation,NavigationContext} from './components/Screen';
-import {readRoute,routeURL,activeGameForRoute,gameRoute,gameForRoute} from './engine/routes';
+import {readRoute,activeGameForRoute,gameRoute,gameForRoute} from './engine/routes';
 import {ClueComparison} from './components/LearningInsights';
 import {Completion} from './components/Completion';
 import {Challenge} from './components/Challenge';
@@ -181,7 +181,7 @@ function App() {
   const study=settings.clue==='study';
   const locate=clue==='locate';
   const reverse=clue==='reverse';
-  const [route,setRoute]=useState(readRoute);
+  const [route,setRoute]=useState(()=>readRoute());
   const screen=route.split('/')[0];
   const [activeGame,setActiveGame]=useState(()=>activeGameForRoute(readRoute(),window.history.state?.game));
   const activeGameRef=useRef(activeGame);
@@ -195,16 +195,16 @@ function App() {
     if(next==='return-game')next=activeGameRef.current??'home';
     if(activeGameRef.current==='practice'&&current.current.settings.practice==='exam'&&!current.current.completed&&/^(progress|explore)(\/|$)/.test(next))return;
     const game=activeGameForRoute(next,activeGameRef.current);
-    const url=routeURL(next);
-    if(location.pathname+location.search+location.hash!==url)window.history[replace?'replaceState':'pushState']({game},'',url);
-    else if(window.history.state?.game!==game)window.history.replaceState({game},'',url);
+    const state={flagsView:next,game};
+    if(window.history.state?.flagsView!==next)window.history[replace?'replaceState':'pushState'](state,'','/');
+    else if(window.history.state?.game!==game||location.pathname!=='/'||location.search||location.hash)window.history.replaceState(state,'','/');
     updateRoute(next,game);window.scrollTo(0,0);
   }
   useEffect(()=>{
     const sync=()=>{
       let next=readRoute(),game=activeGameForRoute(next,window.history.state?.game);
       if(game==='practice'&&current.current.settings.practice==='exam'&&!current.current.completed&&/^(progress|explore)(\/|$)/.test(next)){next='practice';game='practice';}
-      window.history.replaceState({game},'',routeURL(next));
+      window.history.replaceState({flagsView:next,game},'','/');
       updateRoute(next,game);
       if(settingsDialog.current?.open)settingsDialog.current.close();
       if(next!=='home'&&newGameDialog.current?.open)newGameDialog.current.close();

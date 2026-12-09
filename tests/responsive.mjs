@@ -1,3 +1,4 @@
+import {openPractice} from './open-practice.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium, webkit} from 'playwright';
@@ -96,7 +97,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             localStorage.setItem('flags-answer-mode','type');
             Math.random=()=>seed;
           },{theme,seed});
-          await page.goto(base+'/practice');
+          await openPractice(page,base);
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return Math.abs(image.getBoundingClientRect().width/image.getBoundingClientRect().height-image.naturalWidth/image.naturalHeight)<.04;});
           await noOverflow(page,label);
@@ -389,7 +390,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
         window.qaKeyboard=height=>{override=height;viewport.dispatchEvent(new Event('resize'));};
         localStorage.setItem('flags-answer-mode','type');
       });
-      await page.goto(base+'/practice');
+      await openPractice(page,base);
       await page.locator('#country-name').evaluate(input=>input.focus({preventScroll:true}));
       await page.evaluate(()=>window.qaKeyboard(280));
       await page.waitForFunction(()=>getComputedStyle(document.querySelector('.practice')).transform!=='none');
@@ -430,7 +431,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
         try {
           if(i%2===0)await page.setViewportSize({width:390,height:844});
           else await page.setViewportSize({width:1440,height:900});
-          await page.goto(base+'/practice?qaSeed='+((i+.5)/countries.length),{waitUntil:'domcontentloaded'});
+          await openPractice(page,base,{qaSeed:(i+.5)/countries.length},{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>document.querySelector('.flag')?.dataset.fitted==='true');
           const data=await page.locator('.flag').evaluate(img=>{
             const r=img.getBoundingClientRect(), p=img.parentElement.getBoundingClientRect();

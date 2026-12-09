@@ -1,13 +1,13 @@
 import React,{useRef,useState} from 'react';
 import {clueNames} from '../learning';
 import {MainNavigation} from './Screen';
-import {routeURL} from '../engine/routes';
+import {challengeURL} from '../engine/routes';
 
 export function Challenge({challenge, code, onStart, onClose}) {
   const [message,setMessage]=useState('');
   const field=useRef(null);
   if(!challenge)return <main className="secondary-screen challenge-screen"><MainNavigation/><h1>Challenge unavailable</h1><p>This link is incomplete or uses an unknown challenge format.</p></main>;
-  const url=new URL(routeURL('challenge/'+code,location.origin),location.origin);
+  const url=new URL(challengeURL(code));
   const {settings,score}=challenge;
   async function copy(){
     try{await navigator.clipboard.writeText(url.href);setMessage('Link copied.');}

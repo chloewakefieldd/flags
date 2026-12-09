@@ -1,23 +1,20 @@
+// Views are internal identifiers only. The browser address is always the root.
 const gameRoutes=['practice','games/aroundtheworld','games/spot'];
 export const isGameRoute=route=>gameRoutes.includes(route);
 export const gameRoute=game=>game==='quiz'?'practice':'games/'+game;
 export const gameForRoute=route=>route==='games/aroundtheworld'?'aroundtheworld':route==='games/spot'?'spot':'quiz';
-export function readRoute(url=globalThis.location){
-  const path=url.pathname.replace(/^\/+|\/+$/g,'');
-  if(path==='challenge'){
-    const code=new URLSearchParams(url.search).get('code')??'';
-    return 'challenge/'+code;
-  }
-  if(isGameRoute(path)||path==='progress'||path==='explore'||/^explore\/[a-z]{2}$/.test(path))return path;
+export function readRoute(state=globalThis.history?.state,url=globalThis.location){
+  // A shared invitation carries its payload once, then lives in history state.
+  const code=new URLSearchParams(url?.search??'').get('code');
+  if(code)return 'challenge/'+code;
+  const view=state?.flagsView;
+  if(typeof view==='string'&&(isGameRoute(view)||view==='home'||view==='progress'||view==='explore'||/^explore\/[a-z]{2}$/.test(view)||view.startsWith('challenge/')))return view;
   return 'home';
 }
-export function routeURL(route,base=globalThis.location.href){
-  const url=new URL(base);
-  url.hash='';url.searchParams.delete('code');
-  if(route.startsWith('challenge/')){
-    url.pathname='/challenge';url.searchParams.set('code',route.slice(10));
-  }else url.pathname=route==='home'?'/':'/'+route;
-  return url.pathname+url.search;
+export function challengeURL(code,base=globalThis.location.origin){
+  const url=new URL('/',base);
+  url.searchParams.set('code',code);
+  return url.href;
 }
 export function activeGameForRoute(route,previous=null){
   return isGameRoute(route)?route:route==='home'?null:isGameRoute(previous)?previous:null;

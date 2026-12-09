@@ -66,7 +66,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await selectSetting(page,'Spelling','flexible');
     await page.getByRole('button',{name:'Start game'}).click();
     await page.waitForFunction(()=>document.querySelector('.clues-flag .flag')?.dataset.fitted==='true');
-    assert.ok(page.url().endsWith('/practice'),'started quiz has a resumable route');
+    assert.equal(page.url(),new URL('/',base).href,'quiz keeps the root URL');
     assert.equal((await settings.innerText()).trim(),'New Game');
     assert.ok(await settings.locator('span').isVisible(),'New Game text remains visible on mobile');
     assert.ok(await page.getByRole('button',{name:'Settings',exact:true}).isVisible());
@@ -132,12 +132,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('textbox',{name:'Search countries'}).fill('Ghana');
     await page.getByRole('button',{name:/Ghana/}).click();
     await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('/explore/gh'));
+    assert.equal(page.url(),new URL('/',base).href,'country detail keeps the root URL');
     await page.reload();
     await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('/progress'));
+    assert.equal(page.url(),new URL('/',base).href,'statistics keeps the root URL');
     await page.goBack();
     await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
     await page.getByRole('button',{name:'Return to game'}).click();
@@ -270,7 +270,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await dialog.getByRole('tab').count(),3);
     await dialog.getByRole('button',{name:'Start game'}).click();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('/games/aroundtheworld'),'game navigation uses the canonical route');
+    assert.equal(page.url(),new URL('/',base).href,'game navigation keeps the root URL');
     assert.equal(await page.getByRole('heading',{name:/Name the country|Your world/}).count(),0,'redundant visible headings removed');
     assert.equal(await page.locator('.around-the-world-question').getAttribute('aria-label'),'Name the country');
     assert.equal(await page.locator('.around-the-world-map').getAttribute('aria-label'),'World map and regional progress');
@@ -324,7 +324,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
     await page.reload();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('/games/aroundtheworld'),'canonical game route survives reload');
+    assert.equal(page.url(),new URL('/',base).href,'root URL survives game reload');
     assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1,'saved game progress survives reload');
     assert.equal(await page.locator('.around-the-world-count strong').textContent(),'1 / 195');
     assert.equal(await page.getByRole('progressbar',{name:'World progress',exact:true}).count(),0);
@@ -584,20 +584,31 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await assertPhoneFits('typed phone mode');
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('button',{name:'Return to game',exact:true}).click();
-    assert.ok(page.url().endsWith('/games/aroundtheworld'),'statistics returns to the active game');
+    await page.locator('.around-the-world-map').waitFor({state:'visible'});
+    assert.equal(page.url(),new URL('/',base).href,'statistics returns to the active game without changing the URL');
     await page.getByRole('button',{name:'New game',exact:true}).click();
     await dialog.getByRole('tab',{name:'Quiz',exact:true}).click();
     assert.equal(await dialog.getByRole('button',{name:'Resume game',exact:true}).count(),0,'the new game modal does not offer a resume action');
     assert.equal(await dialog.locator('.settings-footer-actions button').count(),1,'Start game is the sole footer action');
     await dialog.getByRole('button',{name:'Close new game',exact:true}).click();
-    assert.ok(page.url().endsWith('/games/aroundtheworld'),'closing the modal does not change games');
-    // Direct navigation still restores the saved quiz. Starting a new game is
-    // the only explicit game action offered by the new game modal.
-    await page.goto(base+'/practice');
+    assert.ok(await page.locator('.around-the-world-map').isVisible(),'closing the modal does not change games');
+    assert.equal(page.url(),new URL('/',base).href);
+    // Browser history restores internal views without a path or hash change.
+    await page.goBack();
+    await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
+    await page.goBack();
+    await page.locator('.around-the-world-map').waitFor({state:'visible'});
+    await page.goBack();
+    await page.getByRole('heading',{name:'Spot the difference',exact:true}).waitFor();
+    await page.goBack();
     await page.waitForFunction(()=>document.querySelector('.practice .flag')?.dataset.fitted==='true');
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound);
     assert.deepEqual(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats),originalStats);
+    assert.equal(page.url(),new URL('/',base).href);
+    await page.goForward();
+    await page.getByRole('heading',{name:'Spot the difference',exact:true}).waitFor();
+    assert.equal(page.url(),new URL('/',base).href);
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' feature flow');
     await context.close();

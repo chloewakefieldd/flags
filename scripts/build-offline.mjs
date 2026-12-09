@@ -1,4 +1,4 @@
-import {readdir,readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 async function walk(dir,prefix=''){
@@ -54,13 +54,4 @@ self.addEventListener('fetch',event=>{
 });
 `;
 await writeFile('dist/sw.js',worker);
-// GitHub Pages serves real directory indexes for every navigable URL. The
-// offline worker uses the cached root document for every navigation, so the
-// identical route documents do not need to be included in its asset inventory.
-const countries=JSON.parse(await readFile('src/countries.json','utf8'));
-const html=await readFile('dist/index.html');
-for(const route of ['practice','progress','explore','games/aroundtheworld','games/spot','challenge',...countries.map(c=>'explore/'+c.id)]){
-  await mkdir(join('dist',route),{recursive:true});
-  await writeFile(join('dist',route,'index.html'),html);
-}
-console.log('Prepared '+assets.length+' offline assets ('+cache+') and static route entry points');
+console.log('Prepared '+assets.length+' offline assets ('+cache+')');
