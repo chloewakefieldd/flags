@@ -256,15 +256,21 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(await page.locator('.around-the-world-feedback').getByText('Correct!',{exact:true}).isVisible());
     assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1);
     const assertGoldHit=async id=>{
-      const node=page.locator('.around-the-world-world-svg g[data-country="'+id+'"]');
+      const node=page.locator('.around-the-world-hit-layer [data-highlight-country="'+id+'"]');
       await page.waitForFunction(id=>{
-        const el=document.querySelector('.around-the-world-world-svg g[data-country="'+id+'"]');
-        return el?.dataset.highlighted==='true'&&getComputedStyle(el).fill==='rgb(255, 202, 40)';
+        const el=document.querySelector('.around-the-world-hit-layer [data-highlight-country="'+id+'"]');
+        if(!el)return false;
+        const s=getComputedStyle(el);
+        return s.fill==='rgb(255, 202, 40)'&&Math.abs(parseFloat(s.strokeWidth)-5)<.01&&Number(s.strokeOpacity)===1;
       },id,{timeout:2000});
-      assert.equal(await node.getAttribute('data-claimed'),'true');
-      const highlightStyle=await node.evaluate(el=>{const s=getComputedStyle(el);return {stroke:s.stroke,width:parseFloat(s.strokeWidth)};});
+      assert.equal(await page.locator('.around-the-world-world-svg g[data-country="'+id+'"]').getAttribute('data-claimed'),'true');
+      const highlightStyle=await node.evaluate(el=>{
+        const s=getComputedStyle(el),layer=el.parentElement;
+        return {stroke:s.stroke,width:parseFloat(s.strokeWidth),onTop:layer===layer.ownerSVGElement.lastElementChild,nonScaling:[...el.querySelectorAll('path,circle')].every(shape=>getComputedStyle(shape).vectorEffect==='non-scaling-stroke'),pointerEvents:s.pointerEvents};
+      });
       assert.equal(highlightStyle.stroke,'rgb(255, 255, 255)','hit retains a bright white outline');
-      assert.ok(Math.abs(highlightStyle.width-1.6)<.01,'hit uses a substantially thicker outline: '+JSON.stringify(highlightStyle));
+      assert.ok(Math.abs(highlightStyle.width-5)<.01&&highlightStyle.onTop&&highlightStyle.nonScaling&&highlightStyle.pointerEvents==='none','hit outline is thick, non-scaling and above every base country: '+JSON.stringify(highlightStyle));
+      assert.equal(await page.locator('.around-the-world-world-svg g[data-country]').count(),195,'foreground does not duplicate semantic country nodes');
     };
     await assertGoldHit(targetId);
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
@@ -330,7 +336,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.locator('.around-the-world-world-svg').getAttribute('preserveAspectRatio'),'none','intentional overview-only vertical scaling');
     assert.equal(await page.locator('.around-the-world-choices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length),1,'desktop choices remain in a single column');
     await page.emulateMedia({reducedMotion:'reduce'});
-    assert.equal(await page.locator('.around-the-world-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).transitionDuration),'0s','map respects reduced motion');
+    assert.equal(await page.locator('.around-the-world-world-svg g[data-country]').first().evaluate(node=>getComputedStyle(node).animationName),'none','resting map does not animate');
     await page.emulateMedia({reducedMotion:'no-preference'});
     const ratio=(wide.quiz.right-wide.quiz.left)/(wide.map.right-wide.map.left+wide.quiz.right-wide.quiz.left);
     assert.ok(Number.isFinite(ratio)&&Math.abs(ratio-.40)<.02,'40/60 quiz/map widths: '+JSON.stringify({ratio,wide}));
@@ -390,27 +396,27 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const skipStyle=await page.getByRole('button',{name:'Skip country',exact:true}).evaluate(node=>{const b=node.getBoundingClientRect(),p=node.parentElement.getBoundingClientRect(),s=getComputedStyle(node);return {width:b.width,parentWidth:p.width,height:b.height,border:s.borderTopWidth,background:s.backgroundColor};});
     assert.ok(Math.abs(skipStyle.width-skipStyle.parentWidth)<1&&parseFloat(skipStyle.border)>0&&skipStyle.background!=='rgba(0, 0, 0, 0)','Skip country is a full-width secondary button');
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
-    const animatedCountry=page.locator('.around-the-world-world-svg g[data-country="'+desktopTarget+'"]');
-    const restingStyle=await animatedCountry.evaluate(el=>{const s=getComputedStyle(el);return {fill:s.fill,stroke:s.stroke};});
+    const restingFill=await page.locator('.around-the-world-world-svg g[data-country="'+desktopTarget+'"]').evaluate(el=>getComputedStyle(el).fill);
     await page.locator('.around-the-world-choices button[data-choice="'+desktopTarget+'"]').click();
     await page.waitForFunction(({id,resting})=>{
-      const el=document.querySelector('.around-the-world-world-svg g[data-country="'+id+'"]');
-      if(el?.dataset.highlighted!=='true')return false;
+      const el=document.querySelector('.around-the-world-hit-layer [data-highlight-country="'+id+'"]');
+      if(!el)return false;
       const s=getComputedStyle(el);
-      return s.fill!==resting.fill&&s.fill!=='rgb(255, 202, 40)'&&s.stroke!==resting.stroke&&s.stroke!=='rgb(255, 255, 255)';
-    },{id:desktopTarget,resting:restingStyle},{timeout:2000});
+      return s.fill!==resting&&s.fill!=='rgb(255, 202, 40)'&&Number(s.strokeOpacity)>0&&Number(s.strokeOpacity)<1;
+    },{id:desktopTarget,resting:restingFill},{timeout:2000});
     await assertGoldHit(desktopTarget);
     assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
     assert.ok(Math.abs(await desktopMapAspect()-360/210)<.035,'desktop map aspect remains fixed on answer');
     await page.waitForFunction(id=>{
-      const el=document.querySelector('.around-the-world-map [data-country="'+id+'"]');
-      if(!el||el.dataset.highlighted!=='false')return false;
-      const s=getComputedStyle(el);
-      return parseFloat(s.strokeWidth)>.29&&parseFloat(s.strokeWidth)<1.59;
+      const el=document.querySelector('.around-the-world-hit-layer [data-highlight-country="'+id+'"]');
+      if(!el)return false;
+      const s=getComputedStyle(el),animation=el.getAnimations()[0];
+      return animation?.currentTime>1650&&Number(s.strokeOpacity)>0&&Number(s.strokeOpacity)<1&&el.parentElement===el.ownerSVGElement.lastElementChild;
     },desktopTarget,{timeout:4000});
     await page.waitForFunction(id=>{
+      if(document.querySelector('.around-the-world-hit-layer [data-highlight-country="'+id+'"]'))return false;
       const el=document.querySelector('.around-the-world-map [data-country="'+id+'"]');
-      if(!el||el.dataset.highlighted!=='false'||el.dataset.claimed!=='true')return false;
+      if(!el||el.dataset.claimed!=='true')return false;
       const style=getComputedStyle(el),expected=style.getPropertyValue('--around-the-world-won').trim();
       const rgb=expected.slice(1).match(/../g).map(hex=>parseInt(hex,16)).join(', ');
       return style.fill==='rgb('+rgb+')';

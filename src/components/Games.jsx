@@ -72,20 +72,42 @@ function Spot({epoch}){
  </div>;
 }
 const regions=['Africa','Asia','Europe','North America','South America','Oceania'];
+// Both layers use precisely the same geometry, including wrapped paths
+// and the representative markers for very small countries.
+function WorldCountryShapes({country,path,identified,foreground=false}){
+ const vectorEffect=foreground?'non-scaling-stroke':undefined;
+ return <>
+  {path&&[-360,0,360].map(x=><path key={x} d={path} transform={'translate('+x+' 0)'} vectorEffect={vectorEffect}/>)}
+  {(!path||country.area<65000)&&<circle cx={country.point[0]} cy={country.point[1]} r={identified?1.55:1.05} vectorEffect={vectorEffect}/>}
+ </>;
+}
 function AroundTheWorldMap({claimed,latest}){
  const [paths,setPaths]=useState({});
  const previousLatest=useRef(latest);
- const [highlight,setHighlight]=useState(null);
- // Start the gold transition before paint so a new country never flashes green first.
+ const [highlights,setHighlights]=useState([]);
+ const timers=useRef(new Map());
+ function finishHighlight(id){
+  clearTimeout(timers.current.get(id));
+  timers.current.delete(id);
+  setHighlights(active=>active.filter(country=>country!==id));
+ }
+ // Mount the foreground before paint. Keep every successful hit above
+ // the base map for its entire animation, even if the next answer is quick.
  useLayoutEffect(()=>{
   if(previousLatest.current===latest)return;
   previousLatest.current=latest;
-  setHighlight(latest??null);
-  if(!latest)return;
-  // 650ms fade in, followed by 1000ms at full gold and white.
-  const timer=setTimeout(()=>setHighlight(null),1650);
-  return ()=>clearTimeout(timer);
+  if(!latest){
+   timers.current.forEach(timer=>clearTimeout(timer));timers.current.clear();
+   setHighlights([]);return;
+  }
+  clearTimeout(timers.current.get(latest));
+  setHighlights(active=>[...active.filter(id=>id!==latest),latest]);
+  // CSS animationend removes the overlay normally. The timer also handles
+  // reduced motion and interrupted animations.
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  timers.current.set(latest,setTimeout(()=>finishHighlight(latest),reduced?1650:2800));
  },[latest]);
+ useEffect(()=>()=>{timers.current.forEach(timer=>clearTimeout(timer));timers.current.clear();},[]);
  useEffect(()=>{
   let active=true;
   (async()=>{for(let i=0;i<countries.length&&active;i+=12){
@@ -100,11 +122,17 @@ function AroundTheWorldMap({claimed,latest}){
   <div className="around-the-world-map-frame">
   <svg className="around-the-world-world-svg" viewBox="0 0 360 156" width="360" height="210" preserveAspectRatio="none" role="img" aria-label={claimed.length+' of '+countries.length+' countries identified on the world map'}>
    <rect width="360" height="156" fill="var(--raised)"/>
-   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} data-highlighted={highlight===c.id} fill={highlight===c.id&&won.has(c.id)?'var(--around-the-world-flash)':won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke={highlight===c.id?'var(--around-the-world-latest)':'var(--around-the-world-border)'} strokeWidth={highlight===c.id?'1.6':'.28'} strokeLinejoin="round" fillRule="evenodd">
+   {countries.map(c=><g key={c.id} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
-    {paths[c.id]&&[-360,0,360].map(x=><path key={x} d={paths[c.id]} transform={'translate('+x+' 0)'}/>)}
-    {(!paths[c.id]||c.area<65000)&&<circle cx={c.point[0]} cy={c.point[1]} r={won.has(c.id)?1.55:1.05}/>}
+    <WorldCountryShapes country={c} path={paths[c.id]} identified={won.has(c.id)}/>
    </g>)}
+   {/* The final SVG layer is painted over every country, including during
+       fade-out. No duplicate semantic country nodes or hit targets. */}
+   <g className="around-the-world-hit-layer" aria-hidden="true" pointerEvents="none">
+    {highlights.filter(id=>won.has(id)).map(id=><g key={id} data-highlight-country={id} data-highlighted="true" className="around-the-world-hit" fillRule="evenodd" strokeLinejoin="round" strokeLinecap="round" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='around-the-world-hit')finishHighlight(id);}}>
+     <WorldCountryShapes country={byId.get(id)} path={paths[id]} identified foreground/>
+    </g>)}
+   </g>
   </svg>
   </div>
   <div className="game-legend" aria-label="Map legend"><span><i className="identified-swatch" aria-hidden="true"/>Identified</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></div>
