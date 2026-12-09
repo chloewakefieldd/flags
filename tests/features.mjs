@@ -662,20 +662,38 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         await ready();
       }catch(error){
         if(name!=='WebKit'||error.name!=='TimeoutError')throw error;
-        // Mobile WebKit occasionally retains the preceding layout viewport
-        // after a desktop-to-phone resize. Request a distinct size before
-        // retrying, rather than accepting stale geometry or skipping checks.
+        // Playwright's mobile WebKit emulation can report the requested
+        // viewport while its media-query styles still reflect the old size.
+        // Distinguish stale styles from stale dimensions in the diagnostics.
         const observed=await page.evaluate(()=>({
           inner:[innerWidth,innerHeight],
           layout:[document.documentElement.clientWidth,document.documentElement.clientHeight],
           visual:[visualViewport?.width,visualViewport?.height,visualViewport?.scale],
-          density:getComputedStyle(document.querySelector('.games-screen.wide-screen')).getPropertyValue('--phone-density').trim()
+          phoneMedia:matchMedia('(max-width:480px)').matches,
+          density:getComputedStyle(document.querySelector('.games-screen.wide-screen')).getPropertyValue('--phone-density').trim(),
+          narrowDensity:getComputedStyle(document.querySelector('.games-screen.wide-screen')).getPropertyValue('--narrow-density').trim()
         }));
         console.warn('Retrying WebKit phone viewport:',JSON.stringify({viewport,density,observed}));
-        await page.setViewportSize({width:viewport.width+1,height:viewport.height+1});
+        // Cross the actual breakpoint, not merely a one-pixel change inside
+        // the same media range. This also exercises the narrow-to-phone path.
+        await page.setViewportSize({width:520,height:viewport.height});
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         await page.setViewportSize(viewport);
-        await ready();
+        try{
+          await ready();
+        }catch(retryError){
+          if(retryError.name!=='TimeoutError')throw retryError;
+          // If the emulated document still has stale styles, test the phone
+          // layout from a fresh document at the exact requested dimensions.
+          // Verify the game and history entry survive this recovery.
+          const before=await savedWorld(),historyEntry=await page.evaluate(()=>history.state);
+          console.warn('WebKit resize did not settle; reloading at requested phone viewport');
+          await page.reload();
+          await page.locator('.around-the-world-layout').waitFor({state:'visible'});
+          await ready();
+          assert.deepEqual(await savedWorld(),before,'viewport recovery preserves the current game');
+          assert.deepEqual(await page.evaluate(()=>history.state),historyEntry,'viewport recovery preserves the navigation entry');
+        }
       }
       await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.scrollTo(0,0);});
     };
