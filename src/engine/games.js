@@ -46,7 +46,7 @@ export function spotAnswer(s,index,id){
 export function spotNext(s){return s.review?{...s,review:false}:s;}
 export function pairNote(choices){return flagPairs.find(([a,b])=>choices.includes(a)&&choices.includes(b))?.[2]??'';}
 export function newAroundTheWorld(countries,random=Math.random){
- return {queue:shuffle(countries.map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null};
+ return {queue:shuffle(countries.map(c=>c.id),random),claimed:[],misses:0,result:null,mode:'type',options:null,guess:''};
 }
 // Prefer known similar flags, then fill with random distinct distractors.
 export function aroundTheWorldOptions(id,countries,random=Math.random){
@@ -64,7 +64,7 @@ export function aroundTheWorldMode(s,mode,countries,random=Math.random){
 export function aroundTheWorldAnswer(s,id,correct,picked=null){
  if(s.result||!s.queue.length||s.queue[0]!==id)return s;
  const rest=s.queue.slice(1);
- return {...s,queue:correct?rest:[...rest,id],claimed:correct?[...s.claimed,id]:s.claimed,misses:s.misses+(correct?0:1),result:{id,correct,picked}};
+ return {...s,queue:correct?rest:[...rest,id],claimed:correct?[...s.claimed,id]:s.claimed,misses:s.misses+(correct?0:1),result:{id,correct,picked},guess:''};
 }
 export function aroundTheWorldNext(s,countries=[],random=Math.random){
  return s.result?{...s,result:null,options:s.mode==='choice'&&s.queue.length?aroundTheWorldOptions(s.queue[0],countries,random):null}:s;
@@ -85,6 +85,7 @@ export function validGame(kind,s,countries){
  const all=[...s.queue,...s.claimed];
  if(all.length!==ids.size||new Set(all).size!==ids.size||!all.every(id=>ids.has(id)))return false;
  if(s.mode!==undefined&&!['type','choice'].includes(s.mode))return false;
+ if(s.guess!==undefined&&(typeof s.guess!=='string'||s.guess.length>120))return false;
  if(s.options!=null&&(!Array.isArray(s.options)||s.options.length!==4||new Set(s.options).size!==4||!s.options.every(id=>ids.has(id))||!s.options.includes(s.result?.id??s.queue[0])))return false;
  if(s.mode==='choice'&&(s.result||s.queue.length)&&!s.options)return false;
  if(s.result?.picked!=null&&(!s.options?.includes(s.result.picked)||s.result.correct!==(s.result.picked===s.result.id)))return false;

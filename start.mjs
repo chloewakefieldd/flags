@@ -24,13 +24,17 @@ const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://127.0.0.1');
     const name = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
-    const filename = path.resolve(root, name);
+    let filename = path.resolve(root, name);
     const relative = path.relative(root, filename);
     if (relative.startsWith('..') || path.isAbsolute(relative)) {
       response.writeHead(404).end();
       return;
     }
-    const info = await stat(filename);
+    let info = await stat(filename);
+    if(info.isDirectory()){
+      filename=path.join(filename,'index.html');
+      info=await stat(filename);
+    }
     if (!info.isFile()) {
       response.writeHead(404).end();
       return;

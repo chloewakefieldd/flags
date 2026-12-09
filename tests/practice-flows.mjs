@@ -14,7 +14,7 @@ export async function testPracticeFlows(browser,name){
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const page=await context.newPage(), errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(base+'/#practice');
+    await page.goto(base+'/practice');
     await button(page,'Daily practice · 10 countries').click();
     const played=[];
     for(let n=1;n<=10;n++){
@@ -60,7 +60,7 @@ export async function testPracticeFlows(browser,name){
       }finally{await friend.close();}
     };
     const original=async()=>{
-    await button(page,'Back to practice').click();
+    await button(page,'Return to game').click();
     await button(page,'Retry these 3 countries').click();
     for(let i=0;i<3;i++){
       if(i===1)await page.reload();
@@ -85,7 +85,7 @@ export async function testRegionalMap(browser,name){
   try{
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(base+'/#practice');
+    await page.goto(base+'/practice');
     await button(page,'New game').click();
     await selectSetting(page,'Question type','locate');
     await selectSetting(page,'Region','Europe');

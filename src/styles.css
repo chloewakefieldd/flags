@@ -1113,3 +1113,25 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 }
 
 .settings-content {display:contents;}
+
+/* One navigation across games and secondary screens. */
+.screen-navigation.main-navigation {
+ display:flex;align-items:center;gap:4px;min-width:0;margin-bottom:0;
+}
+.main-navigation .new-game-nav {margin-right:auto;}
+.main-navigation .return-game-nav svg {transform:rotate(180deg);}
+.main-navigation .hint-button {flex:none;min-width:40px;}
+.main-navigation .return-game-nav {white-space:nowrap;}
+.main-navigation .screen-settings {margin-left:4px;}
+.secondary-screen:not(.games-screen) .main-navigation {margin-bottom:16px;}
+.intro .main-navigation {margin-bottom:0;}
+.intro .round-bar {padding-top:2px;}
+@media(max-width:480px){
+ .main-navigation .hint-button {min-width:36px;min-height:36px;padding-inline:4px;}
+ .main-navigation .new-game-nav,.main-navigation .return-game-nav {font-size:.77rem;gap:4px;}
+ .main-navigation .screen-settings {margin-left:0;}
+}
+@media(max-width:360px){
+ .main-navigation .return-game-nav span {max-width:58px;white-space:normal;line-height:1.1;}
+ .main-navigation .hint-button {min-width:32px;}
+}

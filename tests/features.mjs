@@ -66,7 +66,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await selectSetting(page,'Spelling','flexible');
     await page.getByRole('button',{name:'Start game'}).click();
     await page.waitForFunction(()=>document.querySelector('.clues-flag .flag')?.dataset.fitted==='true');
-    assert.ok(page.url().endsWith('#practice'),'started quiz has a resumable route');
+    assert.ok(page.url().endsWith('/practice'),'started quiz has a resumable route');
     assert.equal((await settings.innerText()).trim(),'New Game');
     assert.ok(await settings.locator('span').isVisible(),'New Game text remains visible on mobile');
     assert.ok(await page.getByRole('button',{name:'Settings',exact:true}).isVisible());
@@ -107,7 +107,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     assert.ok((await page.locator('.stats-grid').innerText()).includes('14/14'));
-    await page.getByRole('button',{name:'Close statistics'}).click();
+    await page.getByRole('button',{name:'Return to game'}).click();
     await page.getByRole('button',{name:'Start again'}).click();
     await settings.click();
     await selectSetting(page,'Question type','map');
@@ -121,7 +121,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     await page.getByLabel('Skill',{exact:true}).selectOption('flag-type');
     assert.ok((await page.locator('.stats-grid').innerText()).includes('14/14'));
-    await page.getByRole('button',{name:'Close statistics'}).click();
+    await page.getByRole('button',{name:'Return to game'}).click();
     await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
     assert.equal(await page.locator('.choices button').count(),4);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1);
@@ -130,15 +130,15 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('textbox',{name:'Search countries'}).fill('Ghana');
     await page.getByRole('button',{name:/Ghana/}).click();
     await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('#explore/gh'));
+    assert.ok(page.url().endsWith('/explore/gh'));
     await page.reload();
     await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
-    await page.getByRole('button',{name:'Progress',exact:true}).click();
+    await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('#progress'));
+    assert.ok(page.url().endsWith('/progress'));
     await page.goBack();
     await page.getByRole('heading',{name:'Ghana',exact:true}).waitFor();
-    await page.getByRole('button',{name:'Close country explorer'}).click();
+    await page.getByRole('button',{name:'Return to game'}).click();
     await settings.click();
     await selectSetting(page,'Practice mode','exam');
     await selectSetting(page,'Exam length','10');
@@ -198,7 +198,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByLabel('Import progress file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(backup)});
     await page.getByRole('button',{name:'Replace progress',exact:true}).click();
     await page.getByText('Progress imported.').waitFor();
-    await page.getByRole('button',{name:'Close statistics'}).click();
+    await page.getByRole('button',{name:'Return to game'}).click();
     for(let i=2;i<=14;i++){
       await page.waitForFunction(n=>document.querySelector('.round').textContent.includes(String(n).padStart(2,'0')),i);
       await page.getByRole('button',{name:'Skip',exact:true}).click();
@@ -247,6 +247,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.reload();
     await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1'))?.session.roundNumber===1);
     assert.ok(await page.evaluate(()=>Object.values(JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats.skills).flatMap(Object.values).every(entry=>entry.rounds===0)),'reset persists after reload');
+    assert.equal(new URL(page.url()).pathname,'/');
+    await dialog.waitFor({state:'visible'});
+    assert.equal(await dialog.getByRole('button',{name:'Resume game',exact:true}).count(),0,'reset removes saved games');
+    await dialog.getByRole('button',{name:'Start game',exact:true}).click();
+    await page.locator('.practice .flag').waitFor({state:'visible'});
     const originalRound=await page.locator('.practice .flag').getAttribute('src');
     const originalStats=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats);
     await settings.click();
@@ -263,7 +268,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await dialog.getByRole('tab').count(),3);
     await dialog.getByRole('button',{name:'Start game'}).click();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('#games/aroundtheworld'),'game navigation uses the canonical route');
+    assert.ok(page.url().endsWith('/games/aroundtheworld'),'game navigation uses the canonical route');
     assert.equal(await page.getByRole('heading',{name:/Name the country|Your world/}).count(),0,'redundant visible headings removed');
     assert.equal(await page.locator('.around-the-world-question').getAttribute('aria-label'),'Name the country');
     assert.equal(await page.locator('.around-the-world-map').getAttribute('aria-label'),'World map and regional progress');
@@ -317,7 +322,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assertStable(beforeTyped,await geometry(),'typed correct answer does not move layout');
     await page.reload();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
-    assert.ok(page.url().endsWith('#games/aroundtheworld'),'canonical game route survives reload');
+    assert.ok(page.url().endsWith('/games/aroundtheworld'),'canonical game route survives reload');
     assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1,'saved game progress survives reload');
     assert.equal(await page.locator('.around-the-world-count strong').textContent(),'1 / 195');
     assert.equal(await page.getByRole('progressbar',{name:'World progress',exact:true}).count(),0);
@@ -575,7 +580,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Type answer',exact:true}).click();
     await assertPhoneFits('typed phone mode');
-    await page.getByRole('button',{name:'Practice',exact:true}).click();
+    await page.getByRole('button',{name:'Statistics',exact:true}).click();
+    await page.getByRole('button',{name:'Return to game',exact:true}).click();
+    assert.ok(page.url().endsWith('/games/aroundtheworld'),'statistics returns to the active game');
+    await page.getByRole('button',{name:'New game',exact:true}).click();
+    await dialog.getByRole('tab',{name:'Quiz',exact:true}).click();
+    await dialog.getByRole('button',{name:'Resume game',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.practice .flag')?.dataset.fitted==='true');
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(await page.locator('.practice .flag').getAttribute('src'),originalRound);

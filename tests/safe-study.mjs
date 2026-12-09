@@ -9,7 +9,8 @@ const tab=p=>p.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')));
 const rounds=p=>p.evaluate(()=>Object.values(JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats.skills).flatMap(Object.values).reduce((n,e)=>n+e.rounds,0));
 const waitRound=(p,n)=>p.waitForFunction(n=>JSON.parse(sessionStorage.getItem('flags-tab-v1'))?.session.roundNumber===n,n);
 async function configure(p,options){
-  await btn(p,'New game').click();
+  const dialog=p.getByRole('dialog',{name:'New game'});
+  if(!await dialog.isVisible())await btn(p,'New game').click();
   for(const [label,value] of Object.entries(options))await selectSetting(p,label,value);
   await btn(p,'Start game').click();
 }
@@ -20,7 +21,7 @@ export async function testSafeStudy(browser,name){
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'/#practice');
+  await page.goto(base+'/practice');
   await configure(page,{Region:'Europe'});
   await btn(page,'Skip').click();await waitRound(page,2);
   await page.locator('#country-name').fill('unfinished Europe draft');
@@ -34,7 +35,7 @@ export async function testSafeStudy(browser,name){
   assert.equal(await page.locator('#country-name').inputValue(),'unfinished Europe draft');
   const second=await context.newPage();
   second.on('pageerror',e=>errors.push(e.message));
-  await second.goto(base+'/#practice');
+  await second.goto(base+'/practice');
   await waitRound(second,2);
   await btn(page,'Skip').click();await waitRound(page,3);
   await btn(second,'Multiple choice').click();
@@ -43,7 +44,7 @@ export async function testSafeStudy(browser,name){
   await second.reload();assert.equal(await rounds(second),3);
   await btn(page,'Challenge someone').click();
   const link=await page.getByLabel('Challenge link').inputValue();
-  await btn(page,'Back to practice').click();
+  await btn(page,'Return to game').click();
   const beforeChallenge=(await tab(second)).session;
   await second.goto(link);await btn(second,'Play challenge').click();
   await btn(second,'Skip').click();await waitRound(second,2);

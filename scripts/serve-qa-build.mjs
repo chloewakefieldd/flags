@@ -1,6 +1,6 @@
 // Serve exactly the QA-tested production artifact without installing Vite in every runner.
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 
 const root=resolve('dist');
@@ -14,8 +14,9 @@ const mime={
 const server=createServer(async(req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
-    const path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+    let path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
     if(!path.startsWith(root+sep))throw Error('Outside document root');
+    if((await stat(path)).isDirectory())path=resolve(path,'index.html');
     const data=await readFile(path);
     // Static production assets are immutable for the lifetime of this test server.
     // Keep the document and service-worker scripts revalidated; offline QA uses

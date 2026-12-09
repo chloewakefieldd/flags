@@ -16,7 +16,8 @@ import {Flag,LetterHint} from './components/Clues';
 import {FlagFacts} from './components/FlagFacts';
 import flagFacts from './flag-facts.json';
 import {createFlagFactRotation} from './engine/flag-fact-rotation';
-import {PracticeTools} from './components/PracticeTools';
+import {MainNavigation,NavigationContext} from './components/Screen';
+import {readRoute,routeURL,activeGameForRoute,gameRoute,gameForRoute} from './engine/routes';
 import {ClueComparison} from './components/LearningInsights';
 import {Completion} from './components/Completion';
 import {Challenge} from './components/Challenge';
@@ -28,12 +29,6 @@ import {readSnapshot,writeSnapshot,readDraft,writeDraft} from './storage/snapsho
 import {openLedger,readLedger,replaceLedger,appendRound,ledgerStats,isLedgerEvent,readTab,writeTab,clearObsoleteEvents} from './storage/ledger';
 import {initialSession,reduceSession,serializeSession} from './engine/session';
 
-function readRoute(){
-  const value=window.location.hash.slice(1);
-  if(value.startsWith('challenge/'))return value;
-  if(value==='practice'||value==='progress'||value==='explore'||/^games\/(spot|aroundtheworld)$/.test(value)||/^explore\/[a-z]{2}$/.test(value))return value;
-  return 'home';
-}
 function waitsForNext(s){
   return s.settings.practice!=='exam'&&(s.outcome==='reveal'||
     (activeClue(s)==='locate'&&['correct','wrong'].includes(s.outcome))||
@@ -62,6 +57,7 @@ function App() {
   const token=()=>globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random();
   const dailySlots=useRef({});
   const returnStack=useRef([]);
+  const quizStarted=useRef(false);
   const ledgerRef=useRef(null);
   const pendingEvents=useRef([]);
   const transitionGeneration=useRef(0);
@@ -83,6 +79,7 @@ function App() {
     try{stats=ledgerStats(ledger);}catch{}
     const restored=saved?loadSession(countries,savedSettings,mode,saved.session):ledger.epoch==='migration-v1'&&!shared?loadSession(countries,savedSettings,mode):null;
     const settings=restored?savedSettings:loadSettings(savedSettings);
+    quizStarted.current=readRoute()==='practice'||Boolean(restored&&saved?.quizStarted!==false);
     if(restored){let draft=null;try{draft=readDraft(restored,sessionStorage);}catch{}if(draft===null&&!saved?.epoch)draft=readDraft(restored);if(draft!==null&&!restored.outcome)restored.guess=draft;}
     return initialSession({settings,mode,stats,round:restored?.round??nextPracticeRound(countries,settings,stats,mode),restored,roundToken:token()});
   });
@@ -124,10 +121,10 @@ function App() {
     let ok=false;
     if(draftOnly){try{ok=writeDraft(next.roundToken,next.guess,sessionStorage);}catch{}}
     else{
-      const data={version:2,epoch:ledger.epoch,session:serializeSession(next),stats:next.stats,daily:dailySlots.current,returnStack:returnStack.current};
+      const data={version:2,epoch:ledger.epoch,session:serializeSession(next),stats:next.stats,daily:dailySlots.current,returnStack:returnStack.current,quizStarted:quizStarted.current};
       const tabOk=writeTab(data);
       if(!next.outcome){try{writeDraft(next.roundToken,next.guess,sessionStorage);}catch{}}
-      const sharedOk=mirror?writeSnapshot(data.session,data.stats,undefined,data.daily,{epoch:data.epoch,returnStack:data.returnStack}):true;
+      const sharedOk=mirror?writeSnapshot(data.session,data.stats,undefined,data.daily,{epoch:data.epoch,returnStack:data.returnStack,quizStarted:data.quizStarted}):true;
       ok=tabOk&&sharedOk&&!!readLedger()&&!pendingEvents.current.length;
       failedSnapshot.current=!ok;
     }
@@ -163,13 +160,13 @@ function App() {
     clearObsoleteEvents(ledger.epoch);
     if(reset){
       transitionGeneration.current++;clearTimeout(timer.current);nextRound.current=null;advancing.current=null;
-      dailySlots.current={};returnStack.current=[];factRotation.current.clear();clearGames();setLastCorrect(null);
+      dailySlots.current={};returnStack.current=[];quizStarted.current=false;factRotation.current.clear();clearGames();setLastCorrect(null);
       setTheme('dark');setShowFacts(true);
       try{localStorage.setItem('flags-theme','dark');localStorage.setItem('flags-show-facts','true');localStorage.removeItem('field-atlas-theme');}catch{}
       try{for(const key of ['flags-learning-settings-v1','flags-learning-stats-v1','flags-session-v1','flags-draft-v2','flags-answer-mode'])localStorage.removeItem(key);sessionStorage.removeItem('flags-draft-v2');}catch{}
       const next=initialSession({settings:defaultSettings,mode:'type',stats,round:nextPracticeRound(countries,defaultSettings,stats,'type'),roundToken:token()});
       current.current={...next,roundKey:current.current.roundKey+1};setSession(current.current);persist(current.current);
-      navigate('practice');
+      navigate('home',{replace:true});
     }else{
       const next={...current.current,stats};
       current.current=next;setSession(next);persist(next);
@@ -185,18 +182,37 @@ function App() {
   const locate=clue==='locate';
   const reverse=clue==='reverse';
   const [route,setRoute]=useState(readRoute);
-  const screen=route==='home'?'home':exam&&!completed&&!route.startsWith('challenge/')?'practice':route.split('/')[0];
+  const screen=route.split('/')[0];
+  const [activeGame,setActiveGame]=useState(()=>activeGameForRoute(readRoute(),window.history.state?.game));
+  const activeGameRef=useRef(activeGame);
   const routeRef=useRef(screen);routeRef.current=screen;
-  function navigate(next){
+  function updateRoute(next,game){
+    activeGameRef.current=game;setActiveGame(game);setRoute(next);
+  }
+  function navigate(next,{replace=false}={}){
     if(next==='new-game'){openNewGame();return;}
     if(next==='settings'){openSettings();return;}
-    if(current.current.settings.practice==='exam'&&!current.current.completed&&next!=='practice')return;
-    const hash=next==='home'?'':'#'+next;
-    if(location.hash!==hash)window.history.pushState(null,'',location.pathname+location.search+hash);
-    setRoute(next);window.scrollTo(0,0);
+    if(next==='return-game')next=activeGameRef.current??'home';
+    if(activeGameRef.current==='practice'&&current.current.settings.practice==='exam'&&!current.current.completed&&/^(progress|explore)(\/|$)/.test(next))return;
+    const game=activeGameForRoute(next,activeGameRef.current);
+    const url=routeURL(next);
+    if(location.pathname+location.search+location.hash!==url)window.history[replace?'replaceState':'pushState']({game},'',url);
+    else if(window.history.state?.game!==game)window.history.replaceState({game},'',url);
+    updateRoute(next,game);window.scrollTo(0,0);
   }
-  useEffect(()=>{const sync=()=>setRoute(readRoute());window.addEventListener('popstate',sync);window.addEventListener('hashchange',sync);return ()=>{window.removeEventListener('popstate',sync);window.removeEventListener('hashchange',sync);};},[]);
-  useEffect(()=>{if(exam&&!completed&&route!=='home'&&route!=='practice'&&!route.startsWith('challenge/'))navigate('practice');},[exam,completed,route]);
+  useEffect(()=>{
+    const sync=()=>{
+      let next=readRoute(),game=activeGameForRoute(next,window.history.state?.game);
+      if(game==='practice'&&current.current.settings.practice==='exam'&&!current.current.completed&&/^(progress|explore)(\/|$)/.test(next)){next='practice';game='practice';}
+      window.history.replaceState({game},'',routeURL(next));
+      updateRoute(next,game);
+      if(settingsDialog.current?.open)settingsDialog.current.close();
+      if(next!=='home'&&newGameDialog.current?.open)newGameDialog.current.close();
+    };
+    sync();
+    window.addEventListener('popstate',sync);window.addEventListener('hashchange',sync);
+    return ()=>{window.removeEventListener('popstate',sync);window.removeEventListener('hashchange',sync);};
+  },[]);
   const challengeCode=route.startsWith('challenge/')?route.slice(10):'';
   const invitation=useMemo(()=>decodeChallenge(challengeCode,countries),[challengeCode]);
   const pool=eligible(countries,settings);
@@ -213,19 +229,21 @@ function App() {
   const settingsDialog=useRef(null),newGameDialog=useRef(null);
   const [gameVersion,setGameVersion]=useState(0);
   const [unfinishedGames,setUnfinishedGames]=useState({});
+  const [resumableGames,setResumableGames]=useState({});
   function openSettings(){settingsDialog.current.showModal();settingsDialog.current.querySelector('h2')?.focus({preventScroll:true});}
   function openNewGame(){
     const quiz=current.current;
     const spot=readGame('spot',ledgerRef.current.epoch,countries);
     const world=readGame('aroundtheworld',ledgerRef.current.epoch,countries);
+    setResumableGames({quiz:quizStarted.current&&!quiz.completed,spot:Boolean(spot&&(spot.answers.length<spot.deck.length||spot.review)),aroundtheworld:Boolean(world&&(world.queue.length||world.result))});
     setUnfinishedGames({
-      quiz:!quiz.completed&&Boolean(quiz.roundNumber>1||quiz.outcome||quiz.guess.trim()||quiz.attempts.wrong||quiz.attempts.hints),
+      quiz:quizStarted.current&&!quiz.completed&&Boolean(quiz.roundNumber>1||quiz.outcome||quiz.guess.trim()||quiz.attempts.wrong||quiz.attempts.hints),
       spot:Boolean(spot?.answers.length&&(spot.answers.length<spot.deck.length||spot.review)),
-      aroundtheworld:Boolean(world&&(world.claimed.length||world.misses||world.result)&&(world.queue.length||world.result))
+      aroundtheworld:Boolean(world&&(world.claimed.length||world.misses||world.result||world.guess)&&(world.queue.length||world.result))
     });
     if(!newGameDialog.current.open)newGameDialog.current.showModal();newGameDialog.current.querySelector('h2')?.focus({preventScroll:true});
   }
-  useEffect(()=>{if(screen==='home')openNewGame();},[screen]);
+  useEffect(()=>{if(screen==='home'){if(settingsDialog.current?.open)settingsDialog.current.close();openNewGame();}else if(newGameDialog.current?.open)newGameDialog.current.close();},[screen]);
   const modalOpen=()=>routeRef.current!=='practice'||settingsDialog.current?.open||newGameDialog.current?.open;
   const shouldFocus=useRef(false);
   function selectNext(s){
@@ -241,12 +259,12 @@ function App() {
     if(screen==='practice'&&!session.completed&&!session.outcome&&!['adaptive','mistakes','confusions'].includes(settings.practice)&&settings.difficulty!=='similar')prepare(session);
   },[roundKey,mode,settings,completed,screen]);
   useEffect(()=>{
-    if(readRoute()==='home')return;
-    persist(current.current);
+    if(screen!=='practice')return;
+    quizStarted.current=true;persist(current.current);
     const s=current.current;
     if(s.outcome&&!s.completed&&!waitsForNext(s))advance(s);
-    return ()=>clearTimeout(timer.current);
-  },[]);
+    return ()=>{clearTimeout(timer.current);transitionGeneration.current++;advancing.current=null;};
+  },[screen]);
   useEffect(()=>{
     if(shouldFocus.current&&!modalOpen()&&!completed)(mode==='type'?input.current:firstChoice.current)?.focus({preventScroll:true});
     shouldFocus.current=false;
@@ -260,7 +278,8 @@ function App() {
     nextSettings=loadSettings(nextSettings,plan.kind??restored?.kind);
     transitionGeneration.current++;clearTimeout(timer.current);nextRound.current=null;advancing.current=null;
     const s=current.current;
-    if(interrupt)returnStack.current.push(serializeSession(s));
+    if(interrupt&&quizStarted.current)returnStack.current.push(serializeSession(s));
+    quizStarted.current=true;
     if(s.kind==='daily'&&!s.completed)dailySlots.current[dailyKey(s.settings,s.mode)]=serializeSession(s);
     const nextMode=restored?.mode??plan.deck?.[0]?.mode??(forcedChoice(nextSettings.clue)?'choice':requestedMode);
     if(plan.kind==='daily'||restored?.kind==='daily')delete dailySlots.current[dailyKey(nextSettings,nextMode)];
@@ -318,12 +337,14 @@ function App() {
     if(game==='quiz'){
       returnStack.current=[];startSession(next);navigate('practice');return;
     }
-    if(current.current.settings.practice==='exam'&&!current.current.completed){
-      returnStack.current=[];startSession({...current.current.settings,practice:'random',length:'all'});
-    }
-    const state=game==='spot'?newSpot(countries):newAroundTheWorld(countries);
+     const state=game==='spot'?newSpot(countries):newAroundTheWorld(countries);
     writeGame(game,ledgerRef.current.epoch,state);
-    setGameVersion(version=>version+1);navigate('games/'+game);
+    setGameVersion(version=>version+1);navigate(gameRoute(game));
+  }
+  function resumeGame(game){
+    if(game==='quiz'){if(!quizStarted.current||current.current.completed)return false;}
+    else if(!readGame(game,ledgerRef.current.epoch,countries))return false;
+    navigate(gameRoute(game));return true;
   }
   async function advance(s=current.current){
     if(!s.outcome||s.completed||advancing.current===s.roundToken)return;
@@ -393,12 +414,13 @@ function App() {
   const homeDaily=storedDaily(activeSkill)??(latestDaily?.kind==='daily'?loadSession(countries,loadSettings(latestDaily.settings,latestDaily.kind),latestDaily.mode,latestDaily):null);
   const savedCount=homeDaily?.visited.length??null;
   const comparisonReady=!locate&&!exam&&waitsForNext(session)&&attempts.confusions.length>0;
-  return <>
+  return <NavigationContext.Provider value={{navigate,screen,hasGame:!!activeGame,exam:activeGame==='practice'&&exam&&!completed}}>
     {screen==='home'?<main className="game-landing" aria-label="Game selection"/>:<main className="practice" hidden={screen!=='practice'}>
       <section className="intro" aria-labelledby="prompt">
+        <MainNavigation/>
         <div className="round-bar">
           <div className="round" aria-live="polite" aria-atomic="true"><span aria-hidden="true"/><span>Round {String(roundNumber).padStart(2,'0')}</span></div>
-          <PracticeTools count={pool.length} exam={exam&&!completed} onExplorer={()=>navigate('explore')} onSettings={openSettings} onNewGame={openNewGame} onStats={()=>navigate('progress')}/>
+          <span className="country-count"><Icon name="globe" size={18}/>{pool.length} countries</span>
         </div>
         <div className="practice-heading"><h1 id="prompt">{completed?'Practice complete':study?round.target.name:locate?'Find it on the map':reverse?'Select the flag':'Name the country'}<span>.</span></h1>
           {!completed&&<div className="quick-practice">
@@ -461,11 +483,11 @@ function App() {
       </section>}</>}
       {showFacts&&!study&&(!exam||completed)&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/>}
     </main>}
-    <Settings newGame required={screen==='home'} dialog={newGameDialog} settings={settings} initialGame={screen==='games'?route.split('/')[1]:'quiz'} unfinishedGames={unfinishedGames} onApply={startGame}/>
-    <Settings dialog={settingsDialog} settings={settings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={exam&&!completed}/>
+    <Settings newGame required={screen==='home'} dialog={newGameDialog} settings={settings} initialGame={gameForRoute(activeGame)} unfinishedGames={unfinishedGames} resumableGames={resumableGames} onResume={resumeGame} onApply={startGame}/>
+    <Settings dialog={settingsDialog} settings={settings} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={activeGame==='practice'&&exam&&!completed}/>
     {screen!=='practice'&&screen!=='home'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
-      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('practice')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('practice')} navigate={navigate}/>:screen==='games'?<Games key={gameVersion} kind={route.split('/')[1]} epoch={ledgerRef.current.epoch} navigate={navigate} onClose={()=>navigate('practice')}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('practice')} navigate={navigate}/>}
+      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('return-game')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={dailyPractice} stats={stats} settings={settings} mode={mode} onImport={next=>replaceProgress(next)} onReset={()=>replaceProgress(emptyStats(),true)} onClose={()=>navigate('return-game')} navigate={navigate}/>:screen==='games'?<Games key={gameVersion} kind={route.split('/')[1]} epoch={ledgerRef.current.epoch} navigate={navigate} onClose={()=>navigate('return-game')}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('return-game')} navigate={navigate}/>}
     </Suspense>}
-  </>;
+  </NavigationContext.Provider>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

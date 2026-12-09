@@ -152,15 +152,14 @@ function AroundTheWorldMap({claimed,latest}){
 }
 function AroundTheWorld({epoch}){
  const [state,update,warning]=useGame('aroundtheworld',epoch);
- const [guess,setGuess]=useState('');
+ const guess=state.guess??'';
  const id=state.result?.id??state.queue[0],country=byId.get(id),finished=!state.queue.length&&!state.result;
  const mode=state.mode??'type',percent=state.claimed.length===countries.length?'100':(state.claimed.length/countries.length*100).toFixed(1);
- useEffect(()=>setGuess(''),[id,state.result]);
  function answer(skip=false,picked=null){
   if(!country||state.result||(!skip&&!picked&&!guess.trim()))return;
   update(s=>aroundTheWorldAnswer(s,id,!skip&&(picked?picked===id:flexibleMatch(guess,country.name)),picked));
  }
- function restart(){setGuess('');update(s=>aroundTheWorldMode(make.aroundtheworld(),s.mode??'type',countries));}
+ function restart(){update(s=>aroundTheWorldMode(make.aroundtheworld(),s.mode??'type',countries));}
  function next(){update(s=>aroundTheWorldNext(s,countries));}
  return <div className="game-content around-the-world-content">
   <GameHeader help="Identify all 195 countries to colour in the world. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible."><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {countries.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
@@ -177,7 +176,7 @@ function AroundTheWorld({epoch}){
     {mode==='choice'&&<div className="around-the-world-choices" role="group" aria-label="Country choices">
      {(state.options??[]).map((option,index)=><button key={option} data-choice={option} disabled={!!state.result} className={state.result?(option===id?'game-correct':option===state.result.picked?'game-incorrect':''):''} onClick={()=>answer(false,option)}><span className="around-the-world-letter">{'ABCD'[index]}</span><span>{byId.get(option).name}</span><span className="around-the-world-choice-result" aria-hidden="true">{state.result&&(option===id||option===state.result.picked)&&<Icon name={option===id?'check':'close'} size={17}/>}</span></button>)}
     </div>}
-    {mode==='type'&&<form className="game-entry" onSubmit={event=>{event.preventDefault();if(!event.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={state.result?country.name:guess} readOnly={!!state.result} className={state.result?(state.result.correct?'game-correct':'game-incorrect'):''} onChange={event=>setGuess(event.target.value)} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!!state.result||!guess.trim()}>Check</button></form>}
+    {mode==='type'&&<form className="game-entry" onSubmit={event=>{event.preventDefault();if(!event.nativeEvent.isComposing)answer();}}><input aria-label="Country name" value={state.result?country.name:guess} readOnly={!!state.result} className={state.result?(state.result.correct?'game-correct':'game-incorrect'):''} onChange={event=>{const guess=event.target.value;update(s=>s.result?s:{...s,guess});}} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Enter country name…" maxLength={120}/><button className="submit" type="submit" disabled={!!state.result||!guess.trim()}>Check</button></form>}
     <div className="game-feedback around-the-world-feedback">
      <div className="around-the-world-feedback-message" role="status" aria-atomic="true">{state.result&&<strong className={state.result.correct?'game-positive':'game-negative'}>{state.result.correct?'Correct!':'Answer: '+country.name}</strong>}</div>
     </div>

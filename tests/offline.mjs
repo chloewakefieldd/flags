@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium,webkit} from 'playwright';
 import {launchQaBrowser} from './qa-browser.mjs';
@@ -13,9 +13,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     try{
       const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
       requested.add(pathname);
-      const path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+      let path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
       if(!path.startsWith(root+sep))throw Error('Outside document root');
-      const data=await readFile(path);
+      if((await stat(path)).isDirectory())path=resolve(path,'index.html');
+    const data=await readFile(path);
       res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream','Cache-Control':'no-store'});
       res.end(data);
     }catch{failedRequests.push(req.url);res.writeHead(404);res.end();}
@@ -27,7 +28,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
   try{
     const context=await browser.newContext();
     const page=await context.newPage();
-    await page.goto(base+'/#practice');
+    await page.goto(base+'/practice');
     await page.getByRole('button',{name:'Settings',exact:true}).click();
     await page.getByRole('tab',{name:'Preferences',exact:true}).click();
     await page.getByRole('button',{name:'Enable offline practice',exact:true}).click();
@@ -65,7 +66,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([na
     await page.waitForFunction(()=>!!document.querySelector('.world path'));
     await page.getByRole('button',{name:'Country explorer',exact:true}).click();
     await page.getByRole('heading',{name:'Country explorer',exact:true}).waitFor();
-    await page.getByRole('button',{name:'Progress',exact:true}).click();
+    await page.getByRole('button',{name:'Statistics',exact:true}).click();
     await page.getByRole('heading',{name:'Statistics',exact:true}).waitFor();
     await context.close();
     console.log('PASS '+name+' offline practice with origin disconnected');
