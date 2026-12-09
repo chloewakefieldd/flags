@@ -465,7 +465,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     });
     assert.ok(mapLayout.legendBelow&&mapLayout.centred&&mapLayout.legendGap>=7&&mapLayout.legendGap<=10&&mapLayout.frameBorder===0,'map legend has balanced breathing room and no redundant inner frame: '+JSON.stringify(mapLayout));
     assert.ok(mapLayout.columns===3&&mapLayout.rowGap>=0&&mapLayout.rowGap<=12,'three-column regional progress remains compact: '+JSON.stringify(mapLayout));
-    assert.ok(Math.abs(mapLayout.aspect-360/210)<.035,'map retains its taller overview proportions without panel-driven stretch: '+JSON.stringify(mapLayout));
+    assert.ok(Math.abs(mapLayout.aspect-360/215.28)<.035,'map retains its taller overview proportions without panel-driven stretch: '+JSON.stringify(mapLayout));
+    const fullMapCoverage=await page.locator('.around-the-world-world-svg').evaluate(svg=>{
+      const v=svg.viewBox.baseVal,m=svg.getScreenCTM(),b=svg.getBoundingClientRect();
+      const start=new DOMPoint(v.x,v.y).matrixTransform(m),end=new DOMPoint(v.x+v.width,v.y+v.height).matrixTransform(m);
+      return Math.max(Math.abs(start.x-b.left),Math.abs(end.x-b.right),Math.abs(start.y-b.top),Math.abs(end.y-b.bottom));
+    });
+    assert.ok(fullMapCoverage<1,'projected geography fills the entire desktop map without letterboxing: '+fullMapCoverage);
     assert.ok(mapLayout.sectionGap>=0&&mapLayout.sectionGap<=20,'no excessive gap between the map and regional progress: '+JSON.stringify(mapLayout));
     const assertDesktopSpacing=async()=>{
       const spacing=await page.locator('.around-the-world-question').evaluate(node=>{
@@ -487,6 +493,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     });
     const regionCards=page.locator('.around-the-world-region-card');
     assert.equal(await regionCards.count(),6);
+    assert.ok(await regionCards.locator('[data-region-country="ru"]').getAttribute('mask'),'Europe mini map fades Russia at its eastern cutoff');
     const assertRegionCards=async()=>{
       const cards=await regionCards.evaluateAll(cards=>cards.map(card=>{
         const b=card.getBoundingClientRect(),icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.around-the-world-region-name').getBoundingClientRect(),count=card.querySelector('.around-the-world-region-count').getBoundingClientRect();
@@ -511,7 +518,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const metricsGeometry=()=>page.locator('.around-the-world-content .game-metrics>span').evaluateAll(nodes=>nodes.map(node=>{const b=node.getBoundingClientRect();return [b.x,b.width];}));
     const originalMetrics=await metricsGeometry();
     const desktopMapAspect=()=>page.locator('.around-the-world-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return b.width/b.height;});
-    await page.waitForFunction(()=>{const el=document.querySelector('.around-the-world-world-svg');const b=el.getBoundingClientRect();return Math.abs(b.width/b.height-360/210)<.035;});
+    await page.waitForFunction(()=>{const el=document.querySelector('.around-the-world-world-svg');const b=el.getBoundingClientRect();return Math.abs(b.width/b.height-360/215.28)<.035;});
     await assertDesktopSpacing();
     const reviewedDesktop=await geometry();
     await page.getByRole('button',{name:'Next country',exact:true}).click();
@@ -524,7 +531,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const controls=node.getBoundingClientRect(),mode=box('.mode-switch'),entry=box('.game-entry'),feedback=box('.around-the-world-feedback'),actions=box('.around-the-world-actions');
       return {above:mode.top-controls.top,below:feedback.top-entry.bottom,gutter:entry.top-mode.bottom,footerGap:actions.top-feedback.bottom,inputHeight:box('input').height};
     });
-    assert.ok(typingLayout.above>=0&&typingLayout.below>=0&&Math.abs(typingLayout.above-typingLayout.below)<=10&&typingLayout.gutter>=7&&typingLayout.footerGap>=7&&typingLayout.inputHeight>=54,'typing controls form a balanced group above the fixed footer: '+JSON.stringify(typingLayout));
+    assert.ok(Math.abs(typingLayout.above)<1&&typingLayout.below>=0&&typingLayout.gutter>=7&&typingLayout.footerGap>=7&&typingLayout.inputHeight>=54,'typing controls stay together at the top of their slot above the fixed footer: '+JSON.stringify(typingLayout));
+    const typedBefore=await geometry();
+    await page.getByRole('textbox',{name:'Country name'}).fill('test');
+    const check=await page.getByRole('button',{name:'Check',exact:true}).evaluate(el=>({enabled:!el.disabled,background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color}));
+    assert.ok(check.enabled&&check.background!==check.color,'the enabled check button is a prominent primary action');
+    await page.getByRole('textbox',{name:'Country name'}).fill('');
+    assertStable(typedBefore,await geometry(),'typing does not move the flag, map or footer');
     await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'returning to choice mode restores the reviewed layout');
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
@@ -538,7 +551,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     },{id:desktopTarget,resting:restingFill},{timeout:2000});
     await assertGoldHit(desktopTarget);
     assertStable(reviewedDesktop,await geometry(),'desktop correct answer does not move layout');
-    assert.ok(Math.abs(await desktopMapAspect()-360/210)<.035,'desktop map aspect remains fixed on answer');
+    assert.ok(Math.abs(await desktopMapAspect()-360/215.28)<.035,'desktop map aspect remains fixed on answer');
     const fadeOut=await page.waitForFunction(id=>{
       const el=document.querySelector('.around-the-world-hit-layer [data-highlight-country="'+id+'"]');
       if(!el)return false;
@@ -575,7 +588,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       await waitDesktopLayout();
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const measured=await page.locator('.around-the-world-world-svg').evaluate(el=>{const b=el.getBoundingClientRect();return {aspect:b.width/b.height,width:b.width,height:b.height,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth};});
-      assert.ok(Math.abs(measured.aspect-360/210)<.035&&measured.scrollWidth<=measured.viewport+1,'desktop map proportions and width at '+width+': '+JSON.stringify(measured));
+      assert.ok(Math.abs(measured.aspect-360/215.28)<.035&&measured.scrollWidth<=measured.viewport+1,'desktop map proportions and width at '+width+': '+JSON.stringify(measured));
       const panels=await layout();
       assert.ok(Math.abs(panels.quiz.bottom-panels.map.bottom)<2,'desktop panels remain aligned at '+width);
       await assertDesktopSpacing();

@@ -90,8 +90,10 @@ function WorldCountryShapes({country,path,centre,scale,stretch}){
 // approximate percentage fill. Their dimensions match the old region icons.
 function RegionProgressMap({region,pool,paths,won}){
  const frame=mapFrame(region),offsets=region==='North America'||region==='Oceania'?[-360,0,360]:[0];
+ const id=React.useId(),fadeId=id+'-fade',gradientId=id+'-gradient',edge=frame[0]+frame[2];
  return <svg className="region-icon region-progress-map" viewBox={frame.join(' ')} width="64" height="44" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-  {pool.map(country=><g key={country.id} data-region-country={country.id} data-identified={won.has(country.id)} fill={won.has(country.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="currentColor" strokeWidth=".4" fillRule="evenodd" strokeLinejoin="round">
+  {region==='Europe'&&<defs><linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={edge-5} x2={edge} y1="0" y2="0"><stop offset="0" stopColor="white"/><stop offset="1" stopColor="black"/></linearGradient><mask id={fadeId} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]}><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} fill={'url(#'+gradientId+')'}/></mask></defs>}
+  {pool.map(country=><g key={country.id} mask={region==='Europe'&&country.id==='ru'?'url(#'+fadeId+')':undefined} data-region-country={country.id} data-identified={won.has(country.id)} fill={won.has(country.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="currentColor" strokeWidth=".4" fillRule="evenodd" strokeLinejoin="round">
    {paths[country.id]&&offsets.map(x=><path key={x} d={paths[country.id]} transform={'translate('+x+' 0)'} vectorEffect="non-scaling-stroke"/>)}
   </g>)}
  </svg>;
@@ -148,7 +150,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
   return ()=>{active=false;};
  },[pool]);
  const won=new Set(claimed);
- return <section className="game-panel around-the-world-map" data-region={region} data-map-style={mapStyle} aria-label={regional?region+' map and progress':'World map and regional progress'}>
+ return <section className="game-panel around-the-world-map" data-region={region} data-map-style={mapStyle} style={{'--overview-projected-height':projected[3],'--overview-projected-width':projected[2]}} aria-label={regional?region+' map and progress':'World map and regional progress'}>
   <div className="around-the-world-map-visual" role="group" aria-label={regional?region+' map':'World map'}>
   <div className="around-the-world-map-frame">
   <svg ref={svgRef} className="around-the-world-world-svg" viewBox={projected.join(' ')} width="360" height="210" preserveAspectRatio="xMidYMid meet" role="img" aria-label={claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
@@ -207,7 +209,7 @@ function AroundTheWorld({epoch}){
   <GameHeader actions={<div className="mode-switch map-style-switch" role="group" aria-label="Map style">{[['nasa','NASA','globe'],['flat','Flat','map']].map(([style,label,icon])=><button key={style} type="button" aria-label={label+' map'} aria-pressed={mapStyle===style} onClick={()=>update(s=>(s.mapStyle??'nasa')===style?s:{...s,mapStyle:style})}><Icon name={icon} size={16}/>{label}</button>)}</div>} help={`Identify all ${pool.length} countries to colour in the map. Switch between the flat map and NASA satellite imagery using the map-style selector. Incorrect or skipped countries return to the end of the queue. In typing mode, capitalisation and accents are flexible. Use A–D for choices, Enter for the next country, or Tab to reach the skip button.`}><span className="around-the-world-count"><strong>{state.claimed.length}<small> / {pool.length}</small></strong><span>Countries identified</span></span><span className="around-the-world-metric"><strong>{percent}%</strong><span>Complete</span></span><span className="around-the-world-metric"><strong>{state.misses}</strong><span>Mistakes</span></span></GameHeader>
   <GameWarning warning={warning}/>
   <div className="around-the-world-layout" data-region={region}>
-  {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>{title} complete!</h2><p>All {pool.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" aria-label="Name the country">
+  {finished?<section className="game-panel game-complete around-the-world-question" role="status"><Icon name="globe" size={36}/><h2>{title} complete!</h2><p>All {pool.length} countries with {state.misses} mistakes.</p><GameResultDetails kind="aroundtheworld" state={state} epoch={epoch}/><button className="submit" onClick={restart}>Play again</button></section>:country&&<section className="game-panel around-the-world-question" data-mode={mode} aria-label="Name the country">
    <div className="around-the-world-flag-panel"><GameFlag id={id} alt={state.result?'Flag of '+country.name:'National flag to identify'}/></div>
    <div className="around-the-world-controls" data-mode={mode} role="group" aria-label="Answer controls">
    <div className="mode-switch" role="group" aria-label="Around the world answer mode">
