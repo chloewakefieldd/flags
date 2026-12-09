@@ -29,6 +29,7 @@ try{
     await page.screenshot({path:'multiplayer-screenshots/'+engine.name()+'-'+label+'.png',fullPage:true});
   }
   await open(host,'Host');
+  await host.getByRole('button',{name:'Customise avatar'}).click();
   await host.getByRole('button',{name:'rose colour'}).click();
   await host.getByRole('button',{name:'Wink',exact:true}).click();
   await capture(host,'avatar-editor');
@@ -37,7 +38,10 @@ try{
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
   await guest.goto(base+'/?room='+code);
   await guest.getByLabel('Display name').fill('Guest');
+  assert.equal(await guest.getByRole('button',{name:'Join room'}).getAttribute('class'),'submit');
+  await guest.getByRole('button',{name:'Customise avatar'}).click();
   await guest.getByRole('button',{name:'mint colour'}).click();
+  await guest.getByRole('button',{name:'Done customising'}).click();
   assert.equal(await guest.getByLabel('Room code').inputValue(),code);
   await guest.getByRole('button',{name:'Join room'}).click();
   await guest.getByText('2 / 32',{exact:true}).waitFor();
@@ -98,7 +102,7 @@ try{
       const correctName=countries.find(c=>c.id===flagId).name;
       const labels=await host.locator('.friends-question .choice-name').allTextContents();
       await host.keyboard.press('abcd'[labels.findIndex(name=>name!==correctName)]);
-      await host.getByText('Answer locked. Waiting for other players…',{exact:true}).waitFor();
+      await host.getByText('Waiting for other players…',{exact:true}).waitFor();
       assert.ok(await host.locator('.friends-question .choices button').first().isDisabled());
       assert.equal(await host.locator('.friends-question .choices button[data-picked=true] .friends-choice-tick svg').count(),1);
       await guest.reload();
@@ -126,9 +130,37 @@ try{
   await guest.getByRole('button',{name:'Return to lobby'}).click();
   await host.waitForFunction(()=>!document.querySelector('.friends-lobby .submit').disabled);
   assert.equal(await host.locator('.friends-room-code strong').innerText(),code);
+  // Exercise actual live question styles, not just the flag+map default.
+  for(const clue of ['map','flag','reverse','locate','mixed']){
+    await host.getByRole('tab',{name:'Question style',exact:true}).click();
+    await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="'+clue+'"]').click();
+    await guest.locator('.friends-settings-summary [data-setting="clue"][data-value="'+clue+'"]').waitFor();
+    await host.getByRole('button',{name:'Start game',exact:true}).click();
+    await Promise.all([host.locator('.friends-question').waitFor(),guest.locator('.friends-question').waitFor()]);
+    for(const [page,label] of [[host,'desktop'],[guest,'mobile']]){
+      const actual=await page.locator('.friends-question').getAttribute('data-clue');
+      if(actual==='map'){
+        const geometry=await page.evaluate(()=>{const map=document.querySelector('.friends-question .map-picture').getBoundingClientRect(),slot=document.querySelector('.friends-question .clues').getBoundingClientRect();return {w:map.width,h:map.height,sw:slot.width,sh:slot.height};});
+        assert.ok(geometry.w>=Math.min(geometry.sw*.8,(geometry.sh-50)*1.8),JSON.stringify(geometry));
+        assert.ok(geometry.h>=85,'map-only clue is not a thumbnail');
+      }
+      if(actual==='flag'){
+        await page.locator('.friends-question .flag[data-fitted=true]').waitFor();
+        const box=await page.locator('.friends-question .flag-picture').boundingBox();assert.ok(box.height>=90,'flag has a meaningful slot');
+      }
+      if(actual==='reverse')assert.equal(await page.locator('.friends-question .flag-choices button').count(),4);
+      const skip=await page.getByRole('button',{name:'Skip question',exact:true}).boundingBox();
+      assert.ok(skip.y+skip.height<=await page.evaluate(()=>innerHeight),'skip fits in '+actual);
+      await capture(page,label+'-'+clue);
+    }
+    host.once('dialog',d=>d.accept());
+    await host.getByRole('button',{name:'Abandon game'}).click();
+    await Promise.all([host.locator('.friends-lobby').waitFor(),guest.locator('.friends-lobby').waitFor()]);
+  }
   await host.getByRole('button',{name:'Leave room'}).click();
+  await guest.getByText('You’re now the host.',{exact:true}).waitFor();
   await guest.getByRole('button',{name:'Leave room'}).click();
-  assert.equal(await guest.locator('.friends-avatar-preview [data-avatar]').getAttribute('data-avatar'),'mint.dot.smile');
+  assert.equal(await guest.locator('.friends-profile [data-avatar]').getAttribute('data-avatar'),'mint.dot.smile');
   assert.deepEqual([...desktop.errors,...mobile.errors],[]);
   console.log(engine.name()+' desktop and mobile multiplayer flow passed');
 }finally{

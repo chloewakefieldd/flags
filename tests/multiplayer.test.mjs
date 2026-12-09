@@ -90,3 +90,9 @@ test('a reconnected player can see only their own locked answer',()=>{
   assert.equal(viewFor(r,'a',3100).ownAnswer,answer);assert.equal(viewFor(r,'b',3100).ownAnswer,undefined);
   assert.equal(viewFor(r,'a',3100).rankings,undefined);
 });
+
+test('optional avatar accessories preserve old profiles and reject arbitrary input',()=>{
+ for(const option of ['glasses','stars','crown','ears'])assert.equal(normaliseAvatar('rose.wink.grin.'+option),'rose.wink.grin.'+option);
+ assert.equal(normaliseAvatar('rose.wink.grin.none'),'rose.wink.grin');
+ assert.equal(normaliseAvatar('rose.wink.grin.script'),defaultAvatar);
+});
