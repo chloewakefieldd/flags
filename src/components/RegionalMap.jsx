@@ -73,7 +73,7 @@ function groupNearby(items){
   return groups;
 }
 
-export function RegionalMap({target, other, selectedId, reveal=false, onPick, locked=false, world=false, maxHeight=Infinity}) {
+export function RegionalMap({target, other, selectedId, reveal=false, onPick, locked=false, world=false, maxHeight=Infinity,compact=false}) {
   const compare=Boolean(other);
   const region=world?'World':regionOf(target.id);
   const pool=useMemo(()=>compare?[target,other]:countries.filter(c=>world||regionOf(c.id)===region),[compare,other,compare?target:null,region]);
@@ -132,7 +132,7 @@ export function RegionalMap({target, other, selectedId, reveal=false, onPick, lo
     return {role:'button',tabIndex:0,'aria-label':'Map location '+(item.index+1),'data-location':item.country.id,
       onClick:()=>onPick(item.country),onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPick(item.country);}}};
   }
-  return <div className={'regional-map'+(compare?' comparison-map':'')}>
+  return <div className={'regional-map'+(compare?' comparison-map':'')+(compact?' regional-map-compact':'')}>
     <div ref={viewport} className="map-scroll" style={{height}}>
       {loading&&!compare&&<span className="map-loading" role="status">Loading regional map…</span>}
       <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role={compare?'img':'group'} aria-label={compare?'Locations of '+target.name+' and '+other.name:'Unlabelled map of '+region}>
@@ -152,8 +152,7 @@ export function RegionalMap({target, other, selectedId, reveal=false, onPick, lo
           const enlarge=()=>splitGroup(group);
           return <g key={key} role="button" tabIndex={0} data-group={key} aria-label={'Zoom into group of '+group.members.length+' small countries'}
             onClick={enlarge} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlarge();}}}>
-            <circle cx={group.x} cy={group.y} r="11" fill="#edf1df" stroke="#293d32" strokeWidth="2"/>
-            <text x={group.x} y={group.y+4} fill="#22362a" textAnchor="middle" fontSize="12" fontWeight="800">{group.members.length}</text>
+            {compact?<><circle cx={group.x} cy={group.y} r="15" fill="#17364b" stroke="#d1e8f4" strokeWidth="1.5"/><circle cx={group.x} cy={group.y} r="11.5" fill="#28546a" stroke="#91c7e2" strokeWidth="1"/><text x={group.x} y={group.y+4} fill="#fff" textAnchor="middle" fontSize="11" fontWeight="800" pointerEvents="none">{group.members.length}</text></>:<><circle cx={group.x} cy={group.y} r="11" fill="#edf1df" stroke="#293d32" strokeWidth="2"/><text x={group.x} y={group.y+4} fill="#22362a" textAnchor="middle" fontSize="12" fontWeight="800">{group.members.length}</text></>}
             <circle cx={group.x} cy={group.y} r="22" fill="transparent"/>
           </g>;
         })}
@@ -171,11 +170,11 @@ export function RegionalMap({target, other, selectedId, reveal=false, onPick, lo
     </div>
     {compare?<div className="map-key"><span>① {target.name}</span><span>② {other.name}</span></div>:<>
       <div className="map-toolbar"><span className="imagery-credit">{region} · NASA Blue Marble</span><div className="map-controls">
-        <button className="region-reset" aria-label={'Show all '+region} disabled={zoom===1} onClick={showAll}><Icon name="globe" size={18}/><span>Show all {region}</span></button>
+        <button className="region-reset" aria-label={'Show all '+region} disabled={zoom===1} onClick={showAll}><Icon name="globe" size={18}/><span>{compact?'Reset': 'Show all '+region}</span></button>
         <button aria-label="Zoom out of region" disabled={zoom===1} onClick={()=>changeZoom(zoom/2)}><Icon name="minus" size={18}/></button>
         <button aria-label="Zoom into region" disabled={zoom===16} onClick={()=>changeZoom(zoom*2)}><Icon name="plus" size={18}/></button>
       </div></div>
-      {!reveal&&groups.some(g=>g.members.length>1)&&<small className="map-instruction">Tap a numbered group to zoom into nearby countries.</small>}
+      {!reveal&&(compact||groups.some(g=>g.members.length>1))&&<small className="map-instruction">{groups.some(g=>g.members.length>1)?(compact?'Tap numbered clusters to zoom in.':'Tap a numbered group to zoom into nearby countries.'):'Tap a country or marker to answer.'}</small>}
       {reveal&&<div className="map-key" role="status"><span>Correct location · {target.name}</span>{selectedId&&selectedId!==target.id&&<><span>Your selection · {countries.find(c=>c.id===selectedId)?.name}</span><span>Approx. {Math.round(countryDistanceKm(target,countries.find(c=>c.id===selectedId))).toLocaleString('en-GB')} km between country reference points</span></>}</div>}
     </>}
   </div>;

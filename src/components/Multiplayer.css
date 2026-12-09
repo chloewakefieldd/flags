@@ -419,3 +419,25 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
 @media(prefers-reduced-motion:reduce){
  .friends-countdown-body,.friends-avatar-status[data-status=answered] svg,.friends-result-hero[data-winner=true] .friends-podium-medal svg{animation:none}
 }
+
+/* A flex child with an intrinsic SVG aspect ratio can otherwise expand its
+   own grid tracks and clip a wide flag. A definite inset image box keeps
+   intrinsic dimensions out of layout while object-fit preserves the artwork. */
+.friends-question .flag-choices button{min-height:0;min-width:0;height:100%}
+.friends-question .flag-choices .choice-name{position:relative;display:block;align-self:stretch;height:auto;min-height:0;min-width:0;overflow:visible}
+.friends-question .flag-choices .choice-flag{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+.friends-avatar-toggle{display:inline-flex;align-items:center;gap:6px;padding-inline:7px;font-weight:650;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.friends-avatar-toggle svg{color:var(--muted)}
+.friends-personal-result>div{min-width:0;align-content:center}
+.friends-position[data-joint=true] .friends-joint-prefix{font-size:.72em;font-weight:750}
+.friends-question .regional-map-compact .map-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;height:auto;min-height:44px;margin-top:4px}
+.friends-question .regional-map-compact .imagery-credit{font-size:.72rem;line-height:1.25;min-width:0}
+.friends-question .regional-map-compact .map-controls{align-self:center;flex-shrink:0}
+.friends-question .regional-map-compact .map-controls button{min-width:40px;min-height:40px}
+.friends-question .regional-map-compact .region-reset{width:auto;padding-inline:8px}
+.friends-question .regional-map-compact .map-instruction{min-height:2.4em;font-size:.72rem;line-height:1.2;margin-top:4px;text-align:center}
+@media(max-width:400px){
+ .friends-question .regional-map-compact .region-reset span{display:none}
+ .friends-position[data-joint=true] .friends-joint-prefix{display:block;line-height:1.15}
+ .friends-personal-result .friends-position[data-joint=true]{font-size:1.5rem;line-height:1.15}
+}

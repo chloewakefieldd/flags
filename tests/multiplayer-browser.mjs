@@ -35,6 +35,7 @@ try{
   await host.getByRole('button',{name:'rose colour'}).click();
   await host.getByRole('button',{name:'Wink',exact:true}).click();
   await host.getByRole('button',{name:'Glasses',exact:true}).click();
+  await capture(host,'avatar-editor-expanded');
   await host.getByRole('button',{name:'Done',exact:true}).click();
   await capture(host,'avatar-editor');
   await host.getByRole('button',{name:'Create room'}).click();
@@ -46,6 +47,7 @@ try{
   assert.equal(await guest.getByRole('button',{name:'Join room'}).getAttribute('class'),'submit');
   await guest.getByRole('button',{name:'Customise avatar'}).click();
   await guest.getByRole('button',{name:'mint colour'}).click();
+  await capture(guest,'mobile-avatar-editor-expanded');
   await guest.getByRole('button',{name:'Done',exact:true}).click();
   assert.equal(await guest.getByLabel('Room code').inputValue(),code);
   await guest.getByRole('button',{name:'Join room'}).click();
@@ -140,6 +142,14 @@ try{
   assert.equal(await host.locator('.friends-review li').count(),0);
   await host.getByRole('button',{name:'All',exact:true}).click();
   await Promise.all([capture(host,'desktop-results'),capture(guest,'mobile-results')]);
+  await guest.setViewportSize({width:320,height:700});
+  assert.equal(await guest.locator('.friends-position').getAttribute('data-joint'),'true');
+  assert.ok(await guest.locator('.friends-position').evaluate(el=>{
+    const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();
+    return r.left>=p.left-1&&r.right<=p.right+1&&el.scrollWidth<=el.clientWidth+1;
+  }),'joint finishing position fits a narrow viewport');
+  await capture(guest,'mobile-narrow-joint-results');
+  await guest.setViewportSize({width:390,height:700});
   await host.getByRole('button',{name:'Return to lobby'}).click();
   await host.locator('.friends-lobby').waitFor();
   assert.ok(await guest.locator('.friends-results').isVisible());
@@ -148,10 +158,17 @@ try{
   assert.equal(await host.locator('.friends-room-code strong').innerText(),code);
   // Exercise actual live question styles, not just the flag+map default.
   for(const clue of ['map','flag','reverse','locate','mixed']){
+    if(clue==='locate'){
+      await host.getByRole('tab',{name:'Region',exact:true}).click();
+      await host.locator('.friends-settings-editor .setting-region .setting-option[data-value="Europe"]').click();
+      await guest.locator('.friends-settings-summary [data-setting="region"][data-value="Europe"]').waitFor();
+    }
     await host.getByRole('tab',{name:'Question style',exact:true}).click();
     await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="'+clue+'"]').click();
     await guest.locator('.friends-settings-summary [data-setting="clue"][data-value="'+clue+'"]').waitFor();
     await host.getByRole('button',{name:'Start game',exact:true}).click();
+    await Promise.all([host.locator('.friends-countdown').waitFor(),guest.locator('.friends-countdown').waitFor()]);
+    for(const page of [host,guest])assert.equal(await page.locator('.friends-notice').count(),0,'no lobby notification in countdown');
     await Promise.all([host.locator('.friends-question').waitFor(),guest.locator('.friends-question').waitFor()]);
     for(const [page,label] of [[host,'desktop'],[guest,'mobile']]){
       const actual=await page.locator('.friends-question').getAttribute('data-clue');
@@ -164,7 +181,30 @@ try{
         await page.locator('.friends-question .flag[data-fitted=true]').waitFor();
         const box=await page.locator('.friends-question .flag-picture').boundingBox();assert.ok(box.height>=90,'flag has a meaningful slot');
       }
-      if(actual==='reverse')assert.equal(await page.locator('.friends-question .flag-choices button').count(),4);
+      assert.equal(await page.locator('.friends-notice').count(),0,'no lobby notification in active game');
+      if(actual==='reverse'){
+        const flags=page.locator('.friends-question .flag-choices .choice-flag');
+        assert.equal(await flags.count(),4);
+        await page.locator('.friends-question[data-clue-ready=true]').waitFor();
+        const fitted=await flags.evaluateAll(images=>images.map(img=>{
+          const r=img.getBoundingClientRect(),slot=img.parentElement.getBoundingClientRect(),tile=img.closest('button').getBoundingClientRect();
+          const scale=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+          return {fits:img.naturalWidth>0&&img.naturalHeight>0&&Number.isFinite(scale)&&scale>0&&getComputedStyle(img).objectFit==='contain'&&r.left>=slot.left-1&&r.right<=slot.right+1&&r.top>=tile.top-1&&r.bottom<=tile.bottom+1&&r.height<=slot.height+1,visibleHeight:img.naturalHeight*scale,visibleWidth:img.naturalWidth*scale};
+        }));
+        assert.ok(fitted.every(f=>f.fits&&f.visibleHeight>=20&&f.visibleWidth>=20),'every flag is fully contained and meaningfully sized: '+JSON.stringify(fitted));
+      }
+      if(actual==='locate'&&label==='mobile'&&clue==='locate'){
+        const group=page.locator('.regional-map-compact [data-group]').first();
+        await group.waitFor();
+        const reset=page.getByRole('button',{name:'Show all Europe'});
+        assert.ok(await reset.isDisabled());
+        await group.click();
+        assert.ok(await reset.isEnabled(),'cluster tap magnifies the map');
+        assert.ok(await page.getByRole('button',{name:'Skip question',exact:true}).isEnabled(),'cluster tap does not submit');
+        await capture(page,'mobile-europe-cluster-zoomed');
+        await reset.click();
+        assert.ok(await reset.isDisabled(),'reset restores original extent');
+      }
       const skip=await page.getByRole('button',{name:'Skip question',exact:true}).boundingBox();
       assert.ok(skip.y+skip.height<=await page.evaluate(()=>innerHeight),'skip fits in '+actual);
       await capture(page,label+'-'+clue);

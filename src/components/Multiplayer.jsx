@@ -91,7 +91,7 @@ function Entry({room,inviteCode}){
   return <section className="game-panel friends-entry">
     <h2>Play with friends</h2><p>Create a room or enter a friend's six-character code.</p>
     <form onSubmit={e=>{e.preventDefault();if(!disabled&&(joining||!code))room.enter(name,joining?code:'',avatar);}}>
-      <div className="friends-profile"><PlayerAvatar avatar={avatar}/><div><label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required/></label><button type="button" className="hint-button friends-avatar-toggle" aria-expanded={editing} aria-controls="friends-avatar-options" onClick={()=>setEditing(v=>!v)}>{editing?'Done customising':'Customise avatar'}</button></div></div>
+      <div className="friends-profile"><PlayerAvatar avatar={avatar}/><div><label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required/></label><button type="button" className="hint-button friends-avatar-toggle" aria-expanded={editing} aria-controls="friends-avatar-options" onClick={()=>setEditing(v=>!v)}><Icon name={editing?'check':'sliders'} size={16}/>{editing?'Done customising':'Customise avatar'}</button></div></div>
       {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar} onDone={()=>setEditing(false)}/></div>}
       <label>Room code (optional)<input className="friends-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6))} placeholder="Enter a friend’s room code" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"/></label>
       <div className="friends-actions"><button type="button" className={code?'hint-button':'submit'} disabled={disabled} onClick={()=>room.enter(name,'',avatar)}>Create room</button><button type="submit" className={joining?'submit':'hint-button'} disabled={disabled||!joining}>Join room</button></div>
@@ -247,7 +247,7 @@ function LocationClue({country,locked,answer}){
     measure();const observer=new ResizeObserver(measure);observer.observe(node);
     return ()=>observer.disconnect();
   },[]);
-  return <div className="locate-clue" ref={slot}><h2>{country.name}</h2><RegionalMap target={country} locked={locked} onPick={c=>answer(c.id)} maxHeight={limit}/></div>;
+  return <div className="locate-clue" ref={slot}><h2>{country.name}</h2><RegionalMap target={country} locked={locked} onPick={c=>answer(c.id)} maxHeight={limit} compact/></div>;
 }
 function Question({view,send,connected,offset,error}){
   const q=view.question,country=countryById.get(q.target),panel=useRef(null);
@@ -319,7 +319,7 @@ function Results({view,room}){
   const correct=view.review.filter(q=>q.response?.correct).length,incorrect=view.review.filter(q=>q.response?.answer!=null&&!q.response.correct).length,unanswered=view.total-correct-incorrect;
   return <section className="friends-results">
     <div className="game-panel friends-result-hero" data-winner={self?.rank===1}><div className="friends-section-heading"><h2>Game complete!</h2><span className="friends-note">{view.rankings.length} players</span></div>
-      <div className="friends-personal-result"><div><span className="friends-eyebrow">Your score</span><strong>{self?.correct??0}<small> / {view.total}</small></strong></div><div><span className="friends-eyebrow">Your position</span><strong className="friends-position" data-rank={self?.rank}>{self?(joint?'Joint ':'')+ordinal(self.rank):'–'}<small> place</small></strong></div></div>
+      <div className="friends-personal-result"><div><span className="friends-eyebrow">Your score</span><strong>{self?.correct??0}<small> / {view.total}</small></strong></div><div><span className="friends-eyebrow">Your position</span><strong className="friends-position" data-rank={self?.rank} data-joint={joint}>{joint&&<span className="friends-joint-prefix">Joint </span>}{self?ordinal(self.rank):'–'}<small> place</small></strong></div></div>
       <div className="friends-podium" data-places={new Set(top.map(p=>p.rank)).size}>{(new Set(top.map(p=>p.rank)).size===3?[2,1,3]:[1,2,3]).map(rank=>{const group=top.filter(p=>p.rank===rank);return group.length>0&&<div key={rank} className="friends-podium-place" data-rank={rank}><div className="friends-podium-medal" aria-hidden="true">{rank===1?<Icon name="trophy" size={27}/>:<span/>}</div><div className="friends-podium-names">{group.slice(0,3).map(p=><strong key={p.id}><PlayerAvatar avatar={p.avatar}/>{p.name}</strong>)}{group.length>3&&<small>+{group.length-3} more</small>}</div><span>{group[0].correct} / {view.total}</span><b>{rank}</b></div>;})}</div>
       <div className="friends-table-wrap"><table><thead><tr><th>Rank</th><th>Player</th><th>Correct</th></tr></thead><tbody>{view.rankings.map(p=><tr key={p.id} data-self={p.id===view.self}><td>{p.rank}</td><td><span className="friends-ranking-name"><PlayerAvatar avatar={p.avatar}/><span>{p.name}{p.left?' (left)':''}{p.id===view.self?' (you)':''}</span></span></td><td>{p.correct}/{view.total}</td></tr>)}</tbody></table></div>
       {tied&&<p className="friends-note">{tieNote}</p>}
@@ -341,16 +341,18 @@ function Results({view,room}){
 }
 export function Multiplayer({inviteCode}){
   const room=useRoom(),view=room.view;
-  const previous=useRef(null),[notice,setNotice]=useState('');
+  const previous=useRef(null),[notice,setNotice]=useState(null);
   useEffect(()=>{
-    if(!view){previous.current=null;setNotice('');return;}
+    if(!view){previous.current=null;setNotice(null);return;}
     const old=previous.current;
     previous.current={code:view.code,host:view.host,phase:view.phase};
-    if(old?.code!==view.code)return;
-    if(old.host!==view.host&&view.host===view.self)setNotice('You’re now the host.');
-    else if(['question','countdown'].includes(old.phase)&&view.phase==='lobby')setNotice('The game was abandoned. You’re back in the lobby.');
+    if(old?.code!==view.code){setNotice(null);return;}
+    if(old.phase!==view.phase)setNotice(null);
+    const notify=text=>setNotice({text,code:view.code,phase:view.phase});
+    if(old.host!==view.host&&view.host===view.self)notify('You’re now the host.');
+    else if(['question','countdown'].includes(old.phase)&&view.phase==='lobby')notify('The game was abandoned. You’re back in the lobby.');
   },[view?.code,view?.host,view?.phase,view?.self]);
-  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),4500);return ()=>clearTimeout(timer);},[notice]);
+  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(null),4500);return ()=>clearTimeout(timer);},[notice]);
   useEffect(()=>{
     if(!endpoint)return;
     return warmQuizAssets(countries);
@@ -367,7 +369,7 @@ export function Multiplayer({inviteCode}){
   },[view?.phase]);
   if(!endpoint)return <section className="game-panel friends-entry"><h2>Multiplayer is not configured</h2><p>The game service needs to be deployed before rooms can be created.</p></section>;
   return <div className="game-content friends-content" data-phase={view?.phase??'entry'}>
-    {notice&&<p className="friends-notice" role="status">{notice}</p>}
+    {notice&&notice.code===view?.code&&notice.phase===view?.phase&&<p className={['question','countdown'].includes(view.phase)?'sr-only':'friends-notice'} role="status">{notice.text}</p>}
     {room.error&&<p role="alert" className="storage-warning">{room.error}</p>}
     {room.session&&room.status!=='connected'&&<p role="status">{room.status==='reconnecting'?'Connection lost. Reconnecting…':'Connecting to room…'}</p>}
     {!room.session?<Entry key={inviteCode??''} room={room} inviteCode={inviteCode}/>:view?.phase==='lobby'?<Lobby view={view} send={room.send} connected={room.status==='connected'}/>:view?.phase==='results'?<Results view={view} room={room}/>:view?<Playing view={view} room={room}/>:null}
