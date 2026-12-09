@@ -30,20 +30,23 @@ try{
   }
   await open(host,'Host');
   await host.getByRole('button',{name:'Customise avatar'}).click();
+  assert.equal(await host.locator('.friends-avatar-preview').count(),0);
+  assert.equal(await host.locator('.friends-profile > .friends-avatar').count(),1);
   await host.getByRole('button',{name:'rose colour'}).click();
   await host.getByRole('button',{name:'Wink',exact:true}).click();
   await host.getByRole('button',{name:'Glasses',exact:true}).click();
-  await host.getByRole('button',{name:'Done customising'}).click();
+  await host.getByRole('button',{name:'Done',exact:true}).click();
   await capture(host,'avatar-editor');
   await host.getByRole('button',{name:'Create room'}).click();
   const code=await host.locator('.friends-room-code strong').innerText();
+  assert.ok(await host.getByRole('button',{name:'Start game',exact:true}).isDisabled());
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
   await guest.goto(base+'/?room='+code);
   await guest.getByLabel('Display name').fill('Guest');
   assert.equal(await guest.getByRole('button',{name:'Join room'}).getAttribute('class'),'submit');
   await guest.getByRole('button',{name:'Customise avatar'}).click();
   await guest.getByRole('button',{name:'mint colour'}).click();
-  await guest.getByRole('button',{name:'Done customising'}).click();
+  await guest.getByRole('button',{name:'Done',exact:true}).click();
   assert.equal(await guest.getByLabel('Room code').inputValue(),code);
   await guest.getByRole('button',{name:'Join room'}).click();
   await guest.getByText('2 / 32',{exact:true}).waitFor();
@@ -77,6 +80,13 @@ try{
     await Promise.all([host.getByText(label,{exact:true}).waitFor(),guest.getByText(label,{exact:true}).waitFor()]);
     await Promise.all([host.locator('.friends-question .flag[data-fitted=true]').waitFor(),guest.locator('.friends-question .flag[data-fitted=true]').waitFor()]);
     assert.equal(await host.locator('.friends-question .flag').getAttribute('src'),await guest.locator('.friends-question .flag').getAttribute('src'));
+    await Promise.all([host.locator('.friends-question[data-clue-ready=true]').waitFor(),guest.locator('.friends-question[data-clue-ready=true]').waitFor()]);
+    for(const page of [host,guest]){
+      const info=await page.locator('.friends-question').getAttribute('data-clue-ready-ms');
+      assert.ok(Number.isFinite(Number(info))&&Number(info)>=0,'local clue readiness measurement');
+      const zoom=Number(await page.locator('.friends-question .world').getAttribute('data-zoom'));
+      assert.ok(zoom>=1.05,'geographic clue starts framed with context');
+    }
     assert.equal(await host.locator('.friends-results').count(),0);
     assert.match(await host.getByLabel('Time remaining').innerText(),/^\d+s$/);
     const geometry=await guest.evaluate(()=>['.friends-question .map-picture','.friends-question .flag-picture','.friends-question .choices'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);}));
@@ -94,6 +104,7 @@ try{
       assert.ok(mobileLayout.players<=mobileLayout.question,'player status above question on mobile');
       assert.ok(mobileLayout.answers<=mobileLayout.height,'answer choices fit in the mobile viewport');
       const roundRect=await guest.locator('.friends-round').boundingBox();
+      assert.ok(await guest.locator('.friends-playing-layout').evaluate(el=>getComputedStyle(el).getPropertyValue('--round-height').includes('svh')),'stable mobile viewport units');
       assert.ok(Math.abs(roundRect.height-countdownRect.height)<=1,'round height remains stable');
       assert.ok(Math.abs(roundRect.y-countdownRect.y)<=1,'round position remains stable');
       const skipRect=await guest.getByRole('button',{name:'Skip question',exact:true}).boundingBox();
@@ -120,9 +131,9 @@ try{
   assert.equal(await host.locator('.friends-review .friends-incorrect').count(),1);
   await host.getByRole('button',{name:'Incorrect',exact:true}).click();
   assert.equal(await host.locator('.friends-review li').count(),1);
-  await host.getByRole('button',{name:'Compare answers'}).click();
+  await host.getByRole('button',{name:/^Compare answers:/}).click();
   assert.equal(await host.locator('.friends-comparison-grid img').count(),2);
-  await host.getByRole('button',{name:'Hide comparison'}).click();
+  await host.getByRole('button',{name:/^Hide comparison:/}).click();
   await host.getByRole('button',{name:'Unanswered',exact:true}).click();
   assert.equal(await host.locator('.friends-review li').count(),9);
   await host.getByRole('button',{name:'Correct',exact:true}).click();
@@ -164,7 +175,7 @@ try{
   }
   await host.getByRole('tab',{name:'Question style',exact:true}).click();
   await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="flag"]').click();
-  await host.getByRole('tab',{name:'Difficulty',exact:true}).click();
+  await host.getByRole('tab',{name:'Answers',exact:true}).click();
   await host.locator('.friends-settings-editor .setting-mode .setting-option[data-value="type"]').click();
   await guest.locator('.friends-settings-summary [data-setting="mode"][data-value="type"]').waitFor();
   await host.getByRole('button',{name:'Start game',exact:true}).click();

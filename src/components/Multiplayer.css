@@ -376,3 +376,46 @@
 /* Let the strip retain the same height during all round phases. */
 @media(max-width:800px){.friends-players-playing ul{min-height:36px}.friends-playing-layout{--round-height:clamp(410px,calc(100dvh - 164px),600px)}}
 .friends-players-playing .friends-avatar-status[data-status=answered]{box-shadow:0 0 0 1px var(--surface)}
+
+/* Gameplay readiness and the final visual polish. */
+.friends-question .clues{animation:none}
+.friends-countdown-body{animation:friends-countdown-enter 120ms ease-out both}
+@keyframes friends-countdown-enter{from{opacity:.75}to{opacity:1}}
+.friends-avatar-editor-actions{display:flex;justify-content:space-between;gap:8px}
+.friends-avatar-editor-actions button{min-height:44px;flex:1}
+.friends-avatar-option-check{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;border-radius:50%;width:16px;height:16px;color:var(--surface);background:var(--ink);pointer-events:none}
+.friends-entry .friends-code-input::placeholder{letter-spacing:normal;font-size:.88rem}
+.friends-lobby-footer .submit:disabled{opacity:1;background:var(--raised);border-color:var(--line);color:var(--muted);cursor:default;box-shadow:none;filter:none}
+.friends-avatar-status{width:13px;height:13px;border-width:1.5px;right:-3px;bottom:-2px}
+.friends-avatar-status[data-status=answered] svg{animation:friends-status-in 160ms ease-out both}
+@keyframes friends-status-in{from{opacity:.4;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+.friends-result-hero[data-winner=true] .friends-podium-place[data-rank="1"] .friends-podium-medal svg{animation:friends-winner 650ms 230ms ease-out both}
+@keyframes friends-winner{0%{transform:scale(.85)}45%{transform:scale(1.2) rotate(-6deg)}75%{transform:scale(1.05) rotate(3deg)}100%{transform:scale(1)}}
+.friends-review li{display:block;padding:0}
+.friends-review-row{display:grid;grid-template-columns:22px 40px minmax(0,1fr) 24px 16px;align-items:center;gap:8px;width:100%;min-width:0;text-align:left;padding:9px 0;color:inherit;border:0;border-radius:var(--radius-sm);background:transparent;font:inherit}
+button.friends-review-row{cursor:pointer;min-height:48px}
+button.friends-review-row[aria-expanded=true]{background:var(--raised)}
+.friends-review-chevron{display:grid;place-items:center;color:var(--muted)}
+.friends-review-row[aria-expanded=true] .friends-review-chevron svg{transform:rotate(180deg)}
+.friends-review-comparison{padding:0 0 9px 30px}
+@media(hover:hover){button.friends-review-row:hover{background:var(--raised)}}
+@media(min-width:801px) and (min-height:780px){
+ .friends-playing-layout{--round-height:clamp(540px,calc(100svh - 200px),660px)}
+ .friends-question[data-mode=choice]:not([data-clue=locate]):not([data-clue=reverse]){grid-template-rows:44px minmax(0,1fr) 152px 44px}
+ .friends-question .choices:not(.flag-choices) button{font-size:1rem}
+}
+@media(max-width:800px){
+ /* Stable small viewport avoids jumping when mobile browser chrome hides. */
+ .friends-playing-layout{--round-height:clamp(410px,calc(100svh - 164px),600px)}
+ .friends-question .clues-both{grid-template-rows:minmax(54px,.8fr) minmax(80px,1.2fr)}
+ .friends-question .clues-both .map-toolbar .map-controls{background:transparent;box-shadow:none;border:0;gap:0}
+ .friends-question .clues-both .map-toolbar .map-controls button{position:relative;background:transparent;border:0;width:40px;height:40px}
+ .friends-question .clues-both .map-toolbar .map-controls button::before{content:"";position:absolute;inset:5px;background:#151719d9;border:1px solid #ffffff45;border-radius:6px}
+ .friends-question .clues-both .map-toolbar .map-controls button svg{position:relative;width:16px;height:16px}
+ .friends-question .clues-both .map-toolbar .imagery-credit{background:none;text-shadow:0 1px 3px #000,0 0 3px #000}
+ .friends-review-row{grid-template-columns:16px 34px minmax(0,1fr) 24px 16px;gap:5px}
+ .friends-review-comparison{padding-left:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .friends-countdown-body,.friends-avatar-status[data-status=answered] svg,.friends-result-hero[data-winner=true] .friends-podium-medal svg{animation:none}
+}

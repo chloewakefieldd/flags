@@ -29,6 +29,7 @@ const paths = {
   compare: <><rect x="3" y="5" width="7" height="14" rx="1"/><rect x="14" y="5" width="7" height="14" rx="1"/><path d="M10 9h4m-4 6h4"/></>,
   letters: <><path d="m3 19 5-14 5 14M5 14h6M16 10h5m-5 9h5M18.5 10v9"/></>,
   layersAlt: <><path d="m12 3 9 5-9 5-9-5 9-5Zm-8 9 8 5 8-5m-16 5 8 5 8-5"/></>,
+  share: <><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></>,
   copy: <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>,
   trophy: <><path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4M12 14v5m-5 2h10"/></>,
   checkCircle: <><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5 5.5-6"/></>,

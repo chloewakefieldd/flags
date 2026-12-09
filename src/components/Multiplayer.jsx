@@ -11,6 +11,7 @@ import {useGameKeys} from '../hooks/useGameKeys';
 import {AvatarEditor,PlayerAvatar} from './PlayerAvatar';
 import {normaliseAvatar} from '../engine/avatar.js';
 import {roomURL} from '../engine/routes.js';
+import {warmQuizAssets,questionAssetsReady} from './multiplayerAssets';
 import './Multiplayer.css';
 
 const endpoint=(import.meta.env.VITE_MULTIPLAYER_URL??'').replace(/\/$/,'');
@@ -41,7 +42,10 @@ function useRoom(){
         if(stopped||myGeneration!==generation.current)return;
         let message;try{message=JSON.parse(event.data);}catch{return;}
         if(message.type==='state'){
-          retry=0;offset.current=message.view.now-Date.now();setView(message.view);setStatus('connected');
+          retry=0;offset.current=message.view.now-Date.now();
+          const incoming=message.view,received=performance.now();
+          setView(old=>({...incoming,receivedAt:incoming.phase==='question'&&old?.phase==='question'&&old.game===incoming.game&&old.index===incoming.index?old.receivedAt:received}));
+          setStatus('connected');
         }else if(message.type==='error'){
           if(message.fatal)forget(message.message);else setError(message.message);
         }
@@ -88,8 +92,8 @@ function Entry({room,inviteCode}){
     <h2>Play with friends</h2><p>Create a room or enter a friend's six-character code.</p>
     <form onSubmit={e=>{e.preventDefault();if(!disabled&&(joining||!code))room.enter(name,joining?code:'',avatar);}}>
       <div className="friends-profile"><PlayerAvatar avatar={avatar}/><div><label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required/></label><button type="button" className="hint-button friends-avatar-toggle" aria-expanded={editing} aria-controls="friends-avatar-options" onClick={()=>setEditing(v=>!v)}>{editing?'Done customising':'Customise avatar'}</button></div></div>
-      {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar}/></div>}
-      <label>Room code<input className="friends-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6))} placeholder="ABC234" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"/></label>
+      {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar} onDone={()=>setEditing(false)}/></div>}
+      <label>Room code (optional)<input className="friends-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6))} placeholder="Enter a friend’s room code" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"/></label>
       <div className="friends-actions"><button type="button" className={code?'hint-button':'submit'} disabled={disabled} onClick={()=>room.enter(name,'',avatar)}>Create room</button><button type="submit" className={joining?'submit':'hint-button'} disabled={disabled||!joining}>Join room</button></div>
     </form>
   </section>;
@@ -99,7 +103,7 @@ const fields=[
   ['clue','Question style',Object.entries(questionLabels)],
   ['region','Region',['World',...Object.keys(regions)].map(v=>[v,v,v==='World'?countries.length:regions[v].split(' ').length])],
   ['mode','Answer method',[['choice','Multiple choice'],['type','Type answer']]],
-  ['difficulty','Multiple choice',[['random','Random'],['similar','Challenging']]],
+  ['difficulty','Difficulty',[['random','Random'],['similar','Challenging']]],
   ['spelling','Spelling',[['exact','Exact'],['flexible','Flexible']]],
   ['length','Questions',[['10','10 countries'],['20','20 countries'],['50','50 countries'],['all','All countries']]],
   ['seconds','Time per question',timeLimits.map(v=>[v,v+' seconds'])]
@@ -108,7 +112,7 @@ const categories=[
   ['question','Question style','flag',['clue']],
   ['region','Region','globe',['region']],
   ['game','Game length','game',['length','seconds']],
-  ['answers','Difficulty','target',['mode','difficulty','spelling']]
+  ['answers','Answers','target',['mode','difficulty','spelling']]
 ];
 const fieldIcons={clue:{both:'flagMap',flag:'flag',map:'map',reverse:'grid',locate:'locate',mixed:'shuffle'},mode:{choice:'grid',type:'keyboard'},difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 function fieldValue(settings,key){
@@ -156,7 +160,7 @@ function LobbySettings({settings,host,connected,send}){
 function PlayerName({player,view,playing}){
   const answered=view.phase==='question'&&player.answered;
   const status=!player.connected?'Disconnected':answered?'Answered':view.phase==='question'?'Thinking':'Ready';
-  return <div className="friends-identity"><span className="friends-avatar-wrap"><PlayerAvatar avatar={player.avatar}/>{playing&&<span className="friends-avatar-status" data-status={!player.connected?'offline':answered?'answered':'waiting'} title={status} aria-hidden="true">{!player.connected?<Icon name="minusCircle" size={12}/>:answered?<Icon name="check" size={12}/>:null}</span>}</span><div className="friends-name"><strong>{player.name}{player.id===view.self?' (you)':''}</strong>{!playing&&player.id===view.host&&<small>Host</small>}</div></div>;
+  return <div className="friends-identity"><span className="friends-avatar-wrap"><PlayerAvatar avatar={player.avatar}/>{playing&&<span className="friends-avatar-status" data-status={!player.connected?'offline':answered?'answered':'waiting'} title={status} aria-hidden="true">{!player.connected?<Icon name="minusCircle" size={10}/>:answered?<Icon name="check" size={10}/>:null}</span>}</span><div className="friends-name"><strong>{player.name}{player.id===view.self?' (you)':''}</strong>{!playing&&player.id===view.host&&<small>Host</small>}</div></div>;
 }
 function Players({view,send,canKick=false,playing=false}){
   const players=[...view.players].sort((a,b)=>Number(b.id===view.host)-Number(a.id===view.host)||Number(b.id===view.self)-Number(a.id===view.self));
@@ -189,7 +193,7 @@ function RoomCode({code}){
     }catch{setCopyStatus('Unable to copy. Room code: '+code);}
     reset.current=setTimeout(()=>setCopyStatus(''),2200);
   }
-  return <section className="game-panel friends-room-code"><div><span className="friends-eyebrow">Room code</span><strong>{code}</strong></div><button type="button" className="hint-button friends-copy" onClick={()=>copy()}><Icon name={copyStatus==='Copied'?'check':'copy'} size={17}/>{copyStatus==='Copied'?'Copied':'Copy code'}</button><button type="button" className="hint-button friends-copy" onClick={()=>copy(true)}><Icon name={copyStatus==='Link copied'?'check':'next'} size={17}/>{copyStatus==='Link copied'?'Link copied':copyStatus==='Shared'?'Shared':'Share invite'}</button><span role="status" className="sr-only">{copyStatus}</span></section>;
+  return <section className="game-panel friends-room-code"><div><span className="friends-eyebrow">Room code</span><strong>{code}</strong></div><button type="button" className="hint-button friends-copy" onClick={()=>copy()}><Icon name={copyStatus==='Copied'?'check':'copy'} size={17}/>{copyStatus==='Copied'?'Copied':'Copy code'}</button><button type="button" className="hint-button friends-copy" onClick={()=>copy(true)}><Icon name={copyStatus==='Link copied'||copyStatus==='Shared'?'check':'share'} size={17}/>{copyStatus==='Link copied'?'Link copied':copyStatus==='Shared'?'Shared':'Share invite'}</button><span role="status" className="sr-only">{copyStatus}</span></section>;
 }
 function Lobby({view,send,connected}){
   const host=view.self===view.host;
@@ -246,9 +250,31 @@ function LocationClue({country,locked,answer}){
   return <div className="locate-clue" ref={slot}><h2>{country.name}</h2><RegionalMap target={country} locked={locked} onPick={c=>answer(c.id)} maxHeight={limit}/></div>;
 }
 function Question({view,send,connected,offset,error}){
-  const q=view.question,country=countryById.get(q.target);
+  const q=view.question,country=countryById.get(q.target),panel=useRef(null);
   const [guess,setGuess]=useState(''),[pending,setPending]=useState(false),[picked,setPicked]=useState(null);
   useEffect(()=>{if(!connected||error)setPending(false);},[connected,error]);
+  // Local diagnostic: message reception to decoded clue assets plus a
+  // rendering opportunity. This is not a network or exact paint measurement
+  // and must never alter the authoritative timer or answer scoring.
+  useEffect(()=>{
+    let active=true,frame=0;
+    const node=panel.current;
+    if(q.clue==='locate')return;
+    questionAssetsReady(q).then(async ready=>{
+      if(!active||!ready)return;
+      const images=[...node.querySelectorAll('.flag,.choice-flag')];
+      try{await Promise.all(images.map(img=>typeof img.decode==='function'?img.decode():Promise.resolve()));}catch{return;}
+      if(!active)return;
+      frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{
+        if(!active)return;
+        const elapsed=Math.max(0,performance.now()-view.receivedAt);
+        node.dataset.clueReady='true';
+        node.dataset.clueReadyMs=String(Math.round(elapsed));
+        if(Number.isFinite(view.receivedAt))performance.measure('flags:multiplayer:clue-ready',{start:view.receivedAt,end:performance.now()});
+      });});
+    });
+    return ()=>{active=false;cancelAnimationFrame(frame);};
+  },[view.game,view.index]);
   const locked=!connected||view.submitted||pending;
   const selected=view.submitted?view.ownAnswer??picked:picked;
   function answer(value){if(!locked&&send({type:'answer',game:view.game,index:view.index,answer:value})){setPicked(value);setPending(true);}}
@@ -258,11 +284,11 @@ function Question({view,send,connected,offset,error}){
     if(index<0||!q.choices[index])return false;
     answer(q.choices[index]);return true;
   });
-  return <section className="game-panel friends-round friends-question" data-clue={q.clue} data-mode={q.mode}>
+  return <section ref={panel} className="game-panel friends-round friends-question" data-clue={q.clue} data-mode={q.mode}>
     <RoundHeader view={view} offset={offset}/>
     <div className={'clues clues-'+q.clue}>
       {['both','flag'].includes(q.clue)&&<figure className="clue flag-clue"><Flag country={country}/></figure>}
-      {['both','map'].includes(q.clue)&&<figure className="clue"><SatelliteMap country={country}/></figure>}
+      {['both','map'].includes(q.clue)&&<figure className="clue"><SatelliteMap country={country} autoFrame/></figure>}
       {q.clue==='locate'&&<LocationClue country={country} locked={locked} answer={answer}/>}
       {q.clue==='reverse'&&<div className="reverse-prompt">{country.name}</div>}
     </div>
@@ -292,7 +318,7 @@ function Results({view,room}){
   const review=view.review.map((q,i)=>({q,i})).filter(({q})=>filter==='all'||(filter==='correct'?q.response?.correct:filter==='incorrect'?q.response?.answer!=null&&!q.response.correct:q.response?.answer==null));
   const correct=view.review.filter(q=>q.response?.correct).length,incorrect=view.review.filter(q=>q.response?.answer!=null&&!q.response.correct).length,unanswered=view.total-correct-incorrect;
   return <section className="friends-results">
-    <div className="game-panel friends-result-hero"><div className="friends-section-heading"><h2>Game complete!</h2><span className="friends-note">{view.rankings.length} players</span></div>
+    <div className="game-panel friends-result-hero" data-winner={self?.rank===1}><div className="friends-section-heading"><h2>Game complete!</h2><span className="friends-note">{view.rankings.length} players</span></div>
       <div className="friends-personal-result"><div><span className="friends-eyebrow">Your score</span><strong>{self?.correct??0}<small> / {view.total}</small></strong></div><div><span className="friends-eyebrow">Your position</span><strong className="friends-position" data-rank={self?.rank}>{self?(joint?'Joint ':'')+ordinal(self.rank):'–'}<small> place</small></strong></div></div>
       <div className="friends-podium" data-places={new Set(top.map(p=>p.rank)).size}>{(new Set(top.map(p=>p.rank)).size===3?[2,1,3]:[1,2,3]).map(rank=>{const group=top.filter(p=>p.rank===rank);return group.length>0&&<div key={rank} className="friends-podium-place" data-rank={rank}><div className="friends-podium-medal" aria-hidden="true">{rank===1?<Icon name="trophy" size={27}/>:<span/>}</div><div className="friends-podium-names">{group.slice(0,3).map(p=><strong key={p.id}><PlayerAvatar avatar={p.avatar}/>{p.name}</strong>)}{group.length>3&&<small>+{group.length-3} more</small>}</div><span>{group[0].correct} / {view.total}</span><b>{rank}</b></div>;})}</div>
       <div className="friends-table-wrap"><table><thead><tr><th>Rank</th><th>Player</th><th>Correct</th></tr></thead><tbody>{view.rankings.map(p=><tr key={p.id} data-self={p.id===view.self}><td>{p.rank}</td><td><span className="friends-ranking-name"><PlayerAvatar avatar={p.avatar}/><span>{p.name}{p.left?' (left)':''}{p.id===view.self?' (you)':''}</span></span></td><td>{p.correct}/{view.total}</td></tr>)}</tbody></table></div>
@@ -307,7 +333,8 @@ function Results({view,room}){
         const status=a?.correct?'Correct':a?.answer!=null?'Incorrect':a?'Skipped':'Time expired';
         const comparison=a?.answer!=null&&!a.correct?(q.mode==='type'?countries.find(c=>c.name.toLowerCase()===String(a.answer).trim().toLowerCase()):countryById.get(a.answer)):null;
         const showMap=['map','locate'].includes(q.clue);
-        return <li key={i}><span className="friends-review-number">{i+1}</span><img src={'/flags/'+q.target+'.svg'} alt=""/><div className="friends-review-answer"><strong>{name}</strong>{!a?.correct&&<p>{a?.answer!=null?'Your answer: '+answer:answer==='Skipped'?'Skipped':'Time expired'}</p>}</div><span className={'friends-review-status '+(a?.correct?'friends-answered':a?.answer!=null?'friends-incorrect':'')} title={status}><Icon name={a?.correct?'checkCircle':a?.answer!=null?'xCircle':'minusCircle'} size={21}/><span className="sr-only">{status}</span></span>{comparison&&<div className="friends-review-comparison"><button type="button" className="hint-button" aria-expanded={expanded===i} onClick={()=>setExpanded(v=>v===i?null:i)}>{expanded===i?'Hide comparison':'Compare answers'}</button>{expanded===i&&<div className="friends-comparison-grid">{[[countryById.get(q.target),'Correct answer'],[comparison,'Your answer']].map(([c,label])=><div key={label}><small>{label}</small><strong>{c.name}</strong>{showMap?<SatelliteMap country={c}/>:<img src={'/flags/'+c.id+'.svg'} alt={c.name+' flag'}/>}</div>)}</div>}</div>}</li>;
+        const row=<><span className="friends-review-number">{i+1}</span><img src={'/flags/'+q.target+'.svg'} alt=""/><div className="friends-review-answer"><strong>{name}</strong>{!a?.correct&&<p>{a?.answer!=null?'Your answer: '+answer:answer==='Skipped'?'Skipped':'Time expired'}</p>}</div><span className={'friends-review-status '+(a?.correct?'friends-answered':a?.answer!=null?'friends-incorrect':'')} title={status}><Icon name={a?.correct?'checkCircle':a?.answer!=null?'xCircle':'minusCircle'} size={21}/><span className="sr-only">{status}</span></span><span className="friends-review-chevron" aria-hidden="true">{comparison&&<Icon name="chevronDown" size={16}/>}</span></>;
+        return <li key={i}>{comparison?<button type="button" className="friends-review-row" aria-label={(expanded===i?'Hide comparison':'Compare answers')+': '+name} aria-expanded={expanded===i} onClick={()=>setExpanded(v=>v===i?null:i)}>{row}</button>:<div className="friends-review-row">{row}</div>}{comparison&&expanded===i&&<div className="friends-review-comparison"><div className="friends-comparison-grid">{[[countryById.get(q.target),'Correct answer'],[comparison,'Your answer']].map(([c,label])=><div key={label}><small>{label}</small><strong>{c.name}</strong>{showMap?<SatelliteMap country={c} autoFrame/>:<img src={'/flags/'+c.id+'.svg'} alt={c.name+' flag'}/>}</div>)}</div></div>}</li>;
       })}</ol>{review.length===0&&<p className="friends-note">No answers in this category.</p>}
     </div>
   </section>;
@@ -325,10 +352,9 @@ export function Multiplayer({inviteCode}){
   },[view?.code,view?.host,view?.phase,view?.self]);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(''),4500);return ()=>clearTimeout(timer);},[notice]);
   useEffect(()=>{
-    if(!room.session)return;
-    // The shared map is safe to cache before any question is revealed.
-    const image=new Image();image.src='/geography/earth.webp';
-  },[room.session?.code]);
+    if(!endpoint)return;
+    return warmQuizAssets(countries);
+  },[]);
   useEffect(()=>{
     if(!['question','countdown'].includes(view?.phase))return;
     function guard(e){

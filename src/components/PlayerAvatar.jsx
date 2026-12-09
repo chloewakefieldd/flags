@@ -15,12 +15,12 @@ export function PlayerAvatar({avatar,className=''}) {
 }
 const eyeNames={dot:'Bright eyes',happy:'Happy eyes',wink:'Wink',sleepy:'Sleepy eyes'};
 const mouthNames={smile:'Smile',grin:'Grin',o:'Surprised',cat:'Cat smile'};
-export function AvatarEditor({value,onChange}){
+export function AvatarEditor({value,onChange,onDone}){
   const parts=normaliseAvatar(value).split('.');if(parts.length===3)parts.push('none');
   const update=(index,next)=>onChange(normaliseAvatar(parts.map((part,i)=>i===index?next:part).join('.')));
   return <fieldset className="friends-avatar-editor"><legend>Your avatar</legend>
-    <div className="friends-avatar-preview"><PlayerAvatar avatar={value}/><button type="button" className="hint-button" onClick={()=>onChange(randomAvatar())}><Icon name="shuffle" size={18}/> Randomise</button></div>
-    <div className="friends-avatar-colours" role="group" aria-label="Avatar colour">{Object.entries(avatarColours).map(([name,colour])=><button type="button" key={name} aria-label={name+' colour'} aria-pressed={parts[0]===name} onClick={()=>update(0,name)}><span style={{background:colour}}/>{parts[0]===name&&<Icon name="check" size={16}/>}</button>)}</div>
-    {[[1,'Eyes',avatarEyes,eyeNames],[2,'Expression',avatarMouths,mouthNames],[3,'Accessories',avatarAccessories,{none:'No accessory',glasses:'Glasses',stars:'Stars',crown:'Crown',ears:'Little ears'}]].map(([index,label,options,names])=><div key={label} className="friends-avatar-options"><span>{label}</span><div role="group" aria-label={label} style={{'--avatar-options':options.length}}>{options.map(option=><button type="button" key={option} aria-label={names[option]} title={names[option]} aria-pressed={parts[index]===option} onClick={()=>update(index,option)}><PlayerAvatar avatar={parts.map((part,i)=>i===index?option:part).join('.')}/></button>)}</div></div>)}
+     <div className="friends-avatar-colours" role="group" aria-label="Avatar colour">{Object.entries(avatarColours).map(([name,colour])=><button type="button" key={name} aria-label={name+' colour'} aria-pressed={parts[0]===name} onClick={()=>update(0,name)}><span style={{background:colour}}/>{parts[0]===name&&<Icon name="check" size={16}/>}</button>)}</div>
+    {[[1,'Eyes',avatarEyes,eyeNames],[2,'Expression',avatarMouths,mouthNames],[3,'Accessories',avatarAccessories,{none:'No accessory',glasses:'Glasses',stars:'Stars',crown:'Crown',ears:'Little ears'}]].map(([index,label,options,names])=><div key={label} className="friends-avatar-options"><span>{label}</span><div role="group" aria-label={label} style={{'--avatar-options':options.length}}>{options.map(option=><button type="button" key={option} aria-label={names[option]} title={names[option]} aria-pressed={parts[index]===option} onClick={()=>update(index,option)}><PlayerAvatar avatar={parts.map((part,i)=>i===index?option:part).join('.')}/>{parts[index]===option&&<span className="friends-avatar-option-check"><Icon name="check" size={12}/></span>}</button>)}</div></div>)}
+    <div className="friends-avatar-editor-actions"><button type="button" className="hint-button" onClick={()=>onChange(randomAvatar())}><Icon name="shuffle" size={18}/> Randomise</button><button type="button" className="submit" onClick={onDone}>Done</button></div>
   </fieldset>;
 }
