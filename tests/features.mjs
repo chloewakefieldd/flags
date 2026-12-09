@@ -278,6 +278,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
     assert.ok(page.url().endsWith('#games/aroundtheworld'),'canonical game route survives reload');
     assert.equal(await page.locator('.around-the-world-map [data-claimed="true"]').count(),1,'saved game progress survives reload');
+    assert.equal(await page.locator('.around-the-world-count strong').textContent(),'1 / 195');
+    assert.equal(await page.getByRole('progressbar',{name:'World progress',exact:true}).count(),0);
     assert.equal(await page.locator('.around-the-world-world-svg g[data-highlighted="true"]').count(),0,'saved progress does not replay a gold flash');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     const currentFlag=await flagImage.getAttribute('src');
@@ -465,7 +467,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         const cards=[...document.querySelectorAll('.around-the-world-region-card')];
         const flag=layout.querySelector('.around-the-world-question .flag-picture').getBoundingClientRect(),map=layout.querySelector('.around-the-world-map-frame').getBoundingClientRect(),svg=layout.querySelector('.around-the-world-world-svg').getBoundingClientRect();
         const clues={centreDelta:Math.abs((flag.top+flag.bottom-map.top-map.bottom)/2),aspect:svg.width/svg.height};
-        const sections=Object.fromEntries(['.screen-navigation','.help-title','.game-header','.around-the-world-progress','.around-the-world-map-visual','.around-the-world-controls','.around-the-world-regional','.around-the-world-feedback','.around-the-world-choices','.around-the-world-actions'].map(selector=>{const node=document.querySelector(selector);const b=node?.getBoundingClientRect();return [selector,b?[b.top+scrollY,b.height]:null];}));
+        const sections=Object.fromEntries(['.screen-navigation','.help-title','.game-header','.around-the-world-map-visual','.around-the-world-controls','.around-the-world-regional','.around-the-world-feedback','.around-the-world-choices','.around-the-world-actions'].map(selector=>{const node=document.querySelector(selector);const b=node?.getBoundingClientRect();return [selector,b?[b.top+scrollY,b.height]:null];}));
         return {viewport:[innerWidth,innerHeight],layoutViewport:[document.documentElement.clientWidth,document.documentElement.clientHeight],visualViewport:[visualViewport?.width,visualViewport?.height],density:getComputedStyle(document.querySelector('.games-screen')).getPropertyValue('--phone-density').trim(),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],bottom:r.bottom+scrollY,clues,sections,cards:cards.map(card=>{const b=card.getBoundingClientRect();return {name:card.innerText,bottom:b.bottom+scrollY};})};
       });
       assert.ok(bounds.scroll[0]<=bounds.viewport[0]+1&&bounds.scroll[1]<=bounds.viewport[1]+1&&bounds.bottom<=bounds.viewport[1]+1&&bounds.cards.every(card=>card.bottom<=bounds.viewport[1]+1),label+' fits without scrolling: '+JSON.stringify(bounds));
