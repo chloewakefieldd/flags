@@ -2,6 +2,8 @@ import countries from '../src/countries.json';
 import {DurableObject} from 'cloudflare:workers';
 import {newRoom,connect,disconnect,command,tick,nextDeadline,viewFor,displayName} from '../src/engine/multiplayer.js';
 
+import {normaliseAvatar} from '../src/engine/avatar.js';
+
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const tokenPattern=/^[a-zA-Z0-9_-]{32,128}$/;
 const json=(value,status=200)=>Response.json(value,{status});
@@ -14,7 +16,7 @@ const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>alphabet[
 const cors=(response,origin)=>{const headers=new Headers(response.headers);headers.set('Access-Control-Allow-Origin',origin);headers.set('Vary','Origin');headers.set('Access-Control-Allow-Methods','POST, OPTIONS');headers.set('Access-Control-Allow-Headers','Content-Type');return new Response(response.body,{status:response.status,headers});};
 export default {
   async fetch(request,env){
-    if(request.method==='GET'&&new URL(request.url).pathname==='/health')return Response.json({status:'ok',service:'flags-multiplayer',protocol:1,revision:2},{headers:{'Cache-Control':'no-store'}});
+    if(request.method==='GET'&&new URL(request.url).pathname==='/health')return Response.json({status:'ok',service:'flags-multiplayer',protocol:1,revision:3},{headers:{'Cache-Control':'no-store'}});
     const origin=request.headers.get('Origin');
     const allowed=new Set((env.ALLOWED_ORIGINS||'https://flags.chloewakefield.co.uk').split(','));
     if(!allowed.has(origin))return json({error:'Origin not allowed.'},403);
@@ -27,11 +29,11 @@ export default {
         if(+(request.headers.get('content-length')||0)>4096)return cors(json({error:'Request too large.'},413),origin);
         const body=await request.text();
         if(body.length>4096)return cors(json({error:'Request too large.'},413),origin);
-        const name=displayName(JSON.parse(body).name);
+        const profile=JSON.parse(body),name=displayName(profile.name),avatar=normaliseAvatar(profile.avatar);
         for(let i=0;i<5;i++){
           const roomCode=code(),token=crypto.randomUUID();
           const stub=env.ROOMS.get(env.ROOMS.idFromName(roomCode));
-          const result=await stub.fetch('https://room/create',{method:'POST',body:JSON.stringify({code:roomCode,token,name,id:crypto.randomUUID()})});
+          const result=await stub.fetch('https://room/create',{method:'POST',body:JSON.stringify({code:roomCode,token,name,avatar,id:crypto.randomUUID()})});
           if(result.status===409)continue;
           return cors(result,origin);
         }
@@ -82,15 +84,15 @@ export class QuizRoom extends DurableObject {
     await this.advance(now);
     if(new URL(request.url).pathname==='/create'&&request.method==='POST'){
       if(this.room)return json({error:'Room exists.'},409);
-      const {code,token,name,id}=await request.json();
-      this.room=newRoom(code,{token,name,id},now);await this.persist();return json({code,token},201);
+      const {code,token,name,avatar,id}=await request.json();
+      this.room=newRoom(code,{token,name,avatar,id},now);await this.persist();return json({code,token},201);
     }
     if(!this.room)return rejectSocket('Room not found or expired.');
     if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'WebSocket required.'},426);
     const url=new URL(request.url),token=url.searchParams.get('token');
     if(!tokenPattern.test(token??''))return json({error:'Invalid session.'},400);
     let id;
-    try{id=connect(this.room,{token,name:url.searchParams.get('name'),id:crypto.randomUUID()},now);}
+    try{id=connect(this.room,{token,name:url.searchParams.get('name'),avatar:url.searchParams.get('avatar'),id:crypto.randomUUID()},now);}
     catch(e){
       return rejectSocket(e.message);
     }

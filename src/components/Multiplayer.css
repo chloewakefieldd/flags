@@ -213,3 +213,100 @@
  .friends-ring-progress,.friends-timer-track>span{transition:none}
  .friends-countdown .friends-countdown-ring .friends-clock,.friends-podium-place,.friends-question .clues{animation:none}
 }
+
+/* Final multiplayer layout refinements. Reserve answer space before sizing clues. */
+.friends-content{width:min(100%,1280px)}
+.friends-eyebrow{text-transform:none;letter-spacing:0}
+.friends-room-code{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.friends-room-code .friends-copy{width:auto;min-width:112px;padding-inline:12px}
+.friends-settings-editor .settings-panel{height:auto;min-height:0;overflow:visible;padding:2px}
+.friends-settings-recap{font-size:.8rem;line-height:1.5;text-align:center;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;width:100%}
+.friends-settings-summary .setting-option-body{grid-template-rows:44px minmax(36px,auto);align-items:center}
+.friends-settings-summary .setting-option-copy{grid-template-rows:auto 1em;gap:3px;align-self:center}
+.friends-settings-summary .setting-option-copy:not(:has(small))::after{content:"";display:block}
+.friends-wait{font-size:.82rem}
+.friends-avatar{display:block;overflow:hidden;border:0;background:transparent}
+.friends-avatar-editor{border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;min-width:0;display:grid;gap:12px;margin:0}
+.friends-avatar-editor legend{padding:0 5px;font-weight:700}
+.friends-avatar-preview{display:flex;justify-content:center;align-items:center;gap:16px}
+.friends-avatar-preview .friends-avatar{width:88px;height:88px}
+.friends-avatar-preview button{display:flex;gap:6px;align-items:center;min-height:44px}
+.friends-avatar-colours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.friends-avatar-colours button,.friends-avatar-options button{position:relative;display:grid;place-items:center;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:var(--radius-sm);padding:5px;min-height:44px}
+.friends-avatar-colours button[aria-pressed=true],.friends-avatar-options button[aria-pressed=true]{border-color:var(--selected-line);box-shadow:inset 0 0 0 1px var(--selected-line);background:var(--selected)}
+.friends-avatar-colours button span{width:27px;height:27px;border-radius:50%}
+.friends-avatar-colours button svg{position:absolute;color:#39313d}
+.friends-avatar-options{display:grid;gap:5px}
+.friends-avatar-options>span{font-size:.82rem;color:var(--muted)}
+.friends-avatar-options>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.friends-avatar-options button .friends-avatar{width:36px;height:36px}
+.friends-players-playing .friends-status-dot{background:transparent;border:1px solid var(--muted);width:8px;height:8px}
+.friends-players-playing [data-self=true] .friends-name strong{color:var(--ink)}
+.friends-round-header[data-countdown=true] .friends-timer-track{visibility:hidden}
+.friends-playing-layout{--round-height:clamp(430px,calc(100dvh - 200px),540px)}
+.friends-question[data-mode=choice]:not([data-clue=locate]):not([data-clue=reverse]){grid-template-rows:44px minmax(0,1fr) 136px 44px}
+.friends-question .choices:not(.flag-choices){grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);min-height:0}
+.friends-question .choices:not(.flag-choices) button{min-height:0;height:100%;font-size:.95rem;line-height:1.16;overflow-wrap:anywhere}
+.friends-question .choice-name{text-wrap:wrap}
+.friends-answer-footer{position:relative;justify-content:center;border-top:0;padding-top:0}
+.friends-answer-footer .hint-button{margin:0;min-height:44px;border-color:transparent;color:var(--muted);padding-inline:20px}
+.friends-answer-footer p:empty{display:none}
+.friends-answer-footer[data-locked=true] .hint-button{display:none}
+.friends-answer-footer p{text-align:center;justify-content:center}
+.friends-countdown-ring{width:148px;height:148px}
+.friends-countdown .friends-countdown-ring .friends-clock{font-size:4.1rem}
+.friends-podium-names strong{display:flex;align-items:center;justify-content:center;gap:5px;overflow-wrap:anywhere;min-width:0}
+.friends-podium-names .friends-avatar{width:26px;height:26px}
+.friends-ranking-name{display:flex;align-items:center;gap:8px;min-width:0}
+.friends-ranking-name .friends-avatar{width:28px;height:28px}
+.friends-ranking-name>span{min-width:0;overflow-wrap:anywhere}
+.friends-personal-result{grid-template-columns: .85fr 1.15fr}
+.friends-personal-result .friends-position{font-size:clamp(1.5rem,3.3vw,2.25rem)}
+.friends-position[data-rank="1"]{color:#937013}
+.friends-position[data-rank="2"]{color:#656a73}
+.friends-position[data-rank="3"]{color:#995b31}
+:root[data-theme=dark] .friends-position[data-rank="1"]{color:#e9c85e}
+:root[data-theme=dark] .friends-position[data-rank="2"]{color:#c7c9ce}
+:root[data-theme=dark] .friends-position[data-rank="3"]{color:#d49a6d}
+.friends-review-filters{grid-template-columns:repeat(4,minmax(0,1fr));background:transparent;padding:0;gap:5px}
+.friends-review-filters button{display:grid;gap:2px;min-height:54px;border-color:var(--line);background:var(--field);font-size:.7rem}
+.friends-review-filters button strong{font-size:1.25rem;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.friends-review-filters [data-filter=correct] strong{color:var(--correct)}
+.friends-review-filters [data-filter=incorrect] strong{color:var(--incorrect)}
+.friends-answer-distribution{display:flex;height:5px;overflow:hidden;border-radius:999px;background:var(--raised)}
+.friends-answer-distribution [data-kind=correct]{background:var(--correct)}
+.friends-answer-distribution [data-kind=incorrect]{background:var(--incorrect)}
+.friends-answer-distribution [data-kind=unanswered]{background:var(--muted)}
+@media(min-width:801px) and (min-height:760px){
+ .friends-result-hero{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto}
+}
+@media(max-width:800px){
+ .friends-room-code{grid-template-columns:minmax(0,1fr) auto}
+ .friends-room-code>div{grid-row:span 2}
+ .friends-room-code .friends-copy{font-size:.78rem;min-height:40px;min-width:108px}
+ .friends-playing-layout{--round-height:clamp(410px,calc(100dvh - 154px),610px)}
+ .friends-players-playing{display:flex;align-items:center;gap:8px;padding:5px 9px;min-width:0;min-height:40px}
+ .friends-players-playing .friends-player-progress{order:2;flex:none;font-size:.7rem;max-width:88px;text-align:right}
+ .friends-players-playing ul{order:1;flex:1;min-width:0;padding:0}
+ .friends-players-playing li{height:29px}
+ .friends-question[data-mode=choice]:not([data-clue=locate]):not([data-clue=reverse]){grid-template-rows:44px minmax(0,1fr) 142px 44px}
+ .friends-question .choices:not(.flag-choices) button{font-size:.91rem;padding:5px 6px;gap:5px;line-height:1.15}
+ .friends-question .choice-letter{padding-inline:4px}
+ .friends-choice-tick{width:14px}
+ .friends-question .clues-both{grid-template-rows:minmax(55px,.75fr) minmax(82px,1.25fr)}
+ .friends-question .map-shell{width:min(100%,max(120px,calc(100cqh * 2)));position:relative}
+ .friends-question .map-picture{width:100%}
+ .friends-question .map-shell .map-toolbar{position:absolute;bottom:3px;left:3px;right:3px;width:auto;height:auto;margin:0;align-items:flex-end;pointer-events:none;gap:3px}
+ .friends-question .map-toolbar .imagery-credit{padding:3px 4px;background:#151719cf;color:#fff;border-radius:3px;font-size:.58rem;line-height:1.1;max-width:42%}
+ .friends-question .map-toolbar .map-controls{pointer-events:auto;background:#151719ee;color:#fff}
+ .friends-question .map-toolbar .map-controls button{width:36px;height:36px;color:#fff}
+ .friends-question .map-toolbar .map-controls button:disabled{opacity:.55}
+ .friends-countdown-ring{width:122px;height:122px}
+ .friends-countdown .friends-countdown-ring .friends-clock{font-size:3.6rem}
+ .friends-settings-summary .setting-option-body{grid-template-rows:30px minmax(34px,auto)}
+}
+@media(max-width:360px){.friends-question .choices:not(.flag-choices) button{font-size:.82rem}.friends-review-filters button{font-size:.62rem}}
+@media(max-width:800px) and (max-height:700px){
+ .friends-question .clues-both{grid-template-rows:minmax(54px,.65fr) minmax(80px,1.35fr)}
+ .friends-question .map-toolbar .map-controls button{width:34px;height:34px}
+}

@@ -1,15 +1,20 @@
 // Views are internal identifiers only. The browser address is always the root.
 const gameRoutes=['practice','games/aroundtheworld','games/spot','games/friends'];
-export const isGameRoute=route=>gameRoutes.includes(route);
+export const isGameRoute=route=>gameRoutes.includes(route)||/^games\/friends\/[A-HJ-NP-Z2-9]{6}$/.test(route);
 export const gameRoute=game=>game==='quiz'?'practice':'games/'+game;
-export const gameForRoute=route=>route==='games/aroundtheworld'?'aroundtheworld':route==='games/spot'?'spot':route==='games/friends'?'friends':'quiz';
+export const gameForRoute=route=>route==='games/aroundtheworld'?'aroundtheworld':route==='games/spot'?'spot':(route==='games/friends'||route?.startsWith('games/friends/'))?'friends':'quiz';
 export function readRoute(state=globalThis.history?.state,url=globalThis.location){
   // A shared invitation carries its payload once, then lives in history state.
-  const code=new URLSearchParams(url?.search??'').get('code');
+  const params=new URLSearchParams(url?.search??''),room=params.get('room');
+  if(/^[A-HJ-NP-Z2-9]{6}$/.test(room??''))return 'games/friends/'+room;
+  const code=params.get('code');
   if(code)return 'challenge/'+code;
   const view=state?.flagsView;
   if(typeof view==='string'&&(isGameRoute(view)||view==='home'||view==='progress'||view==='explore'||/^explore\/[a-z]{2}$/.test(view)||view.startsWith('challenge/')))return view;
   return 'home';
+}
+export function roomURL(code,base=globalThis.location.origin){
+  const url=new URL('/',base);url.searchParams.set('room',code);return url.href;
 }
 export function challengeURL(code,base=globalThis.location.origin){
   const url=new URL('/',base);

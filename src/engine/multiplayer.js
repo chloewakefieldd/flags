@@ -1,5 +1,6 @@
 import {clueNames,defaultSettings,eligible,emptyStats,flexibleMatch,forcedChoice,nextPracticeRound,regionOf,regions,sessionLimit} from '../learning.js';
 import {matchesName} from '../game.js';
+import {normaliseAvatar} from './avatar.js';
 
 export const timeLimits=[5,10,15,20,30,60];
 export const styles=[...Object.keys(clueNames).filter(id=>id!=='study'),'mixed'];
@@ -34,7 +35,7 @@ export function makeDeck(countries,settings,random=Math.random){
   return deck;
 }
 export function newRoom(code,host,now){
-  return {code,host:host.id,players:[{...host,name:displayName(host.name),connected:false,left:false,returned:true}],settings:{...defaultMultiplayerSettings},phase:'lobby',game:null,blockedTokens:[],emptySince:now};
+  return {code,host:host.id,players:[{...host,name:displayName(host.name),avatar:normaliseAvatar(host.avatar),connected:false,left:false,returned:true}],settings:{...defaultMultiplayerSettings},phase:'lobby',game:null,blockedTokens:[],emptySince:now};
 }
 export function connect(room,identity,now){
   if((room.blockedTokens??[]).includes(identity.token))throw Error('You were removed from this room.');
@@ -43,7 +44,7 @@ export function connect(room,identity,now){
     if(room.phase!=='lobby')throw Error('This game has already started.');
     if(room.players.filter(p=>!p.left).length>=maxPlayers)throw Error('This room is full.');
     const name=displayName(identity.name);
-    player={id:identity.id,token:identity.token,name,connected:false,left:false,returned:true};
+    player={id:identity.id,token:identity.token,name,avatar:normaliseAvatar(identity.avatar),connected:false,left:false,returned:true};
     room.players.push(player);
   }
   player.connected=true;room.emptySince=null;
@@ -154,7 +155,7 @@ export function rankings(room){
   const rows=game.participants.map(id=>{
     const answers=Object.values(game.answers[id]).filter(a=>a.correct);
     const p=room.players.find(p=>p.id===id);
-    return {id,name:p.name,correct:answers.length,time:answers.reduce((sum,a)=>sum+a.time,0),left:p.left};
+    return {id,name:p.name,avatar:normaliseAvatar(p.avatar),correct:answers.length,time:answers.reduce((sum,a)=>sum+a.time,0),left:p.left};
   }).sort((a,b)=>b.correct-a.correct||a.time-b.time);
   return rows.map((row,i)=>({...row,rank:1+rows.findIndex(other=>other.correct===row.correct&&other.time===row.time)}));
 }
@@ -165,7 +166,7 @@ export function viewFor(room,id,now){
   if(!player||player.left)return null;
   const phase=room.phase==='results'&&player.returned?'lobby':room.phase;
   const view={code:room.code,self:id,host:room.host,phase,settings:room.settings,now,
-    players:room.players.filter(p=>!p.left).map(p=>({id:p.id,name:p.name,connected:p.connected,returned:p.returned,answered:room.phase==='question'&&!!game.answers[p.id]?.[game.index]})),
+    players:room.players.filter(p=>!p.left).map(p=>({id:p.id,name:p.name,avatar:normaliseAvatar(p.avatar),connected:p.connected,returned:p.returned,answered:room.phase==='question'&&!!game.answers[p.id]?.[game.index]})),
     canKick:room.phase==='lobby',canStart:room.phase==='lobby'&&room.players.filter(p=>p.connected&&!p.left).length>=2};
   if(phase==='countdown'||phase==='question'){
     Object.assign(view,{game:game.id,index:game.index,total:game.deck.length,deadline:game.deadline});
@@ -173,6 +174,7 @@ export function viewFor(room,id,now){
       const q=game.deck[game.index];
       view.question={clue:q.clue,mode:q.mode,target:q.target,choices:game.orders[id][game.index]};
       view.submitted=!!game.answers[id][game.index];
+      if(view.submitted)view.ownAnswer=game.answers[id][game.index].answer;
     }
   }
   if(phase==='results'){

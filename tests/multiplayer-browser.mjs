@@ -28,13 +28,21 @@ try{
     assert.equal(overflow,false,label+' has horizontal overflow');
     await page.screenshot({path:'multiplayer-screenshots/'+engine.name()+'-'+label+'.png',fullPage:true});
   }
-  await Promise.all([open(host,'Host'),open(guest,'Guest')]);
+  await open(host,'Host');
+  await host.getByRole('button',{name:'rose colour'}).click();
+  await host.getByRole('button',{name:'Wink',exact:true}).click();
+  await capture(host,'avatar-editor');
   await host.getByRole('button',{name:'Create room'}).click();
   const code=await host.locator('.friends-room-code strong').innerText();
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
-  await guest.getByLabel('Room code').fill(code);
+  await guest.goto(base+'/?room='+code);
+  await guest.getByLabel('Display name').fill('Guest');
+  await guest.getByRole('button',{name:'mint colour'}).click();
+  assert.equal(await guest.getByLabel('Room code').inputValue(),code);
   await guest.getByRole('button',{name:'Join room'}).click();
   await guest.getByText('2 / 32',{exact:true}).waitFor();
+  await host.locator('.friends-players [data-avatar="mint.dot.smile"]').waitFor();
+  await guest.locator('.friends-players [data-avatar="rose.wink.smile"]').waitFor();
   await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="both"]').click();
   await host.getByRole('tab',{name:'Game length',exact:true}).click();
   await host.locator('.friends-settings-editor .setting-length .setting-option[data-value="10"]').click();
@@ -57,6 +65,7 @@ try{
   await guest.locator('.friends-countdown').waitFor();
   const countdownRect=await guest.locator('.friends-round').boundingBox();
   await capture(guest,'mobile-countdown');
+  let fixedLayout;
   for(let i=1;i<=10;i++){
     const label='Question '+i+' / 10';
     await Promise.all([host.getByText(label,{exact:true}).waitFor(),guest.getByText(label,{exact:true}).waitFor()]);
@@ -64,6 +73,8 @@ try{
     assert.equal(await host.locator('.friends-question .flag').getAttribute('src'),await guest.locator('.friends-question .flag').getAttribute('src'));
     assert.equal(await host.locator('.friends-results').count(),0);
     assert.match(await host.getByLabel('Time remaining').innerText(),/^\d+s$/);
+    const geometry=await guest.evaluate(()=>['.friends-question .map-picture','.friends-question .flag-picture','.friends-question .choices'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);}));
+    if(!fixedLayout)fixedLayout=geometry;else assert.deepEqual(geometry,fixedLayout,'clues and choices stay fixed across questions');
     if(i===1){
       const mobileLayout=await guest.evaluate(()=>({players:document.querySelector('.friends-players-playing').getBoundingClientRect().bottom,question:document.querySelector('.friends-question').getBoundingClientRect().top,answers:document.querySelector('.friends-question .choices').getBoundingClientRect().bottom,height:innerHeight}));
       assert.ok(mobileLayout.players<=mobileLayout.question,'player status above question on mobile');
@@ -93,8 +104,10 @@ try{
   assert.equal(await host.locator('.friends-results tbody tr').count(),2);
   assert.deepEqual(await host.locator('.friends-results th').allTextContents(),['Rank','Player','Correct']);
   assert.equal(await host.locator('.friends-review .friends-incorrect').count(),1);
-  await host.getByRole('button',{name:'Missed',exact:true}).click();
-  assert.equal(await host.locator('.friends-review li').count(),10);
+  await host.getByRole('button',{name:'Incorrect',exact:true}).click();
+  assert.equal(await host.locator('.friends-review li').count(),1);
+  await host.getByRole('button',{name:'Unanswered',exact:true}).click();
+  assert.equal(await host.locator('.friends-review li').count(),9);
   await host.getByRole('button',{name:'Correct',exact:true}).click();
   assert.equal(await host.locator('.friends-review li').count(),0);
   await host.getByRole('button',{name:'All',exact:true}).click();
@@ -107,6 +120,7 @@ try{
   assert.equal(await host.locator('.friends-room-code strong').innerText(),code);
   await host.getByRole('button',{name:'Leave room'}).click();
   await guest.getByRole('button',{name:'Leave room'}).click();
+  assert.equal(await guest.locator('.friends-avatar-preview [data-avatar]').getAttribute('data-avatar'),'mint.dot.smile');
   assert.deepEqual([...desktop.errors,...mobile.errors],[]);
   console.log(engine.name()+' desktop and mobile multiplayer flow passed');
 }finally{
