@@ -46,7 +46,20 @@ case "$QA_SHARD_INDEX" in
     env -u QA_WEBKIT_ENDPOINT node tests/offline.mjs
     ;;
   6) QA_FEATURE_SUITE=main-late node tests/features.mjs ;;
-  7) QA_FEATURE_SUITE=practice node tests/features.mjs ;;
+  7)
+    # Isolated contexts: the shorter practice suite and the independent
+    # compact viewport sweep can overlap without serialising the late journey.
+    QA_FEATURE_SUITE=practice node tests/features.mjs > /tmp/flags-features-practice.log 2>&1 &
+    practice=$!
+    QA_FEATURE_SUITE=world-layout node tests/features.mjs > /tmp/flags-features-world-layout.log 2>&1 &
+    world=$!
+    status=0
+    wait "$practice" || status=1
+    cat /tmp/flags-features-practice.log
+    wait "$world" || status=1
+    cat /tmp/flags-features-world-layout.log
+    [[ "$status" == 0 ]]
+    ;;
   8)
     # Independent contexts; balance early checks with the shorter safe
     # suite rather than contending with the real animation tests.
