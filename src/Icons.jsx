@@ -46,10 +46,21 @@ export function Icon({name, size=20}) {
   const maskId=React.useId();
   if(name==='flagFriends'||name==='worldFriends'){
     const globe=name==='worldFriends';
-    return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <defs><mask id={maskId}><rect width="24" height="24" fill="white" stroke="none"/><rect x="5.5" y="6.5" width="13" height="16" rx="3" fill="black" stroke="none"/></mask></defs>
-      <g mask={'url(#'+maskId+')'} strokeWidth="2.3"><g transform="translate(-.5 -1) scale(.55)">{paths.game}</g><g transform="translate(11 0) scale(.55)">{paths.game}</g></g>
-      <g transform={globe?'translate(4 6) scale(.67)':'translate(3.5 5) scale(.72)'} strokeWidth="2.2">{globe?paths.globe:paths.flag}</g>
+    // Use a wider canvas, keeping the same height and baseline as the other
+    // game icons. Mask just the foreground silhouette, not a rectangular area.
+    const foreground=globe?'translate(5.24 2.15) scale(.98)':'translate(4.5 1.5) scale(1)';
+    return <svg className="multiplayer-mode-icon" width={size*34/24} height={size} viewBox="0 0 34 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <defs><mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="34" height="24">
+        <rect width="34" height="24" fill="white" stroke="none"/>
+        <g transform={foreground} fill="black" stroke="black" strokeWidth="3.8">
+          {globe?<circle cx="12" cy="12" r="9"/>:<><path d="M5.5 5c4.5-4 8.5 3.5 14-.8v10c-5.5 4.3-9.5-3.2-14 .8Z"/><path d="M5.5 4v17" fill="none"/></>}
+        </g>
+      </mask></defs>
+      <g mask={'url(#'+maskId+')'} strokeWidth="2.25">
+        <g transform="translate(-.5 -.5) scale(.72)">{paths.game}</g>
+        <g transform="translate(17.2 -.5) scale(.72)">{paths.game}</g>
+      </g>
+      <g transform={foreground}>{globe?paths.globe:paths.flag}</g>
     </svg>;
   }
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
