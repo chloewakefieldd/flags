@@ -2,7 +2,7 @@
 
 This feature branch is not deployed. The room state machine uses the existing quiz generator and country data, and the Cloudflare Worker uses SQLite-backed Durable Objects with hibernating WebSockets. No single-player files are changed.
 
-Run the pure state-machine tests using Node 22: `node --test tests/multiplayer.test.mjs`. For local Worker testing use Wrangler with the allowed origins variable overridden to the local Vite origin. Deployment requires a Cloudflare Workers Free account, a workers.dev subdomain, and deployment credentials. Do not upgrade to Workers Paid.
+Run the pure state-machine tests using Node 22: `node --test tests/multiplayer.test.mjs`. For local Worker testing install the pinned QA tools with `npm ci --prefix ci/worker-tools`, then use `ci/worker-tools/node_modules/.bin/wrangler dev --local --var ALLOWED_ORIGINS:http://127.0.0.1:5173` with the allowed origins variable overridden to the local Vite origin. Deployment requires a Cloudflare Workers Free account, a workers.dev subdomain, and deployment credentials. Do not upgrade to Workers Paid.
 
 Protocol: POST /rooms with {name} returns {code,token}; connect to /rooms/CODE?token=...&name=... with a WebSocket. Tokens are private session credentials; never share them or log request URLs. An initial state message identifies the player. For new guests generate a random UUID and retain it for reconnect. Messages are settings, start, answer (game/index/answer), kick, leave, return and abort. Null answer means skip.
 

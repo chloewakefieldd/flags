@@ -7,6 +7,8 @@ const base='http://127.0.0.1:5173';
 const suite=process.env.QA_MULTIPLAYER_SUITE??'all';
 assert.ok(['all','journey','modes'].includes(suite),'Unknown multiplayer suite: '+suite);
 const engine=process.env.QA_BROWSER==='webkit'?webkit:chromium;
+const started=performance.now();
+const timing=label=>console.log(engine.name()+' '+suite+' '+label+': '+Math.round(performance.now()-started)+'ms');
 const {browser,close}=await launchQaBrowser(engine,{headless:true});
 await mkdir('multiplayer-screenshots',{recursive:true});
 const contexts=[];
@@ -16,8 +18,8 @@ try{
     contexts.push(context);const page=await context.newPage();page.setDefaultTimeout(20000);
     const errors=[];page.on('pageerror',e=>errors.push(e.message));return {page,errors};
   };
-  const desktop=await makePage({width:1440,height:900});
-  const mobile=await makePage({width:390,height:844},true);
+  const [desktop,mobile]=await Promise.all([makePage({width:1440,height:900}),makePage({width:390,height:844},true)]);
+  timing('contexts ready');
   const host=desktop.page,guest=mobile.page;
   async function open(page,name){
     await page.goto(base);
@@ -138,6 +140,7 @@ try{
   assert.ok(await host.getByRole('radio',{name:'30 seconds',exact:true}).isChecked());
   await Promise.all([capture(host,'desktop-lobby'),capture(guest,'mobile-lobby')]);
   await guest.setViewportSize({width:390,height:700});
+  timing('entry and lobby complete');
   await host.getByRole('button',{name:'Start game',exact:true}).click();
   await guest.locator('.friends-countdown').waitFor();
   const countdownRect=await guest.locator('.friends-round').boundingBox();
@@ -147,14 +150,14 @@ try{
     const label='Question '+i+' / 10';
     await Promise.all([host.getByText(label,{exact:true}).waitFor(),guest.getByText(label,{exact:true}).waitFor()]);
     await Promise.all([host.locator('.friends-question .flag[data-fitted=true]').waitFor(),guest.locator('.friends-question .flag[data-fitted=true]').waitFor()]);
-    assert.equal(await host.locator('.friends-question .flag').getAttribute('src'),await guest.locator('.friends-question .flag').getAttribute('src'));
+    const [hostFlag,guestFlag]=await Promise.all([host.locator('.friends-question .flag').getAttribute('src'),guest.locator('.friends-question .flag').getAttribute('src')]);
+    assert.equal(hostFlag,guestFlag);
     await Promise.all([host.locator('.friends-question[data-clue-ready=true]').waitFor(),guest.locator('.friends-question[data-clue-ready=true]').waitFor()]);
-    for(const page of [host,guest]){
-      const info=await page.locator('.friends-question').getAttribute('data-clue-ready-ms');
+    await Promise.all([host,guest].map(async page=>{
+      const [info,zoom]=await Promise.all([page.locator('.friends-question').getAttribute('data-clue-ready-ms'),page.locator('.friends-question .world').getAttribute('data-zoom')]);
       assert.ok(Number.isFinite(Number(info))&&Number(info)>=0,'local clue readiness measurement');
-      const zoom=Number(await page.locator('.friends-question .world').getAttribute('data-zoom'));
-      assert.ok(zoom>=1.05,'geographic clue starts framed with context');
-    }
+      assert.ok(Number(zoom)>=1.05,'geographic clue starts framed with context');
+    }));
     assert.equal(await host.locator('.friends-results').count(),0);
     assert.match(await host.getByLabel('Time remaining').innerText(),/^\d+s$/);
     const geometry=await guest.evaluate(()=>['.friends-question .map-picture','.friends-question .flag-picture','.friends-question .choices'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);}));
@@ -195,12 +198,18 @@ try{
       assert.equal(await host.locator('.friends-question .choices button[data-picked=true] .friends-choice-tick svg').count(),1);
       await guest.reload();
       await guest.locator('.friends-question').waitFor();
-    }else await host.getByRole('button',{name:'Skip question',exact:true}).click();
-    await guest.getByRole('button',{name:'Skip question',exact:true}).click();
+      await guest.getByRole('button',{name:'Skip question',exact:true}).click();
+    }else{
+      // Independent players may submit at the same time. The first round
+      // above still explicitly verifies the waiting/locked-answer state.
+      await Promise.all([host,guest].map(page=>page.getByRole('button',{name:'Skip question',exact:true}).click()));
+    }
+    timing('question '+i+' submitted');
   }
   await Promise.all([host.getByRole('heading',{name:'Game complete!'}).waitFor(),guest.getByRole('heading',{name:'Game complete!'}).waitFor()]);
-  assert.equal(await host.locator('.friends-review li').count(),10);
-  assert.equal(await guest.locator('.friends-review li').count(),10);
+  timing('complete game results received');
+  const reviews=await Promise.all([host,guest].map(page=>page.locator('.friends-review li').count()));
+  assert.deepEqual(reviews,[10,10]);
   await host.setViewportSize({width:600,height:900});
   assert.ok(await host.locator('.friends-review-row').evaluateAll(rows=>rows.every(row=>{
     const flag=row.querySelector('.friends-review-flag').getBoundingClientRect(),image=row.querySelector('.friends-review-flag img').getBoundingClientRect(),name=row.querySelector('.friends-review-answer').getBoundingClientRect();
@@ -236,6 +245,7 @@ try{
   await guest.getByRole('button',{name:'Return to lobby'}).click();
   await host.waitForFunction(()=>!document.querySelector('.friends-lobby .submit').disabled);
   assert.equal(await host.locator('.friends-room-code strong').innerText(),code);
+  timing('results and return complete');
   }else{
     // Independent real room for the mode/recovery suite. Match the original
     // settings and viewport rather than depending on another suite's state.
@@ -271,7 +281,7 @@ try{
     await Promise.all([host.locator('.friends-countdown').waitFor(),guest.locator('.friends-countdown').waitFor()]);
     for(const page of [host,guest])assert.equal(await page.locator('.friends-notice').count(),0,'no lobby notification in countdown');
     await Promise.all([host.locator('.friends-question').waitFor(),guest.locator('.friends-question').waitFor()]);
-    for(const [page,label] of [[host,'desktop'],[guest,'mobile']]){
+    await Promise.all([[host,'desktop'],[guest,'mobile']].map(async([page,label])=>{
       const actual=await page.locator('.friends-question').getAttribute('data-clue');
       if(actual==='map'){
         const geometry=await page.evaluate(()=>{const map=document.querySelector('.friends-question .map-picture').getBoundingClientRect(),slot=document.querySelector('.friends-question .clues').getBoundingClientRect();return {w:map.width,h:map.height,sw:slot.width,sh:slot.height};});
@@ -309,10 +319,11 @@ try{
       const skip=await page.getByRole('button',{name:'Skip question',exact:true}).boundingBox();
       assert.ok(skip.y+skip.height<=await page.evaluate(()=>innerHeight),'skip fits in '+actual);
       await capture(page,label+'-'+clue);
-    }
+    }));
     await host.getByRole('button',{name:'Abandon game',exact:true}).click();
     await host.getByRole('dialog',{name:'Abandon game?'}).getByRole('button',{name:'Abandon game',exact:true}).click();
     await Promise.all([host.locator('.friends-lobby').waitFor(),guest.locator('.friends-lobby').waitFor()]);
+    timing(clue+' mode complete');
   }
   await host.getByRole('tab',{name:'Question style',exact:true}).click();
   await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="flag"]').click();
@@ -355,8 +366,11 @@ try{
   assert.equal(await guest.locator('.friends-profile [data-avatar]').getAttribute('data-avatar'),'mint.dot.smile');
   }
   assert.deepEqual([...desktop.errors,...mobile.errors],[]);
+  timing('all assertions passed');
   console.log(engine.name()+' desktop and mobile multiplayer '+suite+' passed');
 }finally{
-  for(const context of contexts)await context.close();
+  const cleanup=await Promise.allSettled(contexts.map(context=>context.close()));
   await close();
+  timing('browser cleanup complete');
+  for(const result of cleanup)if(result.status==='rejected')throw result.reason;
 }

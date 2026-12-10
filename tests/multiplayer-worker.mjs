@@ -1,7 +1,9 @@
 // Integration smoke test against a running local Wrangler instance.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import WebSocket from 'ws';
+import {createRequire} from 'node:module';
+const require=createRequire(new URL('../ci/worker-tools/package.json',import.meta.url));
+const WebSocket=require('ws');
 const base=process.env.MULTIPLAYER_TEST_URL??'http://127.0.0.1:8787';
 const origin=process.env.MULTIPLAYER_TEST_ORIGIN??'http://127.0.0.1:5173';
 const sockets=[];

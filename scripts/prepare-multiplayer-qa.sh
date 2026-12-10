@@ -6,9 +6,11 @@ set -euo pipefail
 (
   npm ci --no-audit --no-fund --prefer-offline
   npm run build
-  npm install --no-save --package-lock=false --no-audit --no-fund --prefer-offline wrangler@4
 ) > "$RUNNER_TEMP/multiplayer-build.log" 2>&1 &
 build=$!
+started=$SECONDS
+npm ci --prefix ci/worker-tools --no-audit --no-fund --prefer-offline > "$RUNNER_TEMP/multiplayer-tools.log" 2>&1 &
+tools=$!
 export client="$RUNNER_TEMP/qa-prefetch-client-files"
 (
   if [[ "$QA_BROWSER" == webkit ]]; then
@@ -69,6 +71,10 @@ browser=$!
 status=0
 wait "$build" || status=1
 cat "$RUNNER_TEMP/multiplayer-build.log"
+echo "Application build collected at ${SECONDS}s (shell elapsed)"
+wait "$tools" || status=1
+cat "$RUNNER_TEMP/multiplayer-tools.log"
+echo "Worker dependencies collected after $((SECONDS-started))s"
 if [[ "$status" != 0 ]]; then
   wait "$browser" || true
   cat "$RUNNER_TEMP/multiplayer-browser.log"
@@ -76,9 +82,9 @@ if [[ "$status" != 0 ]]; then
 fi
 # The server build is ready. Start both origins while browser preflight
 # continues, and retain one cleanup trap for the entire test lifecycle.
-npx wrangler dev --local --ip 127.0.0.1 --port 8787 --var ALLOWED_ORIGINS:http://127.0.0.1:5173 > /tmp/flags-worker.log 2>&1 &
+ci/worker-tools/node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8787 --var ALLOWED_ORIGINS:http://127.0.0.1:5173 > /tmp/flags-worker.log 2>&1 &
 worker=$!
-npx vite preview --host 127.0.0.1 --port 5173 --strictPort > /tmp/flags-vite.log 2>&1 &
+node_modules/.bin/vite preview --host 127.0.0.1 --port 5173 --strictPort > /tmp/flags-vite.log 2>&1 &
 vite=$!
 cleanup() {
   local status=$?
@@ -93,6 +99,7 @@ cleanup() {
 trap cleanup EXIT
 wait "$browser" || status=1
 cat "$RUNNER_TEMP/multiplayer-browser.log"
+echo "Browser preparation collected after $((SECONDS-started))s"
 [[ "$status" == 0 ]] || exit "$status"
 mkdir -p node_modules
 cp -a "$client/node_modules/playwright" "$client/node_modules/playwright-core" node_modules/
@@ -105,6 +112,7 @@ for i in {1..120}; do
   sleep 0.25
 done
 [[ "$ready" == true ]] || { echo "Local QA origins failed to start"; exit 1; }
+echo "Both origins and browser ready after $((SECONDS-started))s"
 # Two isolated browser-context pairs and rooms share the local
 # Worker and static server. Retain every assertion and real timer.
 QA_MULTIPLAYER_SUITE=journey node tests/multiplayer-browser.mjs > /tmp/flags-journey.log 2>&1 &
