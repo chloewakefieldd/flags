@@ -28,3 +28,5 @@ test('room invitations prefill multiplayer without using challenge codes',()=>{
  assert.equal(readRoute({flagsView:route},new URL(base)),route);
  assert.equal(readRoute(null,new URL('/?room=invalid',base)),'home');
 });
+
+test('world room invitations retain the new game kind',()=>{const route=readRoute(null,new URL(roomURL('ABC234',base,'world')));assert.equal(route,'games/worldfriends/ABC234');assert.equal(gameForRoute(route),'worldfriends');});

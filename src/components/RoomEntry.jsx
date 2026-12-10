@@ -8,6 +8,8 @@ const endpoint=(import.meta.env.VITE_MULTIPLAYER_URL??'').replace(/\/$/,'');
 const nameKey='flags-multiplayer-name',sessionKey='flags-multiplayer-session',avatarKey='flags-multiplayer-avatar';
 const stored=(storage,key,fallback)=>{try{return storage.getItem(key)??fallback;}catch{return fallback;}};
 const remember=(storage,key,value)=>{try{value===null?storage.removeItem(key):storage.setItem(key,value);}catch{}};
+const worldSessionKey=code=>'flags-world-room-'+code;
+function restoreWorld(code,name){try{const value=JSON.parse(stored(localStorage,worldSessionKey(code),'null'));return value?.name===name&&value?.token?value:null;}catch{return null;}}
 function restore(){
   try{const value=JSON.parse(stored(sessionStorage,sessionKey,'null'));return value?.code&&value?.token?value:null;}catch{return null;}
 }
@@ -42,6 +44,7 @@ export function useRoom(active){
         if(message.type==='state'){
           retry=0;offset.current=message.view.now-Date.now();
           const incoming=message.view,received=performance.now();
+          if(incoming.kind==='world')remember(localStorage,worldSessionKey(session.code),JSON.stringify({...session,kind:'world'}));
           setView(old=>({...incoming,receivedAt:incoming.phase==='question'&&old?.phase==='question'&&old.game===incoming.game&&old.index===incoming.index?old.receivedAt:received}));
           setStatus('connected');
         }else if(message.type==='error'){
@@ -62,18 +65,18 @@ export function useRoom(active){
     if(socket.current?.readyState!==WebSocket.OPEN||status!=='connected')return false;
     setError('');socket.current.send(JSON.stringify(message));return true;
   }
-  async function enter(name,code,avatar){
+  async function enter(name,code,avatar,kind='quiz'){
     name=name.trim();if(!name||busy)return;
     setError('');setBusy(true);
     avatar=normaliseAvatar(avatar);
     setAttempt({name,code,avatar,mode:code?'join':'create'});
     try{
-      let next={name,code,avatar,token:crypto.randomUUID()};
+      let next=(code&&restoreWorld(code,name))||{name,code,avatar,kind,token:crypto.randomUUID()};
       if(!code){
-        const response=await fetch(endpoint+'/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,avatar})});
+        const response=await fetch(endpoint+'/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,avatar,kind})});
         const data=await response.json();
         if(!response.ok)throw Error(data.error||'Could not create room.');
-        next={name,avatar,...data};
+        next={name,avatar,kind,...data};
       }
       remember(localStorage,nameKey,name);remember(localStorage,avatarKey,avatar);
       remember(sessionStorage,nameKey,name);remember(sessionStorage,avatarKey,avatar);changeSession(next);
@@ -84,7 +87,7 @@ export function useRoom(active){
       remember(sessionStorage,nameKey,sessionRef.current.name);
       remember(sessionStorage,avatarKey,normaliseAvatar(sessionRef.current.avatar));
     }
-    if(status==='connected'){send({type:'leave'});}
+    if(status==='connected'&&view?.kind!=='world'){send({type:'leave'});}
     forget();
   }
   return {session,view,status,error,busy,attempt,clearError,enter,leave,send,offset};

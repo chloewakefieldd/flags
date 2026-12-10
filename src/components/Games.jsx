@@ -111,7 +111,7 @@ function RegionProgressMap({region,pool,paths,won}){
   </g>)}
  </svg>;
 }
-const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',mapStyle='nasa'}){
+const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',mapStyle='nasa',owners=null,target=null,onCountry=null}){
  const pool=React.useMemo(()=>aroundPool(countries,region),[region]);
  const regional=region!=='World';
  const frame=mapFrame(region),centre=frame[0]+frame[2]/2;
@@ -166,7 +166,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
  return <section className="game-panel around-the-world-map" data-region={region} data-map-style={mapStyle} style={{'--overview-projected-height':projected[3],'--overview-projected-width':projected[2]}} aria-label={regional?region+' map and progress':'World map and regional progress'}>
   <div className="around-the-world-map-visual" role="group" aria-label={regional?region+' map':'World map'}>
   <div className="around-the-world-map-frame">
-  <svg ref={svgRef} className="around-the-world-world-svg" viewBox={projected.join(' ')} width="360" height="210" preserveAspectRatio="xMidYMid meet" role="img" aria-label={claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
+  <svg ref={svgRef} className="around-the-world-world-svg" viewBox={projected.join(' ')} width="360" height="210" preserveAspectRatio="xMidYMid meet" role={onCountry?'group':'img'} aria-label={claimed.length+' of '+pool.length+' countries identified on the '+(regional?region:'world')+' map'}>
    <defs>
     <clipPath id={clipId} clipPathUnits="userSpaceOnUse"><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} rx={mapStyle==='nasa'?4/scale:0} ry={mapStyle==='nasa'?4/(scale*stretch):0}/></clipPath>
     {region==='Europe'&&<><linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={edge-5} x2={edge} y1="0" y2="0"><stop offset="0" stopColor="white"/><stop offset="1" stopColor="black"/></linearGradient><mask id={fadeId} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]}><rect x={frame[0]} y={frame[1]} width={frame[2]} height={frame[3]} fill={'url(#'+gradientId+')'}/></mask></>}
@@ -175,14 +175,14 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
    {mapStyle==='nasa'&&<g data-nasa-imagery="" transform={projection} clipPath={clip} aria-hidden="true">
      {[-360,0,360].map(offset=><image key={offset} href="/geography/earth.webp" x={offset} y="0" width="360" height="180" preserveAspectRatio="none"/>)}
    </g>}
-   {pool.map(c=><g key={c.id} transform={projection} clipPath={clip} mask={c.id==='ru'?fade:undefined} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?'var(--around-the-world-won)':'var(--around-the-world-unwon)'} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
+   {pool.map(c=><g key={c.id} transform={projection} clipPath={clip} mask={c.id==='ru'?fade:undefined} data-country={c.id} data-claimed={won.has(c.id)} fill={won.has(c.id)?owners?.[c.id]??'var(--around-the-world-won)':c.id===target?'#ffd285':'var(--around-the-world-unwon)'} {...(onCountry&&won.has(c.id)?{role:'button',tabIndex:0,'aria-label':c.name,onClick:()=>onCountry(c.id),onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onCountry(c.id);}}}: {})} stroke="var(--around-the-world-border)" strokeWidth=".28" strokeLinejoin="round" fillRule="evenodd">
     <title>{c.name}: {won.has(c.id)?'Identified':'Remaining'}</title>
     <WorldCountryShapes country={c} path={paths[c.id]} centre={centre} scale={scale} stretch={stretch}/>
    </g>)}
    {/* The final SVG layer is painted over every country, including during
        fade-out. No duplicate semantic country nodes or hit targets. */}
    <g className="around-the-world-hit-layer" transform={projection} clipPath={clip} aria-hidden="true" pointerEvents="none">
-    {highlights.filter(id=>won.has(id)).map(id=><g key={id} mask={id==='ru'?fade:undefined} data-highlight-country={id} data-highlighted="true" className="around-the-world-hit" fillRule="evenodd" strokeLinejoin="round" strokeLinecap="round" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='around-the-world-hit')finishHighlight(id);}}>
+    {highlights.filter(id=>won.has(id)).map(id=><g key={id} mask={id==='ru'?fade:undefined} data-highlight-country={id} data-highlighted="true" className="around-the-world-hit" style={owners?.[id]?{'--around-the-world-won':owners[id]}:undefined} fillRule="evenodd" strokeLinejoin="round" strokeLinecap="round" onAnimationEnd={event=>{if(event.target===event.currentTarget&&event.animationName==='around-the-world-hit')finishHighlight(id);}}>
      <WorldCountryShapes country={byId.get(id)} path={paths[id]} centre={centre} scale={scale} stretch={stretch}/>
     </g>)}
    </g>
@@ -204,7 +204,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
  </section>;
 // Game state is read from storage before each update, so the same claims can
 // arrive as a new array. Only a change to the ordered claims affects the map.
-},(previous,next)=>previous.region===next.region&&previous.mapStyle===next.mapStyle&&previous.claimed.length===next.claimed.length&&previous.claimed.every((id,index)=>id===next.claimed[index]));
+},(previous,next)=>previous.owners===next.owners&&previous.target===next.target&&previous.onCountry===next.onCountry&&previous.region===next.region&&previous.mapStyle===next.mapStyle&&previous.claimed.length===next.claimed.length&&previous.claimed.every((id,index)=>id===next.claimed[index]));
 function AroundTheWorld({epoch}){
  const [state,update,warning]=useGame('aroundtheworld',epoch);
  const region=state.region??'World',pool=React.useMemo(()=>aroundPool(countries,region),[region]),title=aroundTitle(region);
@@ -251,8 +251,8 @@ function GameResultDetails({kind,state,epoch}){
  return <><div className="result-summary"><span>{kind==='spot'?'Personal best':'Fewest mistakes (same answer mode)'} <strong>{kind==='spot'?Math.max(spotScore(state),best?.correct??0)+'/'+state.deck.length:Math.min(state.misses,best?.mistakes??state.misses)}</strong></span><span>Needs review <strong>{missed.length}</strong></span></div>{missed.length>0&&<details className="result-mistakes"><summary>Review mistakes</summary><ul className="stats-list">{missed.map(([id,n])=><li key={id}><span>{byId.get(id)?.name}</span><strong>{n}</strong></li>)}</ul></details>}</>;
 }
 export default function Games({kind,epoch,navigate,onClose,room}){
- const titles={friends:'Quiz with Friends',spot:'Similar flags',aroundtheworld:aroundTitle(readGame('aroundtheworld',epoch,countries)?.region)};
+ const titles={worldfriends:'Around the World with Friends',friends:'Quiz with Friends',spot:'Similar flags',aroundtheworld:aroundTitle(readGame('aroundtheworld',epoch,countries)?.region)};
  return <Screen title={titles[kind]} screen="games" wide={true} navigate={navigate} onClose={onClose}>
-  {kind==='friends'?<Multiplayer room={room}/>:kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch}/>:<AroundTheWorld key={'aroundtheworld-'+epoch} epoch={epoch}/>}
+  {['friends','worldfriends'].includes(kind)?<Multiplayer room={room} WorldMap={AroundTheWorldMap}/>:kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch}/>:<AroundTheWorld key={'aroundtheworld-'+epoch} epoch={epoch}/>}
  </Screen>;
 }

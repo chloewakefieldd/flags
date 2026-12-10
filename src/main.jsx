@@ -198,7 +198,7 @@ function App() {
   const viewMemory=useRef({}),scrollPositions=useRef({}),currentRoute=useRef(route);
   useEffect(()=>{const old=window.history.scrollRestoration;window.history.scrollRestoration='manual';return ()=>{window.history.scrollRestoration=old;};},[]);
   const screen=route.split('/')[0];
-  const friendsScreen=screen==='games'&&route.split('/')[1]==='friends';
+  const friendsScreen=screen==='games'&&['friends','worldfriends'].includes(route.split('/')[1]);
   const friendsRoom=useRoom(friendsScreen);
   const needsRoom=friendsScreen&&Boolean(import.meta.env.VITE_MULTIPLAYER_URL)&&!friendsRoom.session&&!friendsRoom.busy;
   const inviteCode=friendsScreen?route.split('/')[2]:undefined;
@@ -360,7 +360,7 @@ function App() {
     startSession(settings,session.preferredMode??mode,{kind:session.kind,deck:session.deck,opponentScore:session.opponentScore});
   }
   function startGame(game,next,worldRegion='World',spotDifficulty='all',spotAdaptive=true){
-    if(game==='friends'){navigate(gameRoute(game));return;}
+    if(['friends','worldfriends'].includes(game)){navigate(gameRoute(game));return;}
     if(game==='quiz'){
       returnStack.current=[];startSession(next);navigate('practice');return;
     }

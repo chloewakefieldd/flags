@@ -1,6 +1,7 @@
 import {clueNames,defaultSettings,eligible,emptyStats,flexibleMatch,forcedChoice,nextPracticeRound,regionOf,regions,sessionLimit} from '../learning.js';
 import {matchesName} from '../game.js';
 import {normaliseAvatar} from './avatar.js';
+import {defaultWorldSettings,worldLifetime,worldColour,worldPresence,worldTick,worldDeadline,worldCommand,worldView} from './world-friends.js';
 
 export const timeLimits=[5,10,15,20,30,60];
 export const styles=[...Object.keys(clueNames).filter(id=>id!=='study'),'mixed'];
@@ -34,22 +35,25 @@ export function makeDeck(countries,settings,random=Math.random){
   }
   return deck;
 }
-export function newRoom(code,host,now){
-  return {code,host:host.id,players:[{...host,name:displayName(host.name),avatar:normaliseAvatar(host.avatar),connected:false,left:false,returned:true}],settings:{...defaultMultiplayerSettings},phase:'lobby',game:null,blockedTokens:[],emptySince:now};
+export function newRoom(code,host,now,kind='quiz'){
+  const room={code,kind:kind==='world'?'world':'quiz',host:host.id,players:[{...host,name:displayName(host.name),avatar:normaliseAvatar(host.avatar),connected:false,left:false,returned:true}],settings:{...defaultMultiplayerSettings},phase:'lobby',game:null,blockedTokens:[],emptySince:now};
+  if(room.kind==='world'){room.settings={...defaultWorldSettings};worldColour(room,room.players[0]);}return room;
 }
 export function connect(room,identity,now){
   if((room.blockedTokens??[]).includes(identity.token))throw Error('You were removed from this room.');
   let player=room.players.find(p=>p.token===identity.token&&!p.left);
   if(!player){
-    if(room.phase!=='lobby')throw Error('This game has already started.');
+    if(room.phase!=='lobby'&&!(room.kind==='world'&&room.phase==='world'&&room.settings.play==='coop'))throw Error('This game has already started.');
     if(room.players.filter(p=>!p.left).length>=maxPlayers)throw Error('This room is full.');
     const name=displayName(identity.name);
     player={id:identity.id,token:identity.token,name,avatar:normaliseAvatar(identity.avatar),connected:false,left:false,returned:true};
     room.players.push(player);
   }
+  if(room.kind==='world'){worldColour(room,player);if(room.phase==='world')player.returned=false;}
   player.connected=true;room.emptySince=null;
   // A player who returned before a disconnection can rejoin the lobby.
   if(!room.players.some(p=>p.id===room.host&&p.connected&&!p.left))room.host=player.id;
+  if(room.kind==='world')worldPresence(room,now);
   return player.id;
 }
 export function settlePresence(room,now){
@@ -69,6 +73,7 @@ export function disconnect(room,id,now,leave=false){
   if(leave){player.left=true;player.returned=true;}
   if(room.phase==='lobby'&&leave)room.players=room.players.filter(p=>p.id!==id);
   settlePresence(room,now);
+  if(room.kind==='world')worldPresence(room,now);
 }
 function requireHost(room,id){if(id!==room.host)throw Error('Only the host can do that.');}
 function beginCountdown(room,now){room.phase='countdown';room.game.deadline=now+intermission;}
@@ -82,12 +87,14 @@ function finishQuestion(room,now){
   }else{room.game.index++;beginCountdown(room,now);}
 }
 export function tick(room,now){
-  if(room.emptySince!==null&&now>=room.emptySince+roomLifetime)return false;
+  if(room.emptySince!==null&&now>=room.emptySince+(room.kind==='world'?worldLifetime:roomLifetime))return false;
+  if(room.kind==='world'){worldTick(room,now);return true;}
   if(room.phase==='countdown'&&now>=room.game.deadline)beginQuestion(room,now);
   else if(room.phase==='question'&&now>=room.game.deadline)finishQuestion(room,now);
   return true;
 }
 export function nextDeadline(room){
+  if(room.kind==='world')return worldDeadline(room);
   const values=[room.emptySince===null?null:room.emptySince+roomLifetime,room.game?.deadline].filter(v=>v!=null);
   return values.length?Math.min(...values):null;
 }
@@ -98,6 +105,7 @@ export function command(room,id,message,now,countries,random=Math.random,newId=(
   const player=room.players.find(p=>p.id===id&&p.connected&&!p.left);
   if(!player)throw Error('Your session is no longer active.');
   if(!message||typeof message!=='object')throw Error('Invalid message.');
+  if(room.kind==='world'&&worldCommand(room,player,message,now,countries,random,newId))return;
   switch(message.type){
     case 'settings':
       requireHost(room,id);if(room.phase!=='lobby'&&!(room.phase==='results'&&player.returned))throw Error('Game already started.');
@@ -168,6 +176,7 @@ export function viewFor(room,id,now){
   const view={code:room.code,self:id,host:room.host,phase,settings:room.settings,now,
     players:room.players.filter(p=>!p.left).map(p=>({id:p.id,name:p.name,avatar:normaliseAvatar(p.avatar),connected:p.connected,returned:p.returned,answered:room.phase==='question'&&!!game.answers[p.id]?.[game.index]})),
     canKick:room.phase==='lobby',canStart:room.phase==='lobby'&&room.players.filter(p=>p.connected&&!p.left).length>=2};
+  if(room.kind==='world')return worldView(room,player,view,now);
   if(phase==='countdown'||phase==='question'){
     Object.assign(view,{game:game.id,index:game.index,total:game.deck.length,deadline:game.deadline});
     if(phase==='question'){

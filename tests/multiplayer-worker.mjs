@@ -101,3 +101,29 @@ try{
   const errors=outcomes.filter(r=>r.status==='rejected').map(r=>r.reason);
   if(errors.length)throw new AggregateError(errors,'Worker integration failed');
 }finally{for(const socket of sockets)socket.terminate();}
+
+async function worldSmoke(){
+ const response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'World host',kind:'world'})});
+ assert.equal(response.status,201);const {code,token}=await response.json();
+ const host=open(code,'World host',token),guest=open(code,'World guest');
+ const lobby=await state(host,v=>v.kind==='world'&&v.canStart);await state(guest,v=>v.kind==='world');
+ host.send({type:'settings',settings:{...lobby.settings,region:'Oceania',play:'coop',mode:'choice'}});
+ await state(guest,v=>v.settings.region==='Oceania');host.send({type:'start'});
+ const [a,b]=await Promise.all([state(host,v=>v.phase==='world'&&v.question),state(guest,v=>v.phase==='world'&&v.question)]);
+ assert.notEqual(a.question.target,b.question.target);
+ host.send({type:'answer',game:a.game,index:a.index,answer:a.question.target});
+ await state(guest,v=>v.claims?.[a.question.target]===a.self);
+ host.send({type:'abort'});await Promise.all([state(host,v=>v.phase==='results'),state(guest,v=>v.phase==='results')]);
+ host.send({type:'return'});guest.send({type:'return'});
+ await state(host,v=>v.phase==='lobby'&&v.canStart);
+ host.send({type:'settings',settings:{...lobby.settings,region:'Oceania',play:'competitive',mode:'choice',seconds:0}});
+ await state(guest,v=>v.settings.play==='competitive');host.send({type:'start'});
+ const [c,d]=await Promise.all([state(host,v=>v.phase==='world'&&v.game!==a.game&&v.question),state(guest,v=>v.phase==='world'&&v.game!==a.game&&v.question)]);
+ assert.equal(c.question.target,d.question.target);
+ guest.send({type:'answer',game:d.game,index:d.index,answer:d.question.target});
+ await state(host,v=>v.reveal?.winner===d.self&&v.claims[d.question.target]===d.self);
+ host.send({type:'abort'});await state(guest,v=>v.phase==='results'&&v.game===d.game);
+ host.ws.close();guest.ws.close();
+ console.log('World friends smoke passed: cooperative assignments, shared claims, rematch, competitive race and early results.');
+}
+await worldSmoke();

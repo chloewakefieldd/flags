@@ -1184,3 +1184,5 @@ input.revealed { border-color: var(--correct-line); background: var(--correct-bg
 .world-region-configuration .setting-region .setting-bank {grid-template-columns:repeat(3,minmax(0,1fr));}
 .world-region-configuration .setting-region .setting-option:first-child {grid-column:1/-1;}
 .world-region-configuration .game-mode-description {padding:0 0 4px;}
+
+@media(max-width:767px){.settings-nav.game-mode-picker{grid-template-columns:repeat(3,minmax(0,1fr))}.game-mode-picker button{min-height:48px}.game-mode-picker button span{font-size:.72rem}}

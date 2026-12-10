@@ -12,6 +12,7 @@ import {PlayerAvatar} from './PlayerAvatar';
 import {roomURL} from '../engine/routes.js';
 import {warmQuizAssets,questionAssetsReady} from './multiplayerAssets';
 import './Multiplayer.css';
+import {WorldLobby,WorldPlay} from './WorldFriends';
 
 const endpoint=(import.meta.env.VITE_MULTIPLAYER_URL??'').replace(/\/$/,'');
 const countryById=new Map(countries.map(c=>[c.id,c]));
@@ -97,7 +98,7 @@ function Players({view,send,canKick=false,playing=false}){
     })}</ul>
   </aside>;
 }
-function RoomCode({code}){
+function RoomCode({code,kind}){
   const [copyStatus,setCopyStatus]=useState('');
   const reset=useRef(null);
   useEffect(()=>()=>clearTimeout(reset.current),[]);
@@ -105,9 +106,9 @@ function RoomCode({code}){
     clearTimeout(reset.current);
     try{
       if(link&&typeof navigator.share==='function'){
-        try{await navigator.share({title:'Quiz with Friends',text:'Join my flags quiz',url:roomURL(code)});setCopyStatus('Shared');reset.current=setTimeout(()=>setCopyStatus(''),2200);return;}catch(e){if(e.name==='AbortError')return;}
+        try{await navigator.share({title:kind==='world'?'Around the World with Friends':'Quiz with Friends',text:'Join my flags game',url:roomURL(code,undefined,kind)});setCopyStatus('Shared');reset.current=setTimeout(()=>setCopyStatus(''),2200);return;}catch(e){if(e.name==='AbortError')return;}
       }
-      await navigator.clipboard.writeText(link?roomURL(code):code);setCopyStatus(link?'Link copied':'Copied');
+      await navigator.clipboard.writeText(link?roomURL(code,undefined,kind):code);setCopyStatus(link?'Link copied':'Copied');
     }catch{setCopyStatus('Unable to copy. Room code: '+code);}
     reset.current=setTimeout(()=>setCopyStatus(''),2200);
   }
@@ -265,11 +266,11 @@ function RoomConfirmation({request,onClose}){
     {request&&<><h2 id="friends-confirm-title">{request.title}</h2><p>{request.message}</p><div className="friends-confirm-actions"><button type="button" className="hint-button" autoFocus onClick={()=>{dialog.current.close();onClose();}}>Cancel</button><button type="button" className="settings-confirm-reset" onClick={confirm}>{request.label}</button></div></>}
   </dialog>;
 }
-export function Multiplayer({room}){
+export function Multiplayer({room,WorldMap}){
   const view=room.view;
   const previous=useRef(null),[notice,setNotice]=useState(null),[confirmation,setConfirmation]=useState(null);
   const navigationAllowed=useRef(false);
-  const live=['question','countdown'].includes(view?.phase);
+  const live=['question','countdown','world'].includes(view?.phase);
   useEffect(()=>{
     if(!view){previous.current=null;setNotice(null);return;}
     const old=previous.current;
@@ -286,7 +287,7 @@ export function Multiplayer({room}){
     return warmQuizAssets(countries);
   },[]);
   useEffect(()=>{
-    if(!['question','countdown'].includes(view?.phase))return;
+    if(!['question','countdown','world'].includes(view?.phase))return;
     function guard(e){
       const button=e.target.closest?.('.main-navigation button');
       if(!button||button.disabled||navigationAllowed.current)return;
@@ -301,8 +302,8 @@ export function Multiplayer({room}){
     {notice&&notice.code===view?.code&&notice.phase===view?.phase&&<p className={['question','countdown'].includes(view.phase)?'sr-only':'friends-notice'} role="status">{notice.text}</p>}
     {room.session&&room.error&&<p role="alert" className="storage-warning">{room.error}</p>}
     {room.session&&room.status!=='connected'&&<p role="status">{room.status==='reconnecting'?'Connection lost. Reconnecting…':'Connecting to room…'}</p>}
-    {!room.session?(room.busy?<p role="status">Creating room…</p>:null):view?.phase==='lobby'?<Lobby view={view} send={room.send} connected={room.status==='connected'}/>:view?.phase==='results'?<Results view={view} room={room}/>:view?<Playing view={view} room={room}/>:null}
-    {room.session&&<div className="friends-room-actions">{view?.host===view?.self&&live&&<button className="hint-button" disabled={room.status!=='connected'} onClick={()=>setConfirmation({title:'Abandon game?',message:'End this game and return everyone to the lobby.',label:'Abandon game',action:()=>room.send({type:'abort'})})}>Abandon game</button>}<button className="hint-button friends-leave" onClick={()=>{if(!live)room.leave();else setConfirmation({title:'Leave room?',message:'The game will continue without you. Your existing answers will be retained.',label:'Leave room',action:room.leave});}}>Leave room</button></div>}
+    {!room.session?(room.busy?<p role="status">Creating room…</p>:null):view?.kind==='world'?(view.phase==='lobby'?<WorldLobby view={view} room={room} RoomCode={RoomCode} Players={Players}/>:<WorldPlay view={view} room={room} WorldMap={WorldMap}/>):view?.phase==='lobby'?<Lobby view={view} send={room.send} connected={room.status==='connected'}/>:view?.phase==='results'?<Results view={view} room={room}/>:view?<Playing view={view} room={room}/>:null}
+    {room.session&&<div className="friends-room-actions">{view?.host===view?.self&&live&&<button className="hint-button" disabled={room.status!=='connected'} onClick={()=>setConfirmation({title:view.kind==='world'?'End game?':'Abandon game?',message:view.kind==='world'?'End this game and show the results so far.':'End this game and return everyone to the lobby.',label:view.kind==='world'?'End game':'Abandon game',action:()=>room.send({type:'abort'})})}>{view.kind==='world'?'End game':'Abandon game'}</button>}<button className="hint-button friends-leave" onClick={()=>{if(!live)room.leave();else setConfirmation({title:'Leave room?',message:'The game will continue without you. Your existing answers will be retained.',label:'Leave room',action:room.leave});}}>Leave room</button></div>}
     <RoomConfirmation request={confirmation} onClose={()=>setConfirmation(null)}/>
   </div>;
 }
