@@ -87,7 +87,7 @@ export function useRoom(active){
       remember(sessionStorage,nameKey,sessionRef.current.name);
       remember(sessionStorage,avatarKey,normaliseAvatar(sessionRef.current.avatar));
     }
-    if(status==='connected'&&view?.kind!=='world'){send({type:'leave'});}
+    if(status==='connected'&&(view?.kind!=='world'||view.phase==='lobby')){send({type:'leave'});}
     forget();
   }
   return {session,view,status,error,busy,attempt,clearError,enter,leave,send,offset};

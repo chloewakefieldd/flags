@@ -114,7 +114,7 @@ export class QuizRoom extends DurableObject {
     const count=now-windowStart>=10000?1:(attachment.count??0)+1;
     socket.serializeAttachment({...attachment,windowStart:now-windowStart>=10000?now:windowStart,count});
     if(count>30){socket.close(4008,'Too many messages');return;}
-    const previousPhase=this.room?.phase,previousIndex=this.room?.game?.index;
+    const previousPhase=this.room?.phase,previousIndex=this.room?.game?.index,previousDeadline=this.room?.game?.deadline,previousSerial=this.room?.game?.serial,previousStage=this.room?.game?.stage;
     await this.advance(now);
     if(!this.room)return;
     const id=attachment.id;
@@ -124,7 +124,7 @@ export class QuizRoom extends DurableObject {
       command(this.room,id,JSON.parse(message),now,countries);
       await this.persist();this.broadcast();
     }catch(e){
-      if(previousPhase!==this.room.phase||previousIndex!==this.room.game?.index){await this.persist();this.broadcast();}
+      if(previousPhase!==this.room.phase||previousIndex!==this.room.game?.index||previousDeadline!==this.room.game?.deadline||previousSerial!==this.room.game?.serial||previousStage!==this.room.game?.stage){await this.persist();this.broadcast();}
       try{socket.send(JSON.stringify({type:'error',message:e.message}));}catch{}
     }
   });}

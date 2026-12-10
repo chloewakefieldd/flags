@@ -254,7 +254,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await newGameDialog.getByRole('tab',{name:'Question style',exact:true}).click();
           const roundBeforeTheme=await page.locator('.round').innerText();
           assert.equal(await newGameDialog.getByRole('button',{name:'Reset all data',exact:true}).count(),0,'reset is not a global footer action');
-          assert.equal(await newGameDialog.getByRole('tab').count(),7+await newGameDialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count());
+          assert.equal(await newGameDialog.getByRole('tab').count(),7+await newGameDialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count()+await newGameDialog.getByRole('tab',{name:'Around the World with Friends',exact:true}).count());
           assert.equal(await newGameDialog.locator('.quiz-configuration').getByRole('tab').count(),4);
           const gameLayout=await newGameDialog.evaluate(node=>{
             const picker=node.querySelector('.game-mode-picker'),pane=node.querySelector('.game-configuration'),a=picker.getBoundingClientRect(),b=pane.getBoundingClientRect();
@@ -372,7 +372,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           await checkSettingsPanel();
           assert.ok(await newGameDialog.getByRole('button',{name:'Start game'}).isEnabled());
           await newGameDialog.getByRole('tab',{name:'Around the world',exact:true}).click();
-          assert.equal(await newGameDialog.getByRole('tab').count(),3+await newGameDialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count());
+          assert.equal(await newGameDialog.getByRole('tab').count(),3+await newGameDialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count()+await newGameDialog.getByRole('tab',{name:'Around the World with Friends',exact:true}).count());
           assert.equal(await newGameDialog.locator('.quiz-configuration').count(),0);
           const worldRegions=newGameDialog.getByRole('radiogroup',{name:'Around the world region'});
           assert.equal(await worldRegions.getByRole('radio').count(),7);
@@ -380,7 +380,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.ok((await newGameDialog.locator('#new-game-mode-description').innerText()).includes('54 countries'));
           assert.equal(await newGameDialog.locator('.new-game-content').evaluate(el=>el.scrollWidth>el.clientWidth+1),false,'regional game configuration fits horizontally');
           await newGameDialog.getByRole('tab',{name:'Quiz',exact:true}).click();
-          assert.equal(await newGameDialog.getByRole('tab').count(),7+await newGameDialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count());
+          assert.equal(await newGameDialog.getByRole('tab').count(),7+await newGameDialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count()+await newGameDialog.getByRole('tab',{name:'Around the World with Friends',exact:true}).count());
           assert.equal(await newGameDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
           assert.equal(await newGameDialog.locator('.settings-footer-actions button').count(),1,'new game footer only contains Start game');
           await newGameDialog.getByRole('button',{name:'Close new game',exact:true}).click();

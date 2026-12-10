@@ -270,6 +270,7 @@ function App() {
   // Invitations, leaving a room and rejected joins all return to the same
   // modal, rather than mounting a second copy of the entry form.
   useEffect(()=>{if(needsRoom)openNewGame();},[needsRoom,inviteCode]);
+  useEffect(()=>{if(!friendsScreen||!friendsRoom.view)return;const actual=friendsRoom.view.kind==='world'?'worldfriends':'friends';if(route.split('/')[1]!==actual)navigate(gameRoute(actual),{replace:true});},[friendsScreen,friendsRoom.view?.kind,route]);
   const modalOpen=()=>routeRef.current!=='practice'||settingsDialog.current?.open||newGameDialog.current?.open;
   const shouldFocus=useRef(false);
   function selectNext(s){
@@ -360,7 +361,7 @@ function App() {
     startSession(settings,session.preferredMode??mode,{kind:session.kind,deck:session.deck,opponentScore:session.opponentScore});
   }
   function startGame(game,next,worldRegion='World',spotDifficulty='all',spotAdaptive=true){
-    if(['friends','worldfriends'].includes(game)){navigate(gameRoute(game));return;}
+    if(['friends','worldfriends'].includes(game)){const kind=friendsRoom.view?.kind??friendsRoom.session?.kind;navigate(gameRoute(kind?kind==='world'?'worldfriends':'friends':game));return;}
     if(game==='quiz'){
       returnStack.current=[];startSession(next);navigate('practice');return;
     }

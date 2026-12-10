@@ -97,7 +97,7 @@ async function loadTest(){
 try{
   // Separate rooms, real timers and all original assertions. Neither room
   // depends on the other. Keep both running until they settle, even on failure.
-  const outcomes=await Promise.allSettled([smoke(),loadTest()]);
+  const outcomes=await Promise.allSettled([smoke(),loadTest(),worldSmoke()]);
   const errors=outcomes.filter(r=>r.status==='rejected').map(r=>r.reason);
   if(errors.length)throw new AggregateError(errors,'Worker integration failed');
 }finally{for(const socket of sockets)socket.terminate();}
@@ -115,7 +115,7 @@ async function worldSmoke(){
  await state(guest,v=>v.claims?.[a.question.target]===a.self);
  host.send({type:'abort'});await Promise.all([state(host,v=>v.phase==='results'),state(guest,v=>v.phase==='results')]);
  host.send({type:'return'});guest.send({type:'return'});
- await state(host,v=>v.phase==='lobby'&&v.canStart);
+ await state(host,v=>v.phase==='lobby'&&v.canStart&&v.settings.region==='Oceania');
  host.send({type:'settings',settings:{...lobby.settings,region:'Oceania',play:'competitive',mode:'choice',seconds:0}});
  await state(guest,v=>v.settings.play==='competitive');host.send({type:'start'});
  const [c,d]=await Promise.all([state(host,v=>v.phase==='world'&&v.game!==a.game&&v.question),state(guest,v=>v.phase==='world'&&v.game!==a.game&&v.question)]);
@@ -126,4 +126,3 @@ async function worldSmoke(){
  host.ws.close();guest.ws.close();
  console.log('World friends smoke passed: cooperative assignments, shared claims, rematch, competitive race and early results.');
 }
-await worldSmoke();

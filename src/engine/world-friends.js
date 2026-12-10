@@ -55,6 +55,7 @@ export function worldPresence(r,now,random=Math.random){
   const connected=new Set(players.map(p=>p.id));
   for(const id of Object.keys(g.assignments))if(!connected.has(id))delete g.assignments[id];
   for(const id of Object.keys(g.reveals))if(!connected.has(id))delete g.reveals[id];
+  if(Object.keys(g.claims).length===g.pool.length&&!Object.keys(g.reveals).length){finish(r,now);return;}
   fill(r,random);
  }else allAnswered(r,now);
 }
@@ -120,6 +121,7 @@ export function worldCommand(r,p,m,now,countries,random,newId){
  case 'abort':
   host();if(!active(r))throw Error('No active game.');finish(r,now);return true;
  case 'leave':
+  if(r.phase==='lobby')return false; // normal lobby removal and host migration
   // Leaving is a resumable disconnect, not deletion of the player's claims.
   p.connected=false;r.emptySince=online(r).length?null:r.emptySince??now;
   if(!online(r).some(v=>v.id===r.host)&&online(r).length)r.host=online(r)[0].id;

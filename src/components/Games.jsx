@@ -189,7 +189,7 @@ const AroundTheWorldMap=memo(function AroundTheWorldMap({claimed,region='World',
   </svg>
   {mapStyle==='nasa'&&<span className="around-the-world-imagery-credit">NASA Blue Marble</span>}
   </div>
-  <div className="game-legend" aria-label="Map legend"><span><i className="identified-swatch" aria-hidden="true"/>Identified</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></div>
+  <div className="game-legend" aria-label="Map legend"><span><i className="identified-swatch" aria-hidden="true" style={owners?{background:'linear-gradient(90deg,#e45756,#438bea,#36a36c,#a66cda)'}:undefined}/>{owners?'Claimed':'Identified'}</span><span><i className="remaining-swatch" aria-hidden="true"/>Remaining</span></div>
   </div>
   {!regional&&<div className="around-the-world-regional" role="group" aria-label="Regional progress">
   <div className="game-regions">{regions.map(region=>{

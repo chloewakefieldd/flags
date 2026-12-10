@@ -464,6 +464,48 @@ try{
   await guest.getByRole('button',{name:'Leave room'}).click();
   assert.equal(await guest.locator('.friends-profile [data-avatar]').getAttribute('data-avatar'),'mint.dot.smile');
   }
+  if(suite!=='journey'){
+    const [worldDesktop,worldMobile]=await Promise.all([makePage({width:1440,height:900}),makePage({width:390,height:844},true)]);
+    const a=worldDesktop.page,b=worldMobile.page;
+    await a.goto(base);await a.getByRole('tab',{name:'Around the World with Friends',exact:true}).click();
+    await a.getByLabel('Display name').fill('World host');await a.getByRole('button',{name:'Create room',exact:true}).click();
+    await a.locator('.world-friends-lobby').waitFor();
+    const worldCode=await a.locator('.friends-room-code strong').innerText();
+    await b.goto(base+'/?room='+worldCode+'&game=world');
+    await b.getByLabel('Display name').fill('World guest');await b.getByRole('button',{name:'Join room',exact:true}).click();
+    await b.locator('.world-friends-lobby').waitFor();
+    const setWorld=async(label,option)=>{await a.getByRole('tab',{name:label,exact:true}).click();await a.getByRole('radio',{name:option,exact:true}).locator('..').click();};
+    await setWorld('Region','Oceania');
+    await a.getByRole('button',{name:'Start game',exact:true}).click();
+    const getTarget=async page=>{const flag=page.locator('.world-friends-content .around-the-world-flag-panel img.flag');await flag.waitFor();return (await flag.getAttribute('src')).split('/').at(-1).split('.')[0];};
+    const [first,second]=await Promise.all([getTarget(a),getTarget(b)]);
+    assert.notEqual(first,second,'cooperative assignment differs');
+    await a.locator('[data-choice="'+first+'"]').click();
+    await b.locator('[data-country="'+first+'"][data-claimed="true"]').waitFor({state:'attached'});
+    await a.getByText('Correct!',{exact:true}).waitFor();
+    await capture(a,'world-cooperative-desktop');await capture(b,'world-cooperative-mobile');
+    await a.getByRole('button',{name:'End game',exact:true}).click();
+    await a.getByRole('dialog',{name:'End game?'}).getByRole('button',{name:'End game',exact:true}).click();
+    await Promise.all([a,b].map(page=>page.getByRole('button',{name:'Return to lobby'}).waitFor()));
+    await Promise.all([a,b].map(page=>page.getByRole('button',{name:'Return to lobby'}).click()));
+    await a.getByRole('button',{name:'Start game',exact:true}).waitFor();
+    await setWorld('Game type','Competitive');
+    await setWorld('Time per question','No time limit');
+    await b.getByRole('group',{name:'Choose your map colour'}).waitFor();
+    await b.getByRole('button',{name:'Map colour 3',exact:true}).click();
+    await a.getByRole('button',{name:'Map colour 3',exact:true}).waitFor();
+    await a.getByRole('button',{name:'Start game',exact:true}).click();
+    const [sharedA,sharedB]=await Promise.all([getTarget(a),getTarget(b)]);
+    assert.equal(sharedA,sharedB,'competitive question is shared');
+    await b.locator('[data-choice="'+sharedB+'"]').click();
+    await a.getByText('World guest claimed this country',{exact:true}).waitFor();
+    await a.locator('[data-country="'+sharedB+'"][data-claimed="true"]').waitFor({state:'attached'});
+    await capture(a,'world-competitive-desktop');await capture(b,'world-competitive-mobile');
+    await a.getByRole('button',{name:'End game',exact:true}).click();
+    await a.getByRole('dialog',{name:'End game?'}).getByRole('button',{name:'End game',exact:true}).click();
+    await a.getByRole('button',{name:'Return to lobby'}).waitFor();
+    assert.deepEqual([...worldDesktop.errors,...worldMobile.errors],[]);
+  }
   assert.deepEqual([...desktop.errors,...mobile.errors],[]);
   timing('all assertions passed');
   console.log(engine.name()+' desktop and mobile multiplayer '+suite+' passed');

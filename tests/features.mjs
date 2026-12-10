@@ -39,7 +39,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await dialog.getByRole('heading',{name:'Game mode',exact:true}).count(),0);
     const gameTabs=dialog.getByRole('tablist',{name:'Game mode',exact:true});
     assert.ok(await gameTabs.isVisible());
-    assert.equal(await gameTabs.getByRole('tab').count(),3+await gameTabs.getByRole('tab',{name:'Quiz with Friends',exact:true}).count());
+    assert.equal(await gameTabs.getByRole('tab').count(),3+await gameTabs.getByRole('tab',{name:'Quiz with Friends',exact:true}).count()+await gameTabs.getByRole('tab',{name:'Around the World with Friends',exact:true}).count());
     assert.equal(await gameTabs.getByRole('tab',{name:'Quiz',exact:true}).getAttribute('aria-selected'),'true');
     assert.equal(await dialog.getByRole('heading',{name:'Quiz',exact:true}).count(),0);
     const configuration=dialog.locator('.quiz-configuration');
@@ -300,7 +300,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await draft.inputValue(),'Unsubmitted answer','Back restores the typed draft');
     await settings.click();
     await dialog.getByRole('tab',{name:'Similar flags',exact:true}).click();
-    assert.equal(await dialog.getByRole('tab').count(),3+await dialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count());
+    assert.equal(await dialog.getByRole('tab').count(),3+await dialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count()+await dialog.getByRole('tab',{name:'Around the World with Friends',exact:true}).count());
     const spotPractice=dialog.getByRole('radiogroup',{name:'Practice mode'});
     assert.equal(await spotPractice.getByRole('radio').count(),2);
     assert.ok(await spotPractice.getByRole('radio',{name:'Repeat difficult pairs',exact:true}).isChecked());
@@ -365,7 +365,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.getByRole('button',{name:'Next pair',exact:true}).click();
     await page.getByRole('button',{name:'New game',exact:true}).click();
     await dialog.getByRole('tab',{name:'Around the world',exact:true}).click();
-    assert.equal(await dialog.getByRole('tab').count(),3+await dialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count());
+    assert.equal(await dialog.getByRole('tab').count(),3+await dialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count()+await dialog.getByRole('tab',{name:'Around the World with Friends',exact:true}).count());
     await dialog.getByRole('button',{name:'Start game'}).click();
     await page.getByRole('heading',{name:'Around the world',exact:true}).waitFor();
     assert.equal(page.url(),new URL('/',base).href,'game navigation keeps the root URL');
