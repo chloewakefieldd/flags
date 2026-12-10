@@ -89,6 +89,14 @@ function useRoom(){
 function RoomCodeInput({value,onChange,disabled}){
   const [selection,setSelection]=useState([value.length,value.length]);
   function readSelection(event){const input=event.currentTarget;setSelection([input.selectionStart??value.length,input.selectionEnd??value.length]);}
+  function placeCaret(event){
+    const input=event.currentTarget;
+    if(event.detail!==1||input.selectionStart!==input.selectionEnd)return;
+    const slots=[...input.parentElement.querySelectorAll('.friends-code-slot')];
+    const index=slots.findIndex(slot=>{const r=slot.getBoundingClientRect();return event.clientX<r.left+r.width/2;});
+    const position=Math.min(value.length,index<0?6:index);
+    input.setSelectionRange(position,position);setSelection([position,position]);
+  }
   function change(event){
     const input=event.currentTarget,clean=text=>text.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6);
     const next=clean(input.value),position=clean(input.value.slice(0,input.selectionStart??input.value.length)).length;
@@ -99,7 +107,7 @@ function RoomCodeInput({value,onChange,disabled}){
   return <label className="friends-code-label">Room code
     <span className="friends-code-field" data-complete={value.length===6}>
       <span className="friends-code-slots" aria-hidden="true">{Array.from({length:6},(_,index)=><span key={index} className="friends-code-slot" data-filled={Boolean(value[index])} data-active={selection[0]===selection[1]&&index===Math.min(selection[0],5)} data-selected={index>=selection[0]&&index<selection[1]}>{value[index]??'_'}</span>)}</span>
-      <input className="friends-code-input" aria-label="Room code" value={value} onChange={change} onSelect={readSelection} onFocus={readSelection} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" required disabled={disabled}/>
+      <input className="friends-code-input" aria-label="Room code" value={value} onChange={change} onSelect={readSelection} onFocus={readSelection} onClick={placeCaret} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" required disabled={disabled}/>
     </span>
   </label>;
 }
