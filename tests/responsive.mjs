@@ -144,7 +144,16 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const initial=await geometry();
           await hint.click();
           assert.ok(await page.locator('.hint-spelling').isVisible());
-          for(let k=0;k<50 && await hint.isEnabled();k++)await hint.click();
+          // Keep the full repeated pointer interaction in the real-time
+          // reference case. All other cases still click the first reveal,
+          // then exercise the actual button's keyboard activation. This
+          // avoids repeating Playwright's pointer stability wait per letter.
+          for(let k=0;k<50 && await hint.isEnabled();k++){
+            if(controlled)await hint.press('Enter');
+            else await hint.click();
+          }
+          assert.ok(!(await hint.isEnabled()),'fully revealed hint disables the button');
+          assert.equal(await page.locator('.hint-spelling').textContent(),target.name.normalize('NFC'),'all letters are revealed in order');
           const hintLayout=await page.locator('#hint-spelling').evaluate(node=>({
             fits:node.scrollHeight<=node.clientHeight+1&&node.scrollWidth<=node.clientWidth+1,
             cardHeight:document.querySelector('.answer-card').getBoundingClientRect().height
@@ -467,24 +476,28 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
         if(Number.isFinite(seed))Math.random=()=>seed;
         localStorage.setItem('flags-answer-mode','type');
       });
-      for(let i=0;i<countries.length;i++) {
-        if(!owns(i))continue;
+      // Keep each country's original viewport and deterministic seed, but
+      // group checks by viewport. Full navigations still reset app state;
+      // repeatedly resizing between two sizes adds no coverage here.
+      const ownedIndices=countries.map((_,i)=>i).filter(owns);
+      for(const parity of [0,1]){
+        await page.setViewportSize(parity===0?{width:390,height:844}:{width:1440,height:900});
+        for(const i of ownedIndices.filter(index=>index%2===parity)){
         flagChecks++;
         const country=countries[i], label=browserName+' flag '+country.id;
         try {
-          if(i%2===0)await page.setViewportSize({width:390,height:844});
-          else await page.setViewportSize({width:1440,height:900});
           await openPractice(page,base,{qaSeed:(i+.5)/countries.length},{waitUntil:'domcontentloaded'});
           await page.waitForFunction(()=>document.querySelector('.flag')?.dataset.fitted==='true');
           const data=await page.locator('.flag').evaluate(img=>{
             const r=img.getBoundingClientRect(), p=img.parentElement.getBoundingClientRect();
-            return {src:img.getAttribute('src'),w:r.width,h:r.height,x:r.x,y:r.y,pw:p.width,ph:p.height,px:p.x,py:p.y,ratio:img.naturalWidth/img.naturalHeight};
+            return {src:img.getAttribute('src'),w:r.width,h:r.height,x:r.x,y:r.y,pw:p.width,ph:p.height,px:p.x,py:p.y,ratio:img.naturalWidth/img.naturalHeight,
+              width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth};
           });
           assert.equal(data.src,'/flags/'+country.id+'.svg');
           assert.ok(data.w>0 && data.h>0 && Math.abs(data.w/data.h-data.ratio)<.04,'aspect ratio');
           assert.ok(data.w<=data.pw+1 && data.h<=data.ph+1 && data.x>=data.px-1 && data.y>=data.py-1 && data.x+data.w<=data.px+data.pw+1 && data.y+data.h<=data.py+data.ph+1,'contained in slot');
           assert.ok(close(data.w,data.pw,1)||close(data.h,data.ph,1),'maximised in slot');
-          await noOverflow(page,label);
+          assert.ok(data.scrollWidth<=data.width+1,label+': horizontal overflow '+data.scrollWidth+' > '+data.width);
           if(country.id==='sg'){
             const world=page.locator('.world');
             await world.locator('[data-country-outline]').first().waitFor({state:'attached'});
@@ -500,7 +513,9 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             await noOverflow(page,label+' zoom');
           }
         }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
+        }
       }
+      assert.equal(flagChecks,ownedIndices.length,'every assigned flag checked');
       console.log(browserName+' shard '+(shardIndex+1)+'/'+shardCount+' completed flag checks');
     }finally{await flagContext.close();}
     console.log(browserName+' flag checks completed in '+(Date.now()-started)+'ms');
