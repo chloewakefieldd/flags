@@ -101,7 +101,7 @@ try{
   for(const key of ['height','top','avatarX','avatarY','nameX','nameY','nameWidth']){
     assert.ok(Math.abs(createGeometry[key]-joinGeometry[key])<2,'room tabs preserve '+key+': '+JSON.stringify({createGeometry,joinGeometry}));
   }
-  assert.ok(joinGeometry.horizontal<2&&joinGeometry.vertical<2&&joinGeometry.alignment<2&&joinGeometry.codeAlignment<2&&joinGeometry.codeGap>=10,'room code aligns beneath display name: '+JSON.stringify(joinGeometry));
+  assert.ok(joinGeometry.horizontal<2&&joinGeometry.vertical<2&&joinGeometry.alignment<2&&joinGeometry.codeAlignment<2&&Math.abs(joinGeometry.codeGap-24)<2,'room code aligns beneath display name: '+JSON.stringify(joinGeometry));
   assert.equal(await joinTab.getAttribute('aria-selected'),'true');
   assert.ok(await host.getByRole('button',{name:'Join room',exact:true}).isDisabled());
   assert.equal(await host.locator('.friends-code-slot[data-filled=false]').count(),6);
@@ -181,7 +181,7 @@ try{
   assert.equal(await guest.getByRole('button',{name:'Create room',exact:true}).count(),0);
   assert.equal(await guest.getByRole('button',{name:'Join room'}).getAttribute('class'),'submit');
   const mobileJoin=await entryGeometry(guest);
-  assert.ok(mobileJoin.alignment<2&&mobileJoin.codeAlignment<2&&mobileJoin.codeGap>=10,'mobile identity and code alignment: '+JSON.stringify(mobileJoin));
+  assert.ok(mobileJoin.alignment<2&&mobileJoin.codeAlignment<2&&Math.abs(mobileJoin.codeGap-18)<2,'mobile identity and code alignment: '+JSON.stringify(mobileJoin));
   await guest.getByRole('tab',{name:'Create room',exact:true}).click();
   const mobileCreate=await entryGeometry(guest);
   for(const key of ['height','top','avatarX','avatarY','nameX','nameY','nameWidth']){

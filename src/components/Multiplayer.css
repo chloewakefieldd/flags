@@ -530,9 +530,10 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
  grid-template-columns:var(--profile-avatar-size) minmax(0,1fr);gap:20px;align-items:start;
 }
 .friends-entry-embedded .friends-profile-avatar>.friends-avatar{width:var(--profile-avatar-size);height:var(--profile-avatar-size)}
+.friends-entry-embedded .friends-profile-avatar{gap:10px}
 .friends-entry-embedded .friends-profile-avatar .friends-avatar-toggle{width:100%;min-height:40px;font-size:.85rem}
 .friends-entry-embedded .friends-profile-inputs{
- display:grid;gap:12px;min-width:0;align-content:start;
+ display:grid;gap:24px;min-width:0;align-content:start;
  padding-top:calc((var(--profile-avatar-size) - 48px)/2);
 }
 .friends-entry-embedded .friends-profile-inputs .friends-name-label input{font-size:1.05rem;height:48px}
@@ -558,6 +559,7 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
 @media(max-width:767px){
  .friends-entry-embedded .friends-entry-panel{min-height:214px;padding:10px 0}
  .friends-entry-embedded .friends-profile{gap:14px}
+ .friends-entry-embedded .friends-profile-inputs{gap:18px}
  .friends-avatar-customise{grid-template-columns:minmax(0,1fr);gap:10px;max-width:440px}
  .friends-avatar-customise-preview{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:12px}
  .friends-avatar-customise-preview>.friends-avatar{width:64px;height:64px}
@@ -567,7 +569,8 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
  .friends-entry-embedded .friends-entry-panel{min-height:188px}
  .friends-entry-embedded .friends-entry-fields{gap:12px}
  .friends-entry-embedded .friends-profile{--profile-avatar-size:72px;gap:12px}
- .friends-entry-embedded .friends-profile-inputs{gap:10px}
+ .friends-entry-embedded .friends-profile-inputs{gap:14px}
+ .friends-entry-embedded .friends-profile-avatar{gap:8px}
  .friends-entry-embedded .friends-code-slots{gap:6px}
  .friends-avatar-customise .friends-avatar-options button .friends-avatar{width:30px;height:30px}
  .friends-avatar-customise .friends-avatar-editor{gap:6px}
