@@ -153,7 +153,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
   function close(){dialog.current.close();}
   function selectGame(next){
     if(next===game)return;
-    captureHeight();setGame(next);
+    captureHeight();roomEntry.setEditing(false);setGame(next);
   }
   function navigateGameTabs(event,index){
     const moves=verticalGameTabs?{ArrowUp:-1,ArrowDown:1}:{ArrowLeft:-1,ArrowRight:1};
@@ -216,10 +216,10 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
         </section>}
       </div>
   </>;
-  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-required={required} data-game={newGame?game:undefined} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(required||changed||confirmReset)event.preventDefault();}} onClick={event=>{if(!required&&event.target===dialog.current&&!changed&&!confirmReset)close();}}>
+  return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-required={required} data-game={newGame?game:undefined} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(newGame&&game==='friends'&&roomEntry.editing){event.preventDefault();roomEntry.setEditing(false);return;}if(required||changed||confirmReset)event.preventDefault();}} onClick={event=>{if(!required&&event.target===dialog.current&&!changed&&!confirmReset)close();}}>
     <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(newGame){
       if(game==='friends'&&!room.session){
-        if(roomEntry.disabled)return;
+        if(roomEntry.disabled||roomEntry.editing)return;
         room.enter(roomEntry.name,roomEntry.joining?roomEntry.code:'',roomEntry.avatar);
       }
       onApply(game,draft,worldRegion,spotDifficulty,spotAdaptive);
@@ -247,7 +247,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
         {newGame&&unfinishedGames[game]&&<p className="settings-note">Starting replaces your unfinished {game==='quiz'?'quiz':'game'}.</p>}
         <div className="settings-footer-actions">
           {!newGame&&!required&&<button type="button" className="hint-button" onClick={close}>Close</button>}
-          {newGame&&<button type="submit" className="submit" disabled={game==='friends'&&!room.session&&roomEntry.disabled}>{game==='friends'?(room.session?'Return to room':roomEntry.joining?'Join room':'Create room'):'Start game'}</button>}
+          {newGame&&(game==='friends'&&!room.session&&roomEntry.editing?<button type="button" className="submit" onClick={()=>roomEntry.setEditing(false)}>Done</button>:<button type="submit" className="submit" disabled={game==='friends'&&!room.session&&roomEntry.disabled}>{game==='friends'?(room.session?'Return to room':roomEntry.joining?'Join room':'Create room'):'Start game'}</button>)}
         </div></>}
       </footer>
     </form>

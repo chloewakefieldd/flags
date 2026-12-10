@@ -61,8 +61,23 @@ try{
   assert.equal(await host.locator('.friends-entry-panel > .friends-note').count(),0);
   assert.equal(await host.getByLabel('Room code').count(),0);
   assert.equal(await host.getByRole('button',{name:'Join room',exact:true}).count(),0);
+  const entryGeometry=()=>host.locator('.friends-entry-embedded').evaluate(el=>{
+    const box=node=>node.getBoundingClientRect();
+    const panel=box(el.querySelector('.friends-entry-panel')),fields=box(el.querySelector('.friends-entry-fields'));
+    const profile=box(el.querySelector('.friends-profile')),avatarGroup=box(el.querySelector('.friends-profile-avatar'));
+    const avatar=box(el.querySelector('.friends-profile-avatar>.friends-avatar')),name=box(el.querySelector('.friends-name-label input'));
+    const button=box(el.querySelector('.friends-avatar-toggle')),dialog=box(el.closest('dialog'));
+    return {height:dialog.height,top:dialog.top,profileWidth:profile.width,avatarWidth:avatar.width,buttonWidth:button.width,
+      buttonBelow:button.top>=avatar.bottom,alignment:Math.abs((avatarGroup.top+avatarGroup.bottom-name.top-name.bottom)/2),
+      horizontal:Math.abs((panel.left+panel.right-fields.left-fields.right)/2),
+      vertical:Math.abs((panel.top+panel.bottom-fields.top-fields.bottom)/2)};
+  });
+  const createGeometry=await entryGeometry();
+  assert.ok(createGeometry.profileWidth<=441&&createGeometry.avatarWidth===88&&Math.abs(createGeometry.buttonWidth-createGeometry.avatarWidth)<1&&createGeometry.buttonBelow&&createGeometry.alignment<2&&createGeometry.horizontal<2&&createGeometry.vertical<2,'centred compact profile: '+JSON.stringify(createGeometry));
   await capture(host,'create-room-tab');
   await createTab.focus();await host.keyboard.press('ArrowRight');
+  const joinGeometry=await entryGeometry();
+  assert.ok(Math.abs(createGeometry.height-joinGeometry.height)<2&&Math.abs(createGeometry.top-joinGeometry.top)<2&&joinGeometry.horizontal<2&&joinGeometry.vertical<2,'room tabs keep modal dimensions and centre content: '+JSON.stringify({createGeometry,joinGeometry}));
   assert.equal(await joinTab.getAttribute('aria-selected'),'true');
   assert.ok(await host.getByRole('button',{name:'Join room',exact:true}).isDisabled());
   assert.equal(await host.locator('.friends-code-slot[data-filled=false]').count(),6);
@@ -77,9 +92,9 @@ try{
   assert.equal((await style()).line,'2px');
   const codeSpacing=await host.locator('.friends-code-field').evaluate(el=>{
     const field=el.getBoundingClientRect(),label=el.closest('label').getBoundingClientRect(),button=el.closest('form').querySelector('.settings-footer .submit').getBoundingClientRect(),input=el.querySelector('input').getBoundingClientRect();
-    return {height:field.height,labelGap:field.top-label.top,buttonGap:button.top-field.bottom,inputHeight:input.height};
+    return {height:field.height,width:field.width,labelGap:field.top-label.top,buttonGap:button.top-field.bottom,inputHeight:input.height,underline:parseFloat(getComputedStyle(el.querySelector('.friends-code-slot'),'::after').width)};
   });
-  assert.ok(codeSpacing.height>=44&&codeSpacing.height<=46&&codeSpacing.inputHeight>=44&&codeSpacing.labelGap<=28&&codeSpacing.buttonGap>=16,'room code spacing and touch target: '+JSON.stringify(codeSpacing));
+  assert.ok(codeSpacing.height>=44&&codeSpacing.height<=46&&codeSpacing.width<=321&&codeSpacing.underline>=40&&codeSpacing.inputHeight>=44&&codeSpacing.labelGap<=28&&codeSpacing.buttonGap>=16,'room code spacing and touch target: '+JSON.stringify(codeSpacing));
   assert.equal(await host.getByLabel('Display name').getAttribute('placeholder'),'Display name');
   assert.equal(await host.locator('.friends-field-label').count(),0,'no external field captions');
   const guide=host.locator('.friends-code-guide');
@@ -87,7 +102,7 @@ try{
   assert.equal(await guide.getAttribute('aria-hidden'),'true');
   assert.ok(await guide.evaluate(el=>{
     const g=el.getBoundingClientRect(),field=el.parentElement.getBoundingClientRect(),s=getComputedStyle(el);
-    return Math.abs((g.left+g.right)-(field.left+field.right))<2&&g.top>=field.top&&g.bottom<=field.bottom&&s.pointerEvents==='none'&&Number(s.opacity)<1;
+    return Math.abs((g.left+g.right)-(field.left+field.right))<2&&g.top>=field.top&&g.bottom<=field.bottom&&field.top+field.height/2-(g.top+g.height/2)>=10&&s.pointerEvents==='none'&&Number(s.opacity)<1;
   }),'faded guide is centred inside the room code field');
   await host.getByLabel('Display name').fill('');
   assert.ok(await host.getByRole('button',{name:'Join room',exact:true}).isDisabled());
@@ -114,14 +129,21 @@ try{
   assert.equal(await host.getByLabel('Display name').inputValue(),'Host');
   await createTab.click();
   await host.getByRole('button',{name:'Customise avatar'}).click();
-  assert.equal(await host.locator('.friends-avatar-preview').count(),0);
-  assert.equal(await host.locator('.friends-profile-avatar > .friends-avatar').count(),1);
-  assert.ok(await host.locator('.friends-profile-avatar').evaluate(el=>el.querySelector('button').getBoundingClientRect().top>=el.querySelector('.friends-avatar').getBoundingClientRect().bottom),'customise button is underneath avatar');
+  assert.equal(await host.locator('.friends-avatar-customise-preview > .friends-avatar').count(),1);
+  assert.equal(await host.getByLabel('Display name').count(),0,'editor replaces the entry fields');
+  assert.equal(await host.getByRole('tab',{name:'Create room',exact:true}).count(),0);
+  assert.equal(await host.getByRole('button',{name:'Create room',exact:true}).count(),0,'room cannot be created from the avatar editor');
+  assert.equal(await host.locator('#friends-avatar-title').evaluate(el=>el===document.activeElement),true,'focus moves into editor');
   await host.getByRole('button',{name:'rose colour'}).click();
   await host.getByRole('button',{name:'Wink',exact:true}).click();
   await host.getByRole('button',{name:'Glasses',exact:true}).click();
   await capture(host,'avatar-editor-expanded');
   await host.getByRole('button',{name:'Done',exact:true}).click();
+  assert.equal(await host.getByLabel('Display name').inputValue(),'Host');
+  assert.equal(await createTab.getAttribute('aria-selected'),'true');
+  assert.equal(await host.locator('.friends-profile-avatar > .friends-avatar').getAttribute('data-avatar'),'rose.wink.smile.glasses');
+  await joinTab.click();assert.equal(await host.getByLabel('Room code').inputValue(),'ABC234');
+  await createTab.click();
   await capture(host,'avatar-editor');
   await host.getByRole('button',{name:'Create room'}).click();
   code=await host.locator('.friends-room-code strong').innerText();
@@ -136,10 +158,16 @@ try{
   assert.equal(await guest.getByRole('button',{name:'Join room'}).getAttribute('class'),'submit');
   await capture(guest,'join-room-tab');
   await guest.getByRole('button',{name:'Customise avatar'}).click();
+  assert.equal(await guest.getByLabel('Room code').count(),0);
+  assert.equal(await guest.getByLabel('Display name').count(),0);
   await guest.getByRole('button',{name:'mint colour'}).click();
+  assert.equal(await guest.locator('.friends-avatar-customise-preview > .friends-avatar').getAttribute('data-avatar'),'mint.dot.smile');
+  assert.ok(await guest.getByRole('button',{name:'Done',exact:true}).isVisible());
   await capture(guest,'mobile-avatar-editor-expanded');
   await guest.getByRole('button',{name:'Done',exact:true}).click();
   assert.equal(await guest.getByLabel('Room code').inputValue(),code);
+  assert.equal(await guest.getByLabel('Display name').inputValue(),'Guest');
+  assert.equal(await guest.getByRole('tab',{name:'Join room',exact:true}).getAttribute('aria-selected'),'true');
   await guest.getByRole('button',{name:'Join room'}).click();
   await guest.getByText('2 / 32',{exact:true}).waitFor();
   assert.equal(await guest.locator('.settings-dialog[open]').count(),0,'joining opens the lobby directly');

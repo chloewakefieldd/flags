@@ -512,9 +512,51 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
 
 /* Room entry lives inside the existing New Game form. Its submit button is
    the dialog's standard footer action, not a nested form or second card. */
-.friends-entry-embedded{width:100%;margin:0;padding:0;min-width:0;align-content:start}
-.friends-entry-embedded .friends-entry-fields{display:grid;gap:18px;min-width:0}
+.friends-entry-embedded{
+ width:100%;flex:1;margin:0;padding:0;min-width:0;align-content:stretch;
+ grid-template-rows:auto minmax(0,1fr);gap:0;
+}
 .friends-entry-embedded .friends-entry-tabs{margin:0}
-.friends-entry-embedded .friends-code-label{padding-bottom:4px}
-.friends-entry-embedded .friends-profile{grid-template-columns:92px minmax(0,1fr)}
-@media(max-width:360px){.friends-entry-embedded .friends-profile{grid-template-columns:84px minmax(0,1fr)}}
+.friends-entry-embedded .friends-entry-panel{
+ align-content:center;justify-items:center;min-height:220px;padding:12px 0;
+}
+.friends-entry-embedded .friends-entry-fields{
+ display:grid;gap:20px;width:min(100%,440px);min-width:0;
+}
+.friends-entry-embedded .friends-profile{grid-template-columns:88px minmax(0,1fr);gap:20px;align-items:center}
+.friends-entry-embedded .friends-profile-avatar>.friends-avatar{width:88px;height:88px}
+.friends-entry-embedded .friends-profile-avatar .friends-avatar-toggle{width:100%;min-height:40px}
+.friends-entry-embedded .friends-code-label{width:min(100%,320px);justify-self:center}
+.friends-entry-embedded .friends-code-slots{gap:8px}
+.friends-entry-embedded .friends-code-slot::after{width:min(94%,46px)}
+/* Move just the empty guide up seven pixels; typed characters and the
+   native input's hit area retain their original positions. */
+.friends-entry-embedded .friends-code-guide{inset:0 0 22px}
+.friends-avatar-customise{
+ flex:1;display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,3fr);
+ align-items:center;gap:20px;min-width:0;width:min(100%,560px);margin-inline:auto;
+}
+.friends-avatar-customise-preview{display:grid;justify-items:center;gap:12px;min-width:0;text-align:center}
+.friends-avatar-customise-preview h3{margin:0;font-size:.9rem;font-weight:750;color:var(--ink)}
+.friends-avatar-customise-preview h3:focus{outline:none}
+.friends-avatar-customise-preview>.friends-avatar{width:88px;height:88px}
+.friends-avatar-customise .friends-avatar-editor{border:0;padding:0;gap:8px;min-inline-size:0}
+.friends-avatar-customise .friends-avatar-editor legend{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.friends-avatar-customise .friends-avatar-editor-actions{justify-content:center}
+.friends-avatar-customise .friends-avatar-editor-actions button{flex:0 1 auto;min-width:120px}
+@media(max-width:767px){
+ .friends-entry-embedded .friends-entry-panel{min-height:214px;padding:10px 0}
+ .friends-entry-embedded .friends-profile{gap:14px}
+ .friends-avatar-customise{grid-template-columns:minmax(0,1fr);gap:10px;max-width:440px}
+ .friends-avatar-customise-preview{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:12px}
+ .friends-avatar-customise-preview>.friends-avatar{width:64px;height:64px}
+ .friends-avatar-customise .friends-avatar-colours{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media(max-width:360px),(max-height:599px){
+ .friends-entry-embedded .friends-entry-panel{min-height:188px}
+ .friends-entry-embedded .friends-entry-fields{gap:12px}
+ .friends-entry-embedded .friends-profile{grid-template-columns:72px minmax(0,1fr);gap:12px}
+ .friends-entry-embedded .friends-profile-avatar>.friends-avatar{width:72px;height:72px}
+ .friends-avatar-customise .friends-avatar-options button .friends-avatar{width:30px;height:30px}
+ .friends-avatar-customise .friends-avatar-editor{gap:6px}
+}

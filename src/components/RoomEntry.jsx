@@ -137,6 +137,19 @@ export function useRoomEntry(room,inviteCode){
 }
 export function RoomEntryFields({room,entry}){
   const {name,code,avatar,mode,editing,setEditing,joining,switchMode,updateCode,setName,setAvatar}=entry;
+  const customiseButton=useRef(null),editorTitle=useRef(null),wasEditing=useRef(false);
+  useEffect(()=>{
+    if(editing)editorTitle.current?.focus({preventScroll:true});
+    else if(wasEditing.current)customiseButton.current?.focus({preventScroll:true});
+    wasEditing.current=editing;
+  },[editing]);
+  if(editing)return <section className="friends-avatar-customise" aria-labelledby="friends-avatar-title">
+    <div className="friends-avatar-customise-preview">
+      <h3 ref={editorTitle} id="friends-avatar-title" tabIndex={-1}>Customise avatar</h3>
+      <PlayerAvatar avatar={avatar}/>
+    </div>
+    <AvatarEditor value={avatar} onChange={setAvatar}/>
+  </section>;
   function navigate(event,index){
     if(room.busy)return;
     const next=event.key==='Home'?0:event.key==='End'?entryTabs.length-1:['ArrowLeft','ArrowRight'].includes(event.key)?1-index:null;
@@ -149,8 +162,7 @@ export function RoomEntryFields({room,entry}){
     </nav>
     <section className="friends-entry-panel" role="tabpanel" id={'friends-entry-panel-'+mode} aria-labelledby={'friends-entry-tab-'+mode}>
       <div className="friends-entry-fields">
-        <div className="friends-profile"><div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button type="button" className="hint-button friends-avatar-toggle" aria-label={editing?'Close avatar editor':'Customise avatar'} aria-expanded={editing} aria-controls={editing?'friends-avatar-options':undefined} disabled={room.busy} onClick={()=>setEditing(v=>!v)}>{editing?'Close':'Customise'}</button></div><label className="friends-name-label"><input aria-label="Display name" placeholder="Display name" value={name} onChange={e=>{setName(e.target.value);room.clearError();}} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label></div>
-        {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar} onDone={()=>setEditing(false)}/></div>}
+        <div className="friends-profile"><div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button ref={customiseButton} type="button" className="hint-button friends-avatar-toggle" aria-label="Customise avatar" disabled={room.busy} onClick={()=>setEditing(true)}>Customise</button></div><label className="friends-name-label"><input aria-label="Display name" placeholder="Display name" value={name} onChange={e=>{setName(e.target.value);room.clearError();}} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label></div>
         {joining&&<RoomCodeInput value={code} onChange={updateCode} disabled={room.busy}/>}
         {room.error&&<p className="friends-entry-error" role="alert">{room.error==='This game has already started.'?'This room is not accepting players yet. Try again when everyone returns to the lobby.':room.error}</p>}
       </div>
