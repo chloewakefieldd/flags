@@ -35,6 +35,23 @@ try{
     assert.equal(overflow,false,label+' has horizontal overflow');
     await page.screenshot({path:'multiplayer-screenshots/'+engine.name()+'-'+label+'.png',fullPage:true});
   }
+  // Done must never submit the outer New Game form when React swaps
+  // the footer action back to Create/Join room in the same click.
+  async function finishAvatar(page,keyboard=false){
+    await page.evaluate(()=>{
+      window.__qaAvatarSubmissions=0;
+      document.querySelector('.settings-dialog[open] form').addEventListener('submit',()=>window.__qaAvatarSubmissions++);
+    });
+    const done=page.getByRole('button',{name:'Done',exact:true});
+    assert.equal(await done.getAttribute('type'),'button');
+    if(keyboard){await done.focus();await done.press('Enter');}
+    else await done.click();
+    const dialog=page.getByRole('dialog',{name:'New game'});
+    assert.ok(await dialog.isVisible(),'Done keeps New Game open');
+    assert.equal(await page.evaluate(()=>window.__qaAvatarSubmissions),0,'Done does not submit the room form');
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('flags-multiplayer-session')),null,'Done does not enter a room');
+    assert.equal(await page.locator('.friends-avatar-customise').count(),0,'Done returns to room entry');
+  }
   let code;
   async function observeCountdown(index){
     await Promise.all([host,guest].map(async page=>{
@@ -138,7 +155,7 @@ try{
   await host.getByRole('button',{name:'Wink',exact:true}).click();
   await host.getByRole('button',{name:'Glasses',exact:true}).click();
   await capture(host,'avatar-editor-expanded');
-  await host.getByRole('button',{name:'Done',exact:true}).click();
+  await finishAvatar(host);
   assert.equal(await host.getByLabel('Display name').inputValue(),'Host');
   assert.equal(await createTab.getAttribute('aria-selected'),'true');
   assert.equal(await host.locator('.friends-profile-avatar > .friends-avatar').getAttribute('data-avatar'),'rose.wink.smile.glasses');
@@ -164,7 +181,7 @@ try{
   assert.equal(await guest.locator('.friends-avatar-customise-preview > .friends-avatar').getAttribute('data-avatar'),'mint.dot.smile');
   assert.ok(await guest.getByRole('button',{name:'Done',exact:true}).isVisible());
   await capture(guest,'mobile-avatar-editor-expanded');
-  await guest.getByRole('button',{name:'Done',exact:true}).click();
+  await finishAvatar(guest);
   assert.equal(await guest.getByLabel('Room code').inputValue(),code);
   assert.equal(await guest.getByLabel('Display name').inputValue(),'Guest');
   assert.equal(await guest.getByRole('tab',{name:'Join room',exact:true}).getAttribute('aria-selected'),'true');
@@ -320,7 +337,7 @@ try{
     await guest.getByLabel('Display name').fill('Guest');
     await guest.getByRole('button',{name:'Customise avatar'}).click();
     await guest.getByRole('button',{name:'mint colour'}).click();
-    await guest.getByRole('button',{name:'Done',exact:true}).click();
+    await finishAvatar(guest,true);
     await guest.getByRole('button',{name:'Join room',exact:true}).click();
     await guest.getByText('2 / 32',{exact:true}).waitFor();
     await host.locator('.friends-players [data-avatar="mint.dot.smile"]').waitFor();

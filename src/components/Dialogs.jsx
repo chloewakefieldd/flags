@@ -247,7 +247,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
         {newGame&&unfinishedGames[game]&&<p className="settings-note">Starting replaces your unfinished {game==='quiz'?'quiz':'game'}.</p>}
         <div className="settings-footer-actions">
           {!newGame&&!required&&<button type="button" className="hint-button" onClick={close}>Close</button>}
-          {newGame&&(game==='friends'&&!room.session&&roomEntry.editing?<button type="button" className="submit" onClick={()=>roomEntry.setEditing(false)}>Done</button>:<button type="submit" className="submit" disabled={game==='friends'&&!room.session&&roomEntry.disabled}>{game==='friends'?(room.session?'Return to room':roomEntry.joining?'Join room':'Create room'):'Start game'}</button>)}
+          {newGame&&(game==='friends'&&!room.session&&roomEntry.editing?<button key="avatar-done" type="button" className="submit" onClick={event=>{event.preventDefault();roomEntry.setEditing(false);}}>Done</button>:<button key="game-submit" type="submit" className="submit" disabled={game==='friends'&&!room.session&&roomEntry.disabled}>{game==='friends'?(room.session?'Return to room':roomEntry.joining?'Join room':'Create room'):'Start game'}</button>)}
         </div></>}
       </footer>
     </form>
