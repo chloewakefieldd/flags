@@ -42,16 +42,23 @@ try{
   assert.equal(await host.locator('.friends-code-slot').allTextContents().then(slots=>slots.join('')),'');
   const slot=host.locator('.friends-code-slot').first();
   const style=()=>slot.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,background:getComputedStyle(el).backgroundColor,line:getComputedStyle(el,'::after').height,opacity:getComputedStyle(el,'::after').opacity}));
-  assert.deepEqual(await style(),{border:'0px',background:'rgba(0, 0, 0, 0)',line:'2px',opacity:'0.55'});
+  assert.deepEqual(await style(),{border:'0px',background:'rgba(0, 0, 0, 0)',line:'2px',opacity:'0.75'});
   await host.getByLabel('Room code').focus();
   assert.equal((await style()).line,'3px');
   assert.equal((await style()).opacity,'1');
   await host.getByLabel('Display name').focus();
   assert.equal((await style()).line,'2px');
+  const codeSpacing=await host.locator('.friends-code-field').evaluate(el=>{
+    const field=el.getBoundingClientRect(),label=el.closest('label').getBoundingClientRect(),button=el.closest('form').querySelector('.friends-actions button').getBoundingClientRect(),input=el.querySelector('input').getBoundingClientRect();
+    return {height:field.height,labelGap:field.top-label.top,buttonGap:button.top-field.bottom,inputHeight:input.height};
+  });
+  assert.ok(codeSpacing.height>=44&&codeSpacing.height<=46&&codeSpacing.inputHeight>=44&&codeSpacing.labelGap<=28&&codeSpacing.buttonGap>=16,'room code spacing and touch target: '+JSON.stringify(codeSpacing));
   await capture(host,'join-room-empty-code');
   await host.getByLabel('Room code').fill('ab c-234');
   assert.equal(await host.getByLabel('Room code').inputValue(),'ABC234');
   assert.equal(await host.locator('.friends-code-slot').allTextContents().then(slots=>slots.join('')),'ABC234');
+  await host.getByLabel('Display name').focus();
+  await capture(host,'join-room-filled-code');
   await host.getByLabel('Room code').press('End');
   await host.getByLabel('Room code').press('Backspace');
   assert.equal(await host.getByLabel('Room code').inputValue(),'ABC23');

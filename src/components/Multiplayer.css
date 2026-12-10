@@ -461,12 +461,14 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
 /* Room code: six visible slots backed by one native text field. */
 .games-screen .friends-content:is([data-phase=entry],[data-phase=lobby]){margin-block-start:10px}
 .friends-entry-tabs{margin-bottom:4px}
+.friends-entry .friends-code-label{gap:2px;margin-top:6px;margin-bottom:8px}
 .friends-code-field{position:relative;display:block;min-width:0}
-.friends-code-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;pointer-events:none}
-.friends-code-slot{position:relative;display:grid;place-items:center;min-width:0;height:clamp(44px,8vw,56px);padding-bottom:6px;background:transparent;color:var(--ink);font-size:1.55rem;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
-.friends-code-slot::after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:min(100%,34px);height:2px;border-radius:2px;background:var(--muted);opacity:.55}
+.friends-code-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;pointer-events:none}
+.friends-code-slot{position:relative;display:grid;place-items:center;min-width:0;height:44px;padding-bottom:8px;background:transparent;color:var(--ink);font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.friends-code-slot::after{content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:min(78%,44px);height:2px;border-radius:2px;background:var(--muted);opacity:.75}
+.friends-code-slot[data-filled=true]::after{opacity:.9}
 .friends-code-field:focus-within .friends-code-slot:is([data-active=true],[data-selected=true])::after{background:var(--focus);opacity:1;height:3px}
-.friends-code-field:focus-within .friends-code-slot[data-active=true][data-filled=false]::before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);height:1.15em;width:2px;background:var(--ink);border-radius:1px}
+.friends-code-field:focus-within .friends-code-slot[data-active=true][data-filled=false]::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);height:1em;width:2px;background:var(--ink);border-radius:1px}
 .friends-code-field:focus-within .friends-code-slot[data-selected=true]{color:var(--focus)}
 .friends-entry .friends-code-field .friends-code-input{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;outline:0;box-shadow:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;font-size:16px;letter-spacing:0;cursor:text}
 .friends-code-input::selection{background:transparent;color:transparent}
