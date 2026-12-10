@@ -495,7 +495,7 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
  .friends-review-row{grid-template-columns:16px 34px minmax(0,1fr) 21px 14px;column-gap:7px}
 }
 @media(min-width:480px) and (max-width:800px) and (min-height:800px) and (pointer:fine){
- .friends-playing-layout{--round-height:clamp(600px,calc(100svh - 180px),780px)}
+ .friends-playing-layout{--round-height:clamp(550px,calc(100svh - 250px),730px)}
  .friends-question .choices:not(.flag-choices) button{font-size:1rem}
  .friends-players-playing{grid-template-columns:minmax(0,1fr)}
  .friends-players-playing .friends-player-progress{grid-column:1;grid-row:1;text-align:right}

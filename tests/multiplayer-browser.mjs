@@ -124,10 +124,11 @@ try{
     if(!fixedLayout)fixedLayout=geometry;else assert.deepEqual(geometry,fixedLayout,'clues and choices stay fixed across questions');
     if(i===1){
       await host.setViewportSize({width:600,height:900});
+      await host.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const narrow=await host.locator('.friends-round').boundingBox();
       const narrowSkip=await host.getByRole('button',{name:'Skip question',exact:true}).boundingBox();
-      assert.ok(narrow.height>=600&&narrowSkip.y+narrowSkip.height<=900,'tall narrow desktop uses available height');
       await capture(host,'narrow-desktop-question');
+      assert.ok(narrow.height>=600&&narrowSkip.y+narrowSkip.height<=900,'tall narrow desktop uses available height: '+JSON.stringify({narrow,narrowSkip}));
       await host.setViewportSize({width:1440,height:900});
       // Exercise the worst-case wrapping regardless of the random deck.
       const stress=await guest.evaluate(()=>{
