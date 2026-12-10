@@ -85,6 +85,24 @@ function useRoom(){
   }
   return {session,view,status,error,busy,enter,leave,send,offset};
 }
+// One native input retains normal keyboard, paste and accessibility behaviour.
+function RoomCodeInput({value,onChange,disabled}){
+  const [selection,setSelection]=useState([value.length,value.length]);
+  function readSelection(event){const input=event.currentTarget;setSelection([input.selectionStart??value.length,input.selectionEnd??value.length]);}
+  function change(event){
+    const input=event.currentTarget,clean=text=>text.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6);
+    const next=clean(input.value),position=clean(input.value.slice(0,input.selectionStart??input.value.length)).length;
+    onChange(next);
+    input.value=next;input.setSelectionRange(position,position);
+    setSelection([position,position]);
+  }
+  return <label className="friends-code-label">Room code
+    <span className="friends-code-field" data-complete={value.length===6}>
+      <span className="friends-code-slots" aria-hidden="true">{Array.from({length:6},(_,index)=><span key={index} className="friends-code-slot" data-filled={Boolean(value[index])} data-active={selection[0]===selection[1]&&index===Math.min(selection[0],5)} data-selected={index>=selection[0]&&index<selection[1]}>{value[index]??'_'}</span>)}</span>
+      <input className="friends-code-input" aria-label="Room code" value={value} onChange={change} onSelect={readSelection} onFocus={readSelection} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" required disabled={disabled}/>
+    </span>
+  </label>;
+}
 const entryTabs=[['create','Create room','plus'],['join','Join room','enter']];
 function Entry({room,inviteCode}){
   const [name,setName]=useState(()=>stored(localStorage,nameKey,'')),[code,setCode]=useState(inviteCode??''),[avatar,setAvatar]=useState(()=>normaliseAvatar(stored(localStorage,avatarKey,'')));
@@ -102,9 +120,9 @@ function Entry({room,inviteCode}){
     </nav>
     <section className="friends-entry-panel" role="tabpanel" id={'friends-entry-panel-'+mode} aria-labelledby={'friends-entry-tab-'+mode}>
       <form onSubmit={e=>{e.preventDefault();if(!disabled)room.enter(name,joining?code:'',avatar);}}>
-        <div className="friends-profile"><PlayerAvatar avatar={avatar}/><div><label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label><button type="button" className="hint-button friends-avatar-toggle" aria-expanded={editing} aria-controls={editing?'friends-avatar-options':undefined} disabled={room.busy} onClick={()=>setEditing(v=>!v)}><Icon name={editing?'check':'sliders'} size={16}/>{editing?'Close editor':'Customise avatar'}</button></div></div>
+        <div className="friends-profile"><div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button type="button" className="hint-button friends-avatar-toggle" aria-label={editing?'Close avatar editor':'Customise avatar'} aria-expanded={editing} aria-controls={editing?'friends-avatar-options':undefined} disabled={room.busy} onClick={()=>setEditing(v=>!v)}>{editing?'Close':'Customise'}</button></div><label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label></div>
         {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar} onDone={()=>setEditing(false)}/></div>}
-        {joining&&<label>Room code<input className="friends-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'').slice(0,6))} placeholder="6-character code" autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" required disabled={room.busy}/></label>}
+        {joining&&<RoomCodeInput value={code} onChange={setCode} disabled={room.busy}/>} 
         <div className="friends-actions"><button type="submit" className="submit" disabled={disabled}>{joining?'Join room':'Create room'}<Icon name="next" size={18}/></button></div>
       </form>
     </section>
