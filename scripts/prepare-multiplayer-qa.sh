@@ -82,7 +82,7 @@ if [[ "$status" != 0 ]]; then
 fi
 # The server build is ready. Start both origins while browser preflight
 # continues, and retain one cleanup trap for the entire test lifecycle.
-ci/worker-tools/node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8787 --var ALLOWED_ORIGINS:http://127.0.0.1:5173 > /tmp/flags-worker.log 2>&1 &
+ci/worker-tools/node_modules/.bin/wrangler dev tests/fixtures/multiplayer-clock-worker.js --local --persist-to "$RUNNER_TEMP/multiplayer-clock-storage" --ip 127.0.0.1 --port 8787 --var ALLOWED_ORIGINS:http://127.0.0.1:5173 > /tmp/flags-worker.log 2>&1 &
 worker=$!
 node_modules/.bin/vite preview --host 127.0.0.1 --port 5173 --strictPort > /tmp/flags-vite.log 2>&1 &
 vite=$!
@@ -114,7 +114,9 @@ done
 [[ "$ready" == true ]] || { echo "Local QA origins failed to start"; exit 1; }
 echo "Both origins and browser ready after $((SECONDS-started))s"
 # Two isolated browser-context pairs and rooms share the local
-# Worker and static server. Retain every assertion and real timer.
+# Worker and static server. Advance only countdowns explicitly; the normal
+# Worker and live integration jobs still exercise real alarms and timers.
+export QA_CONTROLLED_COUNTDOWNS=1
 QA_MULTIPLAYER_SUITE=journey node tests/multiplayer-browser.mjs > /tmp/flags-journey.log 2>&1 &
 journey=$!
 QA_MULTIPLAYER_SUITE=modes node tests/multiplayer-browser.mjs > /tmp/flags-modes.log 2>&1 &

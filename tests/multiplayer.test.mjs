@@ -15,6 +15,8 @@ test('host controls settings and start, round locks and skips',()=>{
   const r=make();assert.throws(()=>send(r,'b',{type:'start'}));
   send(r,'a',{type:'settings',settings:{...r.settings,length:'10',seconds:5}});
   send(r,'a',{type:'start'});assert.equal(r.phase,'countdown');assert.equal(nextDeadline(r),3000);
+  tick(r,2999);assert.equal(r.phase,'countdown','one millisecond before the deadline remains in countdown');
+  assert.throws(()=>send(r,'a',{type:'answer',game:'game',index:0,answer:null},2999));
   tick(r,3000);const target=r.game.deck[0].target;
   const v=viewFor(r,'b',3000);assert.equal(v.question.target,target);assert.equal(v.rankings,undefined);assert.equal(v.review,undefined);assert.equal(v.game,'game');
   assert.throws(()=>send(r,'b',{type:'answer',game:'old',index:0,answer:target},3200));
@@ -23,7 +25,10 @@ test('host controls settings and start, round locks and skips',()=>{
   send(r,'b',{type:'answer',game:'game',index:0,answer:null},3400);
   assert.equal(r.phase,'countdown');assert.equal(r.game.index,1);
   assert.equal(r.game.answers.a[0].time,200);
-  tick(r,6400);tick(r,11400);assert.equal(r.game.index,2);
+  tick(r,6399);assert.equal(r.phase,'countdown');
+  tick(r,6400);assert.equal(r.phase,'question');
+  tick(r,11399);assert.equal(r.game.index,1);
+  tick(r,11400);assert.equal(r.game.index,2);
 });
 test('reconnection, host transfer, capacity and expiry',()=>{
   const r=make();

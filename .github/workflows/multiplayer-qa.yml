@@ -18,8 +18,15 @@ jobs:
           node-version: '22'
       - name: Install lockfile-managed Worker QA tools
         run: npm ci --prefix ci/worker-tools --no-audit --no-fund --prefer-offline
-      - name: Check Worker bundle
-        run: ci/worker-tools/node_modules/.bin/wrangler deploy --dry-run --outdir /tmp/flags-worker
+      - name: Check production Worker bundle excludes test clock
+        shell: bash
+        run: |
+          set -euo pipefail
+          ci/worker-tools/node_modules/.bin/wrangler deploy --dry-run --outdir /tmp/flags-worker
+          if grep -R -F -q '__qa/countdown' /tmp/flags-worker; then
+            echo "::error::Test countdown controls leaked into production bundle"
+            exit 1
+          fi
       - name: Local Worker integration test
         shell: bash
         run: |

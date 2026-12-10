@@ -55,11 +55,15 @@ export class QuizRoom extends DurableObject {
     this.room=null;
     ctx.blockConcurrencyWhile(async()=>{this.room=await ctx.storage.get('room')??null;});
   }
+  // Clock and alarm scheduling are runtime boundaries. Production always
+  // uses the wall clock and the game's actual deadline.
+  now(){return Date.now();}
+  alarmDeadline(){return nextDeadline(this.room);}
   // Serialize state-changing events, including alarms, across storage awaits.
   async run(fn){return this.ctx.blockConcurrencyWhile(fn);}
   async persist(){
     if(!this.room){await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();return;}
-    const deadline=nextDeadline(this.room);
+    const deadline=this.alarmDeadline();
     // Store state and its next alarm atomically: a crash must not strand a room.
     await this.ctx.storage.transaction(async txn=>{
       await txn.put('room',this.room);
@@ -69,7 +73,7 @@ export class QuizRoom extends DurableObject {
   broadcast(){
     for(const socket of this.ctx.getWebSockets()){
       const id=socket.deserializeAttachment()?.id;
-      const view=viewFor(this.room,id,Date.now());
+      const view=viewFor(this.room,id,this.now());
       try{if(view)socket.send(JSON.stringify({type:'state',view}));else socket.close(4003,'Removed from room');}catch{}
     }
   }
@@ -80,7 +84,7 @@ export class QuizRoom extends DurableObject {
     }
   }
   async fetch(request){return this.run(async()=>{
-    const now=Date.now();
+    const now=this.now();
     await this.advance(now);
     if(new URL(request.url).pathname==='/create'&&request.method==='POST'){
       if(this.room)return json({error:'Room exists.'},409);
@@ -103,7 +107,7 @@ export class QuizRoom extends DurableObject {
     return new Response(null,{status:101,webSocket:client});
   });}
   async webSocketMessage(socket,message){return this.run(async()=>{
-    const now=Date.now();
+    const now=this.now();
     const attachment=socket.deserializeAttachment();
     if(!attachment?.id)return;
     const windowStart=attachment.windowStart??now;
@@ -127,12 +131,12 @@ export class QuizRoom extends DurableObject {
   async webSocketClose(socket){return this.run(async()=>{
     if(!this.room)return;
     const id=socket.deserializeAttachment()?.id;
-    if(id&& !this.ctx.getWebSockets(id).some(other=>other!==socket&&other.readyState===1))disconnect(this.room,id,Date.now());
+    if(id&& !this.ctx.getWebSockets(id).some(other=>other!==socket&&other.readyState===1))disconnect(this.room,id,this.now());
     await this.persist();this.broadcast();
   });}
   async webSocketError(socket){return this.webSocketClose(socket);}
   async alarm(){return this.run(async()=>{
-    await this.advance(Date.now());
+    await this.advance(this.now());
     if(this.room){await this.persist();this.broadcast();}
   });}
 }

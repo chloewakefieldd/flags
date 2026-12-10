@@ -4,6 +4,7 @@ const countries=JSON.parse(await readFile(new URL('../src/countries.json',import
 import {chromium,webkit} from 'playwright';
 import {launchQaBrowser} from './qa-browser.mjs';
 const base='http://127.0.0.1:5173';
+const controlled=process.env.QA_CONTROLLED_COUNTDOWNS==='1';
 const suite=process.env.QA_MULTIPLAYER_SUITE??'all';
 assert.ok(['all','journey','modes'].includes(suite),'Unknown multiplayer suite: '+suite);
 const engine=process.env.QA_BROWSER==='webkit'?webkit:chromium;
@@ -33,6 +34,24 @@ try{
     await page.screenshot({path:'multiplayer-screenshots/'+engine.name()+'-'+label+'.png',fullPage:true});
   }
   let code;
+  async function observeCountdown(index){
+    await Promise.all([host,guest].map(async page=>{
+      const countdown=page.locator('.friends-countdown');
+      await countdown.waitFor();
+      await countdown.getByText('Question '+(index+1)+' / 10',{exact:true}).waitFor();
+      assert.equal(await page.locator('.friends-question').count(),0,'question remains hidden during countdown');
+    }));
+  }
+  async function advanceCountdown(index){
+    if(!controlled)return;
+    await observeCountdown(index);
+    const response=await fetch('http://127.0.0.1:8787/__qa/countdown/'+code+'/'+index,{method:'POST',signal:AbortSignal.timeout(5000)});
+    assert.equal(response.status,200,'advance the expected countdown only');
+    const result=await response.json();
+    assert.equal(result.phase,'question');
+    assert.equal(result.index,index);
+    assert.equal(result.startedAt,result.deadline,'question begins at the original countdown deadline');
+  }
   if(suite!=='modes'){
   await open(host,'Host');
   const createTab=host.getByRole('tab',{name:'Create room',exact:true}),joinTab=host.getByRole('tab',{name:'Join room',exact:true});
@@ -142,11 +161,24 @@ try{
   await guest.setViewportSize({width:390,height:700});
   timing('entry and lobby complete');
   await host.getByRole('button',{name:'Start game',exact:true}).click();
-  await guest.locator('.friends-countdown').waitFor();
+  await observeCountdown(0);
   const countdownRect=await guest.locator('.friends-round').boundingBox();
-  await capture(guest,'mobile-countdown');
+  // Keep a visible real-time 3-2-1 check in both browser engines, even
+  // though the test-only server holds the transition until asked.
+  const countdownClock=guest.getByLabel('Seconds until next question');
+  if(controlled){
+    await countdownClock.filter({hasText:/^3$/}).waitFor();
+    await Promise.all([
+      capture(guest,'mobile-countdown'),
+      (async()=>{
+        await countdownClock.filter({hasText:/^2$/}).waitFor();
+        await countdownClock.filter({hasText:/^1$/}).waitFor();
+      })()
+    ]);
+  }else await capture(guest,'mobile-countdown');
   let fixedLayout;
   for(let i=1;i<=10;i++){
+    await advanceCountdown(i-1);
     const label='Question '+i+' / 10';
     await Promise.all([host.getByText(label,{exact:true}).waitFor(),guest.getByText(label,{exact:true}).waitFor()]);
     await Promise.all([host.locator('.friends-question .flag[data-fitted=true]').waitFor(),guest.locator('.friends-question .flag[data-fitted=true]').waitFor()]);
@@ -280,6 +312,7 @@ try{
     await host.getByRole('button',{name:'Start game',exact:true}).click();
     await Promise.all([host.locator('.friends-countdown').waitFor(),guest.locator('.friends-countdown').waitFor()]);
     for(const page of [host,guest])assert.equal(await page.locator('.friends-notice').count(),0,'no lobby notification in countdown');
+    await advanceCountdown(0);
     await Promise.all([host.locator('.friends-question').waitFor(),guest.locator('.friends-question').waitFor()]);
     await Promise.all([[host,'desktop'],[guest,'mobile']].map(async([page,label])=>{
       const actual=await page.locator('.friends-question').getAttribute('data-clue');
@@ -331,6 +364,7 @@ try{
   await host.locator('.friends-settings-editor .setting-mode .setting-option[data-value="type"]').click();
   await guest.locator('.friends-settings-summary [data-setting="mode"][data-value="type"]').waitFor();
   await host.getByRole('button',{name:'Start game',exact:true}).click();
+  await advanceCountdown(0);
   await guest.getByLabel('Country name').waitFor();
   // Another tab in the host's browser attempts to join a live game.
   // The room rules stay the same; the rejected form and profile must survive.
