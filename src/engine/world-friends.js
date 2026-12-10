@@ -121,7 +121,7 @@ export function worldCommand(r,p,m,now,countries,random,newId){
  case 'abort':
   host();if(!active(r))throw Error('No active game.');finish(r,now);return true;
  case 'leave':
-  if(r.phase==='lobby')return false; // normal lobby removal and host migration
+  if(r.phase==='lobby'||r.phase==='results')return false; // normal lobby removal / results return
   // Leaving is a resumable disconnect, not deletion of the player's claims.
   p.connected=false;r.emptySince=online(r).length?null:r.emptySince??now;
   if(!online(r).some(v=>v.id===r.host)&&online(r).length)r.host=online(r)[0].id;

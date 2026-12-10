@@ -488,12 +488,12 @@ try{
     await a.getByRole('dialog',{name:'End game?'}).getByRole('button',{name:'End game',exact:true}).click();
     await Promise.all([a,b].map(page=>page.getByRole('button',{name:'Return to lobby'}).waitFor()));
     await Promise.all([a,b].map(page=>page.getByRole('button',{name:'Return to lobby'}).click()));
-    await a.getByRole('button',{name:'Start game',exact:true}).waitFor();
+    await a.waitForFunction(()=>[...document.querySelectorAll('.friends-lobby button.submit')].some(b=>!b.disabled&&b.textContent.includes('Start game')));
     await setWorld('Game type','Competitive');
     await setWorld('Time per question','No time limit');
     await b.getByRole('group',{name:'Choose your map colour'}).waitFor();
     await b.getByRole('button',{name:'Map colour 3',exact:true}).click();
-    await a.getByRole('button',{name:'Map colour 3',exact:true}).waitFor();
+    await a.waitForFunction(()=>document.querySelector('[aria-label="Map colour 3"]')?.disabled===true);
     await a.getByRole('button',{name:'Start game',exact:true}).click();
     const [sharedA,sharedB]=await Promise.all([getTarget(a),getTarget(b)]);
     assert.equal(sharedA,sharedB,'competitive question is shared');

@@ -46,7 +46,7 @@ function Contributions({players,competitive,results,self}){
  </div>)}</div>;
 }
 export function WorldPlay({view,room,WorldMap}){
- const [mapStyle,setMapStyle]=useState('nasa'),[guess,setGuess]=useState(''),[selected,setSelected]=useState(null),[sent,setSent]=useState(false),[now,setNow]=useState(Date.now());
+ const [mapStyle,setMapStyle]=useState('nasa'),[guess,setGuess]=useState(''),[selected,setSelected]=useState(null),[sent,setSent]=useState(false),[now,setNow]=useState(()=>Date.now()+room.offset.current);
  const q=view.question,rev=view.reveal,competitive=view.settings.play==='competitive',results=view.phase==='results';
  const country=byId.get(rev?.target??q?.target),claimed=useMemo(()=>Object.keys(view.claims??{}),[view.claims]),players=view.players;
  const owner=id=>players.find(p=>p.id===view.claims?.[id]);
@@ -54,7 +54,7 @@ export function WorldPlay({view,room,WorldMap}){
  const connected=room.status==='connected',locked=!connected||!q||!!rev||view.submitted||sent||results;
  useEffect(()=>{setGuess('');setSent(false);},[view.game,view.index]);
  useEffect(()=>{if(room.error)setSent(false);},[room.error]);
- useEffect(()=>{const id=setInterval(()=>setNow(Date.now()+room.offset.current),100);return()=>clearInterval(id);},[room.offset]);
+ useEffect(()=>{const id=setInterval(()=>setNow(Date.now()+room.offset.current),250);return()=>clearInterval(id);},[room.offset]);
  function answer(value){if(locked||(value!==null&&!String(value).trim()))return;if(room.send({type:'answer',game:view.game,index:view.index,answer:value}))setSent(true);}
  useGameKeys(key=>{if(locked||view.settings.mode!=='choice')return false;const i='abcd'.indexOf(key);if(i<0||!q.choices[i])return false;answer(q.choices[i]);return true;});
  const remaining=view.deadline==null?null:Math.max(0,Math.ceil((view.deadline-now)/1000));

@@ -105,8 +105,10 @@ try{
 async function worldSmoke(){
  const response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'World host',kind:'world'})});
  assert.equal(response.status,201);const {code,token}=await response.json();
- const host=open(code,'World host',token),guest=open(code,'World guest');
- const lobby=await state(host,v=>v.kind==='world'&&v.canStart);await state(guest,v=>v.kind==='world');
+ const host=open(code,'World host',token);
+ const initial=await state(host,v=>v.kind==='world'&&v.host===v.self);
+ const guest=open(code,'World guest');
+ const lobby=await state(host,v=>v.kind==='world'&&v.canStart);assert.equal(lobby.host,initial.self);await state(guest,v=>v.kind==='world');
  host.send({type:'settings',settings:{...lobby.settings,region:'Oceania',play:'coop',mode:'choice'}});
  await state(guest,v=>v.settings.region==='Oceania');host.send({type:'start'});
  const [a,b]=await Promise.all([state(host,v=>v.phase==='world'&&v.question),state(guest,v=>v.phase==='world'&&v.question)]);
