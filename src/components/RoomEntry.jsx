@@ -57,7 +57,7 @@ export function useRoom(active){
     }
     connect();
     return ()=>{stopped=true;clearTimeout(timer);ws?.close();if(socket.current===ws)socket.current=null;};
-  },[session]);
+  },[session,active]);
   function send(message){
     if(socket.current?.readyState!==WebSocket.OPEN||status!=='connected')return false;
     setError('');socket.current.send(JSON.stringify(message));return true;

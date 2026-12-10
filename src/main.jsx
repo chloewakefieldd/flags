@@ -200,7 +200,7 @@ function App() {
   const screen=route.split('/')[0];
   const friendsScreen=screen==='games'&&route.split('/')[1]==='friends';
   const friendsRoom=useRoom(friendsScreen);
-  const needsRoom=friendsScreen&&!friendsRoom.session&&!friendsRoom.busy;
+  const needsRoom=friendsScreen&&Boolean(import.meta.env.VITE_MULTIPLAYER_URL)&&!friendsRoom.session&&!friendsRoom.busy;
   const inviteCode=friendsScreen?route.split('/')[2]:undefined;
   const canShowFacts=screen==='practice'&&showFacts&&!study&&(!exam||completed);
   useEffect(()=>{

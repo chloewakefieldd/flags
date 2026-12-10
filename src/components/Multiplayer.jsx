@@ -9,7 +9,6 @@ import {Icon} from '../Icons';
 import {SettingField,SettingTile} from './SettingField';
 import {useGameKeys} from '../hooks/useGameKeys';
 import {PlayerAvatar} from './PlayerAvatar';
-import {normaliseAvatar} from '../engine/avatar.js';
 import {roomURL} from '../engine/routes.js';
 import {warmQuizAssets,questionAssetsReady} from './multiplayerAssets';
 import './Multiplayer.css';
