@@ -1,12 +1,12 @@
 name: Multiplayer QA
 on:
-  push:
-    branches: [main, quiz-with-friends]
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
   validate:
+    # Source/unit validation is already required by the general QA suite.
+    # This job only validates the Worker and its integration.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,10 +17,6 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: npm test
-      - run: npm run build
-        env:
-          VITE_MULTIPLAYER_URL: http://127.0.0.1:8787
       - name: Install isolated Worker QA tools
         run: npm install --no-save --package-lock=false wrangler@4 ws@8
       - name: Check Worker bundle
@@ -38,6 +34,7 @@ jobs:
           done
           node tests/multiplayer-worker.mjs
       - name: Verify deployed Worker (bounded smoke)
+        if: github.ref == 'refs/heads/main'
         env:
           MULTIPLAYER_TEST_URL: https://flags-multiplayer.chloewakefieldd.workers.dev
           MULTIPLAYER_TEST_ORIGIN: https://flags.chloewakefield.co.uk
@@ -68,6 +65,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
+      # Build against the isolated local Worker, not the live multiplayer
+      # service. The two engines build in parallel on their own runners.
       - run: npm run build
         env:
           VITE_MULTIPLAYER_URL: http://127.0.0.1:8787
@@ -93,5 +92,6 @@ jobs:
         if: always()
         with:
           name: multiplayer-${{ matrix.browser }}-screenshots
+          overwrite: true
           path: multiplayer-screenshots/
           if-no-files-found: ignore

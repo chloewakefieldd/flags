@@ -9,9 +9,6 @@ on:
     outputs:
       pages_artifact:
         value: ${{ jobs.build.outputs.pages_artifact }}
-  push:
-    branches: [geography-fix]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -316,4 +313,4 @@ jobs:
             *) exit 1 ;;
           esac
       # The reusable workflow itself waits for both build and validate.
-      # The caller's needs: qa gate prevents publication on either failure.
+      # The caller requires this suite and multiplayer QA before publication.

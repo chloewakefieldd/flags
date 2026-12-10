@@ -2,7 +2,7 @@ name: Deploy flags to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, geography-fix, quiz-with-friends]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: flags-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,8 +21,13 @@ jobs:
     with:
       prepare_pages: true
 
+  multiplayer:
+    uses: ./.github/workflows/multiplayer-qa.yml
+
   deploy:
-    needs: qa
+    # Never publish until both complete QA suites have passed.
+    needs: [qa, multiplayer]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     environment:
