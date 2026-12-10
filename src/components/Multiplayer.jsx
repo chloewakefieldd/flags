@@ -121,7 +121,7 @@ function RoomCodeInput({value,onChange,disabled}){
   }
   return <label className="friends-code-label">Room code
     <span className="friends-code-field" data-complete={value.length===6}>
-      <span className="friends-code-slots" aria-hidden="true">{Array.from({length:6},(_,index)=><span key={index} className="friends-code-slot" data-filled={Boolean(value[index])} data-active={selection[0]===selection[1]&&index===Math.min(selection[0],5)} data-selected={index>=selection[0]&&index<selection[1]}>{value[index]??'_'}</span>)}</span>
+      <span className="friends-code-slots" aria-hidden="true">{Array.from({length:6},(_,index)=><span key={index} className="friends-code-slot" data-filled={Boolean(value[index])} data-active={selection[0]===selection[1]&&index===Math.min(selection[0],5)} data-selected={index>=selection[0]&&index<selection[1]}>{value[index]??''}</span>)}</span>
       <input className="friends-code-input" aria-label="Room code" value={value} onChange={change} onSelect={readSelection} onFocus={readSelection} onClick={placeCaret} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" required disabled={disabled}/>
     </span>
   </label>;

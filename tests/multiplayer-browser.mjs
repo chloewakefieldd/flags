@@ -38,7 +38,16 @@ try{
   await createTab.focus();await host.keyboard.press('ArrowRight');
   assert.equal(await joinTab.getAttribute('aria-selected'),'true');
   assert.ok(await host.getByRole('button',{name:'Join room',exact:true}).isDisabled());
-  assert.equal(await host.locator('.friends-code-slot').allTextContents().then(slots=>slots.join('')),'______');
+  assert.equal(await host.locator('.friends-code-slot[data-filled=false]').count(),6);
+  assert.equal(await host.locator('.friends-code-slot').allTextContents().then(slots=>slots.join('')),'');
+  const slot=host.locator('.friends-code-slot').first();
+  const style=()=>slot.evaluate(el=>({border:getComputedStyle(el).borderTopWidth,background:getComputedStyle(el).backgroundColor,line:getComputedStyle(el,'::after').height,opacity:getComputedStyle(el,'::after').opacity}));
+  assert.deepEqual(await style(),{border:'0px',background:'rgba(0, 0, 0, 0)',line:'2px',opacity:'0.55'});
+  await host.getByLabel('Room code').focus();
+  assert.equal((await style()).line,'3px');
+  assert.equal((await style()).opacity,'1');
+  await host.getByLabel('Display name').focus();
+  assert.equal((await style()).line,'2px');
   await capture(host,'join-room-empty-code');
   await host.getByLabel('Room code').fill('ab c-234');
   assert.equal(await host.getByLabel('Room code').inputValue(),'ABC234');
