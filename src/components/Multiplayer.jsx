@@ -25,8 +25,14 @@ function restore(){
 function useRoom(){
   const [session,setSession]=useState(restore),[view,setView]=useState(null),[status,setStatus]=useState('idle'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const socket=useRef(null),offset=useRef(0),generation=useRef(0);
-  function changeSession(next){setSession(next);remember(sessionStorage,sessionKey,next?JSON.stringify(next):null);}
-  function forget(message=''){generation.current++;changeSession(null);setView(null);setStatus('idle');setError(message);socket.current?.close();}
+  const [attempt,setAttempt]=useState(null);
+  const sessionRef=useRef(session);
+  function clearError(){setError('');}
+  function changeSession(next){sessionRef.current=next;setSession(next);remember(sessionStorage,sessionKey,next?JSON.stringify(next):null);}
+  function forget(message=''){
+    if(message&&sessionRef.current)setAttempt({...sessionRef.current,mode:'join'});
+    else if(!message)setAttempt(null);
+    generation.current++;changeSession(null);setView(null);setStatus('idle');setError(message);socket.current?.close();}
   useEffect(()=>{
     if(!session||!endpoint)return;
     let stopped=false,retry=0,timer,ws;
@@ -67,8 +73,9 @@ function useRoom(){
   async function enter(name,code,avatar){
     name=name.trim();if(!name||busy)return;
     setError('');setBusy(true);
+    avatar=normaliseAvatar(avatar);
+    setAttempt({name,code,avatar,mode:code?'join':'create'});
     try{
-      avatar=normaliseAvatar(avatar);
       let next={name,code,avatar,token:crypto.randomUUID()};
       if(!code){
         const response=await fetch(endpoint+'/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,avatar})});
@@ -76,14 +83,15 @@ function useRoom(){
         if(!response.ok)throw Error(data.error||'Could not create room.');
         next={name,avatar,...data};
       }
-      remember(localStorage,nameKey,name);remember(localStorage,avatarKey,avatar);changeSession(next);
+      remember(localStorage,nameKey,name);remember(localStorage,avatarKey,avatar);
+      remember(sessionStorage,nameKey,name);remember(sessionStorage,avatarKey,avatar);changeSession(next);
     }catch(e){setError(e.message||'Could not connect.');}finally{setBusy(false);}
   }
   function leave(){
     if(status==='connected'){send({type:'leave'});}
     forget();
   }
-  return {session,view,status,error,busy,enter,leave,send,offset};
+  return {session,view,status,error,busy,attempt,clearError,enter,leave,send,offset};
 }
 // One native input retains normal keyboard, paste and accessibility behaviour.
 function RoomCodeInput({value,onChange,disabled}){
@@ -113,24 +121,27 @@ function RoomCodeInput({value,onChange,disabled}){
 }
 const entryTabs=[['create','Create room','plus'],['join','Join room','enter']];
 function Entry({room,inviteCode}){
-  const [name,setName]=useState(()=>stored(localStorage,nameKey,'')),[code,setCode]=useState(inviteCode??''),[avatar,setAvatar]=useState(()=>normaliseAvatar(stored(localStorage,avatarKey,'')));
-  const [mode,setMode]=useState(()=>inviteCode?'join':'create'),[editing,setEditing]=useState(false);
+  const [name,setName]=useState(()=>room.attempt?.name??stored(sessionStorage,nameKey,stored(localStorage,nameKey,''))),[code,setCode]=useState(room.attempt?.code??inviteCode??''),[avatar,setAvatar]=useState(()=>normaliseAvatar(room.attempt?.avatar??stored(sessionStorage,avatarKey,stored(localStorage,avatarKey,''))));
+  const [mode,setMode]=useState(()=>room.attempt?.mode??(inviteCode?'join':'create')),[editing,setEditing]=useState(false);
+  const switchMode=next=>{if(next!==mode){setMode(next);room.clearError();}};
+  const updateCode=next=>{setCode(next);room.clearError();};
   const joining=mode==='join',disabled=!name.trim()||room.busy||(joining&&code.length!==6);
   function navigate(event,index){
     if(room.busy)return;
     const next=event.key==='Home'?0:event.key==='End'?entryTabs.length-1:['ArrowLeft','ArrowRight'].includes(event.key)?1-index:null;
     if(next===null)return;
-    event.preventDefault();setMode(entryTabs[next][0]);event.currentTarget.parentElement.children[next].focus();
+    event.preventDefault();switchMode(entryTabs[next][0]);event.currentTarget.parentElement.children[next].focus();
   }
   return <section className="game-panel friends-entry">
     <nav className="settings-nav friends-entry-tabs" role="tablist" aria-label="Room action" style={{'--tab-count':2}}>
-      {entryTabs.map(([id,label,icon],i)=><button type="button" key={id} id={'friends-entry-tab-'+id} role="tab" aria-selected={mode===id} aria-controls={'friends-entry-panel-'+id} tabIndex={mode===id?0:-1} disabled={room.busy} onClick={()=>setMode(id)} onKeyDown={e=>navigate(e,i)}><Icon name={icon} size={20}/><span>{label}</span></button>)}
+      {entryTabs.map(([id,label,icon],i)=><button type="button" key={id} id={'friends-entry-tab-'+id} role="tab" aria-selected={mode===id} aria-controls={'friends-entry-panel-'+id} tabIndex={mode===id?0:-1} disabled={room.busy} onClick={()=>switchMode(id)} onKeyDown={e=>navigate(e,i)}><Icon name={icon} size={20}/><span>{label}</span></button>)}
     </nav>
     <section className="friends-entry-panel" role="tabpanel" id={'friends-entry-panel-'+mode} aria-labelledby={'friends-entry-tab-'+mode}>
       <form onSubmit={e=>{e.preventDefault();if(!disabled)room.enter(name,joining?code:'',avatar);}}>
-        <div className="friends-profile"><div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button type="button" className="hint-button friends-avatar-toggle" aria-label={editing?'Close avatar editor':'Customise avatar'} aria-expanded={editing} aria-controls={editing?'friends-avatar-options':undefined} disabled={room.busy} onClick={()=>setEditing(v=>!v)}>{editing?'Close':'Customise'}</button></div><label>Display name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label></div>
+        <div className="friends-profile"><div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button type="button" className="hint-button friends-avatar-toggle" aria-label={editing?'Close avatar editor':'Customise avatar'} aria-expanded={editing} aria-controls={editing?'friends-avatar-options':undefined} disabled={room.busy} onClick={()=>setEditing(v=>!v)}>{editing?'Close':'Customise'}</button></div><label>Display name<input value={name} onChange={e=>{setName(e.target.value);room.clearError();}} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label></div>
         {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar} onDone={()=>setEditing(false)}/></div>}
-        {joining&&<RoomCodeInput value={code} onChange={setCode} disabled={room.busy}/>} 
+        {joining&&<RoomCodeInput value={code} onChange={updateCode} disabled={room.busy}/>}
+        {room.error&&<p className="friends-entry-error" role="alert">{room.error==='This game has already started.'?'This room is not accepting players yet. Try again when everyone returns to the lobby.':room.error}</p>}
         <div className="friends-actions"><button type="submit" className="submit" disabled={disabled}>{joining?'Join room':'Create room'}<Icon name="next" size={18}/></button></div>
       </form>
     </section>
@@ -199,10 +210,10 @@ function LobbySettings({settings,host,connected,send}){
 function PlayerName({player,view,playing}){
   const answered=view.phase==='question'&&player.answered;
   const status=!player.connected?'Disconnected':answered?'Answered':view.phase==='question'?'Thinking':'Ready';
-  return <div className="friends-identity"><span className="friends-avatar-wrap"><PlayerAvatar avatar={player.avatar}/>{playing&&<span className="friends-avatar-status" data-status={!player.connected?'offline':answered?'answered':'waiting'} title={status} aria-hidden="true">{!player.connected?<Icon name="minusCircle" size={10}/>:answered?<Icon name="check" size={10}/>:null}</span>}</span><div className="friends-name"><strong>{player.name}{player.id===view.self?' (you)':''}</strong>{!playing&&player.id===view.host&&<small>Host</small>}</div></div>;
+  return <div className="friends-identity"><span className="friends-avatar-wrap"><PlayerAvatar avatar={player.avatar}/>{playing&&<span className="friends-avatar-status" data-status={!player.connected?'offline':answered?'answered':'waiting'} title={status} aria-hidden="true">{!player.connected?<Icon name="minusCircle" size={10}/>:answered?<Icon name="check" size={10}/>:null}</span>}</span><div className="friends-name"><strong title={player.name}>{player.name}{!playing&&player.id===view.self?' (you)':''}{playing&&player.id===view.self&&<span className="sr-only"> (you)</span>}</strong>{!playing&&player.id===view.host&&<small>Host</small>}</div></div>;
 }
 function Players({view,send,canKick=false,playing=false}){
-  const players=[...view.players].sort((a,b)=>Number(b.id===view.host)-Number(a.id===view.host)||Number(b.id===view.self)-Number(a.id===view.self));
+  const players=[...view.players].sort((a,b)=>Number(b.id===view.host)-Number(a.id===view.host));
   const answered=players.filter(p=>p.answered).length;
   const active=view.phase==='question';
   return <aside className={'game-panel friends-players'+(playing?' friends-players-playing':'')} aria-label="Players">
@@ -210,7 +221,7 @@ function Players({view,send,canKick=false,playing=false}){
     {playing&&<div className="friends-player-progress">{active?answered+' of '+players.length+' answered':'Next round'}</div>}
     <ul>{players.map(p=>{
       const status=!p.connected?'Disconnected':playing?(active?(p.answered?'Answered':'Thinking…'):'Ready'):view.phase==='lobby'&&!p.returned?'Reviewing results':'';
-      return <li key={p.id} data-self={p.id===view.self} data-answered={active&&p.answered} data-connected={p.connected}>
+      return <li key={p.id} aria-label={p.name+(p.id===view.self?' (you)':'')} data-self={p.id===view.self} data-answered={active&&p.answered} data-connected={p.connected}>
         <PlayerName player={p} view={view} playing={playing}/>
         {status&&<span className="friends-player-status" title={status}>{active&&p.answered&&p.connected?<Icon name="check" size={16}/>:!p.connected?<Icon name="minusCircle" size={16}/>:<span aria-hidden="true" className="friends-status-dot"/>}<span className="friends-player-status-text">{status}</span></span>}
         {canKick&&p.id!==view.self&&<button type="button" className="friends-remove" onClick={()=>send({type:'kick',id:p.id})} title={'Remove '+p.name} aria-label={'Remove '+p.name}><Icon name="close" size={18}/></button>}
@@ -372,15 +383,25 @@ function Results({view,room}){
         const status=a?.correct?'Correct':a?.answer!=null?'Incorrect':a?'Skipped':'Time expired';
         const comparison=a?.answer!=null&&!a.correct?(q.mode==='type'?countries.find(c=>c.name.toLowerCase()===String(a.answer).trim().toLowerCase()):countryById.get(a.answer)):null;
         const showMap=['map','locate'].includes(q.clue);
-        const row=<><span className="friends-review-number">{i+1}</span><img src={'/flags/'+q.target+'.svg'} alt=""/><div className="friends-review-answer"><strong>{name}</strong>{!a?.correct&&<p>{a?.answer!=null?'Your answer: '+answer:answer==='Skipped'?'Skipped':'Time expired'}</p>}</div><span className={'friends-review-status '+(a?.correct?'friends-answered':a?.answer!=null?'friends-incorrect':'')} title={status}><Icon name={a?.correct?'checkCircle':a?.answer!=null?'xCircle':'minusCircle'} size={21}/><span className="sr-only">{status}</span></span><span className="friends-review-chevron" aria-hidden="true">{comparison&&<Icon name="chevronDown" size={16}/>}</span></>;
+        const row=<><span className="friends-review-number">{i+1}</span><span className="friends-review-flag"><img src={'/flags/'+q.target+'.svg'} alt=""/></span><div className="friends-review-answer"><strong>{name}</strong>{!a?.correct&&<p>{a?.answer!=null?'Your answer: '+answer:answer==='Skipped'?'Skipped':'Time expired'}</p>}</div><span className={'friends-review-status '+(a?.correct?'friends-answered':a?.answer!=null?'friends-incorrect':'')} title={status}><Icon name={a?.correct?'checkCircle':a?.answer!=null?'xCircle':'minusCircle'} size={21}/><span className="sr-only">{status}</span></span><span className="friends-review-chevron" aria-hidden="true">{comparison&&<Icon name="chevronDown" size={16}/>}</span></>;
         return <li key={i}>{comparison?<button type="button" className="friends-review-row" aria-label={(expanded===i?'Hide comparison':'Compare answers')+': '+name} aria-expanded={expanded===i} onClick={()=>setExpanded(v=>v===i?null:i)}>{row}</button>:<div className="friends-review-row">{row}</div>}{comparison&&expanded===i&&<div className="friends-review-comparison"><div className="friends-comparison-grid">{[[countryById.get(q.target),'Correct answer'],[comparison,'Your answer']].map(([c,label])=><div key={label}><small>{label}</small><strong>{c.name}</strong>{showMap?<SatelliteMap country={c} autoFrame/>:<img src={'/flags/'+c.id+'.svg'} alt={c.name+' flag'}/>}</div>)}</div></div>}</li>;
-      })}</ol>{review.length===0&&<p className="friends-note">No answers in this category.</p>}
+      })}</ol>{review.length===0&&<p className="friends-note friends-review-empty" role="status">{filter==='correct'?'No correct answers.':filter==='incorrect'?'No incorrect answers.':filter==='unanswered'?'No unanswered questions.':'No answers to review.'}</p>}
     </div>
   </section>;
 }
+function RoomConfirmation({request,onClose}){
+  const dialog=useRef(null);
+  useEffect(()=>{if(request&&!dialog.current.open)dialog.current.showModal();else if(!request&&dialog.current.open)dialog.current.close();},[request]);
+  function confirm(){const action=request?.action;dialog.current.close();onClose();action?.();}
+  return <dialog ref={dialog} className="friends-confirm-dialog" aria-labelledby="friends-confirm-title" onCancel={onClose}>
+    {request&&<><h2 id="friends-confirm-title">{request.title}</h2><p>{request.message}</p><div className="friends-confirm-actions"><button type="button" className="hint-button" autoFocus onClick={()=>{dialog.current.close();onClose();}}>Cancel</button><button type="button" className="settings-confirm-reset" onClick={confirm}>{request.label}</button></div></>}
+  </dialog>;
+}
 export function Multiplayer({inviteCode}){
   const room=useRoom(),view=room.view;
-  const previous=useRef(null),[notice,setNotice]=useState(null);
+  const previous=useRef(null),[notice,setNotice]=useState(null),[confirmation,setConfirmation]=useState(null);
+  const navigationAllowed=useRef(false);
+  const live=['question','countdown'].includes(view?.phase);
   useEffect(()=>{
     if(!view){previous.current=null;setNotice(null);return;}
     const old=previous.current;
@@ -400,8 +421,9 @@ export function Multiplayer({inviteCode}){
     if(!['question','countdown'].includes(view?.phase))return;
     function guard(e){
       const button=e.target.closest?.('.main-navigation button');
-      if(!button||button.disabled)return;
-      if(!window.confirm('Leave the live quiz screen? The game will continue without you.')){e.preventDefault();e.stopPropagation();}
+      if(!button||button.disabled||navigationAllowed.current)return;
+      e.preventDefault();e.stopPropagation();
+      setConfirmation({title:'Leave the quiz screen?',message:'The game will continue without you.',label:'Leave screen',action:()=>{navigationAllowed.current=true;try{button.click();}finally{navigationAllowed.current=false;}}});
     }
     document.addEventListener('click',guard,true);
     return ()=>document.removeEventListener('click',guard,true);
@@ -409,9 +431,10 @@ export function Multiplayer({inviteCode}){
   if(!endpoint)return <section className="game-panel friends-entry"><h2>Multiplayer is not configured</h2><p>The game service needs to be deployed before rooms can be created.</p></section>;
   return <div className="game-content friends-content" data-phase={view?.phase??'entry'}>
     {notice&&notice.code===view?.code&&notice.phase===view?.phase&&<p className={['question','countdown'].includes(view.phase)?'sr-only':'friends-notice'} role="status">{notice.text}</p>}
-    {room.error&&<p role="alert" className="storage-warning">{room.error}</p>}
+    {room.session&&room.error&&<p role="alert" className="storage-warning">{room.error}</p>}
     {room.session&&room.status!=='connected'&&<p role="status">{room.status==='reconnecting'?'Connection lost. Reconnecting…':'Connecting to room…'}</p>}
     {!room.session?<Entry key={inviteCode??''} room={room} inviteCode={inviteCode}/>:view?.phase==='lobby'?<Lobby view={view} send={room.send} connected={room.status==='connected'}/>:view?.phase==='results'?<Results view={view} room={room}/>:view?<Playing view={view} room={room}/>:null}
-    {room.session&&<div className="friends-room-actions">{view?.host===view?.self&&['question','countdown'].includes(view?.phase)&&<button className="hint-button" disabled={room.status!=='connected'} onClick={()=>{if(window.confirm('End the game and return everyone to the lobby?'))room.send({type:'abort'});}}>Abandon game</button>}<button className="hint-button friends-leave" onClick={()=>{if(!view||view.phase==='lobby'||window.confirm('Leave this game? Your existing results will be retained.'))room.leave();}}>Leave room</button></div>}
+    {room.session&&<div className="friends-room-actions">{view?.host===view?.self&&live&&<button className="hint-button" disabled={room.status!=='connected'} onClick={()=>setConfirmation({title:'Abandon game?',message:'End this game and return everyone to the lobby.',label:'Abandon game',action:()=>room.send({type:'abort'})})}>Abandon game</button>}<button className="hint-button friends-leave" onClick={()=>{if(!live)room.leave();else setConfirmation({title:'Leave room?',message:'The game will continue without you. Your existing answers will be retained.',label:'Leave room',action:room.leave});}}>Leave room</button></div>}
+    <RoomConfirmation request={confirmation} onClose={()=>setConfirmation(null)}/>
   </div>;
 }

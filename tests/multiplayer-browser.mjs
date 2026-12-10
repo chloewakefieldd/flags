@@ -238,8 +238,8 @@ try{
       assert.ok(skip.y+skip.height<=await page.evaluate(()=>innerHeight),'skip fits in '+actual);
       await capture(page,label+'-'+clue);
     }
-    host.once('dialog',d=>d.accept());
-    await host.getByRole('button',{name:'Abandon game'}).click();
+    await host.getByRole('button',{name:'Abandon game',exact:true}).click();
+    await host.getByRole('dialog',{name:'Abandon game?'}).getByRole('button',{name:'Abandon game',exact:true}).click();
     await Promise.all([host.locator('.friends-lobby').waitFor(),guest.locator('.friends-lobby').waitFor()]);
   }
   await host.getByRole('tab',{name:'Question style',exact:true}).click();
@@ -249,6 +249,20 @@ try{
   await guest.locator('.friends-settings-summary [data-setting="mode"][data-value="type"]').waitFor();
   await host.getByRole('button',{name:'Start game',exact:true}).click();
   await guest.getByLabel('Country name').waitFor();
+  // Another tab in the host's browser attempts to join a live game.
+  // The room rules stay the same; the rejected form and profile must survive.
+  const other=await host.context().newPage();
+  await other.goto(base+'/?room='+code);
+  await other.getByLabel('Display name').fill('Another tab');
+  await other.getByRole('button',{name:'Join room',exact:true}).click();
+  await other.getByRole('alert').waitFor();
+  assert.equal(await other.getByRole('tab',{name:'Join room',exact:true}).getAttribute('aria-selected'),'true');
+  assert.equal(await other.getByLabel('Room code').inputValue(),code);
+  assert.equal(await other.getByLabel('Display name').inputValue(),'Another tab');
+  await capture(other,'recoverable-join-error');
+  await other.getByRole('tab',{name:'Create room',exact:true}).click();
+  assert.equal(await other.locator('.friends-entry-error').count(),0);
+  await other.close();
   await guest.getByLabel('Country name').fill('A guess');
   await guest.getByRole('button',{name:'Submit',exact:true}).click();
   await guest.getByText('Waiting for other players…',{exact:true}).waitFor();
@@ -256,10 +270,11 @@ try{
   await guest.getByLabel('Country name').waitFor();
   assert.equal(await guest.getByLabel('Country name').inputValue(),'A guess');
   assert.ok(await guest.getByLabel('Country name').isDisabled());
-  host.once('dialog',d=>d.accept());
-  await host.getByRole('button',{name:'Abandon game'}).click();
+  await host.getByRole('button',{name:'Abandon game',exact:true}).click();
+  await host.getByRole('dialog',{name:'Abandon game?'}).getByRole('button',{name:'Abandon game',exact:true}).click();
   await Promise.all([host.locator('.friends-lobby').waitFor(),guest.locator('.friends-lobby').waitFor()]);
   await host.getByRole('button',{name:'Leave room'}).click();
+  assert.equal(await host.getByLabel('Display name').inputValue(),'Host');
   await guest.getByText('You’re now the host.',{exact:true}).waitFor();
   await guest.getByRole('button',{name:'Leave room'}).click();
   assert.equal(await guest.locator('.friends-profile [data-avatar]').getAttribute('data-avatar'),'mint.dot.smile');
