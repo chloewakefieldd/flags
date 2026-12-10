@@ -123,6 +123,12 @@ try{
     const geometry=await guest.evaluate(()=>['.friends-question .map-picture','.friends-question .flag-picture','.friends-question .choices'].map(selector=>{const r=document.querySelector(selector).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);}));
     if(!fixedLayout)fixedLayout=geometry;else assert.deepEqual(geometry,fixedLayout,'clues and choices stay fixed across questions');
     if(i===1){
+      await host.setViewportSize({width:600,height:900});
+      const narrow=await host.locator('.friends-round').boundingBox();
+      const narrowSkip=await host.getByRole('button',{name:'Skip question',exact:true}).boundingBox();
+      assert.ok(narrow.height>=600&&narrowSkip.y+narrowSkip.height<=900,'tall narrow desktop uses available height');
+      await capture(host,'narrow-desktop-question');
+      await host.setViewportSize({width:1440,height:900});
       // Exercise the worst-case wrapping regardless of the random deck.
       const stress=await guest.evaluate(()=>{
         const el=document.querySelector('.friends-question .choice-name'),old=el.textContent;
@@ -157,6 +163,13 @@ try{
   await Promise.all([host.getByRole('heading',{name:'Game complete!'}).waitFor(),guest.getByRole('heading',{name:'Game complete!'}).waitFor()]);
   assert.equal(await host.locator('.friends-review li').count(),10);
   assert.equal(await guest.locator('.friends-review li').count(),10);
+  await host.setViewportSize({width:600,height:900});
+  assert.ok(await host.locator('.friends-review-row').evaluateAll(rows=>rows.every(row=>{
+    const flag=row.querySelector('.friends-review-flag').getBoundingClientRect(),image=row.querySelector('.friends-review-flag img').getBoundingClientRect(),name=row.querySelector('.friends-review-answer').getBoundingClientRect();
+    return image.right<=flag.right+1&&flag.right+4<=name.left;
+  })),'review flags remain separated from country names');
+  await capture(host,'narrow-desktop-results');
+  await host.setViewportSize({width:1440,height:900});
   assert.equal(await host.locator('.friends-results tbody tr').count(),2);
   assert.deepEqual(await host.locator('.friends-results th').allTextContents(),['Rank','Player','Correct']);
   assert.equal(await host.locator('.friends-review .friends-incorrect').count(),1);
@@ -270,6 +283,9 @@ try{
   await guest.getByLabel('Country name').waitFor();
   assert.equal(await guest.getByLabel('Country name').inputValue(),'A guess');
   assert.ok(await guest.getByLabel('Country name').isDisabled());
+  await host.getByRole('button',{name:'Abandon game',exact:true}).click();
+  await host.getByRole('dialog',{name:'Abandon game?'}).getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.equal(await host.locator('.friends-confirm-dialog[open]').count(),0);
   await host.getByRole('button',{name:'Abandon game',exact:true}).click();
   await host.getByRole('dialog',{name:'Abandon game?'}).getByRole('button',{name:'Abandon game',exact:true}).click();
   await Promise.all([host.locator('.friends-lobby').waitFor(),guest.locator('.friends-lobby').waitFor()]);

@@ -30,7 +30,10 @@ function useRoom(){
   function clearError(){setError('');}
   function changeSession(next){sessionRef.current=next;setSession(next);remember(sessionStorage,sessionKey,next?JSON.stringify(next):null);}
   function forget(message=''){
-    if(message&&sessionRef.current)setAttempt({...sessionRef.current,mode:'join'});
+    if(message&&sessionRef.current){
+      const {name,code,avatar}=sessionRef.current;
+      setAttempt({name,code,avatar,mode:'join'});
+    }
     else if(!message)setAttempt(null);
     generation.current++;changeSession(null);setView(null);setStatus('idle');setError(message);socket.current?.close();}
   useEffect(()=>{
@@ -88,6 +91,10 @@ function useRoom(){
     }catch(e){setError(e.message||'Could not connect.');}finally{setBusy(false);}
   }
   function leave(){
+    if(sessionRef.current){
+      remember(sessionStorage,nameKey,sessionRef.current.name);
+      remember(sessionStorage,avatarKey,normaliseAvatar(sessionRef.current.avatar));
+    }
     if(status==='connected'){send({type:'leave'});}
     forget();
   }
