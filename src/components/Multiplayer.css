@@ -461,8 +461,11 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
 /* Room code: six visible slots backed by one native text field. */
 .games-screen .friends-content:is([data-phase=entry],[data-phase=lobby]){margin-block-start:10px}
 .friends-entry-tabs{margin-bottom:4px}
-.friends-entry :is(.friends-name-label,.friends-code-label){gap:6px;margin:0;min-width:0}
-.friends-field-label{display:block;font-size:.9rem;font-weight:650;line-height:1.3;color:var(--ink)}
+.friends-entry :is(.friends-name-label,.friends-code-label){gap:0;margin:0;min-width:0}
+.friends-entry .friends-name-label input{font-size:1rem;min-height:48px}
+.friends-entry .friends-name-label input::placeholder{color:var(--muted);opacity:1}
+.friends-code-guide{position:absolute;inset:0 0 8px;display:grid;place-items:center;pointer-events:none;color:var(--muted);opacity:.8;font-size:1.18rem;font-weight:650;line-height:1;letter-spacing:.035em}
+.friends-code-field:focus-within .friends-code-guide{opacity:.6}
 .friends-code-field{position:relative;display:block;min-width:0}
 .friends-code-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;pointer-events:none}
 .friends-code-slot{position:relative;display:grid;place-items:center;min-width:0;height:44px;padding-bottom:8px;background:transparent;color:var(--ink);font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
