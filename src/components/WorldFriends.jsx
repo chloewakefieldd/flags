@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import countries from '../countries.json';
 import {regions} from '../learning';
-import {worldColours} from '../engine/world-friends';
+import {aroundFriendsTitle,worldColours} from '../engine/world-friends';
 import {timeLimits} from '../engine/multiplayer';
 import {Flag} from './Clues';
 import {PlayerAvatar} from './PlayerAvatar';
@@ -12,7 +12,7 @@ import {Icon} from '../Icons';
 const byId=new Map(countries.map(c=>[c.id,c]));
 const fields=[
  ['play','Game type',[['coop','Cooperative'],['competitive','Competitive']]],
- ['region','Region',['World',...Object.keys(regions)].map(r=>[r,r,r==='World'?countries.length:regions[r].split(' ').length])],
+ ['region','Region',['World',...Object.keys(regions)].map(r=>[r,aroundFriendsTitle(r),r==='World'?countries.length:regions[r].split(' ').length])],
  ['mode','Answer method',[['type','Spelling'],['choice','Multiple choice']]],
  ['highlight','Target highlight',[[true,'Show target'],[false,'Hide target']]],
  ['seconds','Time per question',[[0,'No time limit'],...timeLimits.map(s=>[s,s+' seconds'])]]

@@ -43,5 +43,14 @@ const paths = {
   book: <><path d="M3 5c4-1.5 7-.5 9 1.5C14 4.5 17 3.5 21 5v14c-4-1-7-.4-9 1.5-2-1.9-5-2.5-9-1.5zM12 6.5v14"/></>,
 };
 export function Icon({name, size=20}) {
+  const maskId=React.useId();
+  if(name==='flagFriends'||name==='worldFriends'){
+    const globe=name==='worldFriends';
+    return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <defs><mask id={maskId}><rect width="24" height="24" fill="white" stroke="none"/><rect x="5.5" y="6.5" width="13" height="16" rx="3" fill="black" stroke="none"/></mask></defs>
+      <g mask={'url(#'+maskId+')'} strokeWidth="2.3"><g transform="translate(-.5 -1) scale(.55)">{paths.game}</g><g transform="translate(11 0) scale(.55)">{paths.game}</g></g>
+      <g transform={globe?'translate(4 6) scale(.67)':'translate(3.5 5) scale(.72)'} strokeWidth="2.2">{globe?paths.globe:paths.flag}</g>
+    </svg>;
+  }
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }

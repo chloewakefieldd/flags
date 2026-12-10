@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Icon} from '../Icons';
 import {AvatarEditor,PlayerAvatar} from './PlayerAvatar';
+import {worldRegions} from '../engine/games';
+import {aroundFriendsTitle} from '../engine/world-friends';
 import {normaliseAvatar} from '../engine/avatar.js';
 import './Multiplayer.css';
 
@@ -17,7 +19,7 @@ export function useRoom(active){
   const [session,setSession]=useState(restore),[view,setView]=useState(null),[status,setStatus]=useState('idle'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const socket=useRef(null),offset=useRef(0),generation=useRef(0);
   const [attempt,setAttempt]=useState(null);
-  const sessionRef=useRef(session);
+  const sessionRef=useRef(session),pendingRegion=useRef(null);
   function clearError(){setError('');}
   function changeSession(next){sessionRef.current=next;setSession(next);remember(sessionStorage,sessionKey,next?JSON.stringify(next):null);}
   function forget(message=''){
@@ -26,7 +28,7 @@ export function useRoom(active){
       setAttempt({name,code,avatar,mode:'join'});
     }
     else if(!message)setAttempt(null);
-    generation.current++;changeSession(null);setView(null);setStatus('idle');setError(message);socket.current?.close();}
+    pendingRegion.current=null;generation.current++;changeSession(null);setView(null);setStatus('idle');setError(message);socket.current?.close();}
   useEffect(()=>{
     if(!active||!session||!endpoint){setView(null);setStatus('idle');return;}
     let stopped=false,retry=0,timer,ws;
@@ -38,17 +40,26 @@ export function useRoom(active){
       url.protocol=url.protocol==='https:'?'wss:':'ws:';
       url.searchParams.set('token',session.token);url.searchParams.set('name',session.name);url.searchParams.set('avatar',normaliseAvatar(session.avatar));
       ws=new WebSocket(url);socket.current=ws;
+      let regionSent=false;
       ws.onmessage=event=>{
         if(stopped||myGeneration!==generation.current)return;
         let message;try{message=JSON.parse(event.data);}catch{return;}
         if(message.type==='state'){
           retry=0;offset.current=message.view.now-Date.now();
           const incoming=message.view,received=performance.now();
+          const pending=pendingRegion.current;
+          if(pending&&pending.token===session.token){
+            if(incoming.kind==='world'&&incoming.phase==='lobby'&&incoming.host===incoming.self&&incoming.settings.region!==pending.region){
+              if(!regionSent){regionSent=true;ws.send(JSON.stringify({type:'settings',key:'region',value:pending.region}));}
+              return;
+            }
+            pendingRegion.current=null;
+          }
           if(incoming.kind==='world')remember(localStorage,worldSessionKey(session.code),JSON.stringify({...session,kind:'world'}));
           setView(old=>({...incoming,receivedAt:incoming.phase==='question'&&old?.phase==='question'&&old.game===incoming.game&&old.index===incoming.index?old.receivedAt:received}));
           setStatus('connected');
         }else if(message.type==='error'){
-          if(message.fatal)forget(message.message);else setError(message.message);
+          if(message.fatal)forget(message.message);else {if(pendingRegion.current){pendingRegion.current=null;ws.close();}setError(message.message);}
         }
       };
       ws.onclose=event=>{
@@ -65,7 +76,7 @@ export function useRoom(active){
     if(socket.current?.readyState!==WebSocket.OPEN||status!=='connected')return false;
     setError('');socket.current.send(JSON.stringify(message));return true;
   }
-  async function enter(name,code,avatar,kind='quiz'){
+  async function enter(name,code,avatar,kind='quiz',region='World'){
     name=name.trim();if(!name||busy)return;
     setError('');setBusy(true);
     avatar=normaliseAvatar(avatar);
@@ -77,6 +88,7 @@ export function useRoom(active){
         const data=await response.json();
         if(!response.ok)throw Error(data.error||'Could not create room.');
         next={name,avatar,kind,...data};
+        if(kind==='world'&&region!=='World'&&worldRegions.includes(region))pendingRegion.current={token:next.token,region};
       }
       remember(localStorage,nameKey,name);remember(localStorage,avatarKey,avatar);
       remember(sessionStorage,nameKey,name);remember(sessionStorage,avatarKey,avatar);changeSession(next);
@@ -138,7 +150,7 @@ export function useRoomEntry(room,inviteCode){
   return {name,code,avatar,mode,editing,setEditing,joining,disabled,switchMode,updateCode,reset,
     setName:next=>change('name',next),setAvatar:next=>change('avatar',next)};
 }
-export function RoomEntryFields({room,entry}){
+export function RoomEntryFields({room,entry,region,onRegionChange}){
   const {name,code,avatar,mode,editing,setEditing,joining,switchMode,updateCode,setName,setAvatar}=entry;
   const customiseButton=useRef(null),editorTitle=useRef(null),wasEditing=useRef(false);
   useEffect(()=>{
@@ -170,7 +182,7 @@ export function RoomEntryFields({room,entry}){
           <div className="friends-profile-inputs">
             <label className="friends-name-label"><input aria-label="Display name" placeholder="Display name" value={name} onChange={e=>{setName(e.target.value);room.clearError();}} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label>
             {/* Reserve the same space in both modes without rendering a hidden input. */}
-            <div className="friends-code-row">{joining&&<RoomCodeInput value={code} onChange={updateCode} disabled={room.busy}/>}</div>
+            <div className="friends-code-row">{joining?<RoomCodeInput value={code} onChange={updateCode} disabled={room.busy}/>:region!==undefined?<label className="setting-field"><span className="sr-only">Region</span><select aria-label="Region" value={region} disabled={room.busy} onChange={e=>onRegionChange(e.target.value)}>{worldRegions.map(value=><option key={value} value={value}>{aroundFriendsTitle(value)}</option>)}</select></label>:null}</div>
           </div>
         </div>
         {room.error&&<p className="friends-entry-error" role="alert">{room.error==='This game has already started.'?'This room is not accepting players yet. Try again when everyone returns to the lobby.':room.error}</p>}

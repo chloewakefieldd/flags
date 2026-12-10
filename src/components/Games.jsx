@@ -11,6 +11,7 @@ import {readLedger} from '../storage/ledger';
 import {newRunId,otherGameResult,readGameResults,saveGameResult,bestResult,missedCountries} from '../engine/game-results';
 import {useGameKeys} from '../hooks/useGameKeys';
 import {Multiplayer} from './Multiplayer';
+import {aroundFriendsTitle} from '../engine/world-friends';
 import {aroundTitle,aroundPool,GAME_KEYS,newSpot,spotRound,spotScore,spotAnswered,spotStreaks,spotAnswer,spotNext,pairNote,newAroundTheWorld,aroundTheWorldMode,aroundTheWorldAnswer,aroundTheWorldNext,readGame,writeGame} from '../engine/games';
 
 const byId=new Map(countries.map(c=>[c.id,c]));
@@ -251,7 +252,7 @@ function GameResultDetails({kind,state,epoch}){
  return <><div className="result-summary"><span>{kind==='spot'?'Personal best':'Fewest mistakes (same answer mode)'} <strong>{kind==='spot'?Math.max(spotScore(state),best?.correct??0)+'/'+state.deck.length:Math.min(state.misses,best?.mistakes??state.misses)}</strong></span><span>Needs review <strong>{missed.length}</strong></span></div>{missed.length>0&&<details className="result-mistakes"><summary>Review mistakes</summary><ul className="stats-list">{missed.map(([id,n])=><li key={id}><span>{byId.get(id)?.name}</span><strong>{n}</strong></li>)}</ul></details>}</>;
 }
 export default function Games({kind,epoch,navigate,onClose,room}){
- const titles={worldfriends:'Around the World with Friends',friends:'Quiz with Friends',spot:'Similar flags',aroundtheworld:aroundTitle(readGame('aroundtheworld',epoch,countries)?.region)};
+ const titles={worldfriends:aroundFriendsTitle(room?.view?.settings?.region),friends:'Quiz with Friends',spot:'Similar flags',aroundtheworld:aroundTitle(readGame('aroundtheworld',epoch,countries)?.region)};
  return <Screen title={titles[kind]} screen="games" wide={true} navigate={navigate} onClose={onClose}>
   {['friends','worldfriends'].includes(kind)?<Multiplayer room={room} WorldMap={AroundTheWorldMap}/>:kind==='spot'?<Spot key={'spot-'+epoch} epoch={epoch}/>:<AroundTheWorld key={'aroundtheworld-'+epoch} epoch={epoch}/>}
  </Screen>;

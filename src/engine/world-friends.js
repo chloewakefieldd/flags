@@ -3,6 +3,7 @@
 import {eligible,flexibleMatch,regions} from '../learning.js';
 export const worldLifetime=7*24*60*60*1000, revealMs=3000;
 export const worldColours=['#e45756','#438bea','#36a36c','#a66cda','#e79b3d','#20b4bb','#e76aa3','#a8b947','#7656c1','#c37545','#59b6ec','#d4c35c','#ae456d','#207e83','#e48b78','#8495df','#69a84e','#b24b39','#d28cc9','#5584a1','#d6ab78','#53783c','#9d7587','#8d683d','#6acbc1','#c6a4ef','#e5b34f','#5471bd','#a1cf91','#bd5b91','#7d9da8','#df7851'];
+export const aroundFriendsTitle=region=>!region||region==='World'?'Around the World with Friends':'Around '+region+' with Friends';
 export const defaultWorldSettings={play:'coop',region:'World',mode:'choice',highlight:true,seconds:20};
 const online=r=>r.players.filter(p=>p.connected&&!p.left);
 const active=r=>r.phase==='world';
