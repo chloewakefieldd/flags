@@ -134,10 +134,13 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const card=page.locator('.answer-card');
           const before=(await card.boundingBox()).height;
           // One consistent DOM snapshot for independent rectangle reads.
-          const geometry=()=>page.evaluate(()=>['.intro','.flag-picture','.map-picture','.mode-switch','.entry-row'].map(selector=>{
-            const r=document.querySelector(selector).getBoundingClientRect();
+          const sharedSelectors=['.intro','.flag-picture','.map-picture','.mode-switch'];
+          const geometry=(typing=true)=>page.evaluate(selectors=>selectors.map(selector=>{
+            const node=document.querySelector(selector);
+            if(!node)throw Error('Missing geometry element: '+selector);
+            const r=node.getBoundingClientRect();
             return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height};
-          }));
+          }),typing?[...sharedSelectors,'.entry-row']:sharedSelectors);
           const initial=await geometry();
           await hint.click();
           assert.ok(await page.locator('.hint-spelling').isVisible());
@@ -158,7 +161,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const afterHint=await geometry();
           for(let j=0;j<initial.length;j++)for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],afterHint[j][key],1),'hint geometry stable '+j+' '+key);
           await page.getByRole('button',{name:'Multiple choice'}).click();
-          const choiceGeometry=await geometry();
+          const choiceGeometry=await geometry(false);
           for(let j=0;j<4;j++){
             for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],choiceGeometry[j][key],1),'mode geometry stable '+j+' '+key);
           }
