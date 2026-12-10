@@ -1,0 +1,22 @@
+name: Generate QA lockfile
+on:
+  push:
+    branches: [ci-qa-lockfile-bootstrap]
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Generate exact npm lock
+        run: |
+          npm install --prefix ci/worker-tools --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --prefix ci/worker-tools --no-audit --no-fund
+          node -e 'console.log("QA_LOCK_START");console.log(JSON.stringify(require("./ci/worker-tools/package-lock.json")));console.log("QA_LOCK_END")'
