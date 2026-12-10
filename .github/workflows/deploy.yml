@@ -25,17 +25,31 @@ jobs:
     uses: ./.github/workflows/multiplayer-qa.yml
 
   deploy:
-    # Never publish until both complete QA suites have passed.
+    # Verify on the publication runner, not a separate serial runner.
+    # Benchmark the identical gate on the isolated branch without publishing.
     needs: [qa, multiplayer]
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ci-reproducible-builds'
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     environment:
-      name: github-pages
+      name: ${{ github.ref == 'refs/heads/main' && 'github-pages' || 'ci-benchmark' }}
       url: ${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
-      # Pages is already configured; deploy-pages consumes the named artifact.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-fingerprint-${{ github.run_id }}-*
+          path: qa-fingerprints
+      - name: Verify every expected shard against the canonical build
+        env:
+          CANONICAL_HASH: ${{ needs.qa.outputs.fingerprint }}
+        run: node scripts/verify-build-fingerprints.mjs qa-fingerprints
+      # Pages publication is strictly main-only and requires the gate above.
       - name: Publish the QA-tested build
+        if: github.ref == 'refs/heads/main' && success()
         id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@v5
@@ -44,7 +58,7 @@ jobs:
           timeout: 180000
           reporting_interval: 1000
       - name: Retry publication once if necessary
-        if: steps.deployment.outcome == 'failure'
+        if: github.ref == 'refs/heads/main' && steps.deployment.outcome == 'failure'
         id: retry
         uses: actions/deploy-pages@v5
         with:

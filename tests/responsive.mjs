@@ -31,7 +31,7 @@ const owns=index=>flagOwners[index]===shardIndex;
 // Balance viewport work independently of the fixed country partition. Long
 // country names require more reveal-letter clicks; touch cases add gestures.
 // The keyboard and offline jobs are accounted for when assigning cases.
-const layoutLoads=Array.from({length:shardCount},(_,index)=>(index===0?12:0)+(shardCount>1&&index===offlineShard?90:0));
+const layoutLoads=Array.from({length:shardCount},(_,index)=>(index===0?12:0)+(shardCount>1&&index===offlineShard?(shardCount===4?45:90):0));
 const layoutCases=sizes.flatMap(([width,height],i)=>['dark','light'].map((theme,j)=>{
   const target=countries.find(c=>c.id===unusual[(i+j)%unusual.length]);
   return {id:i*2+j,weight:20+target.name.length+(width<768||height<=480?10:0)};

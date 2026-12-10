@@ -9,6 +9,8 @@ on:
     outputs:
       pages_artifact:
         value: ${{ jobs.build.outputs.pages_artifact }}
+      fingerprint:
+        value: ${{ jobs.build.outputs.fingerprint }}
 
 permissions:
   contents: read
@@ -243,24 +245,4 @@ jobs:
           path: qa-receipt/
           if-no-files-found: error
           overwrite: true
-          retention-days: 1
-  verify:
-    # A failed or missing browser job cannot reach this gate.
-    needs: [build, browser-qa, validate]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          sparse-checkout: scripts
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: qa-fingerprint-${{ github.run_id }}-*
-          path: qa-fingerprints
-      - name: Verify every expected shard against the canonical build
-        env:
-          CANONICAL_HASH: ${{ needs.build.outputs.fingerprint }}
-        run: node scripts/verify-build-fingerprints.mjs qa-fingerprints
-      # The caller requires the whole reusable workflow, including this gate,
-      # plus multiplayer QA before it may deploy the canonical artifact.
+          retention-days: 7
