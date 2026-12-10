@@ -6,11 +6,11 @@ import {chromium,webkit} from 'playwright';
 import {launchQaBrowser} from './qa-browser.mjs';
 const base=process.env.QA_URL||'http://127.0.0.1:4173';
 const suite=process.env.QA_FEATURE_SUITE??'all';
-assert.ok(['all','main','practice','safe'].includes(suite),'valid feature suite');
+assert.ok(['all','main','main-early','main-late','practice','safe'].includes(suite),'valid feature suite');
 for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([name])=>!process.env.QA_BROWSER||name.toLowerCase()===process.env.QA_BROWSER)){
   const {browser,close:closeBrowser}=await launchQaBrowser(engine,{headless:true});
   try{
-    if(suite==='all'||suite==='main'){
+    if(['all','main','main-early','main-late'].includes(suite)){
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const page=await context.newPage();
     page.setDefaultTimeout(8000);
@@ -20,6 +20,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     const settings=page.getByRole('button',{name:'New game',exact:true});
     const dialog=page.getByRole('dialog',{name:'New game'});
     await dialog.waitFor({state:'visible'});
+    if(suite!=='main-late'){
     assert.equal(await page.locator('.practice').count(),0,'landing has no quiz behind the modal');
     assert.equal(await dialog.getByRole('button',{name:'Close new game'}).count(),0);
     assert.equal(await dialog.getByRole('button',{name:'Cancel',exact:true}).count(),0);
@@ -270,8 +271,12 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(new URL(page.url()).pathname,'/');
     await dialog.waitFor({state:'visible'});
     assert.equal(await dialog.getByRole('button',{name:'Resume game',exact:true}).count(),0,'reset removes saved games');
+    }
+    // A new isolated context starts from the same default configuration as
+    // the reset boundary above. The full unsharded flow remains available.
     await dialog.getByRole('button',{name:'Start game',exact:true}).click();
     await page.locator('.practice .flag').waitFor({state:'visible'});
+    if(suite!=='main-early'){
     const originalRound=await page.locator('.practice .flag').getAttribute('src');
     const originalStats=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')).stats);
     const draft=page.locator('#country-name');
@@ -819,8 +824,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal((await regionalGame()).claimed.length,1);
     assert.equal((await regionalGame()).region,'Europe');
     assert.equal(page.url(),new URL('/',base).href);
+    }
     assert.deepEqual(errors,[]);
-    console.log('PASS '+name+' feature flow');
+    console.log('PASS '+name+' '+suite+' feature flow');
     await context.close();
     }
     if(suite==='all'||suite==='practice')await testPracticeFlows(browser,name);

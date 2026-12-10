@@ -7,6 +7,11 @@ write_mode() {
   mv "$RUNNER_TEMP/qa-browser-mode.tmp" "$RUNNER_TEMP/qa-browser-mode"
 }
 docker_fallback() {
+  if [[ "${QA_NATIVE_ONLY:-0}" == 1 ]]; then
+    echo "Native preparation unavailable; caller will select its fallback"
+    write_mode failed
+    return 1
+  fi
   echo "Native preparation unavailable; using the pinned Docker image"
   if timeout --kill-after=5s 100s docker pull "$QA_IMAGE"; then
     echo "Docker fallback ready in $((SECONDS-started))s"

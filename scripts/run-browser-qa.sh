@@ -21,19 +21,7 @@ cleanup() {
   kill "$server" 2>/dev/null || true
   wait "$server" 2>/dev/null || true
   if [[ -n "${QA_WEBKIT_ENDPOINT:-}" ]]; then
-    touch "$RUNNER_TEMP/qa-webkit-stop"
-    for attempt in {1..100}; do
-      [[ -s "$RUNNER_TEMP/qa-webkit-finished" ]] && break
-      sleep 0.1
-    done
-    cat "$RUNNER_TEMP/qa-webkit-server.log" || true
-    if [[ "$(cat "$RUNNER_TEMP/qa-webkit-finished" 2>/dev/null || true)" != success ]]; then
-      echo "::error::Managed WebKit server did not complete verified cleanup"
-      if [[ -s "$RUNNER_TEMP/qa-webkit-pid" ]]; then
-        kill "$(cat "$RUNNER_TEMP/qa-webkit-pid")" 2>/dev/null || true
-      fi
-      if [[ "$status" == 0 ]]; then status=1; fi
-    fi
+    bash scripts/stop-qa-webkit.sh || status=1
   fi
   exit "$status"
 }
@@ -57,7 +45,20 @@ case "$QA_SHARD_INDEX" in
     node tests/responsive.mjs
     env -u QA_WEBKIT_ENDPOINT node tests/offline.mjs
     ;;
-  6) QA_FEATURE_SUITE=main node tests/features.mjs ;;
+  6)
+    # Both halves use isolated browser contexts and start at the reset
+    # boundary. Keep all assertions, and collect both results before cleanup.
+    QA_FEATURE_SUITE=main-early node tests/features.mjs > /tmp/flags-features-early.log 2>&1 &
+    early=$!
+    QA_FEATURE_SUITE=main-late node tests/features.mjs > /tmp/flags-features-late.log 2>&1 &
+    late=$!
+    status=0
+    wait "$early" || status=1
+    cat /tmp/flags-features-early.log
+    wait "$late" || status=1
+    cat /tmp/flags-features-late.log
+    [[ "$status" == 0 ]]
+    ;;
   7) QA_FEATURE_SUITE=practice node tests/features.mjs ;;
   8) QA_FEATURE_SUITE=safe node tests/features.mjs ;;
   *) echo "Unknown QA shard: $QA_SHARD_INDEX" >&2; exit 1 ;;

@@ -80,6 +80,8 @@ jobs:
         env:
           VITE_MULTIPLAYER_URL: http://127.0.0.1:8787
           QA_BROWSER: ${{ matrix.browser }}
+          WEBKIT_ARCHIVE_URL: https://github.com/chloewakefieldd/flags/releases/download/ci-webkit-native-1.55.0-48116280236-1/webkit-native.tar.zst
+          WEBKIT_ARCHIVE_SHA256: 3edc1b0089f119bf8cf410d6237c5541717bccbd336b08c1de56ddd4f6c9d517
         shell: bash
         run: bash scripts/prepare-multiplayer-qa.sh
       - name: Browser multiplayer flow
@@ -92,7 +94,20 @@ jobs:
           worker=$!
           npx vite preview --host 127.0.0.1 --port 5173 --strictPort > /tmp/flags-vite.log 2>&1 &
           vite=$!
-          trap 'kill "$worker" "$vite" || true; cat /tmp/flags-worker.log /tmp/flags-vite.log' EXIT
+          cleanup() {
+            local status=$?
+            trap - EXIT
+            kill "$worker" "$vite" 2>/dev/null || true
+            cat /tmp/flags-worker.log /tmp/flags-vite.log
+            if [[ -n "${QA_WEBKIT_ENDPOINT:-}" ]]; then
+              bash scripts/stop-qa-webkit.sh || status=1
+            fi
+            exit "$status"
+          }
+          trap cleanup EXIT
+          if [[ "$(cat "$RUNNER_TEMP/qa-browser-mode" 2>/dev/null || true)" == webkit-native ]]; then
+            export QA_WEBKIT_ENDPOINT="$(cat "$RUNNER_TEMP/qa-webkit-endpoint")"
+          fi
           for i in {1..60}; do
             if curl -fsS http://127.0.0.1:8787/health >/dev/null && curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
             sleep 1
