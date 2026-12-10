@@ -78,23 +78,30 @@ try{
   assert.equal(await host.locator('.friends-entry-panel > .friends-note').count(),0);
   assert.equal(await host.getByLabel('Room code').count(),0);
   assert.equal(await host.getByRole('button',{name:'Join room',exact:true}).count(),0);
-  const entryGeometry=()=>host.locator('.friends-entry-embedded').evaluate(el=>{
+  const entryGeometry=(page=host)=>page.locator('.friends-entry-embedded').evaluate(el=>{
     const box=node=>node.getBoundingClientRect();
     const panel=box(el.querySelector('.friends-entry-panel')),fields=box(el.querySelector('.friends-entry-fields'));
-    const profile=box(el.querySelector('.friends-profile')),avatarGroup=box(el.querySelector('.friends-profile-avatar'));
+    const profile=box(el.querySelector('.friends-profile'));
     const avatar=box(el.querySelector('.friends-profile-avatar>.friends-avatar')),name=box(el.querySelector('.friends-name-label input'));
     const button=box(el.querySelector('.friends-avatar-toggle')),dialog=box(el.closest('dialog'));
+    const code=el.querySelector('.friends-code-field'),codeBox=code&&box(code);
     return {height:dialog.height,top:dialog.top,profileWidth:profile.width,avatarWidth:avatar.width,buttonWidth:button.width,
-      buttonBelow:button.top>=avatar.bottom,alignment:Math.abs((avatarGroup.top+avatarGroup.bottom-name.top-name.bottom)/2),
+      avatarX:avatar.left,avatarY:avatar.top,nameX:name.left,nameY:name.top,nameWidth:name.width,
+      buttonBelow:button.top>=avatar.bottom,alignment:Math.abs((avatar.top+avatar.bottom-name.top-name.bottom)/2),
       horizontal:Math.abs((panel.left+panel.right-fields.left-fields.right)/2),
-      vertical:Math.abs((panel.top+panel.bottom-fields.top-fields.bottom)/2)};
+      vertical:Math.abs((panel.top+panel.bottom-fields.top-fields.bottom)/2),
+      codeAlignment:codeBox?Math.max(Math.abs(codeBox.left-name.left),Math.abs(codeBox.right-name.right)):null,
+      codeGap:codeBox?codeBox.top-name.bottom:null};
   });
   const createGeometry=await entryGeometry();
   assert.ok(createGeometry.profileWidth<=441&&createGeometry.avatarWidth===88&&Math.abs(createGeometry.buttonWidth-createGeometry.avatarWidth)<1&&createGeometry.buttonBelow&&createGeometry.alignment<2&&createGeometry.horizontal<2&&createGeometry.vertical<2,'centred compact profile: '+JSON.stringify(createGeometry));
   await capture(host,'create-room-tab');
   await createTab.focus();await host.keyboard.press('ArrowRight');
   const joinGeometry=await entryGeometry();
-  assert.ok(Math.abs(createGeometry.height-joinGeometry.height)<2&&Math.abs(createGeometry.top-joinGeometry.top)<2&&joinGeometry.horizontal<2&&joinGeometry.vertical<2,'room tabs keep modal dimensions and centre content: '+JSON.stringify({createGeometry,joinGeometry}));
+  for(const key of ['height','top','avatarX','avatarY','nameX','nameY','nameWidth']){
+    assert.ok(Math.abs(createGeometry[key]-joinGeometry[key])<2,'room tabs preserve '+key+': '+JSON.stringify({createGeometry,joinGeometry}));
+  }
+  assert.ok(joinGeometry.horizontal<2&&joinGeometry.vertical<2&&joinGeometry.alignment<2&&joinGeometry.codeAlignment<2&&joinGeometry.codeGap>=10,'room code aligns beneath display name: '+JSON.stringify(joinGeometry));
   assert.equal(await joinTab.getAttribute('aria-selected'),'true');
   assert.ok(await host.getByRole('button',{name:'Join room',exact:true}).isDisabled());
   assert.equal(await host.locator('.friends-code-slot[data-filled=false]').count(),6);
@@ -173,6 +180,15 @@ try{
   assert.equal(await guest.getByRole('tab',{name:'Join room',exact:true}).getAttribute('aria-selected'),'true');
   assert.equal(await guest.getByRole('button',{name:'Create room',exact:true}).count(),0);
   assert.equal(await guest.getByRole('button',{name:'Join room'}).getAttribute('class'),'submit');
+  const mobileJoin=await entryGeometry(guest);
+  assert.ok(mobileJoin.alignment<2&&mobileJoin.codeAlignment<2&&mobileJoin.codeGap>=10,'mobile identity and code alignment: '+JSON.stringify(mobileJoin));
+  await guest.getByRole('tab',{name:'Create room',exact:true}).click();
+  const mobileCreate=await entryGeometry(guest);
+  for(const key of ['height','top','avatarX','avatarY','nameX','nameY','nameWidth']){
+    assert.ok(Math.abs(mobileCreate[key]-mobileJoin[key])<2,'mobile tab switch preserves '+key);
+  }
+  await guest.getByRole('tab',{name:'Join room',exact:true}).click();
+  assert.equal(await guest.getByLabel('Room code').inputValue(),code,'invitation code survives switching tabs');
   await capture(guest,'join-room-tab');
   await guest.getByRole('button',{name:'Customise avatar'}).click();
   assert.equal(await guest.getByLabel('Room code').count(),0);

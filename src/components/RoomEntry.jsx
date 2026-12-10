@@ -162,8 +162,14 @@ export function RoomEntryFields({room,entry}){
     </nav>
     <section className="friends-entry-panel" role="tabpanel" id={'friends-entry-panel-'+mode} aria-labelledby={'friends-entry-tab-'+mode}>
       <div className="friends-entry-fields">
-        <div className="friends-profile"><div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button ref={customiseButton} type="button" className="hint-button friends-avatar-toggle" aria-label="Customise avatar" disabled={room.busy} onClick={()=>setEditing(true)}>Customise</button></div><label className="friends-name-label"><input aria-label="Display name" placeholder="Display name" value={name} onChange={e=>{setName(e.target.value);room.clearError();}} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label></div>
-        {joining&&<RoomCodeInput value={code} onChange={updateCode} disabled={room.busy}/>}
+        <div className="friends-profile">
+          <div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button ref={customiseButton} type="button" className="hint-button friends-avatar-toggle" aria-label="Customise avatar" disabled={room.busy} onClick={()=>setEditing(true)}>Customise</button></div>
+          <div className="friends-profile-inputs">
+            <label className="friends-name-label"><input aria-label="Display name" placeholder="Display name" value={name} onChange={e=>{setName(e.target.value);room.clearError();}} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label>
+            {/* Reserve the same space in both modes without rendering a hidden input. */}
+            <div className="friends-code-row">{joining&&<RoomCodeInput value={code} onChange={updateCode} disabled={room.busy}/>}</div>
+          </div>
+        </div>
         {room.error&&<p className="friends-entry-error" role="alert">{room.error==='This game has already started.'?'This room is not accepting players yet. Try again when everyone returns to the lobby.':room.error}</p>}
       </div>
     </section>
