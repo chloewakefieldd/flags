@@ -45,22 +45,22 @@ case "$QA_SHARD_INDEX" in
     node tests/responsive.mjs
     env -u QA_WEBKIT_ENDPOINT node tests/offline.mjs
     ;;
-  6)
-    # Both halves use isolated browser contexts and start at the reset
-    # boundary. Keep all assertions, and collect both results before cleanup.
+  6) QA_FEATURE_SUITE=main-late node tests/features.mjs ;;
+  7) QA_FEATURE_SUITE=practice node tests/features.mjs ;;
+  8)
+    # Independent contexts; balance early checks with the shorter safe
+    # suite rather than contending with the real animation tests.
     QA_FEATURE_SUITE=main-early node tests/features.mjs > /tmp/flags-features-early.log 2>&1 &
     early=$!
-    QA_FEATURE_SUITE=main-late node tests/features.mjs > /tmp/flags-features-late.log 2>&1 &
-    late=$!
+    QA_FEATURE_SUITE=safe node tests/features.mjs > /tmp/flags-features-safe.log 2>&1 &
+    safe=$!
     status=0
     wait "$early" || status=1
     cat /tmp/flags-features-early.log
-    wait "$late" || status=1
-    cat /tmp/flags-features-late.log
+    wait "$safe" || status=1
+    cat /tmp/flags-features-safe.log
     [[ "$status" == 0 ]]
     ;;
-  7) QA_FEATURE_SUITE=practice node tests/features.mjs ;;
-  8) QA_FEATURE_SUITE=safe node tests/features.mjs ;;
   *) echo "Unknown QA shard: $QA_SHARD_INDEX" >&2; exit 1 ;;
 esac
 echo "All assertions and test clients completed at $(date -u +%FT%TZ)"

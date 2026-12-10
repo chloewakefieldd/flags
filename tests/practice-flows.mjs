@@ -14,6 +14,9 @@ async function round(page,n){
 export async function testPracticeFlows(browser,name){
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const page=await context.newPage(), errors=[];
+    // Keep natural elapsed time except after a verified correct answer.
+    await page.clock.install();
+    const started=performance.now();
     page.on('pageerror',e=>errors.push(e.message));
     await openPractice(page,base);
     await button(page,'Daily practice · 10 countries').click();
@@ -33,9 +36,20 @@ export async function testPracticeFlows(browser,name){
       else{
         await page.locator('#country-name').fill(byId.get(s.target).name);
         await button(page,'Check answer').click();
+        if(n>4){
+          // The first correct answer remains at real speed. Wait for the
+          // committed outcome (or already completed transition) before
+          // advancing the other feedback intervals.
+          await page.waitForFunction(({n,target})=>{
+            const s=JSON.parse(localStorage.getItem('flags-app-v2'))?.session;
+            return (s?.roundNumber===n&&s.target===target&&s.outcome==='correct')||s?.roundNumber===n+1||s?.completed===true;
+          },{n,target:s.target});
+          await page.clock.fastForward(1000);
+        }
       }
     }
     await page.getByRole('heading',{name:'Daily practice complete',exact:true}).waitFor();
+    console.log(name+' daily game and resume: '+Math.round(performance.now()-started)+'ms');
     await button(page,'Challenge someone').click();
     const link=await page.getByLabel('Challenge link').inputValue();
     assert.ok((await page.locator('.challenge-score').innerText()).includes('7/10'));

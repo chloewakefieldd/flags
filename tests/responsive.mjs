@@ -90,6 +90,17 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
         try {
           const page=await context.newPage();
           page.setDefaultTimeout(5000);
+          const started=performance.now();
+          let last=started;
+          const timing=stage=>{
+            const now=performance.now();
+            console.log(label+' '+stage+': '+Math.round(now-last)+'ms (total '+Math.round(now-started)+'ms)');
+            last=now;
+          };
+          // One full real-time feedback check in each engine; advance only
+          // repeated viewport checks. Install before application navigation.
+          const controlled=i!==0||theme!=='dark';
+          if(controlled)await page.clock.install();
           const errors=[];
           page.on('pageerror',error=>errors.push(error.message));
           const target=countries.find(c=>c.id===unusual[(i+(theme==='light'?1:0))%unusual.length]);
@@ -100,8 +111,12 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             Math.random=()=>seed;
           },{theme,seed});
           await openPractice(page,base);
-          await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
-          await page.waitForFunction(()=>{const image=document.querySelector('.flag');return Math.abs(image.getBoundingClientRect().width/image.getBoundingClientRect().height-image.naturalWidth/image.naturalHeight)<.04;});
+          await page.waitForFunction(()=>{
+            const image=document.querySelector('.flag');
+            if(!image?.complete||!image.naturalWidth)return false;
+            const r=image.getBoundingClientRect();
+            return Math.abs(r.width/r.height-image.naturalWidth/image.naturalHeight)<.04;
+          });
           await noOverflow(page,label);
           if(width>=1024){
             const navLayout=await page.evaluate(()=>{
@@ -114,18 +129,25 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const currentId=await page.locator('.flag').getAttribute('src');
           assert.equal(currentId,'/flags/'+target.id+'.svg');
           await checkLayout(page,width,height,target.id);
+          timing('navigation and initial geometry');
           const hint=page.getByRole('button',{name:'Reveal letter'});
           const card=page.locator('.answer-card');
           const before=(await card.boundingBox()).height;
-          const docBox=selector=>page.locator(selector).evaluate(node=>{const r=node.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height};});
-          const geometry=async()=>Promise.all(['.intro','.flag-picture','.map-picture','.mode-switch','.entry-row'].map(docBox));
+          // One consistent DOM snapshot for independent rectangle reads.
+          const geometry=()=>page.evaluate(()=>['.intro','.flag-picture','.map-picture','.mode-switch','.entry-row'].map(selector=>{
+            const r=document.querySelector(selector).getBoundingClientRect();
+            return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height};
+          }));
           const initial=await geometry();
           await hint.click();
           assert.ok(await page.locator('.hint-spelling').isVisible());
           for(let k=0;k<50 && await hint.isEnabled();k++)await hint.click();
-          const hintFits=await page.locator('#hint-spelling').evaluate(node=>node.scrollHeight<=node.clientHeight+1 && node.scrollWidth<=node.clientWidth+1);
-          assert.ok(hintFits,'complete revealed spelling fits without scrolling');
-          assert.ok(close(before,(await card.boundingBox()).height,1),'revealing letters does not shift layout');
+          const hintLayout=await page.locator('#hint-spelling').evaluate(node=>({
+            fits:node.scrollHeight<=node.clientHeight+1&&node.scrollWidth<=node.clientWidth+1,
+            cardHeight:document.querySelector('.answer-card').getBoundingClientRect().height
+          }));
+          assert.ok(hintLayout.fits,'complete revealed spelling fits without scrolling');
+          assert.ok(close(before,hintLayout.cardHeight,1),'revealing letters does not shift layout');
           await noOverflow(page,label+' hints');
           const input=page.getByRole('textbox',{name:'Enter the country name exactly'});
           await input.fill('not a country');
@@ -136,20 +158,25 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           const afterHint=await geometry();
           for(let j=0;j<initial.length;j++)for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],afterHint[j][key],1),'hint geometry stable '+j+' '+key);
           await page.getByRole('button',{name:'Multiple choice'}).click();
+          const choiceGeometry=await geometry();
           for(let j=0;j<4;j++){
-            const box=await docBox(['.intro','.flag-picture','.map-picture','.mode-switch'][j]);
-            for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],box[key],1),'mode geometry stable '+j+' '+key);
+            for(const key of ['x','y','width','height'])assert.ok(close(initial[j][key],choiceGeometry[j][key],1),'mode geometry stable '+j+' '+key);
           }
           assert.ok(!(await hint.isVisible()),'no letter hint in choice mode');
           assert.equal(await page.locator('.choices button').count(),4);
           await noOverflow(page,label+' choices');
+          timing('hints and answer mode');
           const choice=page.locator('.choices button').filter({has:page.getByText(target.name,{exact:true})});
           const index=await choice.evaluate(button=>Array.from(button.parentElement.children).indexOf(button));
           await page.keyboard.press('ABCD'[index].toLowerCase());
           // Feedback is transient (one second). Under runner contention the
           // durable facts panel also proves the keyboard answer was accepted.
           await page.waitForFunction(id=>document.querySelector('.choices button.correct')||document.querySelector('.flag-facts')?.dataset.country===id,target.id);
+          // Use the actual timer callback after observing accepted-answer
+          // feedback, rather than bypassing the state transition.
+          if(controlled)await page.clock.fastForward(1000);
           await page.waitForFunction(()=>document.querySelector('.round').textContent.includes('02'));
+          timing(controlled?'controlled feedback and progression':'real-time feedback and progression');
           await page.waitForFunction(()=>{const image=document.querySelector('.flag');return image?.complete && image.naturalWidth>0;});
           await noOverflow(page,label+' next round');
           if(width>=1024&&height>=768){
@@ -192,6 +219,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
             await page.waitForFunction(()=>document.querySelector('.map-picture').classList.contains('zoomed'));
             await page.getByRole('button',{name:'Show whole world',exact:true}).click();
           }
+          timing('map interactions');
           assert.equal(await page.getByRole('button',{name:'How to play',exact:true}).count(),0,'help is no longer in the toolbar');
           await page.getByRole('button',{name:'Settings',exact:true}).click();
           const settingsDialog=page.getByRole('dialog',{name:'Settings'});
@@ -208,6 +236,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.equal(helpSelection,'text','help remains selectable');
           assert.equal(await settingsDialog.locator('.settings-body').evaluate(body=>body.scrollWidth>body.clientWidth+1),false,'help fits horizontally');
           await settingsDialog.getByRole('button',{name:'Close settings'}).click();
+          timing('help settings');
           await page.getByRole('button',{name:'New game',exact:true}).click();
           const newGameDialog=page.getByRole('dialog',{name:'New game'});
           await newGameDialog.getByRole('tab',{name:'Question style',exact:true}).click();
@@ -343,6 +372,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.equal(await newGameDialog.getByRole('tab',{name:'Region',exact:true}).getAttribute('data-pending'),'true');
           assert.equal(await newGameDialog.locator('.settings-footer-actions button').count(),1,'new game footer only contains Start game');
           await newGameDialog.getByRole('button',{name:'Close new game',exact:true}).click();
+          timing('new game configuration');
           await page.getByRole('button',{name:'Settings',exact:true}).click();
           await settingsDialog.getByRole('tab',{name:'Preferences',exact:true}).click();
           assert.ok(await settingsDialog.getByRole('heading',{name:'Offline practice',exact:true}).isVisible());
@@ -371,6 +401,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
           assert.equal(await settingsDialog.getByRole('button',{name:'Start game'}).count(),0,'no Apply for unchanged preferences');
           await settingsDialog.getByRole('button',{name:'Close settings'}).click();
           assert.deepEqual(errors,[]);
+          timing('preferences and theme');
           console.log('PASS '+label);
         }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
         finally{await context.close();}

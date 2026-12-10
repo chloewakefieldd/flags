@@ -13,6 +13,13 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     if(['all','main','main-early','main-late'].includes(suite)){
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     const page=await context.newPage();
+    const featureStarted=performance.now();
+    let lastFeature=featureStarted;
+    const timing=stage=>{
+      const now=performance.now();
+      console.log(name+' '+suite+' '+stage+': '+Math.round(now-lastFeature)+'ms (total '+Math.round(now-featureStarted)+'ms)');
+      lastFeature=now;
+    };
     page.setDefaultTimeout(8000);
     const errors=[];
     page.on('pageerror',error=>errors.push({message:error.message,screen:page.url()}));
@@ -112,6 +119,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       await page.getByRole('button',{name:'Skip',exact:true}).click();
     }
     await page.getByRole('heading',{name:'Practice complete.'}).waitFor();
+    timing('completion deck and resume');
     assert.equal(visited.size,14);
     assert.ok((await page.locator('.completion-card').innerText()).includes('13 skipped'));
     await page.getByRole('button',{name:'Statistics',exact:true}).click();
@@ -169,6 +177,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     }
     await page.getByRole('heading',{name:'Exam results'}).waitFor();
     assert.equal(await page.locator('.exam-score').innerText(),'0%');
+    timing('statistics, explorer and exam');
     await settings.click();
     assert.equal(await dialog.locator('input[value="outline"],input[value="mixed"],input[value="progressive"],input[value="worldlocate"]').count(),0);
     await selectSetting(page,'Practice mode','complete');
@@ -241,6 +250,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     await page.getByRole('button',{name:'Start daily practice',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.practice-context')?.textContent.includes('Adaptive practice')&&document.querySelector('.practice-context')?.textContent.includes('0/10 completed'));
+    timing('facts, history and adaptive practice');
     const beforeReset=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('flags-tab-v1')));
     await page.getByRole('button',{name:'Settings',exact:true}).click();
     const preferences=page.getByRole('dialog',{name:'Settings'});
@@ -589,6 +599,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assertStable(typedBefore,await geometry(),'typing does not move the flag, map or footer');
     await page.getByRole('button',{name:'Multiple choice',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'returning to choice mode restores the reviewed layout');
+    timing('game modes and desktop layout');
     const desktopTarget=(await flagImage.getAttribute('src')).split('/').at(-1).split('.')[0];
     const restingFill=await page.locator('.around-the-world-world-svg g[data-country="'+desktopTarget+'"]').evaluate(el=>getComputedStyle(el).fill);
     await page.locator('.around-the-world-choices button[data-choice="'+desktopTarget+'"]').click();
@@ -619,6 +630,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       const rgb=expected.slice(1).match(/../g).map(hex=>parseInt(hex,16)).join(', ');
       return style.fill==='rgb('+rgb+')';
     },desktopTarget,{timeout:4000});
+    timing('real-time gold highlight lifecycle');
     await page.getByRole('button',{name:'Next country',exact:true}).click();
     await page.getByRole('button',{name:'Skip country',exact:true}).click();
     assertStable(reviewedDesktop,await geometry(),'desktop skipped answer does not move layout');
@@ -826,6 +838,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal(page.url(),new URL('/',base).href);
     }
     assert.deepEqual(errors,[]);
+    timing('remaining feature assertions');
     console.log('PASS '+name+' '+suite+' feature flow');
     await context.close();
     }
