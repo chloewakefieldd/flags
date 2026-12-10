@@ -6,6 +6,7 @@ import {Icon} from '../Icons';
 import {worldRegions,aroundTitle,aroundPool,spotDifficulties,spotPool} from '../engine/games';
 import {RegionIcon} from './RegionIcon';
 import {SettingField} from './SettingField';
+import {RoomEntryFields,useRoomEntry} from './RoomEntry';
 import {regions,clueNames,practiceNames,defaultSettings} from '../learning';
 const helpTopics=[
   ['keyboard','Type answer','Enter the country name. Press Enter to check it. Reveal letter gives a spelling hint.'],
@@ -73,10 +74,11 @@ const practiceLabels={random:'Random',adaptive:'Adaptive',complete:'Every countr
 const practiceIcons={random:'shuffle',adaptive:'target',complete:'list',mistakes:'repeat',exam:'exam',confusions:'compare'};
 const optionIcons={difficulty:{random:'shuffle',similar:'target'},spelling:{exact:'letters',flexible:'keyboard'}};
 
-export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',initialWorldRegion='World',unfinishedGames={},required=false}){
+export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onTheme,showFacts,onShowFacts,onReset,examActive,newGame=false,initialGame='quiz',initialWorldRegion='World',unfinishedGames={},required=false,room,inviteCode}){
   const locked=false;
   const prefix=newGame?'new-game':'settings';
   const [game,setGame]=useState(initialGame);
+  const roomEntry=useRoomEntry(room,inviteCode);
   const [worldRegion,setWorldRegion]=useState(initialWorldRegion);
   const [spotDifficulty,setSpotDifficulty]=useState('all');
   const [spotAdaptive,setSpotAdaptive]=useState(true);
@@ -129,7 +131,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
   useEffect(()=>{if(!newGame&&examActive&&view==='help')setView('appearance');},[examActive,view,newGame]);
   useEffect(()=>{if(newGame)setGame(initialGame);},[initialGame,newGame]);
   useEffect(()=>{if(newGame)setWorldRegion(initialWorldRegion);},[initialWorldRegion,newGame]);
-  function resetDialog(){heightAnimation.current?.cancel();heightAnimation.current=null;previousHeight.current=null;setDraft(settings);if(newGame){setGame(initialGame);setWorldRegion(initialWorldRegion);setSpotDifficulty('all');setSpotAdaptive(true);setView('question');}setConfirmReset(false);setResetError(false);setPointerFocus(false);setBackupVersion(n=>n+1);}
+  function resetDialog(){heightAnimation.current?.cancel();heightAnimation.current=null;previousHeight.current=null;setDraft(settings);if(newGame){roomEntry.reset();setGame(initialGame);setWorldRegion(initialWorldRegion);setSpotDifficulty('all');setSpotAdaptive(true);setView('question');}setConfirmReset(false);setResetError(false);setPointerFocus(false);setBackupVersion(n=>n+1);}
   const changed=newGame&&(game!==initialGame||worldRegion!==initialWorldRegion||Object.keys(defaultSettings).some(key=>draft[key]!==settings[key]));
   const pending={question:draft.clue!==settings.clue,region:draft.region!==settings.region,session:['practice','length'].some(key=>draft[key]!==settings[key]),answers:['difficulty','spelling'].some(key=>draft[key]!==settings[key])};
   function resetQuiz(){if(onReset()){setView('appearance');close();}else setResetError(true);}
@@ -215,7 +217,13 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
       </div>
   </>;
   return <dialog ref={dialog} className="settings-dialog" data-kind={newGame?'new-game':'settings'} data-required={required} data-game={newGame?game:undefined} data-view={view} data-confirm={confirmReset} data-pointer-focus={pointerFocus} onPointerDownCapture={()=>setPointerFocus(true)} onKeyDownCapture={event=>{if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)&&!event.metaKey&&!event.ctrlKey&&!event.altKey)setPointerFocus(false);}} aria-label={newGame?'New game':'Settings'} onClose={resetDialog} onCancel={event=>{if(required||changed||confirmReset)event.preventDefault();}} onClick={event=>{if(!required&&event.target===dialog.current&&!changed&&!confirmReset)close();}}>
-    <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(newGame)onApply(game,draft,worldRegion,spotDifficulty,spotAdaptive);close();}}>
+    <form ref={formRef} className="settings-form" onSubmit={event=>{event.preventDefault();if(confirmReset)return;if(newGame){
+      if(game==='friends'&&!room.session){
+        if(roomEntry.disabled)return;
+        room.enter(roomEntry.name,roomEntry.joining?roomEntry.code:'',roomEntry.avatar);
+      }
+      onApply(game,draft,worldRegion,spotDifficulty,spotAdaptive);
+    }close();}}>
       <header className="settings-header">
         <h2 id={prefix+'-title'} tabIndex={-1} autoFocus>{newGame?'New game':'Settings'}</h2>
         {!required&&<button type="button" className="icon-button" aria-label={newGame?'Close new game':'Close settings'} onClick={close}><Icon name="close"/></button>}
@@ -226,7 +234,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
         {gameTabs.map(([id,icon,label],index)=><button type="button" key={id} role="tab" id={'game-mode-tab-'+id} aria-selected={game===id} aria-controls={'game-mode-panel-'+id} tabIndex={game===id?0:-1} onKeyDown={event=>navigateGameTabs(event,index)} onClick={event=>{if(event.detail>0)setPointerFocus(true);selectGame(id);}}><Icon name={icon} size={21}/><span>{label}</span></button>)}
       </nav>
       {gameTabs.map(([id])=><section key={id} className="game-configuration" role="tabpanel" id={'game-mode-panel-'+id} aria-labelledby={'game-mode-tab-'+id} hidden={game!==id}>
-        {game===id&&(id==='quiz'?<div className="quiz-configuration">{configuration}</div>:id==='friends'?<div className="world-region-configuration"><p className="game-mode-description">Play a synchronised quiz with up to 32 friends. Create or join a room, then compete for accuracy and speed.</p></div>:id==='aroundtheworld'?<div className="world-region-configuration"><div className="setting-field setting-region"><span id="world-region-label" className="sr-only">Around the world region</span><div className="setting-bank" role="radiogroup" aria-labelledby="world-region-label">{worldRegions.map(region=><label key={region} className="setting-option" data-value={region}><input type="radio" name="world-region" aria-label={aroundTitle(region)} checked={worldRegion===region} onChange={()=>setWorldRegion(region)}/><span className="setting-option-body"><RegionIcon region={region}/><span className="setting-option-copy">{aroundTitle(region)}<small>{aroundPool(countries,region).length} countries</small></span></span></label>)}</div></div><p id="new-game-mode-description" className="game-mode-description">{worldRegion==='World'?gameDescriptions.aroundtheworld:'Identify all '+aroundPool(countries,worldRegion).length+' countries to complete the map.'}</p></div>:<div className="world-region-configuration"><div className="setting-field"><span id="spot-difficulty-label">Similarity</span><div className="setting-bank" role="radiogroup" aria-labelledby="spot-difficulty-label">{spotDifficulties.map(([id,label])=><label key={id} className="setting-option"><input type="radio" name="spot-difficulty" aria-label={label} checked={spotDifficulty===id} onChange={()=>setSpotDifficulty(id)}/><span className="setting-option-body"><Icon name="compare" size={24}/><span className="setting-option-copy">{label}<small>{spotPool(id).length} pairs</small></span></span></label>)}</div></div><label className="setting-field"><span><input type="checkbox" checked={spotAdaptive} onChange={event=>setSpotAdaptive(event.target.checked)}/> Repeat difficult pairs</span></label><p id="new-game-mode-description" className="game-mode-description">Endless practice. {gameDescriptions.spot}</p></div>)}
+        {game===id&&(id==='quiz'?<div className="quiz-configuration">{configuration}</div>:id==='friends'?room.session?<div className="world-region-configuration"><p className="game-mode-description">You already have a room. Return to it to continue playing with your friends.</p></div>:<RoomEntryFields room={room} entry={roomEntry}/>:id==='aroundtheworld'?<div className="world-region-configuration"><div className="setting-field setting-region"><span id="world-region-label" className="sr-only">Around the world region</span><div className="setting-bank" role="radiogroup" aria-labelledby="world-region-label">{worldRegions.map(region=><label key={region} className="setting-option" data-value={region}><input type="radio" name="world-region" aria-label={aroundTitle(region)} checked={worldRegion===region} onChange={()=>setWorldRegion(region)}/><span className="setting-option-body"><RegionIcon region={region}/><span className="setting-option-copy">{aroundTitle(region)}<small>{aroundPool(countries,region).length} countries</small></span></span></label>)}</div></div><p id="new-game-mode-description" className="game-mode-description">{worldRegion==='World'?gameDescriptions.aroundtheworld:'Identify all '+aroundPool(countries,worldRegion).length+' countries to complete the map.'}</p></div>:<div className="world-region-configuration"><div className="setting-field"><span id="spot-difficulty-label">Similarity</span><div className="setting-bank" role="radiogroup" aria-labelledby="spot-difficulty-label">{spotDifficulties.map(([id,label])=><label key={id} className="setting-option"><input type="radio" name="spot-difficulty" aria-label={label} checked={spotDifficulty===id} onChange={()=>setSpotDifficulty(id)}/><span className="setting-option-body"><Icon name="compare" size={24}/><span className="setting-option-copy">{label}<small>{spotPool(id).length} pairs</small></span></span></label>)}</div></div><SettingField prefix="spot" fieldKey="practice-style" label="Practice mode" options={[[ 'normal','Normal'],['repeat','Repeat difficult pairs']]} value={spotAdaptive?'repeat':'normal'} onChange={(_,value)=>setSpotAdaptive(value==='repeat')} iconFor={value=>value==='repeat'?'repeat':'shuffle'}/><p id="new-game-mode-description" className="game-mode-description">Endless practice. {gameDescriptions.spot}</p></div>)}
       </section>)}
       </>}
       {!newGame&&configuration}
@@ -239,7 +247,7 @@ export function Settings({dialog,settings,stats,epoch,onImport,onApply,theme,onT
         {newGame&&unfinishedGames[game]&&<p className="settings-note">Starting replaces your unfinished {game==='quiz'?'quiz':'game'}.</p>}
         <div className="settings-footer-actions">
           {!newGame&&!required&&<button type="button" className="hint-button" onClick={close}>Close</button>}
-          {newGame&&<button type="submit" className="submit">{game==='friends'?'Continue':'Start game'}</button>}
+          {newGame&&<button type="submit" className="submit" disabled={game==='friends'&&!room.session&&roomEntry.disabled}>{game==='friends'?(room.session?'Return to room':roomEntry.joining?'Join room':'Create room'):'Start game'}</button>}
         </div></>}
       </footer>
     </form>

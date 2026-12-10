@@ -25,8 +25,10 @@ try{
   async function open(page,name){
     await page.goto(base);
     await page.getByRole('tab',{name:'Quiz with Friends',exact:true}).click();
-    await page.getByRole('button',{name:'Continue',exact:true}).click();
-    await page.getByLabel('Display name').fill(name);
+    const dialog=page.getByRole('dialog',{name:'New game'});
+    await dialog.getByLabel('Display name').fill(name);
+    assert.ok(await dialog.getByRole('button',{name:'Create room',exact:true}).isEnabled());
+    assert.equal(await page.locator('.friends-content').count(),0,'room setup does not navigate to an intermediate screen');
   }
   async function capture(page,label){
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
@@ -74,7 +76,7 @@ try{
   await host.getByLabel('Display name').focus();
   assert.equal((await style()).line,'2px');
   const codeSpacing=await host.locator('.friends-code-field').evaluate(el=>{
-    const field=el.getBoundingClientRect(),label=el.closest('label').getBoundingClientRect(),button=el.closest('form').querySelector('.friends-actions button').getBoundingClientRect(),input=el.querySelector('input').getBoundingClientRect();
+    const field=el.getBoundingClientRect(),label=el.closest('label').getBoundingClientRect(),button=el.closest('form').querySelector('.settings-footer .submit').getBoundingClientRect(),input=el.querySelector('input').getBoundingClientRect();
     return {height:field.height,labelGap:field.top-label.top,buttonGap:button.top-field.bottom,inputHeight:input.height};
   });
   assert.ok(codeSpacing.height>=44&&codeSpacing.height<=46&&codeSpacing.inputHeight>=44&&codeSpacing.labelGap<=28&&codeSpacing.buttonGap>=16,'room code spacing and touch target: '+JSON.stringify(codeSpacing));
@@ -123,11 +125,12 @@ try{
   await capture(host,'avatar-editor');
   await host.getByRole('button',{name:'Create room'}).click();
   code=await host.locator('.friends-room-code strong').innerText();
+  assert.equal(await host.locator('.settings-dialog[open]').count(),0,'creation opens the lobby directly');
   assert.ok(await host.getByRole('button',{name:'Start game',exact:true}).isDisabled());
   assert.match(await host.locator('.friends-recap-primary').innerText(),/World · 20 questions · 20s per question/);
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
   await guest.goto(base+'/?room='+code);
-  await guest.getByLabel('Display name').fill('Guest');
+  await guest.getByRole('dialog',{name:'New game'}).getByLabel('Display name').fill('Guest');
   assert.equal(await guest.getByRole('tab',{name:'Join room',exact:true}).getAttribute('aria-selected'),'true');
   assert.equal(await guest.getByRole('button',{name:'Create room',exact:true}).count(),0);
   assert.equal(await guest.getByRole('button',{name:'Join room'}).getAttribute('class'),'submit');
@@ -139,6 +142,7 @@ try{
   assert.equal(await guest.getByLabel('Room code').inputValue(),code);
   await guest.getByRole('button',{name:'Join room'}).click();
   await guest.getByText('2 / 32',{exact:true}).waitFor();
+  assert.equal(await guest.locator('.settings-dialog[open]').count(),0,'joining opens the lobby directly');
   await host.locator('.friends-players [data-avatar="mint.dot.smile"]').waitFor();
   await guest.locator('.friends-players [data-avatar="rose.wink.smile.glasses"]').waitFor();
   await host.locator('.friends-settings-editor .setting-clue .setting-option[data-value="both"]').click();

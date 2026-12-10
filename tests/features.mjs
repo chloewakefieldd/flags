@@ -301,6 +301,14 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await settings.click();
     await dialog.getByRole('tab',{name:'Similar flags',exact:true}).click();
     assert.equal(await dialog.getByRole('tab').count(),3+await dialog.getByRole('tab',{name:'Quiz with Friends',exact:true}).count());
+    const spotPractice=dialog.getByRole('radiogroup',{name:'Practice mode'});
+    assert.equal(await spotPractice.getByRole('radio').count(),2);
+    assert.ok(await spotPractice.getByRole('radio',{name:'Repeat difficult pairs',exact:true}).isChecked());
+    await spotPractice.getByRole('radio',{name:'Normal',exact:true}).locator('..').click();
+    assert.ok(await spotPractice.getByRole('radio',{name:'Normal',exact:true}).isChecked());
+    await spotPractice.getByRole('radio',{name:'Repeat difficult pairs',exact:true}).locator('..').click();
+    assert.ok(await spotPractice.getByRole('radio',{name:'Repeat difficult pairs',exact:true}).isChecked());
+    assert.equal(await dialog.locator('input[type="checkbox"]:visible').count(),0);
     await dialog.getByRole('button',{name:'Start game'}).click();
     await page.getByRole('button',{name:'Flag A',exact:true}).waitFor();
     const comparisonMap=page.getByRole('region',{name:'Country location'});

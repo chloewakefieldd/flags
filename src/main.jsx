@@ -8,6 +8,7 @@ import {defaultSettings,emptyStats,activeClue,forcedChoice,clueNames,practiceNam
 import './styles.css';
 
 import {Settings} from './components/Dialogs';
+import {useRoom} from './components/RoomEntry';
 const Statistics=lazy(()=>import('./components/Statistics'));
 const Explorer=lazy(()=>import('./components/Explorer'));
 const Games=lazy(()=>import('./components/Games'));
@@ -197,6 +198,10 @@ function App() {
   const viewMemory=useRef({}),scrollPositions=useRef({}),currentRoute=useRef(route);
   useEffect(()=>{const old=window.history.scrollRestoration;window.history.scrollRestoration='manual';return ()=>{window.history.scrollRestoration=old;};},[]);
   const screen=route.split('/')[0];
+  const friendsScreen=screen==='games'&&route.split('/')[1]==='friends';
+  const friendsRoom=useRoom(friendsScreen);
+  const needsRoom=friendsScreen&&!friendsRoom.session&&!friendsRoom.busy;
+  const inviteCode=friendsScreen?route.split('/')[2]:undefined;
   const canShowFacts=screen==='practice'&&showFacts&&!study&&(!exam||completed);
   useEffect(()=>{
     if(canShowFacts)void loadFlagFacts();
@@ -262,6 +267,9 @@ function App() {
     if(!newGameDialog.current.open)newGameDialog.current.showModal();newGameDialog.current.querySelector('h2')?.focus({preventScroll:true});
   }
   useEffect(()=>{if(screen==='home'){if(settingsDialog.current?.open)settingsDialog.current.close();openNewGame();}else if(newGameDialog.current?.open)newGameDialog.current.close();},[screen]);
+  // Invitations, leaving a room and rejected joins all return to the same
+  // modal, rather than mounting a second copy of the entry form.
+  useEffect(()=>{if(needsRoom)openNewGame();},[needsRoom,inviteCode]);
   const modalOpen=()=>routeRef.current!=='practice'||settingsDialog.current?.open||newGameDialog.current?.open;
   const shouldFocus=useRef(false);
   function selectNext(s){
@@ -506,10 +514,10 @@ function App() {
       </section>}</>}
       {canShowFacts&&lastCorrect&&(completed||lastCorrect.id!==round.target.id||outcome==='correct')&&<Suspense fallback={null}><FlagFacts countryId={lastCorrect.id} index={lastCorrect.index} onNext={anotherFact}/></Suspense>}
     </main>}
-    <Settings newGame required={screen==='home'} dialog={newGameDialog} settings={settings} initialGame={gameForRoute(activeGame)} initialWorldRegion={readGame('aroundtheworld',ledgerRef.current.epoch,countries)?.region??'World'} unfinishedGames={unfinishedGames} onApply={startGame}/>
+    <Settings newGame required={screen==='home'||needsRoom} room={friendsRoom} inviteCode={inviteCode} dialog={newGameDialog} settings={settings} initialGame={gameForRoute(activeGame)} initialWorldRegion={readGame('aroundtheworld',ledgerRef.current.epoch,countries)?.region??'World'} unfinishedGames={unfinishedGames} onApply={startGame}/>
     <Settings dialog={settingsDialog} settings={settings} stats={stats} epoch={ledgerRef.current.epoch} onImport={(next,records)=>replaceProgress(next,false,records)} theme={theme} onTheme={setTheme} showFacts={showFacts} onShowFacts={setShowFacts} onReset={()=>replaceProgress(emptyStats(),true)} examActive={activeGame==='practice'&&exam&&!completed}/>
     {screen!=='practice'&&screen!=='home'&&<Suspense fallback={<main className="secondary-screen" role="status">Loading…</main>}>
-      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('return-game')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={(skill,region)=>dailyPractice(skill,storedDaily(skill,region),region)} epoch={ledgerRef.current.epoch} stats={stats} settings={settings} mode={mode} onClose={()=>navigate('return-game')} navigate={navigate}/>:screen==='games'?<Games key={gameVersion} kind={route.split('/')[1]} inviteCode={route.split('/')[2]} epoch={ledgerRef.current.epoch} navigate={navigate} onClose={()=>navigate('return-game')}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('return-game')} navigate={navigate}/>}
+      {screen==='challenge'?<Challenge key={challengeCode} code={challengeCode} challenge={invitation} onStart={playChallenge} onClose={()=>navigate('return-game')}/>:screen==='progress'?<Statistics activeSkill={activeSkill} onPair={practicePair} dailyCount={dailyCount} onDaily={(skill,region)=>dailyPractice(skill,storedDaily(skill,region),region)} epoch={ledgerRef.current.epoch} stats={stats} settings={settings} mode={mode} onClose={()=>navigate('return-game')} navigate={navigate}/>:screen==='games'?<Games key={gameVersion} kind={route.split('/')[1]} room={friendsRoom} epoch={ledgerRef.current.epoch} navigate={navigate} onClose={()=>navigate('return-game')}/>:<Explorer onFocus={practiceFocus} stats={stats} settings={settings} mode={session.preferredMode??mode} countryId={route.split('/')[1]} onClose={()=>navigate('return-game')} navigate={navigate}/>}
     </Suspense>}
   </NavigationContext.Provider>;
 }
