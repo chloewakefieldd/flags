@@ -4,6 +4,8 @@ const countries=JSON.parse(await readFile(new URL('../src/countries.json',import
 import {chromium,webkit} from 'playwright';
 import {launchQaBrowser} from './qa-browser.mjs';
 const base='http://127.0.0.1:5173';
+const suite=process.env.QA_MULTIPLAYER_SUITE??'all';
+assert.ok(['all','journey','modes'].includes(suite),'Unknown multiplayer suite: '+suite);
 const engine=process.env.QA_BROWSER==='webkit'?webkit:chromium;
 const {browser,close}=await launchQaBrowser(engine,{headless:true});
 await mkdir('multiplayer-screenshots',{recursive:true});
@@ -28,6 +30,8 @@ try{
     assert.equal(overflow,false,label+' has horizontal overflow');
     await page.screenshot({path:'multiplayer-screenshots/'+engine.name()+'-'+label+'.png',fullPage:true});
   }
+  let code;
+  if(suite!=='modes'){
   await open(host,'Host');
   const createTab=host.getByRole('tab',{name:'Create room',exact:true}),joinTab=host.getByRole('tab',{name:'Join room',exact:true});
   assert.equal(await createTab.getAttribute('aria-selected'),'true');
@@ -97,7 +101,7 @@ try{
   await host.getByRole('button',{name:'Done',exact:true}).click();
   await capture(host,'avatar-editor');
   await host.getByRole('button',{name:'Create room'}).click();
-  const code=await host.locator('.friends-room-code strong').innerText();
+  code=await host.locator('.friends-room-code strong').innerText();
   assert.ok(await host.getByRole('button',{name:'Start game',exact:true}).isDisabled());
   assert.match(await host.locator('.friends-recap-primary').innerText(),/World · 20 questions · 20s per question/);
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
@@ -232,6 +236,27 @@ try{
   await guest.getByRole('button',{name:'Return to lobby'}).click();
   await host.waitForFunction(()=>!document.querySelector('.friends-lobby .submit').disabled);
   assert.equal(await host.locator('.friends-room-code strong').innerText(),code);
+  }else{
+    // Independent real room for the mode/recovery suite. Match the original
+    // settings and viewport rather than depending on another suite's state.
+    await open(host,'Host');
+    await host.getByRole('button',{name:'Create room',exact:true}).click();
+    code=await host.locator('.friends-room-code strong').innerText();
+    await guest.goto(base+'/?room='+code);
+    await guest.getByLabel('Display name').fill('Guest');
+    await guest.getByRole('button',{name:'Customise avatar'}).click();
+    await guest.getByRole('button',{name:'mint colour'}).click();
+    await guest.getByRole('button',{name:'Done',exact:true}).click();
+    await guest.getByRole('button',{name:'Join room',exact:true}).click();
+    await guest.getByText('2 / 32',{exact:true}).waitFor();
+    await host.locator('.friends-players [data-avatar="mint.dot.smile"]').waitFor();
+    await host.getByRole('tab',{name:'Game length',exact:true}).click();
+    await host.locator('.friends-settings-editor .setting-length .setting-option[data-value="10"]').click();
+    await host.locator('.friends-settings-editor .setting-seconds .setting-option[data-value="30"]').click();
+    await guest.waitForFunction(()=>document.querySelector('[data-setting="length"]')?.dataset.value==='10'&&document.querySelector('[data-setting="seconds"]')?.dataset.value==='30');
+    await guest.setViewportSize({width:390,height:700});
+  }
+  if(suite!=='journey'){
   // Exercise actual live question styles, not just the flag+map default.
   for(const clue of ['map','flag','reverse','locate','mixed']){
     if(clue==='locate'){
@@ -328,8 +353,9 @@ try{
   await guest.getByText('You’re now the host.',{exact:true}).waitFor();
   await guest.getByRole('button',{name:'Leave room'}).click();
   assert.equal(await guest.locator('.friends-profile [data-avatar]').getAttribute('data-avatar'),'mint.dot.smile');
+  }
   assert.deepEqual([...desktop.errors,...mobile.errors],[]);
-  console.log(engine.name()+' desktop and mobile multiplayer flow passed');
+  console.log(engine.name()+' desktop and mobile multiplayer '+suite+' passed');
 }finally{
   for(const context of contexts)await context.close();
   await close();

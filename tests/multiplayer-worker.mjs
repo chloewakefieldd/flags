@@ -19,8 +19,8 @@ function open(code,name,token=randomUUID(),avatar='mint.happy.cat.ears'){
   }};
 }
 const state=(client,predicate)=>client.wait(m=>m.type==='state'&&predicate(m.view)).then(m=>m.view);
-try{
-  let response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'Host',avatar:'rose.wink.grin.glasses'})});
+async function smoke(){
+  const response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'Host',avatar:'rose.wink.grin.glasses'})});
   assert.equal(response.status,201);
   const {code,token}=await response.json();
   assert.match(code,/^[A-HJ-NP-Z2-9]{6}$/);
@@ -57,7 +57,9 @@ try{
   await state(guest,v=>v.phase==='lobby');
   console.log('Worker smoke passed: room, sync, answer lock, late join, reconnect, host migration, timer and abort.');
   host.ws.terminate();guest.ws.close();resumed.ws.close();
-  response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'Load Host'})});
+}
+async function loadTest(){
+  const response=await fetch(base+'/rooms',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({name:'Load Host'})});
   assert.equal(response.status,201);
   const load=await response.json(), leader=open(load.code,'Load Host',load.token);
   const initial=await state(leader,v=>v.phase==='lobby');
@@ -78,4 +80,11 @@ try{
   await state(leader,v=>v.phase==='lobby'&&v.canStart&&v.players.length===32&&v.players.every(p=>p.returned));
   clients.forEach(c=>c.send({type:'leave'}));
   console.log('32-player complete game passed: 320 simultaneous-round answers, capacity, final rankings, individual reviews and reusable room.');
+}
+try{
+  // Separate rooms, real timers and all original assertions. Neither room
+  // depends on the other. Keep both running until they settle, even on failure.
+  const outcomes=await Promise.allSettled([smoke(),loadTest()]);
+  const errors=outcomes.filter(r=>r.status==='rejected').map(r=>r.reason);
+  if(errors.length)throw new AggregateError(errors,'Worker integration failed');
 }finally{for(const socket of sockets)socket.terminate();}

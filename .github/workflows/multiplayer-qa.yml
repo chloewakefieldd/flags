@@ -33,8 +33,20 @@ jobs:
             sleep 1
           done
           node tests/multiplayer-worker.mjs
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install live integration client
+        run: npm install --no-save --package-lock=false --no-audit --no-fund ws@8
       - name: Verify deployed Worker (bounded smoke)
-        if: github.ref == 'refs/heads/main'
         env:
           MULTIPLAYER_TEST_URL: https://flags-multiplayer.chloewakefieldd.workers.dev
           MULTIPLAYER_TEST_ORIGIN: https://flags.chloewakefield.co.uk
@@ -64,14 +76,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: npm ci
-      # Build against the isolated local Worker, not the live multiplayer
-      # service. The two engines build in parallel on their own runners.
-      - run: npm run build
+      - name: Prepare local build, Worker and browser concurrently
         env:
           VITE_MULTIPLAYER_URL: http://127.0.0.1:8787
-      - run: npm install --no-save --package-lock=false wrangler@4 playwright
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+          QA_BROWSER: ${{ matrix.browser }}
+        shell: bash
+        run: bash scripts/prepare-multiplayer-qa.sh
       - name: Browser multiplayer flow
         env:
           QA_BROWSER: ${{ matrix.browser }}
@@ -87,7 +97,18 @@ jobs:
             if curl -fsS http://127.0.0.1:8787/health >/dev/null && curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
             sleep 1
           done
-          node tests/multiplayer-browser.mjs
+          # Two isolated browser-context pairs and rooms share the local
+          # Worker and static server. Retain every assertion and real timer.
+          QA_MULTIPLAYER_SUITE=journey node tests/multiplayer-browser.mjs > /tmp/flags-journey.log 2>&1 &
+          journey=$!
+          QA_MULTIPLAYER_SUITE=modes node tests/multiplayer-browser.mjs > /tmp/flags-modes.log 2>&1 &
+          modes=$!
+          status=0
+          wait "$journey" || status=1
+          cat /tmp/flags-journey.log
+          wait "$modes" || status=1
+          cat /tmp/flags-modes.log
+          exit "$status"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
