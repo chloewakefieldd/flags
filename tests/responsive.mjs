@@ -480,6 +480,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
       // group checks by viewport. Full navigations still reset app state;
       // repeatedly resizing between two sizes adds no coverage here.
       const ownedIndices=countries.map((_,i)=>i).filter(owns);
+      const previousChecks=flagChecks;
       for(const parity of [0,1]){
         await page.setViewportSize(parity===0?{width:390,height:844}:{width:1440,height:900});
         for(const i of ownedIndices.filter(index=>index%2===parity)){
@@ -515,7 +516,7 @@ for(const [browserName, browserType] of [['Chromium',chromium],['WebKit',webkit]
         }catch(error){failures.push(label+': '+error.message);console.error('FAIL '+label,error);}
         }
       }
-      assert.equal(flagChecks,ownedIndices.length,'every assigned flag checked');
+      assert.equal(flagChecks-previousChecks,ownedIndices.length,'every assigned flag checked in this browser');
       console.log(browserName+' shard '+(shardIndex+1)+'/'+shardCount+' completed flag checks');
     }finally{await flagContext.close();}
     console.log(browserName+' flag checks completed in '+(Date.now()-started)+'ms');
