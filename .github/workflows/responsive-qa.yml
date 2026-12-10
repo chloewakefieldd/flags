@@ -122,10 +122,9 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        # Six full-app layout/flag shards, plus three dedicated feature suites.
-        # Eighteen browser jobs + build + source validation use at most
-        # twenty standard runners (no paid larger runners).
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+        # Five full-app layout/flag shards, plus three feature suites.
+        # Sixteen browser jobs leave four slots for concurrent multiplayer QA.
+        shard: [0, 1, 2, 3, 4, 6, 7, 8]
     runs-on: ubuntu-24.04
     # Both native engines passed the complete browser QA suite on this host.
     # Pin the validated WebKit archive and retain the official Docker fallback.
@@ -136,7 +135,7 @@ jobs:
       WEBKIT_ARCHIVE_SHA256: 3edc1b0089f119bf8cf410d6237c5541717bccbd336b08c1de56ddd4f6c9d517
       QA_BROWSER: ${{ matrix.browser }}
       QA_SHARD_INDEX: ${{ matrix.shard }}
-      QA_SHARD_COUNT: 6
+      QA_SHARD_COUNT: 5
     steps:
       - name: Start native WebKit archive download concurrently
         if: matrix.browser == 'webkit'

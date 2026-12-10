@@ -69,8 +69,51 @@ browser=$!
 status=0
 wait "$build" || status=1
 cat "$RUNNER_TEMP/multiplayer-build.log"
+if [[ "$status" != 0 ]]; then
+  wait "$browser" || true
+  cat "$RUNNER_TEMP/multiplayer-browser.log"
+  exit "$status"
+fi
+# The server build is ready. Start both origins while browser preflight
+# continues, and retain one cleanup trap for the entire test lifecycle.
+npx wrangler dev --local --ip 127.0.0.1 --port 8787 --var ALLOWED_ORIGINS:http://127.0.0.1:5173 > /tmp/flags-worker.log 2>&1 &
+worker=$!
+npx vite preview --host 127.0.0.1 --port 5173 --strictPort > /tmp/flags-vite.log 2>&1 &
+vite=$!
+cleanup() {
+  local status=$?
+  trap - EXIT
+  kill "$worker" "$vite" 2>/dev/null || true
+  cat /tmp/flags-worker.log /tmp/flags-vite.log
+  if [[ -s "$RUNNER_TEMP/qa-webkit-endpoint" ]] && [[ "$(cat "$RUNNER_TEMP/qa-browser-mode" 2>/dev/null || true)" == webkit-native ]]; then
+    bash scripts/stop-qa-webkit.sh || status=1
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
 wait "$browser" || status=1
 cat "$RUNNER_TEMP/multiplayer-browser.log"
 [[ "$status" == 0 ]] || exit "$status"
 mkdir -p node_modules
 cp -a "$client/node_modules/playwright" "$client/node_modules/playwright-core" node_modules/
+if [[ "$(cat "$RUNNER_TEMP/qa-browser-mode" 2>/dev/null || true)" == webkit-native ]]; then
+  export QA_WEBKIT_ENDPOINT="$(cat "$RUNNER_TEMP/qa-webkit-endpoint")"
+fi
+ready=false
+for i in {1..120}; do
+  if curl --max-time 1 -fsS http://127.0.0.1:8787/health >/dev/null 2>&1 && curl --max-time 1 -fsS http://127.0.0.1:5173/ >/dev/null 2>&1; then ready=true; break; fi
+  sleep 0.25
+done
+[[ "$ready" == true ]] || { echo "Local QA origins failed to start"; exit 1; }
+# Two isolated browser-context pairs and rooms share the local
+# Worker and static server. Retain every assertion and real timer.
+QA_MULTIPLAYER_SUITE=journey node tests/multiplayer-browser.mjs > /tmp/flags-journey.log 2>&1 &
+journey=$!
+QA_MULTIPLAYER_SUITE=modes node tests/multiplayer-browser.mjs > /tmp/flags-modes.log 2>&1 &
+modes=$!
+status=0
+wait "$journey" || status=1
+cat /tmp/flags-journey.log
+wait "$modes" || status=1
+cat /tmp/flags-modes.log
+exit "$status"

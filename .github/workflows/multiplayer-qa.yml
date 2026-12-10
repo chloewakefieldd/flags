@@ -73,10 +73,24 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select preinstalled Node 22
+        id: node
+        shell: bash
+        run: |
+          node_bin=""
+          for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
+            [[ -x "$candidate/node" ]] && node_bin="$candidate"
+          done
+          if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
+          if [[ -x "$node_bin/node" ]] && [[ "$("$node_bin/node" -p 'process.versions.node.split(".")[0]')" == 22 ]]; then
+            echo "$node_bin" >> "$GITHUB_PATH"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v7
+        if: steps.node.outputs.available != 'true'
         with:
           node-version: '22'
-      - name: Prepare local build, Worker and browser concurrently
+      - name: Prepare and run multiplayer QA concurrently
         env:
           VITE_MULTIPLAYER_URL: http://127.0.0.1:8787
           QA_BROWSER: ${{ matrix.browser }}
@@ -84,46 +98,6 @@ jobs:
           WEBKIT_ARCHIVE_SHA256: 3edc1b0089f119bf8cf410d6237c5541717bccbd336b08c1de56ddd4f6c9d517
         shell: bash
         run: bash scripts/prepare-multiplayer-qa.sh
-      - name: Browser multiplayer flow
-        env:
-          QA_BROWSER: ${{ matrix.browser }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          npx wrangler dev --local --ip 127.0.0.1 --port 8787 --var ALLOWED_ORIGINS:http://127.0.0.1:5173 > /tmp/flags-worker.log 2>&1 &
-          worker=$!
-          npx vite preview --host 127.0.0.1 --port 5173 --strictPort > /tmp/flags-vite.log 2>&1 &
-          vite=$!
-          cleanup() {
-            local status=$?
-            trap - EXIT
-            kill "$worker" "$vite" 2>/dev/null || true
-            cat /tmp/flags-worker.log /tmp/flags-vite.log
-            if [[ -n "${QA_WEBKIT_ENDPOINT:-}" ]]; then
-              bash scripts/stop-qa-webkit.sh || status=1
-            fi
-            exit "$status"
-          }
-          trap cleanup EXIT
-          if [[ "$(cat "$RUNNER_TEMP/qa-browser-mode" 2>/dev/null || true)" == webkit-native ]]; then
-            export QA_WEBKIT_ENDPOINT="$(cat "$RUNNER_TEMP/qa-webkit-endpoint")"
-          fi
-          for i in {1..60}; do
-            if curl -fsS http://127.0.0.1:8787/health >/dev/null && curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
-            sleep 1
-          done
-          # Two isolated browser-context pairs and rooms share the local
-          # Worker and static server. Retain every assertion and real timer.
-          QA_MULTIPLAYER_SUITE=journey node tests/multiplayer-browser.mjs > /tmp/flags-journey.log 2>&1 &
-          journey=$!
-          QA_MULTIPLAYER_SUITE=modes node tests/multiplayer-browser.mjs > /tmp/flags-modes.log 2>&1 &
-          modes=$!
-          status=0
-          wait "$journey" || status=1
-          cat /tmp/flags-journey.log
-          wait "$modes" || status=1
-          cat /tmp/flags-modes.log
-          exit "$status"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
