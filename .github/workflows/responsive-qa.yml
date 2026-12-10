@@ -26,69 +26,23 @@ jobs:
       VITE_MULTIPLAYER_URL: ${{ vars.VITE_MULTIPLAYER_URL }}
     outputs:
       pages_artifact: ${{ steps.pages-name.outputs.name }}
+      fingerprint: ${{ steps.fingerprint.outputs.hash }}
     steps:
-      - name: Prefetch lockfile-verified build dependencies
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          nohup bash -c '
-            set -euo pipefail
-            stage=$(date +%s%3N)
-            node_bin=""
-            for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
-              [[ -x "$candidate/node" ]] && node_bin="$candidate"
-            done
-            if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
-            [[ "$("$node_bin/node" -p "process.versions.node.split(\".\")[0]")" == 22 ]]
-            export PATH="$node_bin:$PATH"
-            work="$RUNNER_TEMP/build-dependencies"
-            mkdir -p "$work"
-            for file in package.json package-lock.json; do
-              curl --fail --silent --show-error --max-time 10 \
-                -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" \
-                "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" -o "$work/$file" &
-            done
-            wait
-            unset GH_TOKEN
-            if [[ -s "$work/package.json" && -s "$work/package-lock.json" ]] &&
-               (cd "$work" && npm ci --no-audit --no-fund --prefer-offline); then
-              printf "ready\n" > "$RUNNER_TEMP/build-dependency-mode.tmp"
-            else
-              printf "failed\n" > "$RUNNER_TEMP/build-dependency-mode.tmp"
-            fi
-            mv "$RUNNER_TEMP/build-dependency-mode.tmp" "$RUNNER_TEMP/build-dependency-mode"
-            echo "Early build dependencies: $(( $(date +%s%3N) - stage ))ms"
-          ' > "$RUNNER_TEMP/build-dependency.log" 2>&1 </dev/null &
-          echo "Build dependency prefetch started"
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Build production files with Node 22
-        id: node
-        timeout-minutes: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.22.0'
+      - name: Build canonical production files
+        run: bash scripts/build-pages-qa.sh
+      - name: Fingerprint canonical production files
+        id: fingerprint
         shell: bash
         run: |
-          node_bin=""
-          for candidate in "$RUNNER_TOOL_CACHE"/node/22.*/x64/bin; do
-            [[ -x "$candidate/node" ]] && node_bin="$candidate"
-          done
-          if [[ -z "$node_bin" ]]; then node_bin=$(dirname "$(command -v node)"); fi
-          if [[ ! -x "$node_bin/node" ]] || [[ "$("$node_bin/node" -p 'process.versions.node.split(".")[0]')" != 22 ]]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          export PATH="$node_bin:$PATH"
-          echo "available=true" >> "$GITHUB_OUTPUT"
-          bash scripts/build-pages-qa.sh
-      - uses: actions/setup-node@v7
-        if: steps.node.outputs.available != 'true'
-        with:
-          node-version: '22'
-      - name: Build with installed Node 22 fallback
-        if: steps.node.outputs.available != 'true'
-        shell: bash
-        run: bash scripts/build-pages-qa.sh
+          hash=$(node scripts/build-fingerprint.mjs dist)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "Canonical SHA-256: $hash"
       - name: Name Pages artifact
         id: pages-name
         run: echo "name=github-pages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -115,16 +69,15 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: bash scripts/validate-pages-qa.sh
   browser-qa:
-    # Use the native dependency and its exact artifact output, including
-    # when GitHub retains a successful build during a failed-job retry.
-    needs: build
+    # Build and prepare browsers immediately, independently of the canonical
+    # build. Every successful shard must attest to matching production bytes.
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        # Five full-app layout/flag shards, plus three feature suites.
-        # Sixteen browser jobs leave four slots for concurrent multiplayer QA.
-        shard: [0, 1, 2, 3, 4, 6, 7, 8]
+        # Four layout/flag shards, plus three feature suites per browser.
+        # Fourteen browser jobs + build + validate + four multiplayer jobs = 20.
+        shard: [0, 1, 2, 3, 6, 7, 8]
     runs-on: ubuntu-24.04
     # Both native engines passed the complete browser QA suite on this host.
     # Pin the validated WebKit archive and retain the official Docker fallback.
@@ -135,7 +88,8 @@ jobs:
       WEBKIT_ARCHIVE_SHA256: 3edc1b0089f119bf8cf410d6237c5541717bccbd336b08c1de56ddd4f6c9d517
       QA_BROWSER: ${{ matrix.browser }}
       QA_SHARD_INDEX: ${{ matrix.shard }}
-      QA_SHARD_COUNT: 5
+      QA_SHARD_COUNT: 4
+      VITE_MULTIPLAYER_URL: ${{ vars.VITE_MULTIPLAYER_URL }}
     steps:
       - name: Start native WebKit archive download concurrently
         if: matrix.browser == 'webkit'
@@ -204,59 +158,22 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          sparse-checkout: |
-            ci
-            scripts
-            src
-            tests
       - name: Start browser preparation concurrently
         shell: bash
         run: |
           nohup bash scripts/prepare-browser-environment.sh > "$RUNNER_TEMP/qa-browser-preparation.log" 2>&1 </dev/null &
           echo "Browser preparation started"
-      # GitHub can report an upload step successful before the artifact
-      # download service has propagated it to all runners. Retry transfer
-      # only, never the browser assertions; always use the same named artifact.
-      - name: Download shared production artifact
-        id: download
-        uses: actions/download-artifact@v4
-        continue-on-error: true
+      - uses: actions/setup-node@v7
         with:
-          name: ${{ needs.build.outputs.pages_artifact }}
-          path: qa-artifact
-      - name: Wait for artifact propagation
-        if: steps.download.outcome == 'failure'
+          node-version: '22.22.0'
+      - name: Independently build and fingerprint production files
         shell: bash
         run: |
-          rm -rf qa-artifact
-          sleep 3
-      - name: Retry artifact download
-        id: retry-download
-        if: steps.download.outcome == 'failure'
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: ${{ needs.build.outputs.pages_artifact }}
-          path: qa-artifact
-      - name: Wait for final artifact transfer attempt
-        if: steps.retry-download.outcome == 'failure'
-        shell: bash
-        run: |
-          rm -rf qa-artifact
-          sleep 5
-      - name: Final artifact download attempt
-        if: steps.retry-download.outcome == 'failure'
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.build.outputs.pages_artifact }}
-          path: qa-artifact
-      - name: Extract exact Pages production files
-        shell: bash
-        run: |
-          mkdir -p dist
-          tar -xf qa-artifact/artifact.tar -C dist
-          rm -rf qa-artifact
-          test -f dist/index.html
+          set -euo pipefail
+          npm ci --no-audit --no-fund --prefer-offline
+          npm run build
+          node scripts/build-fingerprint.mjs dist > "$RUNNER_TEMP/qa-build-hash"
+          echo "Independent SHA-256: $(cat "$RUNNER_TEMP/qa-build-hash")"
       - name: Join browser preparation
         timeout-minutes: 5
         shell: bash
@@ -311,5 +228,39 @@ jobs:
               ;;
             *) exit 1 ;;
           esac
-      # The reusable workflow itself waits for both build and validate.
-      # The caller requires this suite and multiplayer QA before publication.
+      - name: Record successful tested-build fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual=$(node scripts/build-fingerprint.mjs dist)
+          expected=$(cat "$RUNNER_TEMP/qa-build-hash")
+          [[ "$actual" == "$expected" ]] || { echo "::error::QA modified the build"; exit 1; }
+          mkdir -p qa-receipt
+          node -e 'const fs=require("node:fs");fs.writeFileSync("qa-receipt/"+process.env.QA_BROWSER+"-"+process.env.QA_SHARD_INDEX+".json",JSON.stringify({commit:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,attempt:Number(process.env.GITHUB_RUN_ATTEMPT),browser:process.env.QA_BROWSER,shard:Number(process.env.QA_SHARD_INDEX),hash:process.argv[1]}))' "$actual"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qa-fingerprint-${{ github.run_id }}-${{ matrix.browser }}-${{ matrix.shard }}
+          path: qa-receipt/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+  verify:
+    # A failed or missing browser job cannot reach this gate.
+    needs: [build, browser-qa, validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-fingerprint-${{ github.run_id }}-*
+          path: qa-fingerprints
+      - name: Verify every expected shard against the canonical build
+        env:
+          CANONICAL_HASH: ${{ needs.build.outputs.fingerprint }}
+        run: node scripts/verify-build-fingerprints.mjs qa-fingerprints
+      # The caller requires the whole reusable workflow, including this gate,
+      # plus multiplayer QA before it may deploy the canonical artifact.

@@ -40,7 +40,7 @@ jobs:
           done
           node tests/multiplayer-worker.mjs
   live:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ci-reproducible-builds'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

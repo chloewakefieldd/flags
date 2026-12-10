@@ -15,15 +15,15 @@ assert.ok(Number.isInteger(shardCount)&&shardCount>0&&Number.isInteger(shardInde
 // rather than adding more parallel processes or reducing coverage.
 const flagOwners=Array.from({length:countries.length},(_,index)=>index%shardCount);
 const offlineShard=shardCount-1;
-if(shardCount===5){
-  // Keep the offline runner light: redistribute 16 of its 39 countries
-  // evenly, retaining all countries and their original viewport parity.
+if(shardCount===4||shardCount===5){
+  // Balance offline work, without changing any country or viewport parity.
+  const transfer=shardCount===4?15:16;
   let moved=0;
-  for(let index=offlineShard;index<countries.length&&moved<16;index+=shardCount){
+  for(let index=offlineShard;index<countries.length&&moved<transfer;index+=shardCount){
     flagOwners[index]=moved%offlineShard;
     moved++;
   }
-  assert.equal(moved,16);
+  assert.equal(moved,transfer);
 }
 assert.equal(flagOwners.length,countries.length);
 assert.ok(flagOwners.every(owner=>owner>=0&&owner<shardCount));

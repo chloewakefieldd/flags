@@ -36,10 +36,10 @@ if ! curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then
   exit 1
 fi
 # Keep heavier feature scenarios off the layout runners.
-# Five disjoint responsive shards still exercise every original case.
+# Four disjoint responsive shards still exercise every original case.
 case "$QA_SHARD_INDEX" in
-  0|1|2|3) node tests/responsive.mjs ;;
-  4)
+  0|1|2) node tests/responsive.mjs ;;
+  3)
     # Do not compete with the layout browser while Chromium populates CacheStorage.
     # Both suites still run independently against the production artifact.
     node tests/responsive.mjs

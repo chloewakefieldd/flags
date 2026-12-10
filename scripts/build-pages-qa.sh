@@ -13,5 +13,5 @@ else
 fi
 npm run build
 npm run report:assets
-# QA downloads this exact artifact rather than a second dist tree.
+# The canonical output is fingerprinted for comparison with QA builds.
 test -f dist/index.html

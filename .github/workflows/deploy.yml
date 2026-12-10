@@ -2,7 +2,7 @@ name: Deploy flags to GitHub Pages
 
 on:
   push:
-    branches: [main, geography-fix, quiz-with-friends]
+    branches: [main, geography-fix, quiz-with-friends, ci-reproducible-builds]
   workflow_dispatch:
 
 permissions:
