@@ -549,12 +549,20 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.ok(await regionCards.locator('[data-region-country="ru"]').getAttribute('mask'),'Europe mini map fades Russia at its eastern cutoff');
     assert.equal(await regionCards.and(page.locator('[data-region="Europe"]')).locator('.region-progress-map').getAttribute('viewBox'),'153 15 91 47','Europe miniature focuses on mainland and Iceland');
     const assertRegionCards=async()=>{
-      const cards=await regionCards.evaluateAll(cards=>cards.map(card=>{
+      const cards=await regionCards.evaluateAll(cards=>{
+        // Index the actual world-map state once per snapshot instead of
+        // searching the full SVG separately for every miniature country.
+        const claimed=new Map();
+        for(const node of document.querySelectorAll('.around-the-world-world-svg [data-country]')){
+          if(!claimed.has(node.dataset.country))claimed.set(node.dataset.country,node.dataset.claimed);
+        }
+        return cards.map(card=>{
         const b=card.getBoundingClientRect(),icon=card.querySelector('.region-icon').getBoundingClientRect(),name=card.querySelector('.around-the-world-region-name').getBoundingClientRect(),count=card.querySelector('.around-the-world-region-count').getBoundingClientRect();
         const countries=[...card.querySelectorAll('[data-region-country]')];
-        const consistent=countries.every(node=>node.dataset.identified===document.querySelector('.around-the-world-world-svg [data-country="'+node.dataset.regionCountry+'"]')?.dataset.claimed);
+        const consistent=countries.every(node=>claimed.has(node.dataset.regionCountry)&&node.dataset.identified===claimed.get(node.dataset.regionCountry));
         return {name:card.querySelector('.around-the-world-region-name').textContent,icon:icon.height>=20&&icon.bottom<=name.top+1&&name.bottom<=count.top+1&&Math.abs((icon.left+icon.right-b.left-b.right)/2)<2,inside:count.bottom<=b.bottom+1,noBar:!card.querySelector('progress'),consistent,total:countries.length,identified:countries.filter(node=>node.dataset.identified==='true').length};
-      }));
+        });
+      });
       assert.ok(cards.every(c=>c.icon&&c.inside&&c.noBar&&c.consistent),'region cards use actual identified-country geography without redundant progress bars: '+JSON.stringify(cards));
       assert.equal(cards.reduce((sum,c)=>sum+c.total,0),195);
     };
@@ -654,6 +662,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       await assertDesktopSpacing();
       await assertRegionCards();
     }
+    timing('narrow desktop layout');
     const assertPhoneFits=async(label)=>{
       const bounds=await page.evaluate(()=>{
         const layout=document.querySelector('.around-the-world-layout'),r=layout.getBoundingClientRect();
@@ -673,38 +682,44 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     };
     const settlePhone=async viewport=>{
       const density=viewport.width<=330||viewport.height<=600?'short':viewport.width<=375||viewport.height<=700?'compact':'regular';
-      const ready=()=>page.waitForFunction(({viewport,density})=>{
+      const ready=(timeout=3500)=>page.waitForFunction(({viewport,density})=>{
         const screen=document.querySelector('.games-screen.wide-screen');
         return screen&&innerWidth===viewport.width&&innerHeight===viewport.height&&getComputedStyle(screen).getPropertyValue('--phone-density').trim()===density;
-      },{viewport,density},{timeout:3500,polling:100});
-      try{
-        await ready();
-      }catch(error){
-        if(name!=='WebKit'||error.name!=='TimeoutError')throw error;
-        // Playwright's mobile WebKit emulation can report the requested
-        // viewport while its media-query styles still reflect the old size.
-        // Distinguish stale styles from stale dimensions in the diagnostics.
-        const observed=await page.evaluate(()=>({
-          inner:[innerWidth,innerHeight],
-          layout:[document.documentElement.clientWidth,document.documentElement.clientHeight],
+      },{viewport,density},{timeout,polling:100});
+      const observe=()=>page.evaluate(()=>{
+        const screen=document.querySelector('.games-screen.wide-screen'),style=getComputedStyle(screen);
+        return {inner:[innerWidth,innerHeight],layout:[document.documentElement.clientWidth,document.documentElement.clientHeight],
           visual:[visualViewport?.width,visualViewport?.height,visualViewport?.scale],
           phoneMedia:matchMedia('(max-width:480px)').matches,
-          density:getComputedStyle(document.querySelector('.games-screen.wide-screen')).getPropertyValue('--phone-density').trim(),
-          narrowDensity:getComputedStyle(document.querySelector('.games-screen.wide-screen')).getPropertyValue('--narrow-density').trim()
-        }));
-        console.warn('Retrying WebKit phone viewport:',JSON.stringify({viewport,density,observed}));
-        // Cross the actual breakpoint, not merely a one-pixel change inside
-        // the same media range. This also exercises the narrow-to-phone path.
+          density:style.getPropertyValue('--phone-density').trim(),narrowDensity:style.getPropertyValue('--narrow-density').trim()};
+      });
+      const settle=async()=>{
+        if(name!=='WebKit'){await ready();return true;}
+        try{await ready(750);return true;}
+        catch(error){
+          if(error.name!=='TimeoutError')throw error;
+          const observed=await observe();
+          // Known mobile emulation issue: viewport and phone MQ are correct,
+          // but computed styles still describe the previous narrow layout.
+          // Recover early only for that exact signature. Other rendering
+          // delays still receive the full normal readiness allowance.
+          const stale=observed.inner[0]===viewport.width&&observed.inner[1]===viewport.height&&
+            observed.layout[0]===viewport.width&&observed.layout[1]===viewport.height&&
+            observed.phoneMedia&&observed.density===''&&['regular','compact'].includes(observed.narrowDensity);
+          if(stale){console.warn('Detected stale WebKit phone styles:',JSON.stringify({viewport,density,observed}));return false;}
+          try{await ready();return true;}
+          catch(retryError){if(retryError.name!=='TimeoutError')throw retryError;return false;}
+        }
+      };
+      if(!await settle()){
+        console.warn('Retrying WebKit phone viewport:',JSON.stringify({viewport,density,observed:await observe()}));
+        // Retain the original actual-breakpoint resize recovery.
         await page.setViewportSize({width:520,height:viewport.height});
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         await page.setViewportSize(viewport);
-        try{
-          await ready();
-        }catch(retryError){
-          if(retryError.name!=='TimeoutError')throw retryError;
-          // If the emulated document still has stale styles, test the phone
-          // layout from a fresh document at the exact requested dimensions.
-          // Verify the game and history entry survive this recovery.
+        if(!await settle()){
+          // Same fresh-document recovery as before; verify state and history
+          // before continuing all original layout and interaction assertions.
           const before=await savedWorld(),historyEntry=await page.evaluate(()=>history.state);
           console.warn('WebKit resize did not settle; reloading at requested phone viewport');
           await page.reload();
@@ -732,6 +747,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       assertStable(reviewed,await geometry(),'phone skip stays stable');
       await assertPhoneFits('skipped '+viewport.width+'x'+viewport.height);
     }
+    timing('five phone viewport layouts');
     for(const viewport of [{width:899,height:850},{width:840,height:850},{width:768,height:850},{width:767,height:850},{width:760,height:850},{width:740,height:850},{width:680,height:850},{width:641,height:850},{width:600,height:850},{width:561,height:850},{width:520,height:760}]){
       await page.setViewportSize(viewport);
       await page.waitForFunction(({width,height})=>{
@@ -740,12 +756,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
         if(!screen||innerWidth!==width||innerHeight!==height||getComputedStyle(screen).getPropertyValue('--narrow-density').trim()!==density)return false;
         const gutter=Math.min(20,Math.max(12,width*.026));
         const selector=screen.querySelector('.around-the-world-controls>.mode-switch');
-        return Math.abs(parseFloat(getComputedStyle(screen).paddingLeft)-gutter)<.1&&selector&&parseFloat(getComputedStyle(selector).paddingTop)===2;
-      },viewport);
-      await page.waitForFunction(()=>{
         const help=document.querySelector('.around-the-world-content .game-help summary span');
-        return help&&getComputedStyle(help).display==='none';
-      });
+        return Math.abs(parseFloat(getComputedStyle(screen).paddingLeft)-gutter)<.1&&selector&&parseFloat(getComputedStyle(selector).paddingTop)===2&&help&&getComputedStyle(help).display==='none';
+      },viewport);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await assertRegionCards();
       const header=await page.locator('.around-the-world-content .game-header').evaluate(node=>{
@@ -766,6 +779,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
       assertStable(reviewed,await geometry(),'narrow window skip stays stable');
       await assertPhoneFits('narrow window reviewed '+viewport.width+'x'+viewport.height);
     }
+    timing('eleven narrow viewport layouts');
     await page.setViewportSize({width:390,height:844});
     await settlePhone({width:390,height:844});
     await page.getByRole('button',{name:'Next country',exact:true}).click();
@@ -798,6 +812,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     await page.goForward();
     await page.getByRole('heading',{name:'Similar flags',exact:true}).waitFor();
     assert.equal(page.url(),new URL('/',base).href);
+    timing('phone mode and navigation history');
     // Region variants use the same game and root URL, with their own pool and map.
     await page.getByRole('button',{name:'New game',exact:true}).click();
     await dialog.getByRole('tab',{name:'Around the world',exact:true}).click();
@@ -836,6 +851,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]].filter(([na
     assert.equal((await regionalGame()).claimed.length,1);
     assert.equal((await regionalGame()).region,'Europe');
     assert.equal(page.url(),new URL('/',base).href);
+    timing('regional game and map persistence');
     }
     assert.deepEqual(errors,[]);
     timing('remaining feature assertions');
