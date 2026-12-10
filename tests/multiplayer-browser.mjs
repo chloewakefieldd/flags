@@ -53,6 +53,18 @@ try{
     return {height:field.height,labelGap:field.top-label.top,buttonGap:button.top-field.bottom,inputHeight:input.height};
   });
   assert.ok(codeSpacing.height>=44&&codeSpacing.height<=46&&codeSpacing.inputHeight>=44&&codeSpacing.labelGap<=28&&codeSpacing.buttonGap>=16,'room code spacing and touch target: '+JSON.stringify(codeSpacing));
+  const labelSpacing=await host.locator('.friends-entry-panel').evaluate(panel=>{
+    const name=panel.querySelector('.friends-name-label'),code=panel.querySelector('.friends-code-label'),profile=panel.querySelector('.friends-profile');
+    const details=label=>{
+      const caption=label.querySelector('.friends-field-label'),field=caption.nextElementSibling,style=getComputedStyle(caption);
+      return {gap:field.getBoundingClientRect().top-caption.getBoundingClientRect().bottom,font:style.fontSize,weight:style.fontWeight,left:Math.abs(field.getBoundingClientRect().left-caption.getBoundingClientRect().left)};
+    };
+    return {name:details(name),code:details(code),sections:code.getBoundingClientRect().top-profile.getBoundingClientRect().bottom};
+  });
+  assert.deepEqual(labelSpacing.name,labelSpacing.code,'entry labels use identical spacing and typography');
+  assert.equal(labelSpacing.name.gap,6);
+  assert.equal(labelSpacing.name.left,0);
+  assert.ok(labelSpacing.sections>=18,'room code is separated from profile');
   await capture(host,'join-room-empty-code');
   await host.getByLabel('Room code').fill('ab c-234');
   assert.equal(await host.getByLabel('Room code').inputValue(),'ABC234');

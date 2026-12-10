@@ -447,12 +447,12 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
 .friends-entry-tabs button{flex-direction:row;gap:8px;min-height:48px;font-size:.95rem;padding:10px 6px}
 .friends-entry-tabs button>span{min-height:0}
 .friends-entry-panel{display:grid;min-width:0}
-.friends-entry-panel form{gap:10px}
+.friends-entry-panel form{gap:18px}
 .friends-entry-panel .friends-profile{grid-template-columns:92px minmax(0,1fr);align-items:start;gap:16px}
 .friends-entry-panel .friends-profile>label{padding-top:8px}
 .friends-entry-panel .friends-avatar-toggle{justify-content:center;width:100%;padding:5px 4px;text-decoration:none;color:var(--ink);border:1px solid var(--line);font-size:.75rem;min-height:40px}
 @media(hover:hover){.friends-entry-panel .friends-avatar-toggle:hover{border-color:var(--focus);background:var(--raised)}}
-.friends-entry-panel .friends-actions{margin-top:2px}
+.friends-entry-panel .friends-actions{margin-top:0}
 .friends-entry-panel input::placeholder{color:var(--muted)}
 
 .friends-entry .friends-actions .submit{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -461,7 +461,8 @@ button.friends-review-row[aria-expanded=true]{background:var(--raised)}
 /* Room code: six visible slots backed by one native text field. */
 .games-screen .friends-content:is([data-phase=entry],[data-phase=lobby]){margin-block-start:10px}
 .friends-entry-tabs{margin-bottom:4px}
-.friends-entry .friends-code-label{gap:2px;margin-top:6px;margin-bottom:8px}
+.friends-entry :is(.friends-name-label,.friends-code-label){gap:6px;margin:0;min-width:0}
+.friends-field-label{display:block;font-size:.9rem;font-weight:650;line-height:1.3;color:var(--ink)}
 .friends-code-field{position:relative;display:block;min-width:0}
 .friends-code-slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;pointer-events:none}
 .friends-code-slot{position:relative;display:grid;place-items:center;min-width:0;height:44px;padding-bottom:8px;background:transparent;color:var(--ink);font-size:1.6rem;font-weight:750;font-variant-numeric:tabular-nums;line-height:1}

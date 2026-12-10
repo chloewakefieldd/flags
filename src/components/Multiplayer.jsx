@@ -119,7 +119,7 @@ function RoomCodeInput({value,onChange,disabled}){
     input.value=next;input.setSelectionRange(position,position);
     setSelection([position,position]);
   }
-  return <label className="friends-code-label">Room code
+  return <label className="friends-code-label"><span className="friends-field-label">Room code</span>
     <span className="friends-code-field" data-complete={value.length===6}>
       <span className="friends-code-slots" aria-hidden="true">{Array.from({length:6},(_,index)=><span key={index} className="friends-code-slot" data-filled={Boolean(value[index])} data-active={selection[0]===selection[1]&&index===Math.min(selection[0],5)} data-selected={index>=selection[0]&&index<selection[1]}>{value[index]??''}</span>)}</span>
       <input className="friends-code-input" aria-label="Room code" value={value} onChange={change} onSelect={readSelection} onFocus={readSelection} onClick={placeCaret} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" required disabled={disabled}/>
@@ -145,7 +145,7 @@ function Entry({room,inviteCode}){
     </nav>
     <section className="friends-entry-panel" role="tabpanel" id={'friends-entry-panel-'+mode} aria-labelledby={'friends-entry-tab-'+mode}>
       <form onSubmit={e=>{e.preventDefault();if(!disabled)room.enter(name,joining?code:'',avatar);}}>
-        <div className="friends-profile"><div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button type="button" className="hint-button friends-avatar-toggle" aria-label={editing?'Close avatar editor':'Customise avatar'} aria-expanded={editing} aria-controls={editing?'friends-avatar-options':undefined} disabled={room.busy} onClick={()=>setEditing(v=>!v)}>{editing?'Close':'Customise'}</button></div><label>Display name<input value={name} onChange={e=>{setName(e.target.value);room.clearError();}} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label></div>
+        <div className="friends-profile"><div className="friends-profile-avatar"><PlayerAvatar avatar={avatar}/><button type="button" className="hint-button friends-avatar-toggle" aria-label={editing?'Close avatar editor':'Customise avatar'} aria-expanded={editing} aria-controls={editing?'friends-avatar-options':undefined} disabled={room.busy} onClick={()=>setEditing(v=>!v)}>{editing?'Close':'Customise'}</button></div><label className="friends-name-label"><span className="friends-field-label">Display name</span><input value={name} onChange={e=>{setName(e.target.value);room.clearError();}} maxLength={32} autoComplete="nickname" required disabled={room.busy}/></label></div>
         {editing&&<div id="friends-avatar-options"><AvatarEditor value={avatar} onChange={setAvatar} onDone={()=>setEditing(false)}/></div>}
         {joining&&<RoomCodeInput value={code} onChange={updateCode} disabled={room.busy}/>}
         {room.error&&<p className="friends-entry-error" role="alert">{room.error==='This game has already started.'?'This room is not accepting players yet. Try again when everyone returns to the lobby.':room.error}</p>}
